@@ -1728,7 +1728,7 @@ function renderKuStory(mode, d, err){
     msgTxt = 'น้องต้นอ่อนยังเข้าถึงสถานี KU TOWER ไม่ได้: '+esc(err||'');
   }
 
-  var walkerImg = '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.onload=function(){if(window.stripOuterWhite)stripOuterWhite(this);};}">';
+  var walkerImg = '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}">';
   el.innerHTML =
     '<div class="ku-stage">'+
       '<div class="ku-node">'+towerSvg+'<b>สถานี KU TOWER</b><span>เซ็นเซอร์อากาศ</span></div>'+
@@ -2655,6 +2655,7 @@ function stripOuterWhite(img){
     var c=document.createElement('canvas'); c.width=w; c.height=h;
     var ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
     var id=ctx.getImageData(0,0,w,h), d=id.data;
+    if(d[3]<128) return;
     var bgR=d[0], bgG=d[1], bgB=d[2];
     var vis=new Uint8Array(w*h), q=new Int32Array(w*h), head=0, tail=0;
     function push(x,y){
@@ -2684,7 +2685,7 @@ function startFirePatrol(pins){
   if(!stage || !FIRE_PATROL_ON || FIRE_PLACING || !pins.length) return;
   var walker=document.createElement('div');
   walker.className='fire-patrol';
-  var heroImg='<img src="hero-phone.png" alt="AI-GREEN HERO" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.onload=function(){stripOuterWhite(this);};}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
+  var heroImg='<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
   walker.innerHTML='<div class="fp-say">กำลังเดินตรวจ...</div>'+heroImg;
   stage.appendChild(walker);
   var idx=0;
