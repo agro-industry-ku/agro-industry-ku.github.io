@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Office • ระบบบริหารจัดการสำนักงานสีเขียว</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#dff4ec; --card:#ffffff; --ink:#0f172a; --mute:#64748b; --line:#e2e8f0;
+    --em9:#064e3b; --em8:#065f46; --em7:#047857; --em6:#059669; --em5:#10b981; --em1:#d1fae5; --em0:#ecfdf5;
+    --sh:0 10px 28px -8px rgba(6,78,59,.13), 0 2px 6px rgba(15,23,42,.04);
+  }
+  body{font-family:'Noto Sans Thai','Plus Jakarta Sans','Sarabun',sans-serif;font-size:15px;background:linear-gradient(180deg,#bae6fd 0%,#d9f99d 28%,#dcfce7 58%,#bbf7d0 100%);background-attachment:fixed;color:var(--ink)}
+  h1,h2,h3,.title{font-family:'Noto Sans Thai','Plus Jakarta Sans','Sarabun',sans-serif;letter-spacing:-.01em}
+  .layout{display:flex;min-height:100vh;position:relative}
+
+  /* ===== Left Cartoon Emerald Sidebar ===== */
+  .side{width:236px;background:linear-gradient(180deg,#0f6848 0%,#0b5339 65%,#083f2b 100%);color:#fff;padding:18px 12px 0;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-radius:0 26px 26px 0;box-shadow:6px 0 24px rgba(6,78,59,.22);z-index:20;overflow:hidden}
+  .side .brand{text-align:center;margin-bottom:16px;padding:4px}
+  .side .brand .leaf-orb{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#86efac,#16a34a 65%,#065f46);box-shadow:0 0 20px rgba(134,239,172,.55),inset 0 2px 6px rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+  .side .brand h1{font-size:20px;font-weight:800;line-height:1.1;color:#fff}
+  .side .brand small{display:block;font-size:12px;color:#bbf7d0;opacity:.9;margin-top:2px}
+  .nav{flex:1;overflow-y:auto;padding:0 2px}
+  .nav-cat{font-size:11.5px;font-weight:700;color:#a7f3d0;opacity:.82;padding:10px 12px 4px}
+  .nav button{display:flex;width:100%;gap:10px;align-items:center;background:none;color:rgba(255,255,255,.9);font-size:14.5px;font-weight:600;padding:10px 14px;border-radius:999px;margin-bottom:4px;text-align:left;transition:all .16s}
+  .nav button svg{width:18px;height:18px;flex:none}
+  .nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+  .nav button.on{background:linear-gradient(90deg,#86efac 0%,#22c55e 100%);color:#064e3b;font-weight:800;box-shadow:0 4px 14px rgba(34,197,94,.45),inset 0 1px 2px rgba(255,255,255,.8)}
+  .nav button.on svg{color:#064e3b}
+  .side-eco{margin:8px 4px 0;background:linear-gradient(135deg,#16a34a,#15803d);border:1.5px solid rgba(187,247,208,.45);border-radius:18px;padding:10px 10px 8px;text-align:center;font-size:12px;font-weight:700;color:#ecfdf5;line-height:1.45;transform:rotate(-2deg);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+  .side-city{width:100%;height:52px;margin-top:6px;display:block}
+
+  /* ===== Main Column & Sky Scene ===== */
+  .maincol{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;overflow-x:hidden}
+  .sky-bg{position:absolute;left:0;right:0;top:0;height:255px;pointer-events:none;z-index:0;overflow:hidden}
+  .sky-bg svg{width:100%;height:100%;display:block}
+  .content{flex:1;padding:14px 22px 20px;max-width:1480px;width:100%;margin:0 auto;position:relative;z-index:2}
+
+  /* Floating Top Header (Transparent on Sky) */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 6px 12px;flex-wrap:wrap}
+  .topbar-l{display:flex;align-items:center;gap:12px;margin-left:215px}
+  .topbar h2{font-size:28px;font-weight:800;color:#064e3b;margin:0;text-shadow:0 2px 0 rgba(255,255,255,.85)}
+  .topbar .q{color:#065f46;font-size:14.5px;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+  .topbar-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill-in{background:rgba(255,255,255,.95);border:2px solid #fff;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700;color:#0f172a;box-shadow:0 4px 12px rgba(14,116,144,.12);outline:none;cursor:pointer}
+  .bell{position:relative;background:rgba(255,255,255,.95);border:2px solid #fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0f766e;cursor:pointer;box-shadow:0 4px 12px rgba(14,116,144,.12)}
+  .bell .cnt{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+  .profile{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.95);border:2px solid #fff;padding:4px 14px 4px 5px;border-radius:999px;box-shadow:0 4px 12px rgba(14,116,144,.12)}
+  .profile .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#047857);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .profile .pname{font-weight:800;font-size:13.5px;color:#0f172a;line-height:1.15}
+  .profile .prole{font-size:11.5px;color:var(--mute);font-weight:600}
+
+  /* ===== Hero Mascot + 4 Glossy Cartoon KPI Cards ===== */
+  .hero-kpis{display:grid;grid-template-columns:210px repeat(4,1fr);gap:13px;margin-bottom:16px;align-items:end}
+  .hero-stand{position:relative;height:158px;display:flex;align-items:flex-end;justify-content:center}
+  .hero-stand .hero-char{width:196px;height:192px;position:absolute;bottom:-6px;left:0;filter:drop-shadow(0 8px 14px rgba(6,78,59,.18))}
+  .hero-stand .hero-char img{width:180px;height:180px;object-fit:contain;display:none}
+  .hero-stand .sign-board{position:absolute;top:-58px;right:-16px;background:#fff;border:2px solid #4ade80;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:800;color:#065f46;line-height:1.25;box-shadow:0 6px 16px rgba(6,78,59,.14);text-align:center;z-index:4;transform:rotate(2deg)}
+  .hero-stand .sign-board::after{content:'';position:absolute;bottom:-8px;left:22px;width:12px;height:12px;background:#fff;border-right:2px solid #4ade80;border-bottom:2px solid #4ade80;transform:rotate(45deg)}
+
+  .kpi{border-radius:22px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:0 8px 22px -6px rgba(15,23,42,.1),inset 0 2px 0 rgba(255,255,255,.9);min-height:114px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .18s}
+  .kpi:hover{transform:translateY(-3px)}
+  .kpi.k-green{background:linear-gradient(165deg,#f0fdf4 0%,#dcfce7 65%,#bbf7d0 100%);border:2.5px solid #86efac}
+  .kpi.k-blue{background:linear-gradient(165deg,#f0f9ff 0%,#e0f2fe 65%,#bae6fd 100%);border:2.5px solid #7dd3fc}
+  .kpi.k-orange{background:linear-gradient(165deg,#fffbeb 0%,#ffedd5 65%,#fed7aa 100%);border:2.5px solid #fdba74}
+  .kpi.k-teal{background:linear-gradient(165deg,#ecfeff 0%,#cffafe 65%,#a5f3fc 100%);border:2.5px solid #67e8f9}
+  .kpi-row{display:flex;align-items:flex-start;gap:11px;position:relative;z-index:2}
+  .kpi-orb{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;box-shadow:0 5px 12px rgba(0,0,0,.14),inset 0 2px 4px rgba(255,255,255,.55)}
+  .kpi .l{font-size:14px;font-weight:800;color:#1e293b}
+  .kpi .v{font-size:29px;font-weight:800;line-height:1.1;color:#0f172a;font-variant-numeric:tabular-nums;margin:2px 0}
+  .kpi .sub{font-size:12.5px;font-weight:700}
+  .kpi-art{position:absolute;pointer-events:none;z-index:1}
+  .kprog-wrap{display:flex;align-items:center;gap:8px;position:relative;z-index:2;margin-top:6px}
+  .kprog{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.8);border:1px solid #86efac;overflow:hidden}
+  .kprog > div{height:100%;background:linear-gradient(90deg,#22c55e,#15803d);border-radius:99px;transition:width .4s}
+  .kpct{font-weight:800;font-size:14px;color:#065f46}
+
+  /* ===== Main 2-Column Cartoon Grid ===== */
+  .dash-main{display:grid;grid-template-columns:1.88fr 1fr;gap:16px;align-items:start}
+  .right-stack{display:flex;flex-direction:column;gap:16px}
+  .panel,.card{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border:2.5px solid #ffffff;border-radius:24px;box-shadow:var(--sh);padding:18px}
+  .panel{padding:0;overflow:hidden}
+  .panel-head{padding:15px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .panel-head h3{font-size:18px;font-weight:800;color:#064e3b;margin:0;display:flex;align-items:center;gap:8px}
+  .filter-bar{padding:0 20px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .filter-bar select{background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;outline:none;cursor:pointer}
+  .filter-bar select:hover{border-color:#22c55e;background:#f0fdf4}
+  .legend-pill{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#334155}
+  .panel-body{padding:0 20px 18px}
+
+  /* Mint Status Banner & 4 Pastel Sub-Cards */
+  .w-banner{display:flex;align-items:center;gap:14px;border-radius:18px;border:1.5px solid #86efac;padding:10px 16px;margin-bottom:12px}
+  .hero-info{flex:1;min-width:0}
+  .hero-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+  .hero-badge{padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+  .w-inline-metrics{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#1e293b}
+  .w-inline-metrics b{color:#065f46;font-weight:800}
+
+  .w-subcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .w-scard{border-radius:16px;padding:10px 12px;border:1.5px solid #fff;box-shadow:0 4px 10px rgba(15,23,42,.04);cursor:pointer;transition:transform .12s}
+  .w-scard:hover{transform:translateY(-2px)}
+  .w-scard.on{outline:2.5px solid #10b981}
+  .w-scard .sl{font-size:12px;font-weight:700;color:#334155;line-height:1.3;min-height:30px}
+  .w-scard .sv{font-size:23px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;margin-top:2px}
+  .w-scard.c0{background:linear-gradient(145deg,#dcfce7,#f0fdf4)}
+  .w-scard.c1{background:linear-gradient(145deg,#e0f2fe,#f0f9ff)}
+  .w-scard.c2{background:linear-gradient(145deg,#eff6ff,#f8fafc)}
+  .w-scard.c3{background:linear-gradient(145deg,#ffedd5,#fff7ed)}
+
+  /* Right Card 1: Monthly Progress Ring */
+  .ring-card{position:relative;overflow:hidden;padding-bottom:18px}
+  .sec-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  .sec-title h3{font-size:17px;font-weight:800;color:#064e3b;display:flex;align-items:center;gap:7px}
+  .ring-wrap{position:relative;width:136px;height:136px;flex:none}
+  .ring-wrap svg{transform:rotate(-90deg);width:136px;height:136px}
+  .ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:29px;color:#065f46;font-variant-numeric:tabular-nums}
+  .ring-txt small{font-size:12.5px;font-weight:700;color:#15803d}
+  .ring-legend{font-size:14px;line-height:2.1;font-weight:600}
+  .ring-legend .rl{display:flex;align-items:center;gap:8px}
+  .ring-scene{position:absolute;left:0;right:0;bottom:0;height:62px;pointer-events:none}
+
+  /* Right Card 2: Notification Feed / Building List */
+  .feed-item{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border-bottom:1px solid #f1f5f9;border-radius:12px;cursor:pointer;transition:background .12s}
+  .feed-item:hover{background:#f0fdf4}
+  .feed-item:last-child{border-bottom:0}
+  .feed-ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px;font-weight:800}
+  .blist .bi{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #f1f5f9;font-size:14px;border-radius:10px}
+  .blist .bi:last-child{border-bottom:0}
+  .dot{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex:none}
+
+  /* Mascot Animations */
+  @keyframes hBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes hJump{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}65%{transform:translateY(-2px)}}
+  @keyframes hLean{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+  @keyframes hCape{0%,100%{transform:skewX(0deg)}50%{transform:skewX(4deg)}}
+  @keyframes hCapeW{0%,100%{transform:skewX(2deg) scaleX(1)}50%{transform:skewX(10deg) scaleX(1.06)}}
+  @keyframes hBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  @keyframes hSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes hDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+  @keyframes hRain{0%{transform:translateY(-3px);opacity:0}40%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+  @keyframes hSplash{0%,100%{transform:scaleX(.92);opacity:.5}50%{transform:scaleX(1.06);opacity:.9}}
+  @keyframes hDust{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-5px)}}
+  .hero-bob{animation:hBob 2.8s ease-in-out infinite}
+  .hero-jump{animation:hJump 1.6s ease-in-out infinite}
+  .hero-lean{transform-origin:80px 150px;animation:hLean 1.8s ease-in-out infinite}
+  .cape-flow{transform-origin:80px 106px;animation:hCape 2.6s ease-in-out infinite}
+  .cape-wind{transform-origin:80px 106px;animation:hCapeW 1.1s ease-in-out infinite}
+  .eye-blink{transform-origin:80px 78px;animation:hBlink 3.8s infinite}
+  .sun-spin{animation:hSpin 16s linear infinite}
+  .turbine-spin{animation:hSpin 7s linear infinite}
+  .cloud-drift{animation:hDrift 6s ease-in-out infinite}
+  .rain-drop1{animation:hRain 1.1s linear infinite}
+  .rain-drop2{animation:hRain 1.1s linear .55s infinite}
+  .puddle-splash{transform-origin:85px 166px;animation:hSplash 1.2s ease-in-out infinite}
+  .dust-float{animation:hDust 2.6s ease-in-out infinite}
+  .leaf-float{animation:hBob 3.2s ease-in-out infinite}
+  .arm-wave{transform-origin:100px 115px;animation:hLean 1.8s ease-in-out infinite}
+  .umb-sway{transform-origin:120px 102px;animation:hLean 2.4s ease-in-out infinite}
+
+  /* Badges & Buttons */
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .b-pending{background:#f1f5f9;color:#475569}
+  .b-locked{background:#dbeafe;color:#1d4ed8}
+  .b-verified{background:#d1fae5;color:#065f46}
+  .b-unlocked{background:#fef3c7;color:#b45309}
+  .b-replaced{background:#f1f5f9;color:#94a3b8}
+
+  .btn{padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#16a34a,#047857);color:#fff;box-shadow:0 3px 10px rgba(4,120,87,.25);transition:.15s}
+  .btn:hover{filter:brightness(1.05)}
+  .btn.big{width:100%;padding:14px;font-size:16px;border-radius:14px}
+  .btn.sm{padding:6px 12px;font-size:13px;border-radius:999px;box-shadow:none}
+  .btn.light{background:#fff;color:var(--em8);border:1.5px solid #cbd5e1;box-shadow:none}
+  .btn.light:hover{background:var(--em0);border-color:#22c55e}
+  .btn.blue{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+  .btn.orange{background:#ea580c;box-shadow:none}
+  .btn.gray{background:#e2e8f0;color:#334155;box-shadow:none}
+
+  /* Landscape Footer with Wind Turbines */
+  .ecofoot{position:relative;height:66px;margin-top:8px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .ecofoot svg.bg-hills{position:absolute;inset:0;width:100%;height:100%}
+  .ecofoot .ft-txt{position:relative;z-index:2;color:#fff;font-weight:800;font-size:15px;padding-bottom:11px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+
+  /* Tables & Modals */
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+  .w-avgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .w-avg-chip{background:#f8fafc;border:1px solid #cbd5e1;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  table.tb{width:100%;border-collapse:collapse;font-size:14px}
+  table.tb th,table.tb td{padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:left}
+  table.tb th{background:#f8fafc;color:var(--mute);font-weight:700;font-size:12.5px;position:sticky;top:0}
+  .scroll{max-height:420px;overflow:auto}
+  .edit-tb{border:1px solid #cbd5e1;border-radius:12px;overflow:hidden}
+  .edit-tb th{background:#0f766e!important;color:#fff!important;font-size:14px!important;text-align:center!important;padding:11px 10px!important}
+  .edit-tb th:first-child,.edit-tb th:last-child{text-align:left!important}
+  .edit-tb tr.fl-row td{background:#dff6f2!important;color:#0f172a;font-weight:700;font-size:14.5px;padding:8px 12px}
+  .edit-tb td{vertical-align:middle;padding:9px 10px}
+  .edit-tb td.c{text-align:center}
+  .pill-st{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;font-size:13.5px;font-weight:700;border:1.5px solid;white-space:nowrap;background:#fff}
+  .pill-st .d{width:9px;height:9px;border-radius:50%;flex:none}
+  .pill-st.ok{border-color:#10b981;color:#047857;background:#fff}
+  .pill-st.ok .d{background:#059669}
+  .pill-st.bad{border-color:#f97316;color:#c2410c;background:#ffedd5}
+  .pill-st.bad .d{background:#ea580c}
+  .pill-st.clickable{cursor:pointer;transition:transform .1s}
+  .pill-st.clickable:hover{transform:scale(1.04)}
+  .act-box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:13.5px;color:#334155;min-height:32px;display:flex;align-items:center}
+  .edit-tb input{width:100%;font-size:13.5px;padding:6px 10px;border:1.5px solid #94a3b8;border-radius:8px;outline:none}
+  .evid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;font-size:14px}
+  .evid b{display:block;color:var(--em9);margin-bottom:2px}
+  .sigimg{background:#fff;border:1px dashed #cbd5e1;border-radius:10px;height:86px;display:flex;align-items:center;justify-content:center}
+  .sigimg img{max-height:80px;max-width:100%}
+
+  #login{position:fixed;inset:0;background:linear-gradient(135deg,#047857,#10b981,#38bdf8);display:flex;align-items:center;justify-content:center;z-index:800;padding:16px}
+  #login .card{max-width:400px;width:100%;text-align:center;padding:32px;border:3px solid #fff;box-shadow:0 24px 48px rgba(0,0,0,.22)}
+  .pinin{font-size:30px;letter-spacing:10px;text-align:center}
+  .mobilebar{display:none}
+  @media (max-width:1260px){
+    .topbar-l{margin-left:0}
+    .hero-kpis{grid-template-columns:repeat(2,1fr)} .hero-stand{grid-column:1/-1;height:175px;margin-top:26px}
+    .dash-main,.grid2{grid-template-columns:1fr} .w-subcards{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    .side,.ecofoot{display:none} .content{padding:12px 12px 86px}
+    .hero-kpis,.w-subcards{grid-template-columns:1fr}
+    .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:60}
+    .mobilebar button{flex:1;background:none;padding:9px 2px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+    .mobilebar button.on{color:var(--em7);font-weight:800}
+  }
+  /* แอนิเมชันตัวการ์ตูนเก็บข้อมูลจากสถานี KU TOWER แบบเดินน่ารัก สบายตา */
+  @keyframes kuHeroTravel{
+    0%,8%{left:10%;transform:translateY(0) scaleX(1)}
+    16%{left:22%;transform:translateY(-4px) scaleX(1)}
+    24%{left:34%;transform:translateY(0) scaleX(1)}
+    32%{left:48%;transform:translateY(-4px) scaleX(1)}
+    40%{left:62%;transform:translateY(0) scaleX(1)}
+    46%,54%{left:72%;transform:translateY(0) scaleX(1)}
+    56%{left:72%;transform:translateY(0) scaleX(-1)}
+    64%{left:60%;transform:translateY(-4px) scaleX(-1)}
+    72%{left:48%;transform:translateY(0) scaleX(-1)}
+    80%{left:34%;transform:translateY(-4px) scaleX(-1)}
+    88%{left:20%;transform:translateY(0) scaleX(-1)}
+    94%,100%{left:10%;transform:translateY(0) scaleX(1)}
+  }
+  @keyframes kuHeroFetch{0%{left:10%;transform:translateY(0)}25%{left:30%;transform:translateY(-4px)}50%{left:50%;transform:translateY(0)}75%{left:64%;transform:translateY(-4px)}100%{left:72%;transform:translateY(0)}}
+  @keyframes kuPacket{0%{left:18%;opacity:0}18%{opacity:.95}82%{opacity:.95}100%{left:80%;opacity:0}}
+  @keyframes kuSpinSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes kuWave{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.95;transform:scale(1.08)}}
+  .ku-story{background:linear-gradient(135deg,#ecfeff 0%,#f0fdf4 55%,#eff6ff 100%);border:1.5px solid #a7f3d0;border-radius:20px;padding:14px 18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(6,95,70,.06)}
+  .ku-stage{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:92px;padding:6px 10px;background:rgba(255,255,255,.72);border-radius:16px;border:1px dashed #6ee7b7;overflow:hidden}
+  .ku-node{display:flex;flex-direction:column;align-items:center;text-align:center;z-index:2;min-width:96px}
+  .ku-node b{font-size:12.5px;color:#065f46;margin-top:2px}
+  .ku-node span{font-size:11px;color:#64748b}
+  .ku-track{position:relative;flex:1;height:78px;display:flex;align-items:center}
+  .ku-line{width:100%;height:4px;border-radius:99px;background:repeating-linear-gradient(90deg,#34d399 0 10px,transparent 10px 18px);opacity:.65}
+  .ku-pkt{position:absolute;top:50%;margin-top:-12px;background:#0ea5e9;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(14,165,233,.35);animation:kuPacket 5.5s linear infinite;white-space:nowrap}
+  .ku-walker{position:absolute;top:2px;width:68px;height:72px;z-index:3;animation:kuHeroTravel 18s ease-in-out infinite}
+  .ku-story.fetching .ku-walker{animation:kuHeroFetch 3.5s ease-in-out infinite}
+  .ku-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .ku-status{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#064e3b;font-weight:600}
+  .ku-dot{width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.2)}
+  .ku-story.fetching .ku-dot{background:#0ea5e9;box-shadow:0 0 0 4px rgba(14,165,233,.25)}
+  @media (max-width:680px){.ku-node{min-width:72px}.ku-walker{width:54px;height:60px}}
+
+  /* ระบบบริหารจัดการถังดับเพลิง */
+  .fire-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+  .fire-main{display:grid;grid-template-columns:1.85fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
+  .fire-plan-stage{position:relative;width:100%;min-height:320px;border-radius:18px;border:2px dashed #cbd5e1;background:#f8fafc repeating-linear-gradient(0deg,transparent,transparent 31px,#e2e8f0 32px),repeating-linear-gradient(90deg,transparent,transparent 31px,#e2e8f0 32px);overflow:hidden;user-select:none}
+  .fire-plan-stage.placing{cursor:crosshair;border-color:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+  .fire-plan-img{width:100%;max-height:460px;object-fit:contain;display:block;pointer-events:none}
+  .fire-pin{position:absolute;transform:translate(-50%,-90%);cursor:pointer;z-index:4;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
+  .fire-pin:hover{transform:translate(-50%,-95%) scale(1.08);z-index:6}
+  .fire-pin-dot{position:relative;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;border:2.5px solid #fff;box-shadow:0 4px 12px rgba(15,23,42,.28)}
+  .fire-pin-dot > span{transform:rotate(45deg)}
+  .fp-st-badge{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.22);z-index:2}
+  .fire-pin.ok .fp-st-badge{background:#16a34a;color:#fff}
+  .fire-pin.wait .fp-st-badge{background:#f59e0b;color:#fff}
+  .fire-pin.bad .fp-st-badge{background:#dc2626;color:#fff}
+  .fire-pin.bad .fire-pin-dot{animation:firePinPulse 1.8s infinite}
+  @keyframes firePinPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 12px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+  .fire-legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12.5px;color:#334155}
+  .fire-patrol{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-105%);transition:left 2.4s ease-in-out,top 2.4s ease-in-out;display:flex;flex-direction:column;align-items:center}
+  .fp-say{background:#fff;border:1.5px solid #22c55e;color:#064e3b;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(6,78,59,.16);margin-bottom:2px}
+  .fp-say.warn{border-color:#f59e0b;color:#92400e;background:#fffbeb}
+  .fp-say.bad{border-color:#ef4444;color:#991b1b;background:#fef2f2}
+  .card.fp-full{position:fixed;inset:0;z-index:9999;border-radius:0;margin:0;display:flex;flex-direction:column;overflow:auto;background:#fff;padding:18px 22px}
+  body.fp-full-open .side,body.fp-full-open .ecofoot,body.fp-full-open .mobilebar{display:none!important}
+  .card.fp-full .fire-plan-stage{flex:1;min-height:calc(100vh - 190px);display:flex;align-items:center;justify-content:center}
+  .card.fp-full .fire-plan-img{max-height:calc(100vh - 200px);width:auto;max-width:100%}
+  .fire-pin-lbl{margin-top:3px;background:#0f172a;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .fire-alert-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid #f1f5f9;background:#f8fafc;margin-bottom:8px;font-size:13.5px}
+  .fire-alert-item.urg{background:#fef2f2;border-color:#fecaca}
+  .fire-alert-item.warn{background:#fffbeb;border-color:#fde68a}
+  .fire-bottom-grid{display:grid;grid-template-columns:1.25fr 1fr 1.15fr 1fr;gap:14px;margin-top:16px}
+  .f-card-hdr{background:linear-gradient(135deg,#0f4c5c,#1e3a8a);color:#fff;padding:9px 14px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;border-radius:18px 18px 0 0}
+  .f-subcard{background:#fff;border-radius:20px;border:1.5px solid #e2e8f0;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+  .f-subcard-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .f-quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+  .f-qbtn{border:1px solid #e2e8f0;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;transition:transform .12s}
+  .f-qbtn:hover{transform:translateY(-2px)}
+  @media (max-width:1100px){.fire-kpis,.fire-bottom-grid{grid-template-columns:repeat(2,1fr)}.fire-main{grid-template-columns:1fr}}
+  @media (max-width:640px){.fire-bottom-grid{grid-template-columns:1fr}}
+  /* ป้ายติดถังแสดงบนหน้าเว็บ (ไม่ต้องเด้งป๊อปอัป) */
+  .ftag-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:8px 0}
+  .ftag-card{width:340px;border:2px dashed #94a3b8;border-radius:14px;padding:10px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+  .ftag-in{border:2.5px solid #991b1b;border-radius:10px;overflow:hidden;background:#fff}
+  .ftag-in .hole-wrap{background:linear-gradient(135deg,#dc2626,#991b1b);padding:10px 12px;text-align:center;color:#fff}
+  .ftag-in .hole{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #fecaca;margin:0 auto 5px}
+  .ftag-in .hdr-en{font-size:10px;letter-spacing:1px;font-weight:700;opacity:.88;text-transform:uppercase}
+  .ftag-in .hdr-th{font-size:16px;font-weight:800;line-height:1.25}
+  .ftag-in .hdr-org{font-size:11.5px;font-weight:600;color:#fee2e2}
+  .ftag-in .info{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#fef2f2;border-bottom:1.5px solid #fecaca}
+  .ftag-in .id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:13.5px;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:4px}
+  .ftag-in .meta{font-size:12px;line-height:1.45;color:#1e293b}
+  .ftag-in .qr-box{flex:none;text-align:center;background:#fff;padding:5px;border:1px solid #cbd5e1;border-radius:8px}
+  .ftag-in .qr-box img{width:68px;height:68px;display:block}
+  .ftag-in .qr-box span{display:block;font-size:9.5px;font-weight:700;margin-top:2px}
+  .ftag-in table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .ftag-in th,.ftag-in td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:4px 3px;text-align:center}
+  .ftag-in th:last-child,.ftag-in td:last-child{border-right:0}
+  .ftag-in th{background:#1e293b;color:#fff;font-weight:700;font-size:11px}
+  .ftag-in tbody tr:nth-child(even){background:#f8fafc}
+  .ftag-in td.m{font-weight:800;background:#f1f5f9;width:38px}
+  .ftag-in .foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:6px 10px;font-size:11px;color:#334155;display:flex;justify-content:space-between;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <div style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#86efac,#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 6px 16px rgba(22,163,74,.35)">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </div>
+    <h2 style="color:var(--em9);font-size:24px;font-weight:800">Green Office</h2>
+    <div class="muted" style="margin-bottom:18px;font-size:14px">ระบบบริหารจัดการสำนักงานสีเขียว (ผู้ดูแล)</div>
+    <div id="apiBox" class="hidden" style="margin-bottom:14px;text-align:left">
+      <label class="field"><span>ลิงก์ API ของ Google Sheets</span>
+        <input type="url" id="apiUrlIn" class="input" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:14px">
+      </label>
+    </div>
+    <input type="password" inputmode="numeric" id="pin" class="input pinin" placeholder="PIN" maxlength="8" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn big" style="margin-top:16px" onclick="login()">เข้าสู่ระบบ</button>
+    <div style="margin-top:12px"><button class="btn sm light" onclick="toggleApiBox()">ตั้งค่าลิงก์ Google Sheets API</button></div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- ===== Left Emerald Sidebar ===== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="leaf-orb">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </div>
+      <h1>Green Office</h1>
+      <small>Paperless Portal</small>
+    </div>
+    <div class="nav" id="nav">
+      <button data-v="dash" class="on" onclick="go('dash')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        หน้าหลัก
+      </button>
+
+      <div class="nav-cat">งานตรวจ &amp; เอกสาร</div>
+      <button data-v="doc" onclick="go('doc')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        เอกสาร 5.4 (3)
+      </button>
+      <button data-v="fire" onclick="go('fire')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 1 1-8 0c0-2 1-4 2-5.5C10 6 11 7 12 7c0-2-.5-3.5 0-5z"/><path d="M8 14h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-7z"/></svg>
+        ถังดับเพลิง
+      </button>
+      <button data-v="fire-report" onclick="go('fire-report')" style="padding-left:28px;font-size:13px;opacity:.92">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+        รายงานถังดับเพลิง
+      </button>
+      <button data-v="fire-tags" onclick="go('fire-tags')" style="padding-left:28px;font-size:13px;opacity:.92">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        ใบติดถัง (แยก/ชุด)
+      </button>
+      <button onclick="openFirstPending()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        ทวนสอบ / แก้ไขผลตรวจ
+      </button>
+      <button onclick="openShareModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        ส่งลิงก์ / ใบตรวจ
+      </button>
+
+      <div class="nav-cat">ข้อมูลสิ่งแวดล้อม</div>
+      <button data-v="weather" onclick="go('weather')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+        คุณภาพอากาศย้อนหลัง
+      </button>
+
+      <div class="nav-cat">ระบบ</div>
+      <button data-v="set" onclick="go('set')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        ตั้งค่า
+      </button>
+      <button onclick="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        ออกจากระบบ
+      </button>
+    </div>
+    <div class="side-eco">🍃 ร่วมกันสร้าง<br>สำนักงานสีเขียว<br>เพื่อสิ่งแวดล้อมที่ยั่งยืน</div>
+    <svg class="side-city" viewBox="0 0 236 56" preserveAspectRatio="none">
+      <path d="M0 56V36q50-16 118-6t118-4v30Z" fill="#15803d"/>
+      <rect x="26" y="18" width="32" height="34" rx="3" fill="#e2e8f0"/><rect x="31" y="23" width="6" height="6" fill="#38bdf8"/><rect x="41" y="23" width="6" height="6" fill="#38bdf8"/><rect x="31" y="33" width="6" height="6" fill="#38bdf8"/><rect x="41" y="33" width="6" height="6" fill="#38bdf8"/>
+      <rect x="62" y="24" width="26" height="28" rx="3" fill="#cbd5e1"/><rect x="67" y="29" width="5" height="5" fill="#0284c7"/><rect x="76" y="29" width="5" height="5" fill="#0284c7"/>
+      <circle cx="18" cy="38" r="10" fill="#4ade80"/><circle cx="98" cy="38" r="9" fill="#22c55e"/><circle cx="206" cy="36" r="12" fill="#4ade80"/>
+    </svg>
+  </aside>
+
+  <div class="maincol">
+    <!-- Illustrated Sky, Clouds, Campus Buildings & Rolling Hills Backdrop -->
+    <div class="sky-bg">
+      <svg viewBox="0 0 1440 255" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc" stop-opacity=".65"/><stop offset="65%" stop-color="#e0f2fe" stop-opacity=".5"/><stop offset="100%" stop-color="#dcfce7" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="1440" height="255" fill="url(#skyG)"/>
+        <g class="cloud-drift" opacity=".85" fill="#ffffff">
+          <path d="M280 54h76a18 18 0 0 0 2-35a26 26 0 0 0-49-5a20 20 0 0 0-29 40Z"/>
+          <path d="M880 44h68a15 15 0 0 0 2-30a22 22 0 0 0-42-4a17 17 0 0 0-28 34Z"/>
+        </g>
+        <!-- อาคารเรียนฝั่งขวาบนเนินเขา -->
+        <g opacity=".82" transform="translate(1060,52)">
+          <rect x="30" y="18" width="90" height="62" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+          <polygon points="24,18 75,2 126,18" fill="#64748b"/>
+          <rect x="42" y="28" width="14" height="12" fill="#38bdf8"/><rect x="68" y="28" width="14" height="12" fill="#38bdf8"/><rect x="94" y="28" width="14" height="12" fill="#38bdf8"/>
+          <rect x="42" y="46" width="14" height="12" fill="#38bdf8"/><rect x="68" y="46" width="14" height="12" fill="#38bdf8"/><rect x="94" y="46" width="14" height="12" fill="#38bdf8"/>
+          <rect x="128" y="30" width="70" height="50" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="138" y="40" width="12" height="10" fill="#7dd3fc"/><rect x="158" y="40" width="12" height="10" fill="#7dd3fc"/><rect x="178" y="40" width="12" height="10" fill="#7dd3fc"/>
+        </g>
+        <path d="M0 150 Q360 95 760 135 T1440 115 L1440 255 L0 255 Z" fill="#bbf7d0" opacity=".55"/>
+        <path d="M0 175 Q480 125 960 160 T1440 140 L1440 255 L0 255 Z" fill="#dcfce7" opacity=".7"/>
+      </svg>
+    </div>
+
+    <div class="content">
+      <!-- Floating Header -->
+      <div class="topbar">
+        <div class="topbar-l">
+          <svg width="38" height="38" viewBox="0 0 40 40"><path d="M8 32C8 16 20 8 34 6c-2 14-10 26-26 26Z" fill="#22c55e"/><path d="M8 32c8-8 16-14 26-26" fill="none" stroke="#dcfce7" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <div>
+            <h2>ระบบ Green Office</h2>
+            <div class="q">สำนักงานสีเขียว ลดใช้ทรัพยากร รักษาสิ่งแวดล้อม • <span id="orgTxt"></span></div>
+          </div>
+        </div>
+        <div class="topbar-r">
+          <input type="month" id="dMonth" class="pill-in" onchange="loadDash()">
+          <div class="bell" title="รายการรอทวนสอบ" onclick="openFirstPending()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="cnt hidden" id="bellCnt">0</span>
+          </div>
+          <div class="profile" onclick="go('set')" style="cursor:pointer" title="คลิกเพื่อแก้ไขชื่อและรูปโปรไฟล์ในหน้าตั้งค่า">
+            <div class="av" id="avInit" style="padding:0;overflow:hidden;background:#ecfdf5;border:2px solid #86efac"><img src="hero-admin.jpg" alt="Admin" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.outerHTML='T'"></div>
+            <div><div class="pname" id="adminName">ผู้ดูแลระบบ</div><div class="prole" id="adminRole">ผู้ดูแลระบบ</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== หน้าหลัก (Cartoon Dashboard โชว์ค่าล้วน) ===================== -->
+      <section id="v-dash">
+        <div class="hero-kpis">
+          <!-- AI-SMOKING HERO + น้องต้นอ่อน + ป้ายรักษ์โลก -->
+          <div class="hero-stand">
+            <div class="sign-board" id="spotSign">รักษ์โลก<br>เริ่มได้ที่เรา 💚</div>
+            <div class="hero-char">
+              <img id="spotPng" alt="AI-SMOKING HERO" onload="this.style.display='block';this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+              <div id="spotSvg"></div>
+            </div>
+          </div>
+
+          <!-- KPI 1: อาคารที่ตรวจแล้ว -->
+          <div class="kpi k-green">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#4ade80,#15803d)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </div>
+              <div>
+                <div class="l">อาคารที่ตรวจแล้ว</div>
+                <div class="v" id="k1">-</div>
+                <div class="sub" style="color:#15803d" id="k1p">ประจำเดือน</div>
+              </div>
+            </div>
+            <div class="kprog-wrap">
+              <div class="kprog"><div id="k1bar" style="width:0%"></div></div>
+              <span class="kpct" id="k1pct">0%</span>
+            </div>
+          </div>
+
+          <!-- KPI 2: รอหัวหน้าทวนสอบ -->
+          <div class="kpi k-blue">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#38bdf8,#0284c7)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div>
+                <div class="l">รอหัวหน้าทวนสอบ</div>
+                <div class="v" id="k2">-</div>
+                <div class="sub" style="color:#0369a1">รายการรออนุมัติ</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3: จุดที่พบสัตว์พาหะ -->
+          <div class="kpi k-orange">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#fb923c,#ea580c)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div>
+                <div class="l">จุดที่พบสัตว์พาหะ</div>
+                <div class="v" id="k3">-</div>
+                <div class="sub" style="color:#c2410c">แบบฟอร์ม 5.4 (3)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 4: คุณภาพอากาศล่าสุด -->
+          <div class="kpi k-teal">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#22d3ee,#0891b2)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><circle cx="7" cy="21" r=".8" fill="currentColor"/><circle cx="12" cy="21" r=".8" fill="currentColor"/><circle cx="17" cy="21" r=".8" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <div class="l" id="k4l">คุณภาพอากาศล่าสุด</div>
+                <div class="v" id="k4">-</div>
+                <div class="sub" style="color:#0e7490" id="k4s">ข้อมูลจากบอท</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== แถวหลัก 2 คอลัมน์เหมือนภาพตัวอย่าง ===== -->
+        <div class="dash-main">
+          <!-- ซ้าย: คุณภาพอากาศ KU TOWER ย้อนหลัง -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🍃 คุณภาพอากาศ KU TOWER ย้อนหลัง</h3>
+              <button class="btn sm light" onclick="go('weather')">ดูรายงานเต็ม ›</button>
+            </div>
+            <div class="filter-bar">
+              <select id="dashWMetric" onchange="pickDashMetric(this.value)"></select>
+              <select id="dashWGroup" onchange="setWGroup(this.value)">
+                <option value="day" selected>รายวัน (เฉลี่ย/วัน)</option>
+                <option value="raw">ตามเวลาจริง (ทุกรอบ)</option>
+                <option value="week">รายสัปดาห์ (4 ค่า/เดือน)</option>
+                <option value="month">รายเดือน (12 ค่า/ปี)</option>
+              </select>
+              <select id="dashWRange" onchange="dashWeatherRange(this.value)">
+                <option value="7" selected>7 วันล่าสุด</option>
+                <option value="30">30 วันล่าสุด</option>
+                <option value="90">90 วันล่าสุด</option>
+                <option value="365">1 ปี (365 วัน)</option>
+              </select>
+              <select id="dashWType" onchange="CHART_TYPE=this.value;drawChart()">
+                <option value="bar" selected>📊 กราฟแท่ง + เส้นแนวโน้ม</option>
+                <option value="line">📈 กราฟเส้น</option>
+              </select>
+            </div>
+            <div class="panel-body">
+              <div id="wMascot" class="w-banner hidden"></div>
+              <div id="wAvgBox" class="w-subcards hidden"></div>
+              <div id="wErrBox" class="hidden" style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:14px;font-size:14px;color:#92400e;margin-bottom:10px"></div>
+              <div style="height:235px"><canvas id="dashChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- ขวา: สัดส่วนการตรวจประจำเดือน + แจ้งเตือน/สถานะอาคาร -->
+          <div class="right-stack">
+            <div class="card ring-card">
+              <div class="sec-title"><h3>🍃 สัดส่วนการตรวจประจำเดือน</h3><span class="muted" id="dMonthTxt" style="font-size:12.5px"></span></div>
+              <div class="row" style="gap:18px;justify-content:center">
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="13"/>
+                    <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#16a34a" stroke-width="13" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .5s ease"/>
+                  </svg>
+                  <div class="ring-txt"><span id="donutTxt">0%</span><small>เสร็จแล้ว</small></div>
+                </div>
+                <div class="ring-legend">
+                  <div class="rl"><span style="width:12px;height:12px;border-radius:50%;background:#16a34a"></span>ตรวจแล้ว <b id="pDone">0</b> อาคาร</div>
+                  <div class="rl"><span style="width:12px;height:12px;border-radius:50%;background:#3b82f6"></span>ทวนสอบแล้ว <b id="pVer">0</b> อาคาร</div>
+                  <div class="rl"><span style="width:12px;height:12px;border-radius:50%;background:#cbd5e1"></span>ยังไม่ตรวจ <b id="pPend">0</b> อาคาร</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-title">
+                <h3 id="feedTitle">📢 แจ้งเตือน / ส่งล่าสุด</h3>
+                <button class="btn sm light" id="toggleFeedBtn" onclick="toggleRightBox()">ดูสถานะทั้ง 6 อาคาร ›</button>
+              </div>
+              <div id="recent" class="scroll" style="max-height:225px"></div>
+              <div id="bList" class="blist hidden"></div>
+            </div>
+
+            <div class="card" style="padding:14px 16px">
+              <div class="sec-title" style="margin-bottom:10px">
+                <h3>🧯 สรุปถังดับเพลิง</h3>
+                <button class="btn sm light" onclick="go('fire')">ดูทั้งหมด ›</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:10px 6px">
+                  <div style="font-size:11.5px;font-weight:700;color:#15803d">พร้อมใช้งาน</div>
+                  <div id="dfOk" style="font-size:20px;font-weight:800;color:#065f46;margin-top:2px">-</div>
+                </div>
+                <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px 6px">
+                  <div style="font-size:11.5px;font-weight:700;color:#c2410c">รอตรวจ/ซ่อม</div>
+                  <div id="dfWait" style="font-size:20px;font-weight:800;color:#9a3412;margin-top:2px">-</div>
+                </div>
+                <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:10px 6px">
+                  <div style="font-size:11.5px;font-weight:700;color:#b91c1c">ใกล้ครบกำหนด</div>
+                  <div id="dfDue" style="font-size:20px;font-weight:800;color:#991b1b;margin-top:2px">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== เอกสาร ===================== -->
+      <section id="v-doc" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="sec-title"><h3>ส่งออกแบบฟอร์ม 5.4 (3) รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค</h3></div>
+          <div class="row wrap">
+            <select id="docB" class="input" style="width:auto;min-width:200px;font-size:15px;padding:10px 14px" onchange="onDocFilterChange()"></select>
+            <input type="month" id="docM" class="input" style="width:auto;font-size:15px;padding:10px 14px" onchange="onDocFilterChange()">
+            <button class="btn" onclick="loadDoc()">แสดงเอกสาร</button>
+            <button class="btn blue" onclick="printDoc()">พิมพ์ / บันทึก PDF</button>
+            <button class="btn light" onclick="exportSheet()">สร้างไฟล์ Google Sheets / Excel / PDF</button>
+          </div>
+          <div id="docLinks" style="margin-top:12px"></div>
+          <div class="muted" style="margin-top:8px;font-size:13.5px">ชื่อผู้ตรวจ/ผู้ทวนสอบบนเอกสาร ตั้งค่าได้ที่เมนู ตั้งค่า (ชื่อหัวหน้า) — ส่วนชื่อผู้ตรวจจริงและลายเซ็นถูกเก็บเป็นหลักฐานในระบบ</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="sec-title">
+            <h3 id="docListTitle">📋 รายการส่งตรวจของอาคาร</h3>
+            <label class="row" style="gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="docShowAll" onchange="renderDocList()"> แสดงทุกอาคาร</label>
+          </div>
+          <div id="docListBox" class="scroll" style="max-height:240px"></div>
+        </div>
+        <div class="print-area" id="docPaper"><div class="card center muted">เลือกรายการด้านบน หรือเลือกอาคารและเดือน แล้วกด "แสดงเอกสาร"</div></div>
+      </section>
+
+      <!-- ===================== สภาพอากาศ ===================== -->
+      <section id="v-weather" class="hidden">
+        <div id="wStoryBanner" class="ku-story"></div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="sec-title">
+            <div>
+              <h3 style="margin-bottom:4px">คุณภาพอากาศย้อนหลัง (KU TOWER)</h3>
+              <div id="wpRangeLabel" class="muted" style="font-size:13.5px">กำลังโหลดข้อมูล...</div>
+            </div>
+            <div class="row wrap" style="gap:8px">
+              <button class="btn sm blue" onclick="printWeather()">🖨️ พิมพ์ / PDF</button>
+              <button class="btn sm" onclick="downloadWeatherExcel()">📊 ดาวน์โหลด Excel</button>
+              <button class="btn sm light" onclick="downloadWeatherCsv()">📄 ดาวน์โหลด CSV</button>
+            </div>
+          </div>
+
+          <!-- 4 ตัวเลือกช่วงเวลาหลัก + เลือกประเภทข้อมูล -->
+          <div class="row wrap" style="justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f1f5f9">
+            <div class="row wrap" id="wpModeTabs" style="gap:6px">
+              <button class="btn sm" data-m="day" onclick="setWpMode('day')">รายวัน</button>
+              <button class="btn sm light" data-m="week" onclick="setWpMode('week')">รายสัปดาห์</button>
+              <button class="btn sm light" data-m="month" onclick="setWpMode('month')">รายเดือน</button>
+              <button class="btn sm light" data-m="year" onclick="setWpMode('year')">รายปี</button>
+            </div>
+            <div class="row wrap" style="gap:8px">
+              <label style="font-size:13.5px;font-weight:700;color:var(--em9)">ประเภทข้อมูล:</label>
+              <select id="wpMetric" class="input" style="width:auto;padding:6px 12px;font-size:14px;font-weight:700" onchange="setWpMetric(this.value)"></select>
+              <select id="wpChartType" class="input" style="width:auto;padding:6px 12px;font-size:14px;font-weight:600" onchange="WP_CHART_TYPE=this.value;renderWeatherReport()">
+                <option value="auto" selected>กราฟ: อัตโนมัติ</option>
+                <option value="bar">📊 กราฟแท่ง</option>
+                <option value="line">📈 กราฟเส้น</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ตัวเลือกวันที่ตามช่วงเวลา + เมนูขั้นสูง -->
+          <div class="row wrap" style="gap:10px;margin-bottom:14px;align-items:center">
+            <div id="wpPickDay" class="row wrap" style="gap:8px">
+              <span style="font-size:14px;font-weight:600">เลือกวันที่:</span>
+              <input type="date" id="wpDate" class="input" style="width:auto;padding:6px 12px;font-size:14px" onchange="renderWeatherReport()">
+            </div>
+            <div id="wpPickWeek" class="row wrap hidden" style="gap:8px">
+              <span style="font-size:14px;font-weight:600">ดูรายสัปดาห์ (4 ช่วง/เดือน):</span>
+              <select id="wpWeekMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
+              <select id="wpWeekYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
+            </div>
+            <div id="wpPickMonth" class="row wrap hidden" style="gap:8px">
+              <span style="font-size:14px;font-weight:600">เลือกเดือน/ปี:</span>
+              <select id="wpMonthNum" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
+              <select id="wpMonthYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
+            </div>
+            <div id="wpPickYear" class="row wrap hidden" style="gap:8px">
+              <span style="font-size:14px;font-weight:600">เลือกปี:</span>
+              <select id="wpYearOnly" class="input" style="width:auto;padding:6px 12px;font-size:14px" onchange="renderWeatherReport()"></select>
+            </div>
+
+            <button class="btn sm light" style="margin-left:auto" onclick="document.getElementById('wpAdvBox').classList.toggle('hidden')">⚙️ กำหนดช่วงวันที่เอง</button>
+          </div>
+
+          <!-- เมนูขั้นสูง: กำหนดวันที่เริ่มต้น-สิ้นสุด -->
+          <div id="wpAdvBox" class="hidden" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;margin-bottom:14px">
+            <div class="row wrap" style="gap:8px;align-items:center">
+              <span style="font-size:13.5px;font-weight:700;color:#475569">ช่วงวันที่กำหนดเอง:</span>
+              <input type="date" id="wFrom" class="input" style="width:auto;padding:6px 10px;font-size:14px">
+              <span>ถึง</span>
+              <input type="date" id="wTo" class="input" style="width:auto;padding:6px 10px;font-size:14px">
+              <button class="btn sm" onclick="applyCustomWeatherRange()">ดูข้อมูล</button>
+            </div>
+          </div>
+
+          <!-- การ์ดสรุป 4 ค่า: เฉลี่ย / สูงสุด / ต่ำสุด / จำนวนวันที่มีข้อมูล -->
+          <div id="wAvgPage" class="w-subcards" style="margin-bottom:10px"></div>
+          <div id="wpWeekCards" class="w-subcards hidden" style="margin-bottom:10px"></div>
+          <div class="row wrap" style="gap:8px;margin-bottom:10px;font-size:12px;color:#475569">
+            <b>เกณฑ์สีมาตรฐาน:</b>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#0ea5e9"></span>ดีมาก</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e"></span>ดี</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#eab308"></span>ปานกลาง</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f97316"></span>เริ่มมีผลกระทบ</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span>มีผลกระทบ</span>
+          </div>
+          <div id="wSeries" class="hidden"></div>
+          <div style="height:320px"><canvas id="wChart"></canvas></div>
+        </div>
+        <div class="card print-area" id="wTableBox"><div class="scroll" id="wTable"></div></div>
+      </section>
+
+      <!-- ===================== ถังดับเพลิง ===================== -->
+      <section id="v-fire" class="hidden">
+        <div class="fire-kpis">
+          <div class="kpi k-blue">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🧯</div>
+              <div><div class="l">ถังทั้งหมด</div><div class="v" id="fkAll">0</div><div class="sub" style="color:#b91c1c">ในระบบทะเบียน</div></div>
+            </div>
+          </div>
+          <div class="kpi k-green">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#4ade80,#15803d)">✓</div>
+              <div><div class="l">พร้อมใช้งาน</div><div class="v" id="fkOk">0</div><div class="sub" style="color:#15803d" id="fkOkPct">0%</div></div>
+            </div>
+          </div>
+          <div class="kpi k-orange">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#fb923c,#ea580c)">!</div>
+              <div><div class="l">รอตรวจ / แจ้งซ่อม</div><div class="v" id="fkWait">0</div><div class="sub" style="color:#c2410c">ต้องดำเนินการ</div></div>
+            </div>
+          </div>
+          <div class="kpi k-teal">
+            <div class="kpi-row">
+              <div class="kpi-orb" style="background:linear-gradient(135deg,#f43f5e,#be123c)">⏰</div>
+              <div><div class="l">ใกล้ครบกำหนด</div><div class="v" id="fkDue">0</div><div class="sub" style="color:#be123c">ภายใน 14 วัน</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fire-main">
+          <!-- ซ้าย: ทะเบียนถังดับเพลิง -->
+          <div class="card">
+            <div class="sec-title">
+              <h3>🧯 ทะเบียนถังดับเพลิง</h3>
+              <div class="row wrap" style="gap:6px">
+                <button class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / ส่งออกไฟล์</button>
+                <button class="btn sm" onclick="openFireForm()">+ เพิ่มถังดับเพลิง</button>
+              </div>
+            </div>
+            <div class="row wrap" style="gap:8px;margin-bottom:12px">
+              <input id="fSearch" class="input" placeholder="ค้นหารหัสถัง / ตำแหน่ง..." style="flex:1;min-width:150px;padding:8px 12px;font-size:14px" oninput="renderFireTable()">
+              <select id="fFilterB" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="onFireTableBuildChange()"><option value="">ทุกอาคาร</option></select>
+              <select id="fFilterFl" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="renderFireTable()"><option value="">ทุกชั้น</option></select>
+              <select id="fFilterSt" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="renderFireTable()">
+                <option value="">ทุกสถานะ</option><option value="พร้อมใช้">พร้อมใช้</option><option value="รอตรวจ">รอตรวจ</option><option value="แจ้งซ่อม">แจ้งซ่อม</option>
+              </select>
+            </div>
+            <div id="fireTableBox" class="scroll" style="max-height:360px"></div>
+          </div>
+
+          <!-- ขวา: แจ้งเตือน + ประวัติล่าสุด -->
+          <div class="right-stack">
+            <div class="card">
+              <div class="sec-title"><h3>🔔 การแจ้งเตือน</h3></div>
+              <div id="fireAlerts" class="scroll" style="max-height:190px"></div>
+            </div>
+            <div class="card">
+              <div class="sec-title"><h3>🕘 ประวัติการตรวจล่าสุด</h3></div>
+              <div id="fireHist" class="scroll" style="max-height:190px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ด้านล่าง: แผนผังตำแหน่งถังดับเพลิง (วางจุดด้วยตนเอง) -->
+        <div class="card" id="firePlanCard">
+          <div class="sec-title">
+            <div>
+              <h3>📍 แผนผังตำแหน่งถังดับเพลิง (คลิกวางจุดด้วยตนเอง)</h3>
+              <div class="muted" style="font-size:13px">เลือกอาคารและชั้น (ดึงจากฐานข้อมูลจริง) อัปโหลดรูปแปลนชั้น แล้วเลือกถังเพื่อคลิกวางจุดบนแผนผังได้เลย</div>
+            </div>
+            <div class="row wrap" style="gap:8px">
+              <select id="fpBuild" class="input" style="width:auto;padding:7px 12px;font-size:14px" onchange="onFirePlanBuildChange()"></select>
+              <select id="fpFloor" class="input" style="width:auto;padding:7px 12px;font-size:14px" onchange="renderFirePlan()"></select>
+              <label class="btn sm light" style="cursor:pointer;margin:0">🖼️ อัปโหลดรูปแปลนชั้น<input type="file" accept="image/*" class="hidden" onchange="uploadFirePlanImg(this)"></label>
+            </div>
+          </div>
+          <div class="row wrap" style="gap:8px;margin-bottom:10px;background:#f8fafc;padding:10px 12px;border-radius:14px;border:1px solid #e2e8f0">
+            <span style="font-size:13.5px;font-weight:700;color:#0f172a">เลือกถังที่จะวางจุด:</span>
+            <select id="fpExtSelect" class="input" style="width:auto;min-width:200px;padding:6px 12px;font-size:14px" onchange="renderFireFocusCards(this.value)"></select>
+            <button id="fpPlaceBtn" class="btn sm" onclick="toggleFirePlaceMode()">📍 คลิกวางจุดบนผัง</button>
+            <span id="fpPlaceHint" class="muted" style="font-size:13px">คลิกที่หมุดถังเพื่อดูข้อมูล / QR Code</span>
+          </div>
+          <div class="fire-legend">
+            <div class="row wrap" style="gap:8px">
+              <b>สัญลักษณ์มาตรฐาน:</b>
+              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#16a34a"></span>✓ พร้อมใช้งาน</span>
+              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span>⏳ รอตรวจประจำเดือน</span>
+              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#dc2626"></span>! แจ้งซ่อม / ใกล้ครบกำหนด</span>
+            </div>
+            <div class="row wrap" style="gap:6px">
+              <button id="fpPatrolBtn" class="btn sm light" onclick="toggleFirePatrol()">🦸 ฮีโร่เดินตรวจถัง: เปิด</button>
+              <button id="fpFullBtn" class="btn sm blue" onclick="toggleFirePlanFull()">⛶ ขยายเต็มจอ</button>
+            </div>
+          </div>
+          <div id="firePlanStage" class="fire-plan-stage" onclick="onFirePlanClick(event)"></div>
+        </div>
+
+        <!-- 4 การ์ดล่าง: ข้อมูลถังที่เลือก + QR Code + สถานะล่าสุด + เมนูด่วน -->
+        <div class="fire-bottom-grid">
+          <div class="f-subcard">
+            <div class="f-card-hdr">🧯 ข้อมูลถังที่เลือก</div>
+            <div class="f-subcard-body" id="fireSelCard"></div>
+          </div>
+          <div class="f-subcard">
+            <div class="f-card-hdr">📱 สแกน QR Code</div>
+            <div class="f-subcard-body" id="fireQrCard" style="align-items:center;text-align:center"></div>
+          </div>
+          <div class="f-subcard">
+            <div class="f-card-hdr">📸 หลักฐาน &amp; ผลตรวจล่าสุด</div>
+            <div class="f-subcard-body" id="fireEvidCard"></div>
+          </div>
+          <div class="f-subcard">
+            <div class="f-card-hdr">⚡ เมนูด่วน</div>
+            <div class="f-subcard-body">
+              <div class="f-quick-grid">
+                <button class="f-qbtn" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46" onclick="openFireCheckLink()"><span style="font-size:22px">📋</span>ตรวจเช็ครายเดือน</button>
+                <button class="f-qbtn" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412" onclick="filterFireRepair()"><span style="font-size:22px">🔧</span>แจ้งซ่อม</button>
+                <button class="f-qbtn" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af" onclick="go('fire-report')"><span style="font-size:22px">📊</span>รายงาน / ส่งออก</button>
+                <button class="f-qbtn" style="background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6" onclick="document.getElementById('fireHist').scrollIntoView({behavior:'smooth'})"><span style="font-size:22px">🕘</span>ประวัติการตรวจ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== รายงานถังดับเพลิง (เต็มหน้า) ===================== -->
+      <section id="v-fire-report" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="sec-title">
+            <h3>📊 รายงานการตรวจสอบถังดับเพลิง</h3>
+            <button class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
+          </div>
+          <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:12px">
+            <label style="font-size:13.5px;font-weight:700">เดือน: <input type="month" id="frMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"></label>
+            <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="frBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFrBuildChange()"><option value="">ทุกอาคาร</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="frFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"><option value="">ทุกชั้น</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">สถานะ: <select id="frStatus" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()">
+              <option value="">ทุกสถานะ</option><option value="พร้อมใช้">พร้อมใช้</option><option value="รอตรวจ">รอตรวจ</option><option value="แจ้งซ่อม">แจ้งซ่อม</option><option value="DUE">ใกล้ครบกำหนด (≤ 14 วัน)</option>
+            </select></label>
+          </div>
+          <div class="row wrap" style="gap:8px">
+            <button class="btn sm blue" onclick="exportFirePdf()">🖨️ พิมพ์ / บันทึก PDF</button>
+            <button class="btn sm" onclick="exportFireExcel()">📊 ดาวน์โหลด Excel (.xls)</button>
+            <button class="btn sm light" onclick="exportFireWord()">📝 ดาวน์โหลด Word (.doc)</button>
+            <button class="btn sm light" onclick="exportFireCsv()">📄 ดาวน์โหลด CSV (.csv)</button>
+          </div>
+        </div>
+        <div class="card" id="frPreviewBox" style="overflow-x:auto"></div>
+      </section>
+
+      <!-- ===================== ใบติดถังดับเพลิง (เต็มหน้า) ===================== -->
+      <section id="v-fire-tags" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="sec-title">
+            <div>
+              <h3>🏷️ ใบตรวจเช็คติดถังดับเพลิง (ดูแบบแยกถัง / พิมพ์ชุด)</h3>
+              <div class="muted" style="font-size:13px">ดูตัวอย่างป้ายขนาดมาตรฐานบนหน้าเว็บได้ทันที โดยยังไม่ต้องสั่งพิมพ์</div>
+            </div>
+            <button class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
+          </div>
+          <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0">
+            <label style="font-size:13.5px;font-weight:700">ปี พ.ศ.: <select id="ftYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"></select></label>
+            <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="ftBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFtBuildChange()"><option value="">ทุกอาคาร</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="ftFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">ทุกชั้น</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">เลือกดูถัง: <select id="ftExt" class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">แสดงทุกถังที่กรอง</option></select></label>
+            <button class="btn sm blue" style="margin-left:auto" onclick="printFireTagsBatch()">🖨️ สั่งพิมพ์ใบติดถังที่แสดงทั้งหมด</button>
+          </div>
+        </div>
+        <div id="ftTagsPreview" class="ftag-grid"></div>
+      </section>
+
+      <!-- ===================== ตั้งค่า ===================== -->
+      <section id="v-set" class="hidden">
+        <div class="card" style="padding:14px 18px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+            <div>
+              <h3 style="color:var(--em9);font-size:18px;margin:0">⚙️ ตั้งค่าระบบ Green Office</h3>
+              <div class="muted" style="font-size:13px">เลือกหมวดหมู่ด้านล่างเพื่อดูและแก้ไขการตั้งค่าทีละส่วน</div>
+            </div>
+            <button class="btn sm" onclick="saveSet()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+          </div>
+          <div id="setTabs" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn sm" data-st="doc" onclick="setTab('doc')">📄 เอกสาร &amp; ผู้ตรวจ</button>
+            <button type="button" class="btn sm light" data-st="prof" onclick="setTab('prof')">👤 โปรไฟล์ผู้ดูแล</button>
+            <button type="button" class="btn sm light" data-st="fire" onclick="setTab('fire')">🧯 ถังดับเพลิง</button>
+            <button type="button" class="btn sm light" data-st="air" onclick="setTab('air')">🍃 คุณภาพอากาศ</button>
+            <button type="button" class="btn sm light" data-st="api" onclick="setTab('api')">🔗 API &amp; ความปลอดภัย</button>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:760px">
+          <div id="st-doc" class="st-pane">
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">📄 ข้อมูลหน่วยงาน &amp; ชื่อบนเอกสารที่ส่งออก</h3>
+            <label class="field"><span>ชื่อหน่วยงาน (หัวเอกสาร)</span><input class="input" id="sORG" style="font-size:15px;padding:10px 14px"></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <label class="field"><span>ชื่อในช่อง "ผู้ตรวจ" (ชื่อหัวหน้า)</span><input class="input" id="sRIN" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>ตำแหน่งใต้ชื่อผู้ตรวจ (เว้นว่างได้)</span><input class="input" id="sRIP" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>ชื่อผู้ทวนสอบ</span><input class="input" id="sVN" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>ตำแหน่งผู้ทวนสอบ</span><input class="input" id="sVP" style="font-size:15px;padding:10px 14px"></label>
+            </div>
+          </div>
+
+          <div id="st-prof" class="st-pane hidden">
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">👤 โปรไฟล์ผู้ดูแลระบบ (แสดงมุมขวาบน)</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <label class="field"><span>ชื่อผู้ดูแลระบบ</span><input class="input" id="sAdminName" placeholder="เช่น นายถาวร ไพรสิทธิ์" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>ตำแหน่ง / บทบาท</span><input class="input" id="sAdminRole" placeholder="เช่น ผู้ดูแลระบบ" style="font-size:15px;padding:10px 14px"></label>
+            </div>
+            <label class="field"><span>รูปโปรไฟล์การ์ตูน</span>
+              <select class="input" id="sAdminAv" style="font-size:15px;padding:10px 14px">
+                <option value="hero-admin.jpg">🦸 ฮีโร่ชูนิ้ว (AGRO-INDUSTRY.KU)</option>
+                <option value="hero-phone.png">📱 ฮีโร่ถือมือถือ (พื้นใส)</option>
+                <option value="hero-search.jpg">🔍 ฮีโร่ถือแว่นขยาย</option>
+                <option value="hero-fire.jpg">🧯 ฮีโร่กอดถังดับเพลิง</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="st-fire" class="st-pane hidden">
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🧯 ระบบถังดับเพลิง &amp; แผนผัง</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <label class="field"><span>แจ้งเตือนใกล้ครบกำหนด (วันล่วงหน้า)</span><input class="input" id="sFireDueDays" type="number" min="1" max="90" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>ฮีโร่เดินตรวจบนผัง</span>
+                <select class="input" id="sFirePatrol" style="font-size:15px;padding:10px 14px">
+                  <option value="1">เปิดใช้งาน</option><option value="0">ปิด</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div id="st-air" class="st-pane hidden">
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🍃 คุณภาพอากาศ (KU TOWER) &amp; เกณฑ์แจ้งเตือน</h3>
+            <label class="field"><span>ลิงก์หรือ ID ไฟล์ Google Sheets ของบอท (รองรับ gid=...)</span><input class="input" id="sWID" placeholder="https://docs.google.com/spreadsheets/d/..." style="font-size:15px;padding:10px 14px"></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <label class="field"><span>ชื่อแท็บ หรือ gid=เลขแท็บ</span><input class="input" id="sWTAB" placeholder="เช่น gid=1979784176" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>คอลัมน์วันที่ (1 = A, 2 = B, ...)</span><input class="input" id="sWDC" type="number" min="1" style="font-size:15px;padding:10px 14px"></label>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+              <label class="field"><span>เกณฑ์ PM2.5 (µg/m³)</span><input class="input" id="sPM" type="number" step="0.1" style="font-size:15px;padding:10px 12px"></label>
+              <label class="field"><span>เกณฑ์ลมแรง (m/s)</span><input class="input" id="sWIND" type="number" step="0.1" style="font-size:15px;padding:10px 12px"></label>
+              <label class="field"><span>อายุข้อมูล (ชม.)</span><input class="input" id="sAGE" type="number" min="1" style="font-size:15px;padding:10px 12px"></label>
+            </div>
+          </div>
+
+          <div id="st-api" class="st-pane hidden">
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🔗 การเชื่อมต่อ API &amp; ความปลอดภัย</h3>
+            <label class="field"><span>ลิงก์ Google Sheets API (Web App URL)</span><input class="input" id="sApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:14px;padding:10px 14px"></label>
+            <label class="field"><span>PIN ใหม่ผู้ดูแล (ตัวเลข 4–8 หลัก, เว้นว่าง = ไม่เปลี่ยน)</span><input class="input" id="sPIN" inputmode="numeric" maxlength="8" style="font-size:15px;padding:10px 14px"></label>
+            <div style="margin-top:10px;font-size:14px" class="muted">แก้รายชื่ออาคาร / ห้อง / แม่บ้าน ได้ที่ Google Sheets: <a id="sheetLink" target="_blank" style="color:var(--em7);font-weight:700">เปิด Google Sheets ฐานข้อมูล</a></div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
+            <button class="btn big" onclick="saveSet()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Illustrated Hills & Spinning Wind Turbines Footer -->
+    <footer class="ecofoot">
+      <svg class="bg-hills" viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path d="M0 70 L0 34 Q380 4 760 28 T1440 18 L1440 70 Z" fill="#22c55e" opacity=".75"/>
+        <path d="M0 70 L0 44 Q460 18 920 38 T1440 28 L1440 70 Z" fill="#15803d"/>
+        <g transform="translate(1310,12)">
+          <line x1="20" y1="18" x2="20" y2="55" stroke="#ecfdf5" stroke-width="2.5"/>
+          <g class="turbine-spin" style="transform-origin:20px 18px" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+            <line x1="20" y1="18" x2="20" y2="3"/><line x1="20" y1="18" x2="33" y2="26"/><line x1="20" y1="18" x2="7" y2="26"/>
+          </g>
+        </g>
+        <g transform="translate(1360,18)">
+          <line x1="16" y1="16" x2="16" y2="50" stroke="#ecfdf5" stroke-width="2"/>
+          <g class="turbine-spin" style="transform-origin:16px 16px" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <line x1="16" y1="16" x2="16" y2="4"/><line x1="16" y1="16" x2="27" y2="22"/><line x1="16" y1="16" x2="5" y2="22"/>
+          </g>
+        </g>
+      </svg>
+      <div class="ft-txt">🌿 Green Office... สำนักงานสีเขียว เริ่มได้จากเรา</div>
+    </footer>
+  </div>
+</div>
+
+<div class="mobilebar" id="mnav">
+  <button data-v="dash" class="on" onclick="go('dash')">หน้าหลัก</button>
+  <button data-v="doc" onclick="go('doc')">เอกสาร</button>
+  <button data-v="fire" onclick="go('fire')">ถังดับเพลิง</button>
+  <button data-v="weather" onclick="go('weather')">อากาศ</button>
+  <button data-v="set" onclick="go('set')">ตั้งค่า</button>
+</div>
+
+<div class="modal-bg hidden" id="mBg">
+  <div class="modal">
+    <button class="x" onclick="closeM()">×</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<div id="loading" class="hidden"><div class="spin"></div><div id="loadTxt">กำลังโหลด...</div></div>
+<div id="toast" class="hidden"></div>
+
+<script src="config.js"></script>
+<script src="app-core.js"></script>
+<script src="mascot.js"></script>
+<script>
+var PIN=sessionStorage.getItem('goPin')||'', A={}, DASH=null, CUR=null, CHART=null, DCHART=null, WD=null, SHOW_BLIST=false;
+var STATUS={PENDING:['ยังไม่ตรวจ','b-pending','#94a3b8'],LOCKED:['รอทวนสอบ','b-locked','#2563eb'],VERIFIED:['ทวนสอบแล้ว','b-verified','#059669'],UNLOCKED:['ปลดล็อก','b-unlocked','#d97706'],REPLACED:['ถูกแทนที่','b-replaced','#94a3b8']};
+function loading(on,t){ document.getElementById('loading').classList.toggle('hidden',!on); if(t) document.getElementById('loadTxt').textContent=t; }
+function toast(m,ms){ var t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.add('hidden');},ms||3500); }
+function badge(s){ var x=STATUS[s]||[s,'b-pending']; return '<span class="badge '+x[1]+'">'+x[0]+'</span>'; }
+function fail(e){ loading(false); if(String(e).indexOf('PIN')>=0){ logout(); } toast(e,7000); }
+
+// วาดฮีโร่เริ่มต้นทันที
+document.getElementById('spotSvg').innerHTML = window.buildHeroSvg('GOOD_AIR', true);
+
+function toggleApiBox(){
+  var box=document.getElementById('apiBox');
+  box.classList.toggle('hidden');
+  document.getElementById('apiUrlIn').value=getApiUrl();
+}
+if(!getApiUrl()){ document.getElementById('apiBox').classList.remove('hidden'); }
+
+function login(){
+  var apiIn=document.getElementById('apiUrlIn').value.trim();
+  if(apiIn) setApiUrl(apiIn);
+  if(!getApiUrl()){ document.getElementById('apiBox').classList.remove('hidden'); return toast('กรุณาใส่ลิงก์ Google Sheets API ก่อน'); }
+  var p=document.getElementById('pin').value.trim()||PIN; if(!p) return;
+  loading(true,'กำลังเข้าสู่ระบบ...');
+  callApi('adminLogin',{pin:p}).then(function(d){
+    loading(false); PIN=p; sessionStorage.setItem('goPin',p); A=d;
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('orgTxt').textContent=d.settings.ORG_NAME;
+    applyAdminProfile(d.settings);
+    document.getElementById('dMonth').value=d.thisMonth; document.getElementById('docM').value=d.thisMonth;
+    document.getElementById('docB').innerHTML=d.buildings.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
+    document.getElementById('sheetLink').href=d.sheetUrl;
+    fillSet(d.settings);
+    var t=new Date(), f=new Date(t.getTime()-6*864e5);
+    document.getElementById('wTo').value=ymd(t); document.getElementById('wFrom').value=ymd(f);
+    loadDash(); loadWeather(true);
+  }).catch(function(e){ loading(false); PIN=''; sessionStorage.removeItem('goPin'); document.getElementById('login').classList.remove('hidden'); toast(e); });
+}
+function logout(){ PIN=''; sessionStorage.removeItem('goPin'); document.getElementById('pin').value=''; document.getElementById('login').classList.remove('hidden'); }
+if(PIN && getApiUrl()) login();
+function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+
+function go(v){
+  ['dash','doc','fire','fire-report','fire-tags','weather','set'].forEach(function(x){ document.getElementById('v-'+x).classList.toggle('hidden',x!==v); });
+  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){ b.classList.toggle('on',b.getAttribute('data-v')===v); });
+  if(v==='doc'){ renderDocList(); }
+  if(v==='fire'){ loadFire(); }
+  if(v==='fire-report'){ if(FIRE) initFireReportPage(); else loadFire(initFireReportPage); }
+  if(v==='fire-tags'){ if(FIRE) initFireTagsPage(); else loadFire(initFireTagsPage); }
+  if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); }
+  if(v==='dash' && DCHART) DCHART.resize();
+  window.scrollTo(0,0);
+}
+
+function toggleRightBox(){
+  SHOW_BLIST=!SHOW_BLIST;
+  document.getElementById('recent').classList.toggle('hidden', SHOW_BLIST);
+  document.getElementById('bList').classList.toggle('hidden', !SHOW_BLIST);
+  document.getElementById('feedTitle').textContent = SHOW_BLIST ? '🏢 สถานะอาคารเดือนนี้' : '📢 แจ้งเตือน / ส่งล่าสุด';
+  document.getElementById('toggleFeedBtn').textContent = SHOW_BLIST ? '‹ ดูแจ้งเตือนล่าสุด' : 'ดูสถานะทั้ง 6 อาคาร ›';
+}
+
+function loadDash(){
+  var m=document.getElementById('dMonth').value; if(!m) return;
+  loading(true,'กำลังโหลดข้อมูล...');
+  callApi('getDashboard',{pin:PIN, monthKey:m}).then(function(d){
+    loading(false); DASH=d;
+    document.getElementById('dMonthTxt').textContent='เดือน'+d.monthText;
+    var n=d.list.length, done=0, ver=0, wait=0, found=0;
+    d.list.forEach(function(x){ if(x.status==='LOCKED'||x.status==='VERIFIED'){done++;} if(x.status==='VERIFIED')ver++; if(x.status==='LOCKED')wait++; found+=x.found; });
+    document.getElementById('k1').textContent=done+' / '+n;
+    document.getElementById('k2').textContent=wait;
+    document.getElementById('k3').textContent=found;
+    var bell=document.getElementById('bellCnt'); bell.textContent=wait; bell.classList.toggle('hidden',!wait);
+    var pct=n?Math.round(done*100/n):0;
+    document.getElementById('k1bar').style.width=pct+'%';
+    document.getElementById('k1pct').textContent=pct+'%';
+    var circ=314.16;
+    document.getElementById('ringArc').setAttribute('stroke-dashoffset', circ - (circ * pct / 100));
+    document.getElementById('donutTxt').textContent=pct+'%';
+    document.getElementById('pDone').textContent=done; document.getElementById('pVer').textContent=ver; document.getElementById('pPend').textContent=n-done;
+
+    document.getElementById('bList').innerHTML=d.list.map(function(x){
+      var c=(STATUS[x.status]||STATUS.PENDING)[2];
+      var click = x.sub ? ' style="cursor:pointer" onclick="openSub(\''+x.sub.id+'\')"' : '';
+      var h='<div class="bi"'+click+'><div class="dot" style="background:'+c+'">'+(x.status==='VERIFIED'?'✓':x.status==='PENDING'?'–':'•')+'</div>';
+      h+='<div class="grow"><b>'+esc(x.building.name)+'</b> '+badge(x.status)+(x.found?' <span class="badge b-unlocked">พบ '+x.found+' จุด</span>':'')+'</div></div>';
+      return h;
+    }).join('');
+
+    if(!d.recent.length){
+      document.getElementById('recent').innerHTML='<div class="muted center" style="padding:26px 10px">ยังไม่มีประวัติการส่งตรวจในขณะนี้</div>';
+    } else {
+      document.getElementById('recent').innerHTML=d.recent.slice(0,8).map(function(r){
+        var isV = r.status==='VERIFIED', isU = r.status==='UNLOCKED';
+        var icBg = isV ? '#dcfce7' : (isU ? '#ffedd5' : '#dbeafe');
+        var icCol = isV ? '#15803d' : (isU ? '#ea580c' : '#1d4ed8');
+        var icSym = isV ? '✓' : (isU ? '!' : '📋');
+        var bObj = (A.buildings||[]).filter(function(b){return b.id===r.buildingId;})[0];
+        var bName = bObj ? bObj.name : r.buildingId;
+        return '<div class="feed-item" onclick="openSub(\''+r.id+'\')">'+
+          '<div class="feed-ic" style="background:'+icBg+';color:'+icCol+'">'+icSym+'</div>'+
+          '<div class="grow"><div style="font-weight:700;font-size:14px">'+esc(bName)+' • ส่งโดย '+esc(r.inspectorName)+'</div>'+
+          '<div class="muted" style="font-size:12.5px">'+esc(r.submittedAt)+' &nbsp;'+badge(r.status)+'</div></div></div>';
+      }).join('');
+    }
+    loadDashFire();
+  }).catch(fail);
+}
+function loadDashFire(){
+  if(FIRE){ renderDashFire(); return; }
+  callApi('getFireData',{pin:PIN}).then(function(d){ FIRE=d; renderDashFire(); }).catch(function(){});
+}
+function renderDashFire(){
+  var exts=(FIRE&&FIRE.exts)||[], ok=0, wait=0, due=0, dLim=getFireDueDays();
+  exts.forEach(function(e){
+    if(e.status==='พร้อมใช้') ok++; else wait++;
+    if(fireDaysDiff(e.dueDate)<=dLim) due++;
+  });
+  var eOk=document.getElementById('dfOk'), eWait=document.getElementById('dfWait'), eDue=document.getElementById('dfDue');
+  if(eOk) eOk.textContent=ok+' / '+exts.length;
+  if(eWait) eWait.textContent=wait;
+  if(eDue) eDue.textContent=due;
+}
+
+function openFirstPending(){
+  if(!DASH) return;
+  var target = DASH.list.filter(function(x){return x.sub && x.status==='LOCKED';})[0] || DASH.list.filter(function(x){return x.sub;})[0];
+  if(!target) return toast('ยังไม่มีรายการส่งตรวจในเดือนนี้');
+  openSub(target.sub.id);
+}
+
+function openSub(id){
+  loading(true,'กำลังเปิดรายการ...');
+  callApi('getSubmissionDetail',{pin:PIN, subId:id}).then(function(d){ loading(false); CUR=d; renderSub(false); document.getElementById('mBg').classList.remove('hidden'); }).catch(fail);
+}
+function closeM(){ document.getElementById('mBg').classList.add('hidden'); }
+function inspectorBaseUrl(){
+  var saved=localStorage.getItem('go_public_url');
+  if(saved && saved.indexOf('tawornp07-lab')<0) return saved;
+  if(location.protocol==='file:') return 'https://agro-industry-ku.github.io/';
+  var u = location.href.split('?')[0].split('#')[0];
+  return u.replace(/admin\.html$/i, '');
+}
+function openShareModal(preBid){
+  var opts = '<option value="">ทุกอาคาร (ให้แม่บ้านเลือกเอง)</option>' + (A.buildings||[]).map(function(b){
+    return '<option value="'+esc(b.id)+'"'+(preBid===b.id?' selected':'')+'>'+esc(b.name)+' ('+esc(b.fullName)+')</option>';
+  }).join('');
+  var isLocal = location.protocol==='file:';
+  var h = '<h2 style="color:var(--em9);font-size:20px;margin-bottom:6px">ส่งลิงก์ / ใบตรวจให้แม่บ้าน</h2>'+
+    '<div class="muted" style="font-size:14px;margin-bottom:14px">เลือกอาคารเพื่อสร้างลิงก์ตรงและ QR Code สำหรับส่งทาง LINE</div>'+
+    (isLocal ? '<div style="background:#ecfdf5;border:1px solid #86efac;color:#065f46;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px">🌐 ใช้ลิงก์ออนไลน์ <code>https://agro-industry-ku.github.io/</code> ให้อัตโนมัติแล้ว ส่งให้แม่บ้านสแกนเปิดบนมือถือได้ทันทีครับ</div>' : '')+
+    '<div class="grid2" style="grid-template-columns:1.3fr .7fr;align-items:start">'+
+      '<div>'+
+        '<label class="field"><span>1. เลือกอาคารที่จะส่งให้แม่บ้าน</span><select class="input" id="shB" onchange="updShare()" style="font-size:16px;padding:11px 14px">'+opts+'</select></label>'+
+        '<div style="margin:-6px 0 12px"><button class="btn sm light" onclick="document.getElementById(\'shUrlBox\').classList.toggle(\'hidden\')">⚙️ ตั้งค่าลิงก์เว็บหลัก</button></div>'+
+        '<div id="shUrlBox" class="hidden"><label class="field"><span>ลิงก์หน้าเว็บหลัก</span><input class="input" id="shBase" value="'+esc(inspectorBaseUrl())+'" oninput="localStorage.setItem(\'go_public_url\',this.value.trim());updShare()" style="font-size:14px;padding:10px 12px"></label></div>'+
+        '<label class="field"><span>2. ข้อความพร้อมส่ง (กดส่งเข้า LINE ได้เลย)</span><textarea class="input" id="shMsg" rows="3" style="font-size:14px;padding:10px 12px"></textarea></label>'+
+        '<div class="row wrap">'+
+          '<button class="btn" onclick="copyShare(false)">📋 คัดลอกข้อความ + ลิงก์</button>'+
+          '<button class="btn light" onclick="copyShare(true)">🔗 คัดลอกเฉพาะลิงก์</button>'+
+          '<a class="btn" id="shLine" target="_blank" style="background:#06c755;box-shadow:none">💬 ส่งเข้า LINE</a>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card center" style="padding:16px">'+
+        '<div style="font-weight:700;color:var(--em9);margin-bottom:8px">QR Code สแกนตรวจ</div>'+
+        '<img id="shQr" style="width:180px;height:180px;border:1px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff" alt="QR Code">'+
+        '<div id="shBName" class="muted" style="font-size:13px;margin-top:8px"></div>'+
+      '</div>'+
+    '</div>';
+  document.getElementById('mBody').innerHTML=h;
+  document.getElementById('mBg').classList.remove('hidden');
+  updShare();
+}
+function updShare(){
+  var base = document.getElementById('shBase').value.trim();
+  var bid = document.getElementById('shB').value;
+  var url = base + (bid ? '?form=F543&building='+encodeURIComponent(bid) : '?form=F543');
+  var bObj = (A.buildings||[]).filter(function(x){return x.id===bid;})[0];
+  var bTxt = bObj ? bObj.name : 'ทุกอาคาร';
+  var mTxt = DASH ? ('ประจำเดือน'+DASH.monthText+' ') : '';
+  var msg = 'รบกวนตรวจเช็ค Green Office (แบบฟอร์ม 5.4 (3) สัตว์พาหะนำโรค) '+mTxt+'สำหรับ '+bTxt+'\nกดลิงก์เพื่อเข้าตรวจได้เลยครับ:\n'+url;
+  document.getElementById('shMsg').value = msg;
+  document.getElementById('shBName').textContent = bTxt;
+  document.getElementById('shLine').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(msg);
+  document.getElementById('shQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(url);
+  window._shareUrl = url;
+}
+function copyShare(onlyUrl){
+  var txt = onlyUrl ? window._shareUrl : document.getElementById('shMsg').value;
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ toast('คัดลอกเรียบร้อยแล้ว 📋'); }); }
+  else { var ta=document.getElementById('shMsg'); ta.select(); document.execCommand('copy'); toast('คัดลอกแล้ว'); }
+}
+
+function renderSub(edit){
+  var d=CUR, s=d.sub, p=d.people||{}, h='';
+  h+='<div class="row wrap" style="justify-content:space-between;align-items:center;margin-bottom:8px;padding-right:32px">'+
+       '<div><h2 style="color:var(--em9);font-size:20px;margin:0">'+esc(d.building.name)+' • เดือน'+esc(d.monthText)+'</h2>'+
+       '<div style="margin-top:4px">'+badge(s.status)+' <span class="muted" style="font-size:13px">เลขที่ '+esc(s.id)+'</span></div></div>'+
+     '</div>';
+  h+='<div class="evid" style="padding:10px 14px;margin:8px 0 12px">'+
+     '<div><b>ผู้ตรวจจริง (หลักฐาน)</b>'+esc(s.inspectorName)+' <span class="muted">('+esc(s.signatureType)+')</span></div>'+
+     '<div><b>วันที่ตรวจ / เวลาส่งจริง</b>'+esc(thaiDate(s.inspectDate))+' • '+esc(s.submittedAt)+'</div>'+
+     '<div><b>ลายเซ็น</b><div class="sigimg" style="height:56px">'+(d.signature?'<img src="'+d.signature+'" style="max-height:50px">':'<span class="muted">พิมพ์ชื่อ</span>')+'</div></div>'+
+     (s.verifiedAt?'<div><b>ทวนสอบแล้ว</b>'+esc(s.verifiedBy)+'<br>'+esc(s.verifiedAt)+'</div>':'')+
+     (s.unlockedAt?'<div><b>ปลดล็อกล่าสุด</b>'+esc(s.unlockedAt)+'<br>'+esc(s.unlockReason)+'</div>':'')+
+     '</div>';
+  h+='<div class="row wrap" style="margin-bottom:14px">';
+  if(!edit){
+    if(s.status==='LOCKED') h+='<button class="btn" onclick="act(\'verify\')">✓ ทวนสอบ (หัวหน้า)</button>';
+    if(s.status==='LOCKED'||s.status==='VERIFIED') h+='<button class="btn orange" onclick="act(\'unlock\')">ปลดล็อกให้ผู้ตรวจแก้ไข</button>';
+    if(s.status==='UNLOCKED') h+='<button class="btn gray" onclick="act(\'lock\')">ล็อกกลับ</button>';
+    if(s.status!=='REPLACED') h+='<button class="btn light" onclick="renderSub(true)">✏️ แก้ไขผลตรวจ (ผู้ดูแล)</button>';
+    h+='<button class="btn blue" onclick="closeM();docFor(\''+d.building.id+'\',\''+s.monthKey+'\')">🖨️ ไปหน้าส่งออก PDF/Excel</button>';
+    h+='<button class="btn" style="background:#dc2626;color:#fff" onclick="delSub(\''+esc(s.id)+'\',\''+esc(d.building.name+' เดือน'+d.monthText)+'\')">🗑️ ลบรายการนี้</button>';
+    h+='</div>';
+    h+='<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:14px;overflow-x:auto">'+
+       renderPaper({
+         buildingFullName:d.building.fullName, orgName:p.orgName, monthText:d.monthText, items:d.items,
+         left:{label:'ผู้ตรวจ', name:p.reportInspectorName, position:p.reportInspectorPosition, date:s.inspectDate},
+         right:{label:'ทวนสอบโดย', name:p.verifierName, position:p.verifierPosition, date:s.verifiedAt?s.verifiedAt.substring(0,10):''}
+       })+'</div>';
+  } else {
+    h+='<button class="btn" onclick="saveEdit()">💾 บันทึกการแก้ไข</button><button class="btn gray" onclick="renderSub(false)">ยกเลิก</button><span class="muted" style="font-size:13px">คลิกที่ปุ่ม ไม่พบ / พบ เพื่อสลับสถานะ (บันทึกประวัติใน Audit_Log)</span>';
+    h+='</div><div class="scroll" style="max-height:60vh"><table class="tb edit-tb"><tr><th>สถานที่</th><th>นก</th><th>หนู</th><th>แมลงสาบ</th><th>ยุง</th><th>การจัดการแก้ไข</th></tr>';
+    var lastFl=null;
+    d.items.forEach(function(it,i){
+      if(it.floor && it.floor!==lastFl){
+        lastFl=it.floor;
+        h+='<tr class="fl-row"><td colspan="6">🏢 '+esc(d.building.name)+' — '+esc(it.floor)+'</td></tr>';
+      }
+      h+='<tr><td><b>'+esc(it.floor)+'</b> &nbsp;'+esc(it.location)+'</td>';
+      ['bird','rat','roach','mosq'].forEach(function(k){
+        var isP = it[k]==='P';
+        var cls = 'pill-st '+(isP?'bad':'ok')+' clickable';
+        h+='<td class="c"><span class="'+cls+'" onclick="toggleCell('+i+',\''+k+'\',this)"><span class="d"></span>'+(isP?'พบ':'ไม่พบ')+'</span></td>';
+      });
+      h+='<td><input value="'+esc(it.action)+'" placeholder="-" oninput="CUR.items['+i+'].action=this.value"></td></tr>';
+    });
+    h+='</table></div>';
+  }
+  document.getElementById('mBody').innerHTML=h;
+}
+function toggleCell(i,k,el){
+  var next = CUR.items[i][k]==='P' ? 'x' : 'P';
+  CUR.items[i][k] = next;
+  var isP = next==='P';
+  el.className = 'pill-st '+(isP?'bad':'ok')+' clickable';
+  el.innerHTML = '<span class="d"></span>'+(isP?'พบ':'ไม่พบ');
+}
+function act(type){
+  var id=CUR.sub.id, p;
+  if(type==='verify'){ if(!confirm('ยืนยันทวนสอบรายการนี้?')) return; p=callApi('verifySubmission',{pin:PIN, subId:id}); }
+  if(type==='unlock'){ var r=prompt('เหตุผลที่ปลดล็อก (เช่น ตรวจผิดห้อง / ต้องตรวจซ้ำหลังพ่นยา)'); if(r===null) return; p=callApi('unlockSubmission',{pin:PIN, subId:id, reason:r}); }
+  if(type==='lock'){ p=callApi('lockSubmission',{pin:PIN, subId:id}); }
+  loading(true,'กำลังบันทึก...');
+  p.then(function(){ loading(false); toast('บันทึกเรียบร้อย ✓'); openSub(id); loadDash(); }).catch(fail);
+}
+function saveEdit(){
+  loading(true,'กำลังบันทึก...');
+  callApi('updateRecords',{pin:PIN, subId:CUR.sub.id, items:CUR.items}).then(function(r){ loading(false); toast('บันทึกแล้ว แก้ไข '+r.changed+' ห้อง'); openSub(CUR.sub.id); loadDash(); }).catch(fail);
+}
+function delSub(subId, label){
+  if(!confirm('ยืนยันลบรายการส่งตรวจนี้หรือไม่?\n'+(label||subId)+'\n\n(ข้อมูลผลตรวจและลายเซ็นของรายการนี้จะถูกลบออกจากระบบ และสามารถส่งตรวจใหม่ได้)')) return;
+  loading(true,'กำลังลบรายการ...');
+  callApi('deleteSubmission',{pin:PIN, subId:subId}).then(function(){
+    loading(false);
+    closeM();
+    toast('ลบรายการเรียบร้อย ✓');
+    loadDash();
+    if(!document.getElementById('v-doc').classList.contains('hidden')) resetDocPaper();
+  }).catch(fail);
+}
+
+function renderDocList(){
+  var bid=document.getElementById('docB').value;
+  var showAll=document.getElementById('docShowAll') && document.getElementById('docShowAll').checked;
+  var bObj=(A.buildings||[]).filter(function(b){return b.id===bid;})[0];
+  document.getElementById('docListTitle').textContent = showAll ? '📋 รายการส่งตรวจทั้งหมด (ทุกอาคาร)' : ('📋 รายการส่งตรวจของ '+(bObj?bObj.name:bid));
+  var rows=(DASH&&DASH.recent?DASH.recent:[]).filter(function(r){ return r.status!=='REPLACED' && (showAll || r.buildingId===bid); });
+  var box=document.getElementById('docListBox');
+  if(!rows.length){
+    box.innerHTML='<div class="muted center" style="padding:18px">ยังไม่มีประวัติการส่งตรวจของอาคารนี้</div>';
+    return;
+  }
+  box.innerHTML='<table class="tb"><tr><th>เดือน</th><th>อาคาร</th><th>ผู้ตรวจจริง</th><th>เวลาส่ง</th><th>สถานะ</th><th>จัดการ</th></tr>'+
+    rows.map(function(r){
+      var b=(A.buildings||[]).filter(function(x){return x.id===r.buildingId;})[0];
+      var bn=b?b.name:r.buildingId;
+      var p=String(r.monthKey).split('-');
+      var mTxt=(p.length===2)?(THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543)):r.monthKey;
+      return '<tr style="cursor:pointer" onclick="pickDocItem(\''+esc(r.buildingId)+'\',\''+esc(r.monthKey)+'\')">'+
+        '<td><b>'+esc(mTxt)+'</b></td><td>'+esc(bn)+'</td><td>'+esc(r.inspectorName)+'</td><td class="muted">'+esc(r.submittedAt)+'</td>'+
+        '<td>'+badge(r.status)+'</td>'+
+        '<td onclick="event.stopPropagation()">'+
+          '<button class="btn sm" onclick="pickDocItem(\''+esc(r.buildingId)+'\',\''+esc(r.monthKey)+'\')">👁️ ดูเอกสาร</button> '+
+          '<button class="btn sm light" onclick="openSub(\''+esc(r.id)+'\')">🔍 ตรวจดู</button> '+
+          '<button class="btn sm" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca" onclick="delSub(\''+esc(r.id)+'\',\''+esc(bn+' เดือน'+mTxt)+'\')">🗑️</button>'+
+        '</td></tr>';
+    }).join('')+'</table>';
+}
+function pickDocItem(bid, mk){
+  document.getElementById('docB').value=bid;
+  document.getElementById('docM').value=mk;
+  loadDoc();
+}
+function resetDocPaper(){
+  document.getElementById('docLinks').innerHTML='';
+  document.getElementById('docPaper').innerHTML='<div class="card center muted">เลือกรายการด้านบน หรือเลือกอาคารและเดือน แล้วกด "แสดงเอกสาร"</div>';
+}
+function onDocFilterChange(){
+  resetDocPaper();
+  renderDocList();
+}
+function docFor(bid,month){ go('doc'); document.getElementById('docB').value=bid; document.getElementById('docM').value=month||document.getElementById('dMonth').value; renderDocList(); loadDoc(); }
+function loadDoc(){
+  var b=document.getElementById('docB').value, m=document.getElementById('docM').value;
+  if(!b||!m) return toast('เลือกอาคารและเดือน');
+  document.getElementById('docLinks').innerHTML='';
+  loading(true,'กำลังสร้างเอกสาร...');
+  callApi('getReportData',{pin:PIN, buildingId:b, monthKey:m}).then(function(d){
+    loading(false);
+    var p=d.people, s=d.sub;
+    var warn = !s ? '<div class="card" style="background:#fef3c7;margin-bottom:12px">อาคารนี้ยังไม่มีผลตรวจในเดือนที่เลือก (แสดงแบบฟอร์มเปล่า)</div>'
+             : (s.status!=='VERIFIED' ? '<div class="card" style="background:#dbeafe;margin-bottom:12px">รายการนี้ยังไม่ได้ทวนสอบ — ช่องวันที่ทวนสอบจะเว้นว่างไว้</div>' : '');
+    document.getElementById('docPaper').innerHTML = warn + renderPaper({
+      buildingFullName:d.building.fullName, orgName:p.orgName, monthText:d.monthText, items:d.items,
+      left:{label:'ผู้ตรวจ', name:p.reportInspectorName, position:p.reportInspectorPosition, date:s?s.inspectDate:''},
+      right:{label:'ทวนสอบโดย', name:p.verifierName, position:p.verifierPosition, date:s&&s.verifiedAt?s.verifiedAt.substring(0,10):''}
+    });
+  }).catch(fail);
+}
+function openCleanPrint(title, bodyHtml){
+  var w=window.open('','_blank','width=960,height=800');
+  if(!w) return toast('กรุณาอนุญาตให้เบราว์เซอร์เปิด Pop-up เพื่อพิมพ์/บันทึก PDF');
+  w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
+    '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">'+
+    '<style>body{font-family:"Sarabun",sans-serif;color:#000;margin:8mm 10mm;font-size:12.5px;line-height:1.25}'+
+    '.paper{max-width:820px;margin:0 auto}.paper .formno{text-align:right;font-weight:700;font-size:12.5px}.paper .h{text-align:center;font-weight:700;line-height:1.3}.paper .h.t1{font-size:16px}'+
+    'table{width:100%;border-collapse:collapse;margin-top:6px}th,td{border:1px solid #334155;padding:2.5px 6px;text-align:left;line-height:1.25}'+
+    'th{background:#f1f5f9;font-weight:700;text-align:center;padding:4px 6px}.paper td.c{text-align:center;width:44px}.paper td.no{text-align:center;width:62px}.paper td.p{color:#c2410c;font-weight:700}.paper tr.floor td{font-weight:700;background:#f8fafc}'+
+    '.paper th:last-child{width:125px!important}'+
+    '.paper .note{margin-top:6px}.paper .sign{display:flex;justify-content:space-between;margin-top:16px!important;text-align:center;gap:14px;page-break-inside:avoid;break-inside:avoid}.paper .sign div{line-height:1.55}'+
+    '.w-chart-img{max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;margin:10px 0 14px}@media print{@page{size:A4 portrait;margin:8mm 10mm}body{margin:0}}</style></head>'+
+    '<body>'+bodyHtml+'</body></html>');
+  w.document.close();
+  setTimeout(function(){ w.focus(); w.print(); }, 450);
+}
+function printDoc(){
+  var p=document.querySelector('#docPaper .paper');
+  if(!p) return toast('กด "แสดงเอกสาร" ก่อน');
+  openCleanPrint('แบบฟอร์ม 5.4 (3)', p.outerHTML);
+}
+function exportSheet(){
+  var b=document.getElementById('docB').value, m=document.getElementById('docM').value;
+  loading(true,'กำลังสร้างไฟล์ (ประมาณ 10 วินาที)...');
+  callApi('exportReportToSheet',{pin:PIN, buildingId:b, monthKey:m}).then(function(r){
+    loading(false);
+    document.getElementById('docLinks').innerHTML='<div class="row wrap"><b>✓ '+esc(r.title)+'</b>'+
+      '<a class="btn sm" target="_blank" href="'+r.url+'">เปิด Google Sheets (แก้ไขได้)</a>'+
+      '<a class="btn sm blue" target="_blank" href="'+r.pdf+'">ดาวน์โหลด PDF</a>'+
+      '<a class="btn sm light" target="_blank" href="'+r.xlsx+'">ดาวน์โหลด Excel</a></div>';
+  }).catch(fail);
+}
+
+var COLORS=['#fb923c','#0ea5e9','#10b981','#8b5cf6','#ef4444','#14b8a6','#ec4899'];
+var CHART_TYPE='bar', DASH_METRIC=null, W_GROUP='day';
+var SHORT_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function shortDate(s){ var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m?(Number(m[3])+' '+SHORT_M[Number(m[2])-1]):s; }
+function wQuick(days, grp){
+  var t=new Date(); document.getElementById('wTo').value=ymd(t); document.getElementById('wFrom').value=ymd(new Date(t.getTime()-(days-1)*864e5));
+  if(grp) setWGroup(grp, true);
+  loadWeather();
+}
+function dashWeatherRange(days){
+  var d=Number(days);
+  if(d>=365 && W_GROUP==='day') setWGroup('week', true);
+  wQuick(d);
+}
+function setWGroup(g, noDraw){
+  W_GROUP=g;
+  document.getElementById('dashWGroup').value=g;
+  if(document.getElementById('wGroupPage')) document.getElementById('wGroupPage').value=g;
+  if(!noDraw && WD){ drawChart(); }
+}
+var DEFAULT_BOT_SHEET='https://docs.google.com/spreadsheets/d/1CHD_o3TVFvJMurTBUpqAUqUbS2KTVlc4pZ1JiBe2s0o/edit?gid=1979784176#gid=1979784176';
+
+function normalizeDtStr(v){
+  var t=String(v==null?'':v).trim();
+  if(!t) return '';
+  var m=t.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+)(?:,(\d+))?)?\)/);
+  if(m){
+    var y=Number(m[1]); if(y>2400) y-=543;
+    var dt=y+'-'+('0'+(Number(m[2])+1)).slice(-2)+'-'+('0'+m[3]).slice(-2);
+    if(m[4]!==undefined) dt+=' '+('0'+m[4]).slice(-2)+':'+('0'+m[5]).slice(-2);
+    return dt;
+  }
+  m=t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(.*)$/);
+  if(m){ var y2=Number(m[3]); if(y2>2400) y2-=543; return y2+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)+m[4]; }
+  m=t.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(.*)$/);
+  if(m){ var y3=Number(m[1]); if(y3>2400) y3-=543; return y3+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2)+m[4]; }
+  return t;
+}
+
+function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
+  return new Promise(function(resolve, reject){
+    var u=String(rawUrl||DEFAULT_BOT_SHEET).trim();
+    var mId=u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) || u.match(/^([a-zA-Z0-9-_]{20,})/);
+    var id=mId?mId[1]:'';
+    if(!id) return reject('no_id');
+    var gid='';
+    var mG=u.match(/[?#&]gid=(\d+)/) || String(rawTab||'').match(/^gid=(\d+)$/i);
+    if(mG) gid=mG[1];
+    var cbName='__goGviz_'+Date.now()+'_'+Math.floor(Math.random()*1e5);
+    var timer=setTimeout(function(){ cleanup(); reject('timeout'); }, 6500);
+    var sc=document.createElement('script');
+    function cleanup(){ clearTimeout(timer); try{delete window[cbName];}catch(e){} if(sc.parentNode) sc.parentNode.removeChild(sc); }
+    window[cbName]=function(resp){
+      cleanup();
+      if(!resp || resp.status!=='ok' || !resp.table) return reject('gviz_err');
+      var cols=resp.table.cols||[], rawRows=resp.table.rows||[];
+      var headers=cols.map(function(c,idx){ return String(c.label||c.id||('Col'+(idx+1))).trim(); });
+      var grid=rawRows.map(function(r){ return (r.c||[]).map(function(cell){ if(!cell) return ''; return cell.v!=null?cell.v:(cell.f||''); }); });
+      if(headers.every(function(h){return /^Col\d+$/.test(h);}) && grid.length){ headers=grid.shift().map(function(x){return String(x||'').trim();}); }
+      // ตรวจจับคอลัมน์วันที่อัตโนมัติ (หาคอลัมน์ที่มีคำว่า วันที่ / date / Date(...) )
+      var dc=Math.max(0,(Number(dcOneBased)||1)-1);
+      var dateHdrIdx=headers.findIndex(function(h){ return /วันที่|date/i.test(h); });
+      if(dateHdrIdx>=0){ dc=dateHdrIdx; }
+      else if(grid.length && !/^\d{4}-\d{2}-\d{2}|^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|^Date\(/.test(String(grid[0][dc]||''))){
+        var autoDc=grid[0].findIndex(function(v){ return /^Date\(|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(String(v||'')); });
+        if(autoDc>=0) dc=autoDc;
+      }
+      var timeCol=-1; headers.forEach(function(h,i){ if(i!==dc && /^(เวลา|time)/i.test(h)) timeCol=i; });
+      var typeCol=headers.findIndex(function(h){ return /^(ประเภท|type)$/i.test(h); });
+      var valCol=headers.findIndex(function(h){ return /^(ค่า|value)$/i.test(h); });
+
+      var rows;
+      if(typeCol>=0 && valCol>=0){
+        // แปลงข้อมูลแนวตั้งของ KU_AirQuality (สถานี | ประเภท | ค่า | หน่วย | วันที่ตรวจวัด | เวลา) เป็นตารางคอลัมน์
+        var pivotMap={}, orderKeys=[];
+        var prettyMap={'PM2.5_1min':'PM2.5 (1 นาที)','PM2.5_60min':'PM2.5 (60 นาที)','PM2.5_24hr':'PM2.5 (24 ชม.)','O3_60min':'ก๊าซโอโซน O3 (ppb)','PM10':'PM10 (µg/m³)','PM10_1min':'PM10 (1 นาที)','PM10_60min':'PM10 (60 นาที)','PM10_24hr':'PM10 (24 ชม.)'};
+        var colOrder=[], colLabels=[];
+        grid.forEach(function(r){
+          var dRaw=String(r[dc]||'').trim(); if(!dRaw) return;
+          var dt=normalizeDtStr(dRaw);
+          if(timeCol>=0 && r[timeCol] && dt.length<=10) dt+=' '+String(r[timeCol]).trim();
+          var tp=String(r[typeCol]||'').trim();
+          var vNum=parseFloat(String(r[valCol]||'').replace(/,/g,''));
+          if(tp && colOrder.indexOf(tp)<0){ colOrder.push(tp); colLabels.push(prettyMap[tp]||tp); }
+          if(!pivotMap[dt]){ pivotMap[dt]={}; orderKeys.push(dt); }
+          if(!isNaN(vNum)) pivotMap[dt][tp]=vNum;
+        });
+        headers=['วันที่ตรวจวัด'].concat(colLabels);
+        dc=0;
+        rows=orderKeys.map(function(dt){
+          return [dt].concat(colOrder.map(function(tp){ return pivotMap[dt][tp]!==undefined ? pivotMap[dt][tp] : ''; }));
+        });
+      } else {
+        rows=grid.filter(function(r){return String(r[dc]||'').trim()!=='';}).map(function(r){
+          var dt=normalizeDtStr(r[dc]);
+          if(timeCol>=0 && r[timeCol] && dt.length<=10) dt+=' '+String(r[timeCol]).trim();
+          return r.map(function(v,i){
+            if(i===dc) return dt;
+            if(typeof v==='number') return v;
+            var s=String(v||'').replace(/,/g,'').trim();
+            return /^[-+]?\d+(?:\.\d+)?$/.test(s) ? Number(s) : v;
+          });
+        });
+      }
+      rows.sort(function(a,b){return String(a[dc])<String(b[dc])?-1:1;});
+      var allSorted=rows.slice();
+      if(from) rows=rows.filter(function(r){return String(r[dc]).substring(0,10)>=from;});
+      if(to) rows=rows.filter(function(r){return String(r[dc]).substring(0,10)<=to;});
+      var srcForNum = rows.length ? rows : allSorted;
+      var numeric=[];
+      headers.forEach(function(h,i){
+        if(i===dc||i===timeCol||!h) return;
+        var vals=srcForNum.map(function(r){return r[i];}).filter(function(v){return v!==''&&v!==null&&v!=='-';});
+        if(!vals.length) return;
+        var nc=vals.filter(function(v){return typeof v==='number'||(!isNaN(parseFloat(v))&&isFinite(v));}).length;
+        if(nc/vals.length>=0.5) numeric.push(i);
+      });
+      resolve({headers:headers, rows:rows, allRows:allSorted, numeric:numeric, dateCol:dc});
+    };
+    var qUrl='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=responseHandler:'+cbName+(gid?'&gid='+gid:(rawTab&&rawTab!=='Weather_Bot'?'&sheet='+encodeURIComponent(rawTab):''));
+    sc.onerror=function(){ cleanup(); reject('net_err'); };
+    sc.src=qUrl;
+    document.head.appendChild(sc);
+  });
+}
+
+function loadWeather(silent){
+  renderKuStory('fetching', WD);
+  var from=document.getElementById('wFrom').value, to=document.getElementById('wTo').value;
+  var cfg=(A&&A.settings)||{};
+  var sheetRef=cfg.WEATHER_SHEET_ID||DEFAULT_BOT_SHEET;
+  var tabRef=cfg.WEATHER_TAB||'gid=1979784176';
+  fetchGvizDirect(sheetRef, tabRef, cfg.WEATHER_DATE_COL||1, from, to)
+    .catch(function(){ return callApi('getWeather',{pin:PIN, from:from, to:to}); })
+    .then(function(d){
+      // หากช่วงวันที่เริ่มต้นไม่มีข้อมูล แต่ในชีตมีข้อมูลจากวันอื่น ให้ขยับช่วงวันไปยังข้อมูลล่าสุดอัตโนมัติในครั้งแรก
+      if(silent && (!d.rows || !d.rows.length) && d.allRows && d.allRows.length){
+        var lastDt=String(d.allRows[d.allRows.length-1][d.dateCol]).substring(0,10);
+        if(/^\d{4}-\d{2}-\d{2}$/.test(lastDt)){
+          var endD=new Date(lastDt+'T00:00:00'), stD=new Date(endD.getTime()-6*864e5);
+          document.getElementById('wTo').value=ymd(endD);
+          document.getElementById('wFrom').value=ymd(stD);
+          d.rows=d.allRows.filter(function(r){ var k=String(r[d.dateCol]).substring(0,10); return k>=ymd(stD)&&k<=ymd(endD); });
+        }
+      }
+      document.getElementById('wErrBox').classList.add('hidden');
+      WD=d; WD.sel=WD.sel||d.numeric.slice(0,4);
+      if(DASH_METRIC===null && d.numeric.length){
+        var pmCol=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0; })[0];
+        DASH_METRIC = pmCol!==undefined ? String(pmCol) : String(d.numeric[0]);
+      }
+      var mSel=document.getElementById('dashWMetric');
+      mSel.innerHTML = d.numeric.map(function(i){ return '<option value="'+i+'"'+(String(i)===DASH_METRIC?' selected':'')+'>'+esc(d.headers[i])+'</option>'; }).join('') +
+        '<option value="all"'+(DASH_METRIC==='all'?' selected':'')+'>แสดงเปรียบเทียบทั้งหมด</option>';
+      document.getElementById('wSeries').innerHTML='<span class="muted">แสดงกราฟ:</span>'+d.numeric.map(function(i,n){
+        return '<label class="row" style="gap:4px;font-size:14px"><input type="checkbox" '+(WD.sel.indexOf(i)>=0?'checked':'')+' onchange="toggleS('+i+',this.checked)"><span style="color:'+COLORS[n%COLORS.length]+';font-weight:700">'+esc(d.headers[i])+'</span></label>';
+      }).join('');
+      drawChart(); initWeatherPageControls(d); renderWeatherReport(); renderWeatherMascot(d); renderWeatherAvgs(d); renderKuStory('done', d);
+      if(d.rows.length && d.numeric.length){
+        var last=d.rows[d.rows.length-1], fCol=(DASH_METRIC&&DASH_METRIC!=='all')?Number(DASH_METRIC):d.numeric[0];
+        document.getElementById('k4').textContent=last[fCol];
+        document.getElementById('k4l').textContent=d.headers[fCol];
+        document.getElementById('k4s').textContent=shortDate(last[d.dateCol]);
+      }
+    }).catch(function(e){
+      renderWeatherMascot(null);
+      renderKuStory('error', null, e);
+      var eb=document.getElementById('wErrBox');
+      eb.innerHTML='<b>⚠️ ยังดึงข้อมูลจากชีตบอทไม่ได้:</b> '+esc(e)+
+        '<div style="margin-top:6px">วิธีแก้: 1) เปิดชีตบอทแล้วกด <b>แชร์ > ทุกคนที่มีลิงก์ (Viewer)</b> หรือ 2) อัปเดต <code>Api.gs</code> ใน Apps Script แล้วกด <b>Deploy เวอร์ชันใหม่</b> '+
+        '<button class="btn sm light" style="margin-left:8px" onclick="loadWeather(false)">🔄 ลองดึงใหม่</button></div>';
+      eb.classList.remove('hidden');
+      if(!silent) toast(e,7000);
+      document.getElementById('wTable').innerHTML='<div class="muted center" style="padding:20px">'+esc(e)+'</div>';
+    });
+}
+function pickDashMetric(v){
+  DASH_METRIC=v;
+  document.getElementById('dashWMetric').value=v;
+  drawChart(); renderWeatherAvgs(WD);
+}
+function renderWeatherAvgs(d){
+  var box=document.getElementById('wAvgBox'), box2=document.getElementById('wAvgPage');
+  if(!d || !d.rows.length || !d.numeric.length){ box.classList.add('hidden'); box2.innerHTML=''; return; }
+  var sel=document.getElementById('dashWRange');
+  var rTxt=sel ? sel.options[sel.selectedIndex].text : (d.rows.length+' รายการ');
+  var avgs={};
+  d.numeric.forEach(function(col){
+    var sum=0, cnt=0;
+    d.rows.forEach(function(r){ var v=parseFloat(r[col]); if(!isNaN(v)){ sum+=v; cnt++; } });
+    avgs[col] = cnt ? (sum/cnt).toFixed(1) : '-';
+  });
+  var focusCol = (DASH_METRIC && DASH_METRIC!=='all') ? Number(DASH_METRIC) : d.numeric[0];
+  var cards = [];
+  // การ์ดใบที่ 1: ค่าเฉลี่ยของตัวแปรที่เลือกอยู่
+  cards.push('<div class="w-scard c0 on" onclick="pickDashMetric(\''+focusCol+'\')"><div class="sl">🌡️ ค่าเฉลี่ย '+esc(d.headers[focusCol])+' ('+esc(rTxt)+')</div><div class="sv">'+avgs[focusCol]+'</div></div>');
+  // การ์ดใบถัดๆ ไป: ค่าเฉลี่ยของคอลัมน์อื่นๆ สูงสุดรวม 4 ใบเหมือนภาพตัวอย่าง
+  var icons=['💧','💨','🟠','🌿'];
+  d.numeric.slice(0, 4).forEach(function(col, idx){
+    if(cards.length>=4) return;
+    if(col===focusCol && d.numeric.length>1) return;
+    var on = String(col)===DASH_METRIC ? ' on' : '';
+    cards.push('<div class="w-scard c'+(cards.length%4)+on+'" onclick="pickDashMetric(\''+col+'\')"><div class="sl">'+icons[idx%icons.length]+' เฉลี่ย '+esc(d.headers[col])+'</div><div class="sv">'+avgs[col]+'</div></div>');
+  });
+  box.innerHTML=cards.join('');
+  box.classList.remove('hidden');
+}
+function renderKuStory(mode, d, err){
+  var el=document.getElementById('wStoryBanner');
+  if(!el) return;
+  el.className='ku-story'+(mode==='fetching'?' fetching':'');
+
+  // น้องต้นอ่อนสะพายเป้ Eco Collector (ถือแท็บเล็ตเก็บข้อมูล)
+  var sproutWalkerSvg = '<svg viewBox="0 0 80 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">'+
+    '<ellipse cx="42" cy="77" rx="20" ry="4.5" fill="#15803d" opacity=".2"/>'+
+    // กระเป๋าเป้สีฟ้าด้านหลัง
+    '<rect x="13" y="39" width="14" height="22" rx="6" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.2"/>'+
+    '<rect x="15" y="43" width="8" height="8" rx="3" fill="#7dd3fc"/>'+
+    // ขาน้อยๆ กำลังก้าวเดิน
+    '<rect x="30" y="64" width="8" height="11" rx="4" fill="#15803d" stroke="#064e3b" stroke-width="1.8"/>'+
+    '<rect x="44" y="64" width="8" height="11" rx="4" fill="#16a34a" stroke="#064e3b" stroke-width="1.8"/>'+
+    // ลำตัวกลมน่ารักสีขาว-เขียว
+    '<ellipse cx="42" cy="48" rx="21" ry="20" fill="#ffffff" stroke="#15803d" stroke-width="2.4"/>'+
+    '<path d="M23 53 Q42 66 61 53 V58 Q42 70 23 58 Z" fill="#22c55e"/>'+
+    // ตาโต แก้มชมพู ปากยิ้ม
+    '<circle cx="36" cy="43" r="3" fill="#0f172a"/><circle cx="37" cy="42" r="1" fill="#fff"/>'+
+    '<circle cx="51" cy="43" r="3" fill="#0f172a"/><circle cx="52" cy="42" r="1" fill="#fff"/>'+
+    '<ellipse cx="30" cy="48" rx="4" ry="2.2" fill="#fb7185" opacity=".7"/>'+
+    '<ellipse cx="56" cy="48" rx="4" ry="2.2" fill="#fb7185" opacity=".7"/>'+
+    '<path d="M40 48 Q43.5 52 47 48" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round"/>'+
+    // ยอดใบไม้อ่อนบนหัว
+    '<line x1="42" y1="28" x2="42" y2="17" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M42 19 C36 7 21 8 23 19 C25 26 37 26 42 19 Z" fill="#a3e635" stroke="#15803d" stroke-width="2"/>'+
+    '<path d="M42 19 C48 7 63 8 61 19 C59 26 47 26 42 19 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>'+
+    // มือถือแท็บเล็ต/สมุดจดข้อมูลสีฟ้า
+    '<rect x="55" y="44" width="15" height="18" rx="3.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>'+
+    '<line x1="58" y1="49" x2="67" y2="49" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<line x1="58" y1="53" x2="65" y2="53" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<circle cx="57" cy="54" r="4" fill="#fff" stroke="#15803d" stroke-width="1.8"/>'+
+    '</svg>';
+
+  var towerSvg = '<svg width="58" height="58" viewBox="0 0 64 64">'+
+    '<path d="M22 58 L28 18 L36 18 L42 58 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.4" stroke-linejoin="round"/>'+
+    '<line x1="25" y1="42" x2="39" y2="42" stroke="#0284c7" stroke-width="2"/><line x1="27" y1="30" x2="37" y2="30" stroke="#0284c7" stroke-width="2"/>'+
+    '<rect x="26" y="13" width="12" height="6" rx="2" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.8"/>'+
+    '<line x1="32" y1="4" x2="32" y2="13" stroke="#0369a1" stroke-width="2.4"/>'+
+    '<circle cx="32" cy="4" r="3" fill="#22c55e"/>'+
+    '<path d="M20 8q-6 6 0 12M44 8q6 6 0 12" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" style="animation:kuWave 1.6s infinite"/>'+
+    '</svg>';
+
+  var dbSvg = '<svg width="56" height="56" viewBox="0 0 64 64">'+
+    '<rect x="10" y="12" width="44" height="34" rx="7" fill="#ecfdf5" stroke="#047857" stroke-width="2.4"/>'+
+    '<rect x="16" y="20" width="8" height="18" rx="2" fill="#10b981"/>'+
+    '<rect x="28" y="16" width="8" height="22" rx="2" fill="#0ea5e9"/>'+
+    '<rect x="40" y="24" width="8" height="14" rx="2" fill="#f59e0b"/>'+
+    '<path d="M22 52h20" stroke="#047857" stroke-width="3" stroke-linecap="round"/>'+
+    '</svg>';
+
+  var pktTxt = 'PM2.5';
+  var msgTxt = 'น้องต้นอ่อนกำลังเดินไปเก็บข้อมูลจากสถานี KU TOWER...';
+  var srcRows = (d && d.allRows && d.allRows.length) ? d.allRows : (d && d.rows ? d.rows : []);
+  if(mode==='done' && srcRows.length){
+    var last = srcRows[srcRows.length-1];
+    var fCol = (DASH_METRIC&&DASH_METRIC!=='all') ? Number(DASH_METRIC) : (d.numeric[0]||1);
+    var val = last[fCol]!==undefined ? last[fCol] : '-';
+    pktTxt = val;
+    msgTxt = '🌱 น้องต้นอ่อนเก็บข้อมูลจากสถานี KU TOWER มาใส่ระบบแล้ว ('+esc(d.headers[fCol]||'')+': <b>'+esc(val)+'</b> • ล่าสุด '+esc(String(last[d.dateCol]||''))+')';
+  } else if(mode==='done'){
+    msgTxt = 'เชื่อมต่อสถานี KU TOWER แล้ว (กำลังรอข้อมูลในช่วงวันที่ที่เลือก)';
+  } else if(mode==='error'){
+    msgTxt = 'น้องต้นอ่อนยังเข้าถึงสถานี KU TOWER ไม่ได้: '+esc(err||'');
+  }
+
+  el.innerHTML =
+    '<div class="ku-stage">'+
+      '<div class="ku-node">'+towerSvg+'<b>สถานี KU TOWER</b><span>เซ็นเซอร์อากาศ</span></div>'+
+      '<div class="ku-track">'+
+        '<div class="ku-line"></div>'+
+        '<div class="ku-pkt">📡 '+esc(pktTxt)+'</div>'+
+        '<div class="ku-walker" title="น้องต้นอ่อนกำลังเก็บข้อมูล">'+sproutWalkerSvg+'</div>'+
+      '</div>'+
+      '<div class="ku-node">'+dbSvg+'<b>ระบบ Green Office</b><span>ฐานข้อมูล &amp; กราฟ</span></div>'+
+    '</div>'+
+    '<div class="ku-foot">'+
+      '<div class="ku-status"><span class="ku-dot"></span><span>'+msgTxt+'</span></div>'+
+      '<button class="btn sm" onclick="syncKuStation()">🔄 ส่งน้องต้นอ่อนไปเก็บข้อมูลใหม่</button>'+
+    '</div>';
+}
+function syncKuStation(){
+  loadWeather(false);
+  toast('🌱 ส่งน้องต้นอ่อนไปเก็บข้อมูลจากสถานี KU TOWER แล้ว!');
+}
+function renderWeatherMascot(d){
+  var box=document.getElementById('wMascot');
+  var cfg=A && A.settings ? A.settings : {};
+  var res=window.evaluateWeatherCondition(d, cfg);
+  window.renderHeroMascotBox(box, res, d);
+  var spotPng=document.getElementById('spotPng');
+  if(spotPng){ spotPng.src=res.state.img; }
+  var spotSvg=document.getElementById('spotSvg');
+  if(spotSvg){ spotSvg.innerHTML=window.buildHeroSvg(res.state.code, true); }
+  var spotSign=document.getElementById('spotSign');
+  if(spotSign){ spotSign.innerHTML=res.state.shortSign || 'รักษ์โลก<br>เริ่มได้ที่เรา 💚'; }
+}
+function toggleS(i,on){ WD.sel=WD.sel.filter(function(x){return x!==i;}); if(on) WD.sel.push(i); drawChart(); }
+function aggregateWeather(d, mode){
+  var rows=d.rows, dc=d.dateCol;
+  if(mode==='raw' || !rows.length){
+    return {
+      labels: rows.map(function(r){return String(r[dc]);}),
+      rawLabels: rows.map(function(r){return String(r[dc]);}),
+      rows: rows,
+      meta: []
+    };
+  }
+  var map={}, order=[];
+  rows.forEach(function(r){
+    var ymdStr=String(r[dc]).substring(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}/.test(ymdStr)) return;
+    var p=ymdStr.split('-'), yr=Number(p[0])+543, mo=Number(p[1]), dy=Number(p[2]);
+    var mKey=ymdStr.substring(0,7), mTitle=THAI_M[mo-1]+' '+yr, mShort=SHORT_M[mo-1]+' '+String(yr).slice(-2);
+    var key, lbl, wk=0, rng='';
+    if(mode==='day'){
+      key=ymdStr; lbl=dy+' '+SHORT_M[mo-1];
+    } else if(mode==='month'){
+      key=mKey; lbl=mShort;
+    } else {
+      wk = dy<=7 ? 1 : (dy<=14 ? 2 : (dy<=21 ? 3 : 4));
+      rng = wk===1?'1–7':(wk===2?'8–14':(wk===3?'15–21':'22–สิ้นเดือน'));
+      key=mKey+'-W'+wk;
+      lbl=SHORT_M[mo-1]+' ส.'+wk;
+    }
+    if(!map[key]){ map[key]={lbl:lbl, mKey:mKey, mTitle:mTitle, wk:wk, rng:rng, sum:{}, cnt:{}}; order.push(key); }
+    d.numeric.forEach(function(col){
+      var v=parseFloat(r[col]);
+      if(!isNaN(v)){ map[key].sum[col]=(map[key].sum[col]||0)+v; map[key].cnt[col]=(map[key].cnt[col]||0)+1; }
+    });
+  });
+  var outRows=order.map(function(k){
+    var obj=[]; obj[dc]=map[k].lbl;
+    d.numeric.forEach(function(col){ obj[col]=map[k].cnt[col] ? Number((map[k].sum[col]/map[k].cnt[col]).toFixed(1)) : ''; });
+    return obj;
+  });
+  var outLbl=order.map(function(k){return map[k].lbl;});
+  var outMeta=order.map(function(k){return map[k];});
+  return { labels:outLbl, rawLabels:outLbl, rows:outRows, meta:outMeta };
+}
+function aqiColor(val, colName){
+  var v=parseFloat(val);
+  if(isNaN(v)) return '#94a3b8';
+  var h=String(colName||'').toLowerCase();
+  if(h.indexOf('o3')>=0||h.indexOf('โอโซน')>=0){
+    if(v<=35) return '#0ea5e9';
+    if(v<=50) return '#22c55e';
+    if(v<=70) return '#eab308';
+    if(v<=120) return '#f97316';
+    return '#ef4444';
+  }
+  if(h.indexOf('pm10')>=0){
+    if(v<=50) return '#0ea5e9';
+    if(v<=80) return '#22c55e';
+    if(v<=120) return '#eab308';
+    if(v<=180) return '#f97316';
+    return '#ef4444';
+  }
+  // PM2.5 มาตรฐานไทย / KU TOWER (µg/m³)
+  if(v<=15) return '#0ea5e9';
+  if(v<=25) return '#22c55e';
+  if(v<=37.5) return '#eab308';
+  if(v<=75) return '#f97316';
+  return '#ef4444';
+}
+
+function chartCfg(d, short, type){
+  var t = type || 'line';
+  var agg = aggregateWeather(d, W_GROUP);
+  var labels = short ? agg.labels : agg.rawLabels;
+  var seriesRows = agg.rows;
+  var activeCols = (short && DASH_METRIC && DASH_METRIC!=='all') ? [Number(DASH_METRIC)] : d.numeric.filter(function(i){return d.sel.indexOf(i)>=0;});
+  var suffix = W_GROUP==='week'?' (เฉลี่ยสัปดาห์)':(W_GROUP==='month'?' (เฉลี่ย/เดือน)':'');
+  var ds=activeCols.map(function(i, kIdx){
+    var c = (short && activeCols.length===1) ? '#22c55e' : COLORS[d.numeric.indexOf(i)%COLORS.length];
+    var colData = seriesRows.map(function(r){var v=parseFloat(r[i]);return isNaN(v)?null:v;});
+    var useAqi = short && activeCols.length===1 && t==='bar';
+    return {
+      label:d.headers[i]+suffix,
+      data:colData,
+      borderColor:c,
+      backgroundColor:useAqi ? colData.map(function(v){return aqiColor(v, d.headers[i]);}) : (t==='bar'?c+'cc':c+'20'),
+      borderRadius:t==='bar'?9:0,
+      borderWidth:t==='bar'?0:2.6,
+      maxBarThickness:36,
+      tension:.38,
+      pointRadius:seriesRows.length>45?0:3.5,
+      pointHoverRadius:5,
+      fill:t==='line',
+      spanGaps:true,
+      order:2
+    };
+  });
+  if(short && t==='bar' && activeCols.length===1 && seriesRows.length>1){
+    var mCol=activeCols[0];
+    var vals=seriesRows.map(function(r){var v=parseFloat(r[mCol]);return isNaN(v)?null:v;});
+    var ma=vals.map(function(_, idx){
+      var s=0, c=0;
+      for(var j=Math.max(0,idx-6); j<=idx; j++){ if(vals[j]!==null){ s+=vals[j]; c++; } }
+      return c ? Number((s/c).toFixed(1)) : null;
+    });
+    ds.push({
+      type:'line', label:'แนวโน้มเฉลี่ย 7 ช่วง', data:ma,
+      borderColor:'#0284c7', backgroundColor:'#fff', borderWidth:2.8,
+      pointRadius:4, pointBackgroundColor:'#fff', pointBorderColor:'#0284c7', pointBorderWidth:2.2,
+      tension:.38, fill:false, spanGaps:true, order:1
+    });
+  }
+  return {type:t,data:{labels:labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{family:'Noto Sans Thai',size:13,weight:'700'}}}},
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,font:{size:12,weight:'600'}}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{font:{size:12}}}}}};
+}
+function drawChart(){
+  if(typeof Chart==='undefined') return;
+  if(DCHART) DCHART.destroy();
+  DCHART=new Chart(document.getElementById('dashChart'), chartCfg(WD, true, CHART_TYPE));
+}
+
+/* ===== หน้ารายงานคุณภาพอากาศย้อนหลัง (#v-weather) ===== */
+var WP_MODE='day', WP_METRIC=null, WP_CHART_TYPE='auto';
+
+function metricUnit(hdr){
+  var h=String(hdr||'').toLowerCase();
+  if(h.indexOf('o3')>=0||h.indexOf('โอโซน')>=0||h.indexOf('ppb')>=0) return 'ppb';
+  if(h.indexOf('pm')>=0||h.indexOf('ฝุ่น')>=0) return 'µg/m³';
+  if(h.indexOf('temp')>=0||h.indexOf('อุณหภูมิ')>=0) return '°C';
+  if(h.indexOf('humid')>=0||h.indexOf('ความชื้น')>=0) return '%';
+  return '';
+}
+
+function initWeatherPageControls(d){
+  if(!d || !d.numeric || !d.numeric.length) return;
+  // ค่าเริ่มต้น: PM2.5 (24 ชม.)
+  if(WP_METRIC===null){
+    var c24=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('24')>=0 && h.indexOf('pm')>=0; })[0];
+    var cPm=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0; })[0];
+    WP_METRIC = String(c24!==undefined ? c24 : (cPm!==undefined ? cPm : d.numeric[0]));
+  }
+  var sel=document.getElementById('wpMetric');
+  if(sel){
+    sel.innerHTML = d.numeric.map(function(i){
+      return '<option value="'+i+'"'+(String(i)===WP_METRIC?' selected':'')+'>'+esc(d.headers[i])+'</option>';
+    }).join('');
+  }
+  var all=d.allRows && d.allRows.length ? d.allRows : d.rows;
+  var lastYmd = all.length ? String(all[all.length-1][d.dateCol]).substring(0,10) : ymd(new Date());
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(lastYmd)) lastYmd = ymd(new Date());
+  var dp=document.getElementById('wpDate');
+  if(dp && !dp.value) dp.value = lastYmd;
+
+  // เติมรายการปีจากข้อมูลจริง
+  var yearsSet={};
+  all.forEach(function(r){ var y=String(r[d.dateCol]).substring(0,4); if(/^\d{4}$/.test(y)) yearsSet[y]=1; });
+  yearsSet[lastYmd.substring(0,4)]=1;
+  var years=Object.keys(yearsSet).sort().reverse();
+  var yrOpts=years.map(function(y){ return '<option value="'+y+'">พ.ศ. '+(Number(y)+543)+'</option>'; }).join('');
+  ['wpWeekYear','wpMonthYear','wpYearOnly'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el && !el.innerHTML){ el.innerHTML=yrOpts; el.value=lastYmd.substring(0,4); }
+  });
+  var mSel=document.getElementById('wpMonthNum');
+  if(mSel && !mSel.innerHTML){
+    mSel.innerHTML=THAI_M.map(function(m,idx){ return '<option value="'+('0'+(idx+1)).slice(-2)+'">'+m+'</option>'; }).join('');
+    mSel.value=lastYmd.substring(5,7);
+  }
+  var wmSel=document.getElementById('wpWeekMonth');
+  if(wmSel && !wmSel.innerHTML){
+    wmSel.innerHTML='<option value="all">ทุกเดือน (ทั้งปี)</option>'+THAI_M.map(function(m,idx){ return '<option value="'+('0'+(idx+1)).slice(-2)+'">'+m+'</option>'; }).join('');
+    wmSel.value=lastYmd.substring(5,7);
+  }
+}
+
+function setWpMode(m){
+  WP_MODE=m;
+  [].forEach.call(document.querySelectorAll('#wpModeTabs button'),function(b){
+    var on = b.getAttribute('data-m')===m;
+    b.className = 'btn sm '+(on?'':'light');
+  });
+  ['day','week','month','year'].forEach(function(k){
+    var el=document.getElementById('wpPick'+k.charAt(0).toUpperCase()+k.slice(1));
+    if(el) el.classList.toggle('hidden', k!==m);
+  });
+  renderWeatherReport();
+}
+
+function setWpMetric(v){
+  WP_METRIC=v;
+  renderWeatherReport();
+}
+
+function applyCustomWeatherRange(){
+  WP_MODE='custom';
+  [].forEach.call(document.querySelectorAll('#wpModeTabs button'),function(b){ b.className='btn sm light'; });
+  var from=document.getElementById('wFrom').value, to=document.getElementById('wTo').value;
+  if(!from || !to) return toast('กรุณาเลือกวันที่เริ่มต้นและสิ้นสุด');
+  loading(true,'กำลังโหลดข้อมูล...');
+  var cfg=(A&&A.settings)||{};
+  fetchGvizDirect(cfg.WEATHER_SHEET_ID||DEFAULT_BOT_SHEET, cfg.WEATHER_TAB||'gid=1979784176', cfg.WEATHER_DATE_COL||1, from, to)
+    .catch(function(){ return callApi('getWeather',{pin:PIN, from:from, to:to}); })
+    .then(function(d){
+      loading(false);
+      WD=d;
+      renderWeatherReport();
+    }).catch(function(e){ loading(false); toast(e,6000); });
+}
+
+function renderWeatherReport(){
+  if(!WD || !WD.numeric || !WD.numeric.length) return;
+  var d=WD, dc=d.dateCol;
+  var col = WP_METRIC!==null ? Number(WP_METRIC) : d.numeric[0];
+  var colName = d.headers[col] || '';
+  var unit = metricUnit(colName);
+  var all = (d.allRows && d.allRows.length) ? d.allRows : d.rows;
+
+  var from='', to='', rangeTitle='';
+  if(WP_MODE==='day'){
+    from=to=document.getElementById('wpDate').value;
+    rangeTitle='รายวัน • '+thaiDate(from);
+  } else if(WP_MODE==='week'){
+    var wMo=document.getElementById('wpWeekMonth').value, wYr=document.getElementById('wpWeekYear').value;
+    if(wMo==='all'){
+      from=wYr+'-01-01'; to=wYr+'-12-31';
+      rangeTitle='รายสัปดาห์ (4 ช่วง/เดือน) • ทั้งปี พ.ศ. '+(Number(wYr)+543);
+    } else {
+      var wLast=new Date(Number(wYr), Number(wMo), 0).getDate();
+      from=wYr+'-'+wMo+'-01'; to=wYr+'-'+wMo+'-'+('0'+wLast).slice(-2);
+      rangeTitle='รายสัปดาห์ (4 ช่วง) • '+THAI_M[Number(wMo)-1]+' '+(Number(wYr)+543);
+    }
+  } else if(WP_MODE==='month'){
+    var mo=document.getElementById('wpMonthNum').value, yr=document.getElementById('wpMonthYear').value;
+    var lastDay=new Date(Number(yr), Number(mo), 0).getDate();
+    from=yr+'-'+mo+'-01'; to=yr+'-'+mo+'-'+('0'+lastDay).slice(-2);
+    rangeTitle='รายเดือน • '+THAI_M[Number(mo)-1]+' '+(Number(yr)+543);
+  } else if(WP_MODE==='week'){
+    var wMap={}, wOrder=[];
+    dayOrder.forEach(function(k){
+      var p=k.split('-'), mo=Number(p[1]), dy=Number(p[2]), yr=Number(p[0])+543;
+      var wk = dy<=7 ? 1 : (dy<=14 ? 2 : (dy<=21 ? 3 : 4));
+      var rng = wk===1?'1–7':(wk===2?'8–14':(wk===3?'15–21':'22–สิ้นเดือน'));
+      var key=k.substring(0,7)+'-W'+wk;
+      if(!wMap[key]){ wMap[key]={mo:mo, yr:yr, wk:wk, rng:rng, sum:0, cnt:0, min:Infinity, max:-Infinity}; wOrder.push(key); }
+      var da=dayMap[k].sum/dayMap[k].cnt;
+      wMap[key].sum+=da; wMap[key].cnt++;
+      if(da<wMap[key].min) wMap[key].min=da;
+      if(da>wMap[key].max) wMap[key].max=da;
+    });
+    wOrder.forEach(function(key){
+      var w=wMap[key];
+      var av=Number((w.sum/w.cnt).toFixed(1));
+      labels.push(SHORT_M[w.mo-1]+' สัปดาห์ '+w.wk);
+      chartVals.push(av);
+      tableRows.push({lbl:THAI_M[w.mo-1]+' '+w.yr+' • สัปดาห์ที่ '+w.wk+' ('+w.rng+')', avg:av, min:w.min.toFixed(1), max:w.max.toFixed(1), cnt:w.cnt+' วัน'});
+    });
+  } else if(WP_MODE==='year'){
+    var yOnly=document.getElementById('wpYearOnly').value;
+    from=yOnly+'-01-01'; to=yOnly+'-12-31';
+    rangeTitle='รายปี • พ.ศ. '+(Number(yOnly)+543);
+  } else {
+    from=document.getElementById('wFrom').value; to=document.getElementById('wTo').value;
+    rangeTitle='ช่วงกำหนดเอง • '+thaiDate(from)+' ถึง '+thaiDate(to);
+  }
+  document.getElementById('wpRangeLabel').textContent='กำลังดู: '+rangeTitle;
+
+  var filtered = all.filter(function(r){
+    var k=String(r[dc]).substring(0,10);
+    return (!from || k>=from) && (!to || k<=to);
+  });
+
+  // 1) จัดกลุ่มค่าเฉลี่ยรายวันจากวันที่มีข้อมูลจริง (ไม่นับวันที่ไม่มีข้อมูลเป็น 0)
+  var dayMap={}, dayOrder=[];
+  filtered.forEach(function(r){
+    var k=String(r[dc]).substring(0,10);
+    var v=parseFloat(r[col]);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || isNaN(v)) return;
+    if(!dayMap[k]){ dayMap[k]={sum:0,cnt:0,min:v,max:v}; dayOrder.push(k); }
+    dayMap[k].sum+=v; dayMap[k].cnt++;
+    if(v<dayMap[k].min) dayMap[k].min=v;
+    if(v>dayMap[k].max) dayMap[k].max=v;
+  });
+
+  var validDays = dayOrder.length;
+  var overallAvg='-', overallMax='-', overallMin='-';
+  if(WP_MODE==='day'){
+    // รายวัน: คำนวณจากข้อมูลทุกรอบในวันที่เลือก
+    var vals=[];
+    filtered.forEach(function(r){ var v=parseFloat(r[col]); if(!isNaN(v)) vals.push(v); });
+    if(vals.length){
+      overallAvg=(vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1);
+      overallMax=Math.max.apply(null,vals).toFixed(1);
+      overallMin=Math.min.apply(null,vals).toFixed(1);
+    }
+  } else if(validDays){
+    // รายสัปดาห์ / รายเดือน / รายปี: คำนวณจากค่าเฉลี่ยรายวันของวันที่มีข้อมูลจริง
+    var dailyAvgs=dayOrder.map(function(k){ return dayMap[k].sum/dayMap[k].cnt; });
+    overallAvg=(dailyAvgs.reduce(function(a,b){return a+b;},0)/validDays).toFixed(1);
+    overallMax=Math.max.apply(null,dailyAvgs).toFixed(1);
+    overallMin=Math.min.apply(null,dailyAvgs).toFixed(1);
+  }
+
+  // การ์ดสรุป 4 ค่า
+  var unitTxt = unit ? ' <small style="font-size:13px;font-weight:600;color:#475569">'+esc(unit)+'</small>' : '';
+  document.getElementById('wAvgPage').innerHTML=
+    '<div class="w-scard c0"><div class="sl">ค่าเฉลี่ย '+esc(colName)+'</div><div class="sv">'+overallAvg+unitTxt+'</div></div>'+
+    '<div class="w-scard c3"><div class="sl">ค่าสูงสุด</div><div class="sv">'+overallMax+unitTxt+'</div></div>'+
+    '<div class="w-scard c1"><div class="sl">ค่าต่ำสุด</div><div class="sv">'+overallMin+unitTxt+'</div></div>'+
+    '<div class="w-scard c2"><div class="sl">จำนวนวันที่มีข้อมูล</div><div class="sv">'+validDays+' <small style="font-size:13px;font-weight:600;color:#475569">วัน</small></div></div>';
+
+  // การ์ดรายการย่อย: รายสัปดาห์/รายเดือน (4 สัปดาห์) และ รายปี (12 เดือน)
+  var wkCardsEl=document.getElementById('wpWeekCards');
+  if((WP_MODE==='week' && document.getElementById('wpWeekMonth').value!=='all') || WP_MODE==='month'){
+    var wSum={1:0,2:0,3:0,4:0}, wCnt={1:0,2:0,3:0,4:0};
+    dayOrder.forEach(function(k){
+      var dy=Number(k.split('-')[2]);
+      var wk=dy<=7?1:(dy<=14?2:(dy<=21?3:4));
+      wSum[wk]+=dayMap[k].sum/dayMap[k].cnt;
+      wCnt[wk]++;
+    });
+    var wRanges={1:'วันที่ 1–7',2:'วันที่ 8–14',3:'วันที่ 15–21',4:'วันที่ 22–สิ้นเดือน'};
+    wkCardsEl.style.gridTemplateColumns='';
+    wkCardsEl.innerHTML=[1,2,3,4].map(function(wk,idx){
+      var av=wCnt[wk] ? (wSum[wk]/wCnt[wk]).toFixed(1) : '-';
+      return '<div class="w-scard c'+idx+'"><div class="sl">สัปดาห์ที่ '+wk+' <span class="muted">('+wRanges[wk]+')</span></div>'+
+        '<div class="sv">'+av+(av!=='-'?unitTxt:'')+'</div>'+
+        '<div class="muted" style="font-size:11.5px;margin-top:2px">'+(wCnt[wk]?'เฉลี่ยจาก '+wCnt[wk]+' วัน':'ไม่มีข้อมูล')+'</div></div>';
+    }).join('');
+    wkCardsEl.classList.remove('hidden');
+  } else if(WP_MODE==='year'){
+    var ySum={}, yCnt={};
+    for(var m=1;m<=12;m++){ ySum[m]=0; yCnt[m]=0; }
+    dayOrder.forEach(function(k){
+      var mo=Number(k.split('-')[1]);
+      ySum[mo]+=dayMap[k].sum/dayMap[k].cnt;
+      yCnt[mo]++;
+    });
+    wkCardsEl.style.gridTemplateColumns='repeat(auto-fill,minmax(145px,1fr))';
+    wkCardsEl.innerHTML=THAI_M.map(function(mName,idx){
+      var mo=idx+1;
+      var av=yCnt[mo] ? (ySum[mo]/yCnt[mo]).toFixed(1) : '-';
+      return '<div class="w-scard c'+(idx%4)+'"><div class="sl">'+mName+'</div>'+
+        '<div class="sv">'+av+(av!=='-'?unitTxt:'')+'</div>'+
+        '<div class="muted" style="font-size:11.5px;margin-top:2px">'+(yCnt[mo]?'เฉลี่ยจาก '+yCnt[mo]+' วัน':'ไม่มีข้อมูล')+'</div></div>';
+    }).join('');
+    wkCardsEl.classList.remove('hidden');
+  } else if(wkCardsEl){
+    wkCardsEl.classList.add('hidden');
+  }
+
+  // ข้อมูลสำหรับกราฟและตาราง
+  var labels=[], chartVals=[], tableRows=[];
+  if(WP_MODE==='day'){
+    filtered.forEach(function(r){
+      var v=parseFloat(r[col]); if(isNaN(v)) return;
+      var tm=String(r[dc]).substring(11,16) || String(r[dc]);
+      labels.push(tm); chartVals.push(v);
+      tableRows.push({lbl:String(r[dc]), avg:v.toFixed(1), min:v.toFixed(1), max:v.toFixed(1), cnt:1});
+    });
+  } else if(WP_MODE==='week'){
+    var wMap={}, wOrder=[];
+    dayOrder.forEach(function(k){
+      var p=k.split('-'), mo=Number(p[1]), dy=Number(p[2]), yr=Number(p[0])+543;
+      var wk = dy<=7 ? 1 : (dy<=14 ? 2 : (dy<=21 ? 3 : 4));
+      var rng = wk===1?'1–7':(wk===2?'8–14':(wk===3?'15–21':'22–สิ้นเดือน'));
+      var key=k.substring(0,7)+'-W'+wk;
+      if(!wMap[key]){ wMap[key]={mo:mo, yr:yr, wk:wk, rng:rng, sum:0, cnt:0, min:Infinity, max:-Infinity}; wOrder.push(key); }
+      var da=dayMap[k].sum/dayMap[k].cnt;
+      wMap[key].sum+=da; wMap[key].cnt++;
+      if(da<wMap[key].min) wMap[key].min=da;
+      if(da>wMap[key].max) wMap[key].max=da;
+    });
+    wOrder.forEach(function(key){
+      var w=wMap[key];
+      var av=Number((w.sum/w.cnt).toFixed(1));
+      labels.push(SHORT_M[w.mo-1]+' สัปดาห์ '+w.wk);
+      chartVals.push(av);
+      tableRows.push({lbl:THAI_M[w.mo-1]+' '+w.yr+' • สัปดาห์ที่ '+w.wk+' ('+w.rng+')', avg:av, min:w.min.toFixed(1), max:w.max.toFixed(1), cnt:w.cnt+' วัน'});
+    });
+  } else if(WP_MODE==='year'){
+    var mMap={}, mOrder=[];
+    dayOrder.forEach(function(k){
+      var mk=k.substring(0,7);
+      if(!mMap[mk]){ mMap[mk]={sum:0,cnt:0,min:Infinity,max:-Infinity}; mOrder.push(mk); }
+      var da=dayMap[k].sum/dayMap[k].cnt;
+      mMap[mk].sum+=da; mMap[mk].cnt++;
+      if(da<mMap[mk].min) mMap[mk].min=da;
+      if(da>mMap[mk].max) mMap[mk].max=da;
+    });
+    mOrder.forEach(function(mk){
+      var p=mk.split('-');
+      var lbl=THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543);
+      var av=Number((mMap[mk].sum/mMap[mk].cnt).toFixed(1));
+      labels.push(SHORT_M[Number(p[1])-1]); chartVals.push(av);
+      tableRows.push({lbl:lbl, avg:av, min:mMap[mk].min.toFixed(1), max:mMap[mk].max.toFixed(1), cnt:mMap[mk].cnt+' วัน'});
+    });
+  } else {
+    dayOrder.forEach(function(k){
+      var av=Number((dayMap[k].sum/dayMap[k].cnt).toFixed(1));
+      labels.push(shortDate(k)); chartVals.push(av);
+      tableRows.push({lbl:thaiDate(k), avg:av, min:dayMap[k].min.toFixed(1), max:dayMap[k].max.toFixed(1), cnt:dayMap[k].cnt+' รอบ'});
+    });
+  }
+
+  // วาดกราฟ (#wChart): เปลี่ยนสีแท่ง/จุดตามเกณฑ์มาตรฐาน AQI
+  if(typeof Chart!=='undefined'){
+    var isO3 = colName.toLowerCase().indexOf('o3')>=0 || colName.indexOf('โอโซน')>=0;
+    var cType = WP_CHART_TYPE!=='auto' ? WP_CHART_TYPE : ((WP_MODE==='day' || isO3) ? 'line' : 'bar');
+    var barColors = chartVals.map(function(v){ return aqiColor(v, colName); });
+    var lastColor = chartVals.length ? barColors[chartVals.length-1] : '#0ea5e9';
+    if(CHART) CHART.destroy();
+    CHART=new Chart(document.getElementById('wChart'), {
+      type: cType,
+      data: {
+        labels: labels,
+        datasets: [{
+          label: colName + (unit?' ('+unit+')':''),
+          data: chartVals,
+          borderColor: cType==='bar' ? barColors : lastColor,
+          backgroundColor: cType==='bar' ? barColors : (lastColor+'22'),
+          pointBackgroundColor: barColors,
+          pointBorderColor: barColors,
+          borderRadius: cType==='bar' ? 8 : 0,
+          borderWidth: cType==='bar' ? 0 : 2.6,
+          maxBarThickness: 38,
+          tension: .35,
+          fill: cType==='line',
+          pointRadius: labels.length>40 ? 2 : 4.5
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: {mode:'index', intersect:false},
+        plugins: {legend:{labels:{font:{family:'Noto Sans Thai',size:13,weight:'700'}}}},
+        scales: {x:{grid:{display:false},ticks:{maxTicksLimit:14}}, y:{beginAtZero:true,grid:{color:'#f1f5f9'}}}
+      }
+    });
+  }
+
+  // ตารางข้อมูลย้อนหลัง + สรุปสำหรับพิมพ์รายงาน
+  var summaryBanner = '<div style="margin-bottom:14px;padding:12px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px">'+
+    '<div style="font-weight:800;font-size:16px;color:#064e3b;margin-bottom:6px">รายงานคุณภาพอากาศย้อนหลัง KU TOWER • '+esc(colName)+'</div>'+
+    '<div style="font-size:14px;color:#334155;margin-bottom:8px">'+esc(rangeTitle)+'</div>'+
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px">'+
+      '<span>ค่าเฉลี่ย: <b style="color:#047857">'+overallAvg+' '+esc(unit)+'</b></span>'+
+      '<span>สูงสุด: <b>'+overallMax+' '+esc(unit)+'</b></span>'+
+      '<span>ต่ำสุด: <b>'+overallMin+' '+esc(unit)+'</b></span>'+
+      '<span>จำนวนวันที่มีข้อมูล: <b>'+validDays+' วัน</b></span>'+
+    '</div></div>';
+
+  var colDateTitle = WP_MODE==='day'?'วันที่ / เวลา':(WP_MODE==='week'?'เดือน / ช่วงสัปดาห์ (4 ช่วง/เดือน)':(WP_MODE==='year'?'เดือน':'วันที่'));
+  var tbl = tableRows.length
+    ? '<table class="tb"><tr><th>'+colDateTitle+'</th><th>ค่าเฉลี่ย ('+esc(unit)+')</th><th>ต่ำสุด</th><th>สูงสุด</th><th>จำนวนข้อมูล</th></tr>'+
+      tableRows.slice().reverse().map(function(r){
+        return '<tr><td>'+esc(r.lbl)+'</td><td><b>'+esc(r.avg)+'</b></td><td>'+esc(r.min)+'</td><td>'+esc(r.max)+'</td><td class="muted">'+esc(r.cnt)+'</td></tr>';
+      }).join('')+'</table>'
+    : '<div class="muted center" style="padding:24px">ไม่พบข้อมูลในช่วงเวลาที่เลือก</div>';
+
+  window._wpExport = { colName:colName, unit:unit, rangeTitle:rangeTitle, overallAvg:overallAvg, overallMax:overallMax, overallMin:overallMin, validDays:validDays, tableRows:tableRows, colDateTitle:colDateTitle };
+  document.getElementById('wTable').innerHTML = summaryBanner + tbl;
+}
+function printWeather(){
+  if(!WD || !window._wpExport) return toast('ยังไม่มีข้อมูลสำหรับพิมพ์');
+  var e=window._wpExport;
+  var org=(A&&A.settings&&A.settings.ORG_NAME)?A.settings.ORG_NAME:'คณะอุตสาหกรรมเกษตร';
+  var chartCanvas=document.getElementById('wChart');
+  var chartImg = chartCanvas ? '<div style="text-align:center;margin:14px 0"><img class="w-chart-img" style="border:1px solid #e2e8f0;padding:8px;background:#fff" src="'+chartCanvas.toDataURL('image/png')+'"></div>' : '';
+
+  var headHtml = '<div style="text-align:center;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #0f766e">'+
+    '<div style="font-size:19px;font-weight:700;color:#0f172a">รายงานคุณภาพอากาศย้อนหลัง (KU TOWER)</div>'+
+    '<div style="font-size:15px;font-weight:600;color:#334155;margin-top:2px">'+esc(org)+'</div>'+
+    '<div style="font-size:14px;color:#475569;margin-top:4px">ประเภทข้อมูล: <b>'+esc(e.colName)+'</b> &nbsp;|&nbsp; '+esc(e.rangeTitle)+'</div>'+
+  '</div>';
+
+  var kpiGrid = '<table style="width:100%;border-collapse:collapse;margin:0 0 12px 0"><tr>'+
+    '<td style="width:25%;text-align:center;padding:8px;background:#f8fafc;border:1px solid #cbd5e1"><div style="font-size:12px;color:#64748b">ค่าเฉลี่ย</div><div style="font-size:18px;font-weight:700;color:#047857">'+esc(e.overallAvg)+' '+esc(e.unit)+'</div></td>'+
+    '<td style="width:25%;text-align:center;padding:8px;background:#f8fafc;border:1px solid #cbd5e1"><div style="font-size:12px;color:#64748b">ค่าสูงสุด</div><div style="font-size:18px;font-weight:700;color:#0f172a">'+esc(e.overallMax)+' '+esc(e.unit)+'</div></td>'+
+    '<td style="width:25%;text-align:center;padding:8px;background:#f8fafc;border:1px solid #cbd5e1"><div style="font-size:12px;color:#64748b">ค่าต่ำสุด</div><div style="font-size:18px;font-weight:700;color:#0f172a">'+esc(e.overallMin)+' '+esc(e.unit)+'</div></td>'+
+    '<td style="width:25%;text-align:center;padding:8px;background:#f8fafc;border:1px solid #cbd5e1"><div style="font-size:12px;color:#64748b">จำนวนวันที่มีข้อมูล</div><div style="font-size:18px;font-weight:700;color:#0f172a">'+e.validDays+' วัน</div></td>'+
+  '</tr></table>';
+
+  var tblHtml = e.tableRows.length
+    ? '<table style="width:100%;border-collapse:collapse;margin-top:8px"><thead><tr>'+
+        '<th style="background:#f1f5f9;text-align:left;padding:7px 10px">'+esc(e.colDateTitle)+'</th>'+
+        '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">ค่าเฉลี่ย ('+esc(e.unit)+')</th>'+
+        '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">ต่ำสุด</th>'+
+        '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">สูงสุด</th>'+
+        '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">จำนวนข้อมูล</th>'+
+      '</tr></thead><tbody>'+
+      e.tableRows.map(function(r){
+        return '<tr><td style="padding:6px 10px">'+esc(r.lbl)+'</td><td style="text-align:center;font-weight:700;padding:6px 10px">'+esc(r.avg)+'</td><td style="text-align:center;padding:6px 10px">'+esc(r.min)+'</td><td style="text-align:center;padding:6px 10px">'+esc(r.max)+'</td><td style="text-align:center;color:#475569;padding:6px 10px">'+esc(r.cnt)+'</td></tr>';
+      }).join('')+'</tbody></table>'
+    : '<div style="text-align:center;color:#64748b;padding:20px">ไม่พบข้อมูลในช่วงเวลาที่เลือก</div>';
+
+  openCleanPrint('รายงานคุณภาพอากาศ KU TOWER', '<div class="paper" style="padding:0;border:0;box-shadow:none">'+headHtml+kpiGrid+chartImg+tblHtml+'</div>');
+}
+function downloadBlob(filename, mime, content){
+  var blob=new Blob(['\ufeff'+content], {type:mime});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function downloadWeatherCsv(){
+  var e=window._wpExport; if(!e || !e.tableRows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var lines=[
+    ['รายงานคุณภาพอากาศ KU TOWER', e.colName, e.rangeTitle].join(','),
+    ['ค่าเฉลี่ย', e.overallAvg+' '+e.unit, 'สูงสุด', e.overallMax, 'ต่ำสุด', e.overallMin, 'จำนวนวันที่มีข้อมูล', e.validDays+' วัน'].join(','),
+    [e.colDateTitle, 'ค่าเฉลี่ย ('+e.unit+')', 'ต่ำสุด', 'สูงสุด', 'จำนวนข้อมูล'].join(',')
+  ];
+  e.tableRows.slice().reverse().forEach(function(r){
+    lines.push(['"'+String(r.lbl).replace(/"/g,'""')+'"', r.avg, r.min, r.max, '"'+r.cnt+'"'].join(','));
+  });
+  downloadBlob('KU_AirQuality_'+WP_MODE+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
+}
+function downloadWeatherExcel(){
+  var e=window._wpExport; if(!e || !e.tableRows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>'+
+    document.getElementById('wTable').innerHTML+'</body></html>';
+  downloadBlob('KU_AirQuality_'+WP_MODE+'.xls', 'application/vnd.ms-excel;charset=utf-8;', html);
+}
+
+function getFireDueDays(){
+  return Math.max(1, Number(localStorage.getItem('go_fire_due_days') || 14));
+}
+function setTab(id){
+  ['doc','prof','fire','air','api'].forEach(function(k){
+    var p=document.getElementById('st-'+k);
+    if(p) p.classList.toggle('hidden', k!==id);
+  });
+  [].forEach.call(document.querySelectorAll('#setTabs button'), function(b){
+    b.className = 'btn sm' + (b.getAttribute('data-st')===id ? '' : ' light');
+  });
+}
+function applyAdminProfile(s){
+  var nm=localStorage.getItem('go_admin_name') || (s&&s.REPORT_INSPECTOR_NAME) || 'ผู้ดูแลระบบ';
+  var rl=localStorage.getItem('go_admin_role') || 'ผู้ดูแลระบบ';
+  var av=localStorage.getItem('go_admin_av') || 'hero-admin.jpg';
+  var initCh=nm.replace(/^(นาย|นางสาว|นาง)/,'').trim().charAt(0)||'A';
+  var nEl=document.getElementById('adminName'), rEl=document.getElementById('adminRole'), aEl=document.getElementById('avInit');
+  if(nEl) nEl.textContent=nm;
+  if(rEl) rEl.textContent=rl;
+  if(aEl) aEl.innerHTML='<img src="'+esc(av)+'" alt="Admin" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.outerHTML=\''+esc(initCh)+'\'">';
+}
+function fillSet(s){
+  document.getElementById('sORG').value=s.ORG_NAME; document.getElementById('sRIN').value=s.REPORT_INSPECTOR_NAME;
+  document.getElementById('sRIP').value=s.REPORT_INSPECTOR_POSITION; document.getElementById('sVN').value=s.VERIFIER_NAME;
+  document.getElementById('sVP').value=s.VERIFIER_POSITION; document.getElementById('sWID').value=s.WEATHER_SHEET_ID;
+  document.getElementById('sWTAB').value=s.WEATHER_TAB; document.getElementById('sWDC').value=s.WEATHER_DATE_COL;
+  document.getElementById('sPM').value=s.PM25_THRESHOLD||'37.5';
+  document.getElementById('sWIND').value=s.WIND_THRESHOLD||'8';
+  document.getElementById('sAGE').value=s.WEATHER_MAX_AGE_HOURS||'48';
+  if(document.getElementById('sAdminName')) document.getElementById('sAdminName').value=localStorage.getItem('go_admin_name')||s.REPORT_INSPECTOR_NAME||'';
+  if(document.getElementById('sAdminRole')) document.getElementById('sAdminRole').value=localStorage.getItem('go_admin_role')||'ผู้ดูแลระบบ';
+  if(document.getElementById('sAdminAv')) document.getElementById('sAdminAv').value=localStorage.getItem('go_admin_av')||'hero-admin.jpg';
+  if(document.getElementById('sFireDueDays')) document.getElementById('sFireDueDays').value=getFireDueDays();
+  if(document.getElementById('sFirePatrol')) document.getElementById('sFirePatrol').value=localStorage.getItem('go_fire_patrol')==='0'?'0':'1';
+  if(document.getElementById('sApiUrl')) document.getElementById('sApiUrl').value=getApiUrl();
+}
+function saveSet(){
+  var dueD=Math.max(1, Number((document.getElementById('sFireDueDays')&&document.getElementById('sFireDueDays').value)||14));
+  var patrolVal=(document.getElementById('sFirePatrol')&&document.getElementById('sFirePatrol').value)||'1';
+  var apiVal=(document.getElementById('sApiUrl')&&document.getElementById('sApiUrl').value.trim())||'';
+  var aName=(document.getElementById('sAdminName')&&document.getElementById('sAdminName').value.trim())||'';
+  var aRole=(document.getElementById('sAdminRole')&&document.getElementById('sAdminRole').value.trim())||'ผู้ดูแลระบบ';
+  var aAv=(document.getElementById('sAdminAv')&&document.getElementById('sAdminAv').value)||'hero-admin.jpg';
+  if(aName) localStorage.setItem('go_admin_name', aName); else localStorage.removeItem('go_admin_name');
+  localStorage.setItem('go_admin_role', aRole);
+  localStorage.setItem('go_admin_av', aAv);
+  localStorage.setItem('go_fire_due_days', String(dueD));
+  localStorage.setItem('go_fire_patrol', patrolVal);
+  FIRE_PATROL_ON = (patrolVal!=='0');
+  var pBtn=document.getElementById('fpPatrolBtn');
+  if(pBtn) pBtn.textContent=FIRE_PATROL_ON?'🦸 ฮีโร่เดินตรวจถัง: เปิด':'🦸 ฮีโร่เดินตรวจถัง: ปิด';
+  if(apiVal) setApiUrl(apiVal);
+
+  var o={ORG_NAME:sORG.value,REPORT_INSPECTOR_NAME:sRIN.value,REPORT_INSPECTOR_POSITION:sRIP.value,VERIFIER_NAME:sVN.value,
+         VERIFIER_POSITION:sVP.value,WEATHER_SHEET_ID:sWID.value,WEATHER_TAB:sWTAB.value,WEATHER_DATE_COL:sWDC.value,
+         PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,NEW_PIN:sPIN.value.trim()};
+  loading(true,'กำลังบันทึก...');
+  callApi('saveSettings',{pin:PIN, settings:o}).then(function(s){
+    loading(false); if(o.NEW_PIN){ PIN=o.NEW_PIN; sessionStorage.setItem('goPin',PIN); sPIN.value=''; }
+    A.settings=s; fillSet(s); applyAdminProfile(s); document.getElementById('orgTxt').textContent=s.ORG_NAME; toast('บันทึกการตั้งค่าทั้งหมดแล้ว ✓'); WD=null; loadWeather(true);
+    if(FIRE){ renderFireKpis(); renderFireTable(); renderFireAlerts(); renderFirePlan(); }
+  }).catch(fail);
+}
+
+/* ===================== ระบบบริหารจัดการถังดับเพลิง ===================== */
+var FIRE=null, FIRE_PLACING=false;
+function fireBName(bid){
+  var b=(FIRE&&FIRE.buildings||[]).filter(function(x){return x.id===bid;})[0];
+  return b?b.name:bid;
+}
+function fireDaysDiff(ymdStr){
+  if(!ymdStr) return 9999;
+  var d=new Date(String(ymdStr).substring(0,10)+'T00:00:00');
+  var t=new Date(); t.setHours(0,0,0,0);
+  return Math.round((d-t)/864e5);
+}
+function fireBadge(st){
+  if(st==='พร้อมใช้') return '<span class="badge b-verified">✓ พร้อมใช้</span>';
+  if(st==='แจ้งซ่อม') return '<span class="badge" style="background:#fee2e2;color:#b91c1c">🔧 แจ้งซ่อม</span>';
+  return '<span class="badge b-unlocked">⏳ รอตรวจ</span>';
+}
+function loadFire(cb){
+  loading(true,'กำลังโหลดข้อมูลถังดับเพลิง...');
+  callApi('getFireData',{pin:PIN}).then(function(d){
+    loading(false); FIRE=d;
+    var fm=document.getElementById('fDocMonth');
+    if(fm && !fm.value) fm.value=d.thisMonth;
+    var bOpts='<option value="">ทุกอาคาร</option>'+(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
+    var fb=document.getElementById('fFilterB'), curFb=fb.value; fb.innerHTML=bOpts; if(curFb) fb.value=curFb;
+    var pb=document.getElementById('fpBuild'), curPb=pb.value;
+    pb.innerHTML=(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
+    if(curPb) pb.value=curPb;
+    onFirePlanBuildChange(true);
+    renderFireKpis(); renderFireTable(); renderFireAlerts(); renderFireHist(); renderFirePlan();
+    if(typeof cb==='function') cb();
+  }).catch(fail);
+}
+function openFireMenuAction(act){
+  go('fire');
+  var run=function(){ if(act==='report') openFireReportModal(); if(act==='tags') openFireTagsModal(); };
+  if(FIRE) run(); else loadFire(run);
+}
+function renderFireKpis(){
+  var exts=(FIRE&&FIRE.exts)||[], all=exts.length, ok=0, wait=0, due=0;
+  exts.forEach(function(e){
+    if(e.status==='พร้อมใช้') ok++; else wait++;
+    var diff=fireDaysDiff(e.dueDate);
+    if(diff<=getFireDueDays()) due++;
+  });
+  document.getElementById('fkAll').textContent=all;
+  document.getElementById('fkOk').textContent=ok;
+  document.getElementById('fkOkPct').textContent=(all?Math.round(ok*100/all):0)+'% ของทั้งหมด';
+  document.getElementById('fkWait').textContent=wait;
+  document.getElementById('fkDue').textContent=due;
+  renderDashFire();
+}
+function onFireTableBuildChange(){
+  var fb=document.getElementById('fFilterB').value;
+  var flSel=document.getElementById('fFilterFl');
+  if(flSel){
+    var fls=fb && FIRE && FIRE.floorsMap && FIRE.floorsMap[fb] ? FIRE.floorsMap[fb] : [];
+    flSel.innerHTML='<option value="">ทุกชั้น</option>'+fls.map(function(fl){return '<option value="'+esc(fl)+'">'+esc(fl)+'</option>';}).join('');
+  }
+  renderFireTable();
+}
+function renderFireTable(){
+  if(!FIRE) return;
+  var q=(document.getElementById('fSearch').value||'').trim().toLowerCase();
+  var fb=document.getElementById('fFilterB').value;
+  var ffl=(document.getElementById('fFilterFl')&&document.getElementById('fFilterFl').value)||'';
+  var fst=document.getElementById('fFilterSt').value;
+  var rows=(FIRE.exts||[]).filter(function(e){
+    if(fb && e.buildingId!==fb) return false;
+    if(ffl && e.floor!==ffl) return false;
+    if(fst && e.status!==fst) return false;
+    if(q && (e.id+' '+e.type+' '+e.location+' '+e.floor+' '+fireBName(e.buildingId)).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var box=document.getElementById('fireTableBox');
+  if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:20px">ไม่พบข้อมูลถังดับเพลิง</div>'; return; }
+  box.innerHTML='<table class="tb"><tr><th>รหัสถัง</th><th>ประเภท / ขนาด</th><th>อาคาร / ชั้น / ตำแหน่ง</th><th>ครบกำหนด</th><th>สถานะ</th><th>จัดการ</th></tr>'+
+    rows.map(function(e){
+      var diff=fireDaysDiff(e.dueDate);
+      var dueTag=e.dueDate?(diff<=14?'<span style="color:#dc2626;font-weight:700">'+esc(thaiDate(e.dueDate))+'</span>':esc(thaiDate(e.dueDate))):'-';
+      return '<tr>'+
+        '<td style="white-space:nowrap"><b>'+esc(e.id)+'</b></td>'+
+        '<td>'+esc(e.type)+'<br><span class="muted" style="font-size:12px">'+esc(e.size)+'</span></td>'+
+        '<td><b>'+esc(fireBName(e.buildingId))+'</b> • '+esc(e.floor)+'<br><span class="muted" style="font-size:12.5px">'+esc(e.location)+'</span></td>'+
+        '<td style="white-space:nowrap">'+dueTag+'</td>'+
+        '<td style="white-space:nowrap">'+fireBadge(e.status)+'</td>'+
+        '<td style="white-space:nowrap">'+
+          '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ใบตรวจติดถัง">🏷️ ใบติดถัง</button> '+
+          '<button class="btn sm" onclick="openFireQr(\''+esc(e.id)+'\')" title="QR Code">📱 QR</button> '+
+          '<button class="btn sm light" onclick="openFireForm(\''+esc(e.id)+'\')" title="แก้ไข">✏️</button> '+
+          '<button class="btn sm" style="background:#fee2e2;color:#b91c1c" onclick="delFireExt(\''+esc(e.id)+'\')" title="ลบ">🗑️</button>'+
+        '</td></tr>';
+    }).join('')+'</table>';
+}
+function renderFireAlerts(){
+  var box=document.getElementById('fireAlerts');
+  if(!FIRE||!FIRE.exts.length){ box.innerHTML='<div class="muted center">ไม่มีแจ้งเตือน</div>'; return; }
+  var items=[];
+  FIRE.exts.forEach(function(e){
+    var diff=fireDaysDiff(e.dueDate);
+    if(e.status==='แจ้งซ่อม') items.push({cls:'urg', t:'🔧 ถัง '+e.id+' แจ้งซ่อม / พบปัญหา', s:fireBName(e.buildingId)+' '+e.floor+' • '+e.location, d:e.lastInspectDate||'-', id:e.id});
+    if(diff<=getFireDueDays()) items.push({cls:'urg', t:'⏰ ถัง '+e.id+' ใกล้ครบกำหนดบริการ ('+(diff<=0?'เกินกำหนดแล้ว':'อีก '+diff+' วัน')+')', s:fireBName(e.buildingId)+' '+e.floor, d:e.dueDate, id:e.id});
+    else if(e.status==='รอตรวจ') items.push({cls:'warn', t:'⏳ ถัง '+e.id+' รอตรวจสอบประจำเดือน', s:fireBName(e.buildingId)+' '+e.floor, d:e.updatedAt.substring(0,10), id:e.id});
+  });
+  box.innerHTML=items.length ? items.map(function(x){
+    return '<div class="fire-alert-item '+x.cls+'" style="cursor:pointer" onclick="openFireQr(\''+esc(x.id)+'\')">'+
+      '<div><b>'+esc(x.t)+'</b><div class="muted" style="font-size:12px">'+esc(x.s)+'</div></div>'+
+      '<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(x.d)+'</span></div>';
+  }).join('') : '<div class="muted center" style="padding:14px">✅ ถังดับเพลิงทุกใบอยู่ในสภาพปกติ</div>';
+}
+function renderFireHist(){
+  var box=document.getElementById('fireHist');
+  var rows=(FIRE&&FIRE.inspections)||[];
+  if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:14px">ยังไม่มีประวัติการตรวจเช็ค</div>'; return; }
+  box.innerHTML=rows.slice(0,12).map(function(r){
+    return '<div class="fire-alert-item">'+
+      '<div><b>'+esc(r.extId)+'</b> • '+fireBadge(r.result)+'<div class="muted" style="font-size:12px">ตรวจโดย '+esc(r.inspector)+(r.note?' • '+esc(r.note):'')+'</div></div>'+
+      '<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(r.inspectDate)+'</span></div>';
+  }).join('');
+}
+function fireFloorOptions(bid, curFloor){
+  var fls=(FIRE&&FIRE.floorsMap&&FIRE.floorsMap[bid])||['ชั้น 1','ชั้น 2','ชั้น 3'];
+  return fls.map(function(fl){ return '<option value="'+esc(fl)+'"'+(fl===curFloor?' selected':'')+'>'+esc(fl)+'</option>'; }).join('');
+}
+function suggestFireId(bid, floor){
+  var m=String(floor||'').match(/\d+/);
+  var fCode = m ? ('F'+m[0]) : (String(floor).indexOf('ล่าง')>=0 ? 'FG' : 'F0');
+  var prefix = 'FE-'+String(bid||'B1').toUpperCase()+'-'+fCode+'-';
+  var maxN=0;
+  (FIRE&&FIRE.exts||[]).forEach(function(x){
+    var id=String(x.id||'').toUpperCase();
+    if(id.indexOf(prefix)===0){
+      var n=parseInt(id.slice(prefix.length),10);
+      if(!isNaN(n) && n>maxN) maxN=n;
+    }
+  });
+  return prefix + ('0'+(maxN+1)).slice(-2);
+}
+function onFireFormLocChange(isBuildChange){
+  var bSel=document.getElementById('feBuild'), fSel=document.getElementById('feFloor'), idIn=document.getElementById('feId');
+  if(isBuildChange) fSel.innerHTML=fireFloorOptions(bSel.value);
+  if(idIn && !idIn.readOnly && idIn.dataset.manual!=='1'){
+    idIn.value=suggestFireId(bSel.value, fSel.value);
+  }
+}
+function openFireForm(extId){
+  if(!FIRE) FIRE={buildings:(A&&A.buildings)||[], floorsMap:{}, exts:[], today:ymd(new Date())};
+  var e = extId ? (FIRE.exts||[]).filter(function(x){return x.id===extId;})[0] : null;
+  var defB = e ? e.buildingId : ((FIRE.buildings&&FIRE.buildings[0])?FIRE.buildings[0].id:'B1');
+  var fls = (FIRE&&FIRE.floorsMap&&FIRE.floorsMap[defB])||['ชั้น 1','ชั้น 2','ชั้น 3'];
+  var defF = e ? e.floor : fls[0];
+  var defId = e ? e.id : suggestFireId(defB, defF);
+  var nextYr = (function(){ var d=new Date(); d.setFullYear(d.getFullYear()+1); return ymd(d); })();
+  var h = '<h2 style="color:var(--em9);margin-bottom:12px">'+(e?'✏️ แก้ไขข้อมูลถัง '+esc(e.id):'🧯 เพิ่มถังดับเพลิงใหม่')+'</h2>'+
+    '<div class="grid2" style="gap:10px">'+
+      '<label class="field"><span>รหัสถัง * (ออกอัตโนมัติ/พิมพ์แก้เองได้)</span>'+
+        '<div style="display:flex;gap:6px">'+
+          '<input id="feId" class="input" value="'+esc(defId)+'" '+(e?'readonly style="background:#f1f5f9"':'placeholder="เช่น FE-B1-F1-01" oninput="this.dataset.manual=\'1\'"')+'>'+
+          (e?'':'<button type="button" class="btn sm light" title="สร้างรหัสอัตโนมัติตามอาคาร/ชั้น" onclick="var i=document.getElementById(\'feId\');i.dataset.manual=\'0\';onFireFormLocChange(false)">✨</button>')+
+        '</div></label>'+
+      '<label class="field"><span>ประเภท</span><select id="feType" class="input">'+
+        ['ผงเคมีแห้ง','CO2','โฟม','น้ำยาเหลวระเหย (Halotron)'].map(function(t){return '<option'+(e&&e.type===t?' selected':'')+'>'+t+'</option>';}).join('')+
+      '</select></label>'+
+      '<label class="field"><span>ขนาด</span><input id="feSize" class="input" value="'+esc(e?e.size:'10 ปอนด์')+'" placeholder="เช่น 10 ปอนด์ / 15 ปอนด์"></label>'+
+      '<label class="field"><span>สถานะ</span><select id="feStatus" class="input">'+
+        ['พร้อมใช้','รอตรวจ','แจ้งซ่อม'].map(function(s){return '<option'+(e&&e.status===s?' selected':'')+'>'+s+'</option>';}).join('')+
+      '</select></label>'+
+      '<label class="field"><span>อาคาร (ดึงจากฐานข้อมูล)</span><select id="feBuild" class="input" onchange="onFireFormLocChange(true)">'+
+        (FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===defB?' selected':'')+'>'+esc(b.name)+'</option>';}).join('')+
+      '</select></label>'+
+      '<label class="field"><span>ชั้น (ดึงตามอาคาร)</span><select id="feFloor" class="input" onchange="onFireFormLocChange(false)">'+fireFloorOptions(defB, defF)+'</select></label>'+
+    '</div>'+
+    '<label class="field" style="margin-top:8px"><span>ตำแหน่งห้อง / จุดติดตั้ง (พิมพ์ระบุเอง)</span><input id="feLoc" class="input" value="'+esc(e?e.location:'')+'" placeholder="เช่น โถงบันไดฝั่งซ้าย / หน้าห้องประชุม 1"></label>'+
+    '<label class="field"><span>วันครบกำหนดบริการ</span><input id="feDue" type="date" class="input" value="'+esc(e?e.dueDate:nextYr)+'"></label>'+
+    '<div class="row wrap" style="margin-top:14px;justify-content:flex-end">'+
+      '<button class="btn light" onclick="closeM()">ยกเลิก</button>'+
+      '<button class="btn" onclick="saveFireExt()">💾 บันทึกข้อมูลถัง</button>'+
+    '</div>';
+  document.getElementById('mBody').innerHTML=h;
+  document.getElementById('mBg').classList.remove('hidden');
+}
+function saveFireExt(){
+  var obj={
+    id:document.getElementById('feId').value.trim(),
+    type:document.getElementById('feType').value,
+    size:document.getElementById('feSize').value.trim(),
+    status:document.getElementById('feStatus').value,
+    buildingId:document.getElementById('feBuild').value,
+    floor:document.getElementById('feFloor').value,
+    location:document.getElementById('feLoc').value.trim(),
+    dueDate:document.getElementById('feDue').value
+  };
+  if(!obj.id) return toast('กรุณาระบุรหัสถัง');
+  loading(true,'กำลังบันทึก...');
+  callApi('saveFireExtinguisher',{pin:PIN, ext:obj}).then(function(){
+    loading(false); closeM(); toast('บันทึกถัง '+obj.id+' เรียบร้อย ✓'); loadFire();
+  }).catch(fail);
+}
+function delFireExt(id){
+  if(!confirm('ยืนยันลบถังดับเพลิง '+id+' ออกจากทะเบียน?')) return;
+  loading(true,'กำลังลบ...');
+  callApi('deleteFireExtinguisher',{pin:PIN, extId:id}).then(function(){
+    loading(false); toast('ลบ '+id+' แล้ว'); loadFire();
+  }).catch(fail);
+}
+function openFireQr(id){
+  var e=(FIRE.exts||[]).filter(function(x){return x.id===id;})[0];
+  if(!e) return;
+  var baseUrl = inspectorBaseUrl();
+  var inspectUrl = baseUrl + '?form=FIRE&ext=' + encodeURIComponent(e.id);
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(inspectUrl);
+  var h='<div class="row wrap" style="gap:18px;align-items:center">'+
+    '<div style="flex:1;min-width:220px">'+
+      '<h2 style="color:var(--em9);margin:0 0 6px">🧯 '+esc(e.id)+' • '+esc(e.type)+'</h2>'+
+      '<div style="margin-bottom:10px">'+fireBadge(e.status)+'</div>'+
+      '<div class="evid" style="grid-template-columns:1fr;gap:8px;margin:0 0 12px">'+
+        '<div><b>ตำแหน่งติดตั้ง</b>'+esc(fireBName(e.buildingId))+' • '+esc(e.floor)+' • '+esc(e.location)+'</div>'+
+        '<div><b>ขนาด / วันครบกำหนด</b>'+esc(e.size)+' • '+esc(thaiDate(e.dueDate))+'</div>'+
+        '<div><b>ตรวจล่าสุด</b>'+(e.lastInspectDate?esc(thaiDate(e.lastInspectDate))+' โดย '+esc(e.lastInspector):'ยังไม่มีประวัติ')+'</div>'+
+      '</div>'+
+      '<div class="row wrap" style="gap:8px">'+
+        '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ พิมพ์ใบติดถัง (ขนาดมาตรฐาน)</button>'+
+        '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คถังนี้</a>'+
+        '<button class="btn sm light" onclick="closeM();openFireForm(\''+esc(e.id)+'\')">✏️ แก้ไขข้อมูล</button>'+
+      '</div>'+
+    '</div>'+
+    '<div style="text-align:center;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px">'+
+      '<div style="font-weight:700;font-size:13.5px;color:#065f46;margin-bottom:6px">QR Code ติดหน้าถัง</div>'+
+      '<img src="'+qrUrl+'" style="width:180px;height:180px;border-radius:12px;background:#fff">'+
+      '<div class="muted" style="font-size:12px;margin-top:6px">สแกนเพื่อตรวจเช็ครายเดือน</div>'+
+    '</div>'+
+  '</div>';
+  document.getElementById('mBody').innerHTML=h;
+  document.getElementById('mBg').classList.remove('hidden');
+}
+
+function onFirePlanBuildChange(noRender){
+  var bid=document.getElementById('fpBuild').value;
+  var fpFloor=document.getElementById('fpFloor'), prev=fpFloor.value;
+  fpFloor.innerHTML=fireFloorOptions(bid, prev);
+  if(!noRender) renderFirePlan();
+}
+function toggleFirePlaceMode(){
+  FIRE_PLACING=!FIRE_PLACING;
+  var stage=document.getElementById('firePlanStage'), btn=document.getElementById('fpPlaceBtn'), hint=document.getElementById('fpPlaceHint');
+  stage.classList.toggle('placing', FIRE_PLACING);
+  btn.textContent = FIRE_PLACING ? '✅ กำลังเลือกจุด (คลิกบนผัง)' : '📍 คลิกวางจุดบนผัง';
+  btn.style.background = FIRE_PLACING ? '#dc2626' : '';
+  hint.textContent = FIRE_PLACING ? 'แตะตรงตำแหน่งที่ต้องการวางถังบนแผนผังด้านล่างได้เลย' : 'คลิกที่หมุดถังเพื่อดูข้อมูล / QR Code';
+}
+var FIRE_PATROL_ON=(localStorage.getItem('go_fire_patrol')!=='0'), FIRE_PATROL_TIMER=null, FIRE_FULL=false;
+function toggleFirePlanFull(){
+  FIRE_FULL=!FIRE_FULL;
+  document.body.classList.toggle('fp-full-open', FIRE_FULL);
+  var card=document.getElementById('firePlanCard'), btn=document.getElementById('fpFullBtn');
+  if(card) card.classList.toggle('fp-full', FIRE_FULL);
+  if(btn) btn.textContent=FIRE_FULL?'✕ ย่อกลับปกติ':'⛶ ขยายเต็มจอ';
+  if(FIRE_FULL){
+    try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }catch(e){}
+  } else {
+    try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+  }
+}
+document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && FIRE_FULL) toggleFirePlanFull(); });
+function toggleFirePatrol(){
+  FIRE_PATROL_ON=!FIRE_PATROL_ON;
+  var btn=document.getElementById('fpPatrolBtn');
+  if(btn) btn.textContent=FIRE_PATROL_ON?'🦸 ฮีโร่เดินตรวจถัง: เปิด':'🦸 ฮีโร่เดินตรวจถัง: ปิด';
+  renderFirePlan();
+}
+function stripOuterWhite(img){
+  if(!img || img.dataset.bgDone) return;
+  img.dataset.bgDone='1';
+  try{
+    var w=img.naturalWidth, h=img.naturalHeight;
+    if(!w || !h) return;
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
+    var id=ctx.getImageData(0,0,w,h), d=id.data;
+    var bgR=d[0], bgG=d[1], bgB=d[2];
+    var vis=new Uint8Array(w*h), q=new Int32Array(w*h), head=0, tail=0;
+    function push(x,y){
+      if(x<0||y<0||x>=w||y>=h) return;
+      var p=y*w+x; if(vis[p]) return;
+      var i=p*4;
+      if(Math.abs(d[i]-bgR)+Math.abs(d[i+1]-bgG)+Math.abs(d[i+2]-bgB)<75){ vis[p]=1; q[tail++]=p; }
+    }
+    for(var x=0;x<w;x++){ push(x,0); push(x,h-1); }
+    for(var y=0;y<h;y++){ push(0,y); push(w-1,y); }
+    while(head<tail){
+      var p=q[head++], px=p%w, py=(p-px)/w;
+      d[p*4+3]=0;
+      push(px+1,py); push(px-1,py); push(px,py+1); push(px,py-1);
+    }
+    ctx.putImageData(id,0,0);
+    img.src=c.toDataURL('image/png');
+  }catch(e){
+    img.style.borderRadius='50%';
+    img.style.border='2.5px solid #fff';
+    img.style.boxShadow='0 4px 12px rgba(6,78,59,.28)';
+  }
+}
+function startFirePatrol(pins){
+  if(FIRE_PATROL_TIMER){ clearInterval(FIRE_PATROL_TIMER); FIRE_PATROL_TIMER=null; }
+  var stage=document.getElementById('firePlanStage');
+  if(!stage || !FIRE_PATROL_ON || FIRE_PLACING || !pins.length) return;
+  var walker=document.createElement('div');
+  walker.className='fire-patrol';
+  var heroImg='<img src="hero-phone.png" alt="AI-GREEN HERO" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.onload=function(){stripOuterWhite(this);};}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
+  walker.innerHTML='<div class="fp-say">กำลังเดินตรวจ...</div>'+heroImg;
+  stage.appendChild(walker);
+  var idx=0;
+  function moveNext(){
+    var e=pins[idx % pins.length]; idx++;
+    var isDue=fireDaysDiff(e.dueDate)<=14;
+    var cls=e.status==='แจ้งซ่อม'?'bad':(e.status==='พร้อมใช้'?'':'warn');
+    var msg=e.status==='แจ้งซ่อม'?(e.id+' ต้องซ่อม 🔧'):(e.status==='พร้อมใช้'?(e.id+' ปกติ ✓'+(isDue?' (ใกล้ครบกำหนด)':'')):(e.id+' รอตรวจ ⏳'));
+    walker.style.left=e.posX+'%';
+    walker.style.top=e.posY+'%';
+    var say=walker.querySelector('.fp-say');
+    if(say){ say.className='fp-say '+cls; say.textContent=msg; }
+  }
+  moveNext();
+  if(pins.length>1) FIRE_PATROL_TIMER=setInterval(moveNext, 3600);
+}
+function renderFirePlan(){
+  if(!FIRE) return;
+  var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
+  var key=bid+'|'+fl;
+  var imgUrl=(FIRE.plans&&FIRE.plans[key])||'';
+  var extsInFloor=(FIRE.exts||[]).filter(function(e){return e.buildingId===bid && e.floor===fl;});
+  var sel=document.getElementById('fpExtSelect'), prev=sel.value;
+  sel.innerHTML = extsInFloor.length
+    ? extsInFloor.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('')
+    : '<option value="">(ยังไม่มีถังในชั้นนี้ — กด + เพิ่มถังก่อน)</option>';
+  if(prev && extsInFloor.some(function(e){return e.id===prev;})) sel.value=prev;
+
+  var stage=document.getElementById('firePlanStage');
+  var bgHtml = imgUrl
+    ? '<img src="'+imgUrl+'" class="fire-plan-img" alt="แปลนชั้น">'
+    : '<div class="center muted" style="padding:110px 20px;font-size:15px">📐 ยังไม่มีรูปแปลนของ <b>'+esc(fireBName(bid))+' '+esc(fl)+'</b><br><span style="font-size:13px">กดปุ่ม “🖼️ อัปโหลดรูปแปลนชั้น” ด้านบน หรือกด “📍 คลิกวางจุดบนผัง” เพื่อปักหมุดบนตารางกริดได้เลย</span></div>';
+  var placed=extsInFloor.filter(function(e){return e.posX!=='' && e.posY!=='';});
+  var pinsHtml = placed.map(function(e){
+    var stCls=e.status==='แจ้งซ่อม'?'bad':(e.status==='พร้อมใช้'?'ok':'wait');
+    var col=stCls==='ok'?'#16a34a':(stCls==='bad'?'#dc2626':'#f59e0b');
+    var sym=stCls==='ok'?'✓':(stCls==='bad'?'!':'⏳');
+    return '<div class="fire-pin '+stCls+'" style="left:'+esc(e.posX)+'%;top:'+esc(e.posY)+'%" onclick="event.stopPropagation();selectFirePin(\''+esc(e.id)+'\')" title="'+esc(e.id+' : '+e.location+' ('+e.status+')')+'">'+
+      '<div class="fp-st-badge">'+sym+'</div>'+
+      '<div class="fire-pin-dot" style="background:'+col+'"><span>🧯</span></div>'+
+      '<div class="fire-pin-lbl">'+esc(e.id)+'</div></div>';
+  }).join('');
+  stage.innerHTML = bgHtml + pinsHtml;
+  startFirePatrol(placed);
+  renderFireFocusCards(sel.value || (extsInFloor[0]&&extsInFloor[0].id) || (FIRE.exts[0]&&FIRE.exts[0].id) || '');
+}
+function selectFirePin(id){
+  var sel=document.getElementById('fpExtSelect');
+  if(sel && Array.prototype.some.call(sel.options, function(o){return o.value===id;})) sel.value=id;
+  renderFireFocusCards(id);
+}
+function renderFireFocusCards(id){
+  var e=(FIRE&&FIRE.exts||[]).filter(function(x){return x.id===id;})[0] || (FIRE&&FIRE.exts&&FIRE.exts[0]);
+  var selBox=document.getElementById('fireSelCard'), qrBox=document.getElementById('fireQrCard'), evBox=document.getElementById('fireEvidCard');
+  if(!e){
+    selBox.innerHTML='<div class="muted center">ยังไม่มีข้อมูลถัง</div>';
+    qrBox.innerHTML='<div class="muted center">-</div>';
+    evBox.innerHTML='<div class="muted center">-</div>';
+    return;
+  }
+  window._curFireId=e.id;
+  var baseUrl=inspectorBaseUrl();
+  var inspectUrl=baseUrl+'?form=FIRE&ext='+encodeURIComponent(e.id);
+  var qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data='+encodeURIComponent(inspectUrl);
+  var extSvg='<svg width="56" height="96" viewBox="0 0 64 110" style="flex:none"><rect x="26" y="14" width="12" height="10" rx="2" fill="#334155"/><path d="M18 12h24M32 14v-6l12-2" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 28 Q10 42 12 84" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="18" y="26" width="28" height="68" rx="10" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><rect x="22" y="42" width="20" height="24" rx="4" fill="#fff"/><path d="M32 47c3 4 5 7 5 10a5 5 0 1 1-10 0c0-3 2-6 5-10z" fill="#dc2626"/><rect x="18" y="92" width="28" height="7" rx="2" fill="#1e293b"/></svg>';
+
+  selBox.innerHTML='<div style="display:flex;align-items:center;gap:12px">'+extSvg+
+    '<div style="font-size:13.5px;line-height:1.55">'+
+      '<div>รหัสถัง : <b style="font-size:16px;color:#b91c1c">'+esc(e.id)+'</b></div>'+
+      '<div>ประเภท : <b>'+esc(e.type)+'</b></div>'+
+      '<div>ขนาด : <b>'+esc(e.size)+'</b></div>'+
+      '<div>ตำแหน่ง : <b>'+esc(fireBName(e.buildingId)+' '+e.floor)+'</b></div>'+
+      '<div class="muted" style="font-size:12.5px">'+esc(e.location)+'</div>'+
+    '</div></div>'+
+    '<div class="row wrap" style="gap:6px;margin-top:10px">'+
+      '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\')">🔍 ดูรายละเอียด</button>'+
+      '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ ใบติดถัง</button>'+
+    '</div>';
+
+  qrBox.innerHTML='<img src="'+qrUrl+'" style="width:128px;height:128px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">'+
+    '<a class="btn sm blue" style="width:100%;margin-top:8px" target="_blank" href="'+inspectUrl+'">📱 เปิดข้อมูลถัง</a>';
+
+  var lastInsp=(FIRE.inspections||[]).filter(function(r){return r.extId===e.id;})[0];
+  evBox.innerHTML='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">'+
+    '<div style="font-size:28px">'+(e.status==='พร้อมใช้'?'✅':(e.status==='แจ้งซ่อม'?'🔧':'⏳'))+'</div>'+
+    '<div>'+fireBadge(e.status)+'</div>'+
+    '<div style="font-size:13px;font-weight:700;color:#0f172a">'+(e.lastInspectDate?'ตรวจล่าสุด '+esc(thaiDate(e.lastInspectDate)):'ยังไม่มีประวัติตรวจ')+'</div>'+
+    (lastInsp?'<div class="muted" style="font-size:12px">โดย '+esc(lastInsp.inspector)+(lastInsp.note?' • '+esc(lastInsp.note):'')+'</div>':'<div class="muted" style="font-size:12px">สแกน QR เพื่อบันทึกผลตรวจแรก</div>')+
+  '</div>';
+}
+function openFireCheckLink(){
+  var id=window._curFireId||(FIRE&&FIRE.exts&&FIRE.exts[0]&&FIRE.exts[0].id)||'';
+  var baseUrl=inspectorBaseUrl();
+  window.open(baseUrl+'?form=FIRE'+(id?'&ext='+encodeURIComponent(id):''), '_blank');
+}
+function filterFireRepair(){
+  document.getElementById('fFilterSt').value='แจ้งซ่อม';
+  renderFireTable();
+  document.getElementById('fireTableBox').scrollIntoView({behavior:'smooth'});
+}
+function onFirePlanClick(ev){
+  if(!FIRE_PLACING) return;
+  var extId=document.getElementById('fpExtSelect').value;
+  if(!extId) return toast('กรุณาเลือกถังที่ต้องการวางจุดก่อน');
+  var rect=ev.currentTarget.getBoundingClientRect();
+  var px=((ev.clientX-rect.left)/rect.width*100).toFixed(1);
+  var py=((ev.clientY-rect.top)/rect.height*100).toFixed(1);
+  loading(true,'กำลังบันทึกตำแหน่งถัง '+extId+'...');
+  callApi('saveFirePin',{pin:PIN, extId:extId, posX:px, posY:py}).then(function(){
+    loading(false);
+    (FIRE.exts||[]).forEach(function(e){ if(e.id===extId){ e.posX=px; e.posY=py; } });
+    toggleFirePlaceMode();
+    renderFirePlan();
+    toast('📍 วางจุดถัง '+extId+' เรียบร้อย!');
+  }).catch(fail);
+}
+function uploadFirePlanImg(input){
+  var file=input.files&&input.files[0]; if(!file) return;
+  var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){
+      var maxW=1200, scale=img.width>maxW?maxW/img.width:1;
+      var cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      var dataUrl=cv.toDataURL('image/jpeg',0.82);
+      loading(true,'กำลังบันทึกรูปแปลน...');
+      callApi('saveFirePlan',{pin:PIN, buildingId:bid, floor:fl, imageData:dataUrl}).then(function(r){
+        loading(false);
+        FIRE.plans=FIRE.plans||{}; FIRE.plans[r.key]=r.image;
+        renderFirePlan();
+        toast('🖼️ บันทึกรูปแปลน '+fireBName(bid)+' '+fl+' แล้ว!');
+      }).catch(fail);
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+function initFireReportPage(){
+  if(!FIRE) return;
+  var frM=document.getElementById('frMonth'); if(frM && !frM.value) frM.value=FIRE.thisMonth;
+  var frB=document.getElementById('frBuild'), curB=frB.value;
+  frB.innerHTML='<option value="">ทุกอาคาร</option>'+(FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
+  if(curB) frB.value=curB;
+  onFrBuildChange(true);
+  renderFireReportPreview();
+}
+function onFrBuildChange(noPreview){
+  var bid=document.getElementById('frBuild').value;
+  var fls=bid && FIRE && FIRE.floorsMap && FIRE.floorsMap[bid] ? FIRE.floorsMap[bid] : [];
+  document.getElementById('frFloor').innerHTML='<option value="">ทุกชั้น</option>'+fls.map(function(fl){return '<option value="'+esc(fl)+'">'+esc(fl)+'</option>';}).join('');
+  if(!noPreview) renderFireReportPreview();
+}
+function buildFireReportData(){
+  var mk=(document.getElementById('frMonth')&&document.getElementById('frMonth').value)||FIRE.thisMonth;
+  var bid=(document.getElementById('frBuild')&&document.getElementById('frBuild').value)||'';
+  var fl=(document.getElementById('frFloor')&&document.getElementById('frFloor').value)||'';
+  var st=(document.getElementById('frStatus')&&document.getElementById('frStatus').value)||'';
+  var p=String(mk).split('-');
+  var mTxt=(p.length===2)?(THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543)):mk;
+  var org=(A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
+  var inspMap={};
+  (FIRE.inspections||[]).forEach(function(r){ if(r.monthKey===mk && !inspMap[r.extId]) inspMap[r.extId]=r; });
+  var rows=(FIRE.exts||[]).filter(function(e){
+    if(bid && e.buildingId!==bid) return false;
+    if(fl && e.floor!==fl) return false;
+    if(st==='DUE') return fireDaysDiff(e.dueDate)<=14;
+    if(st && e.status!==st) return false;
+    return true;
+  });
+  var ok=0, wait=0, rep=0;
+  rows.forEach(function(e){ if(e.status==='พร้อมใช้') ok++; else if(e.status==='แจ้งซ่อม') rep++; else wait++; });
+  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' • '+fl:'')+(st?' • สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st):'');
+  var set=(A&&A.settings)||{};
+  var html='<div class="paper" style="box-shadow:none;border:0;padding:8px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #065f46;padding-bottom:8px;margin-bottom:10px">'+
+      '<div>'+
+        '<div style="font-size:17px;font-weight:800;color:#064e3b">รายงานการตรวจสอบและบำรุงรักษาถังดับเพลิงประจำเดือน</div>'+
+        '<div style="font-size:13.5px;color:#334155"><b>หน่วยงาน:</b> '+esc(org)+' &nbsp;|&nbsp; <b>ประจำเดือน:</b> '+esc(mTxt)+'</div>'+
+        '<div style="font-size:13px;color:#047857"><b>ขอบเขต:</b> '+esc(scope)+'</div>'+
+      '</div>'+
+      '<div style="text-align:right;font-size:12px;font-weight:700;color:#475569">แบบบันทึก Green Office<br>รวม '+rows.length+' ถัง (พร้อมใช้ '+ok+' | รอตรวจ '+wait+' | แจ้งซ่อม '+rep+')</div>'+
+    '</div>'+
+    '<table><thead><tr>'+
+      '<th style="width:70px">รหัสถัง</th>'+
+      '<th style="min-width:190px">อาคาร / ชั้น / ตำแหน่งติดตั้ง</th>'+
+      '<th style="width:92px">ประเภท / ขนาด</th>'+
+      '<th style="width:42px">เกจ์</th>'+
+      '<th style="width:46px">สลัก</th>'+
+      '<th style="width:44px">สาย</th>'+
+      '<th style="width:46px">สภาพ</th>'+
+      '<th style="width:62px">ผลตรวจ</th>'+
+      '<th style="width:90px">ครบกำหนด / หมายเหตุ</th>'+
+    '</tr></thead><tbody>'+
+    (rows.length ? rows.map(function(e){
+      var r=inspMap[e.id];
+      var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
+      var dueTxt=e.dueDate?thaiDate(e.dueDate):'-';
+      var noteTxt=(r&&r.note)?(dueTxt+' • '+r.note):dueTxt;
+      return '<tr>'+
+        '<td class="no" style="font-weight:700">'+esc(e.id)+'</td>'+
+        '<td><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+'</td>'+
+        '<td style="text-align:center;font-size:12px">'+esc(e.type)+'<br>'+esc(e.size)+'</td>'+
+        '<td class="c">'+(r?esc(r.gauge):'-')+'</td>'+
+        '<td class="c">'+(r?esc(r.pinSeal):'-')+'</td>'+
+        '<td class="c">'+(r?esc(r.hose):'-')+'</td>'+
+        '<td class="c">'+(r?esc(r.bodySign):'-')+'</td>'+
+        '<td class="c'+(resTxt==='แจ้งซ่อม'?' p':'')+'" style="font-weight:700">'+esc(resTxt)+'</td>'+
+        '<td style="font-size:11.5px">'+esc(noteTxt)+'</td>'+
+      '</tr>';
+    }).join('') : '<tr><td colspan="9" style="text-align:center;padding:18px;color:#64748b">ไม่พบรายการถังดับเพลิงตามเงื่อนไขที่เลือก</td></tr>')+
+    '</tbody></table>'+
+    '<div class="sign" style="justify-content:space-between;margin-top:20px">'+
+      '<div style="flex:1;text-align:center">ผู้ตรวจ..................................................<br>('+esc(set.REPORT_INSPECTOR_NAME||'........................................')+')'+
+        (set.REPORT_INSPECTOR_POSITION?'<br>'+esc(set.REPORT_INSPECTOR_POSITION):'')+'<br>วันที่ '+esc(thaiDate(FIRE.today))+'</div>'+
+      '<div style="flex:1;text-align:center">ทวนสอบโดย..................................................<br>('+esc(set.VERIFIER_NAME||'........................................')+')'+
+        (set.VERIFIER_POSITION?'<br>'+esc(set.VERIFIER_POSITION):'')+'<br>วันที่ ........................</div>'+
+    '</div></div>';
+  return { mk:mk, mTxt:mTxt, scope:scope, org:org, rows:rows, inspMap:inspMap, html:html };
+}
+function renderFireReportPreview(){
+  var box=document.getElementById('frPreviewBox');
+  if(box) box.innerHTML=buildFireReportData().html;
+}
+function exportFirePdf(){
+  var d=buildFireReportData();
+  if(!d.rows.length) return toast('ไม่มีข้อมูลให้พิมพ์ตามเงื่อนไขที่เลือก');
+  openCleanPrint('รายงานถังดับเพลิง '+d.mTxt, d.html);
+}
+function exportFireExcel(){
+  var d=buildFireReportData();
+  if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #334155;padding:5px}</style></head><body>'+d.html+'</body></html>';
+  downloadBlob('Fire_Report_'+d.mk+'.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
+}
+function exportFireWord(){
+  var d=buildFireReportData();
+  if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Sarabun,sans-serif}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:4px 6px;font-size:13px}th{background:#f1f5f9}</style></head><body>'+d.html+'</body></html>';
+  downloadBlob('Fire_Report_'+d.mk+'.doc', 'application/msword;charset=utf-8;', doc);
+}
+function exportFireCsv(){
+  var d=buildFireReportData();
+  if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var lines=[
+    ['รายงานการตรวจสอบถังดับเพลิง', d.org, d.mTxt, d.scope].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','),
+    ['รหัสถัง','อาคาร','ชั้น','ตำแหน่งติดตั้ง','ประเภท','ขนาด','เกจ์','สลัก/ซีล','สายฉีด','สภาพถัง','ผลตรวจ','วันครบกำหนด','หมายเหตุ'].join(',')
+  ];
+  d.rows.forEach(function(e){
+    var r=d.inspMap[e.id];
+    var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
+    var row=[e.id, fireBName(e.buildingId), e.floor, e.location, e.type, e.size, r?r.gauge:'-', r?r.pinSeal:'-', r?r.hose:'-', r?r.bodySign:'-', resTxt, e.dueDate||'', r?r.note:''];
+    lines.push(row.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(','));
+  });
+  downloadBlob('Fire_Report_'+d.mk+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
+}
+function initFireTagsPage(){
+  if(!FIRE) return;
+  var curYr = Number((FIRE.thisMonth||'2026-01').substring(0,4));
+  var yrs = {}; yrs[curYr]=1; yrs[curYr+1]=1;
+  (FIRE.inspections||[]).forEach(function(r){
+    var y=Number(String(r.monthKey||'').substring(0,4));
+    if(y>2000) yrs[y]=1;
+  });
+  var yrList=Object.keys(yrs).map(Number).sort(function(a,b){return b-a;});
+  var ftY=document.getElementById('ftYear'), prevY=ftY?ftY.value:'';
+  if(ftY){
+    ftY.innerHTML=yrList.map(function(y){
+      return '<option value="'+y+'">'+(y+543)+(y===curYr?' (ปีปัจจุบัน)':(y>curYr?' (ปีถัดไป)':''))+'</option>';
+    }).join('');
+    ftY.value = (prevY && yrs[Number(prevY)]) ? prevY : String(curYr);
+  }
+  var ftB=document.getElementById('ftBuild'), curB=ftB.value;
+  ftB.innerHTML='<option value="">ทุกอาคาร</option>'+(FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
+  if(curB) ftB.value=curB;
+  onFtBuildChange(true);
+  renderFireTagsPage();
+}
+function onFtBuildChange(noRender){
+  var bid=document.getElementById('ftBuild').value;
+  var fls=bid && FIRE && FIRE.floorsMap && FIRE.floorsMap[bid] ? FIRE.floorsMap[bid] : [];
+  document.getElementById('ftFloor').innerHTML='<option value="">ทุกชั้น</option>'+fls.map(function(fl){return '<option value="'+esc(fl)+'">'+esc(fl)+'</option>';}).join('');
+  var exts=(FIRE&&FIRE.exts||[]).filter(function(e){return !bid || e.buildingId===bid;});
+  document.getElementById('ftExt').innerHTML='<option value="">แสดงทุกถังที่กรอง ('+exts.length+' ใบ)</option>'+exts.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('');
+  if(!noRender) renderFireTagsPage();
+}
+function getFilteredFireTags(){
+  var bid=(document.getElementById('ftBuild')&&document.getElementById('ftBuild').value)||'';
+  var fl=(document.getElementById('ftFloor')&&document.getElementById('ftFloor').value)||'';
+  var eid=(document.getElementById('ftExt')&&document.getElementById('ftExt').value)||'';
+  return (FIRE&&FIRE.exts||[]).filter(function(e){
+    if(eid) return e.id===eid;
+    if(bid && e.buildingId!==bid) return false;
+    if(fl && e.floor!==fl) return false;
+    return true;
+  });
+}
+function getSelectedTagYear(){
+  var el=document.getElementById('ftYear');
+  if(el && el.value) return Number(el.value);
+  return Number(((FIRE&&FIRE.thisMonth)||'2026-01').substring(0,4));
+}
+function renderFireTagsPage(){
+  var rows=getFilteredFireTags();
+  var box=document.getElementById('ftTagsPreview');
+  if(!box) return;
+  var yr=getSelectedTagYear();
+  box.innerHTML=rows.length ? rows.map(function(e){ return buildFireTagHtml(e, 'ftag-card', 'ftag-in', yr); }).join('') : '<div class="card center muted" style="width:100%">ไม่พบถังดับเพลิงตามเงื่อนไขที่เลือก</div>';
+}
+function buildFireTagHtml(e, outerCls, innerCls, yr){
+  outerCls = outerCls || 'tag';
+  innerCls = innerCls || 'tag-in';
+  var yrNow = yr || getSelectedTagYear(), yrTh = yrNow + 543;
+  var org = (A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
+  var baseUrl = inspectorBaseUrl();
+  var inspectUrl = baseUrl + '?form=FIRE&ext=' + encodeURIComponent(e.id);
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(inspectUrl);
+  var inspByM={};
+  (FIRE.inspections||[]).forEach(function(r){
+    if(r.extId===e.id && String(r.monthKey).indexOf(yrNow+'-')===0){
+      var mIdx=Number(r.monthKey.split('-')[1])-1;
+      if(!inspByM[mIdx]) inspByM[mIdx]=r;
+    }
+  });
+  var rowsHtml='';
+  for(var m=0;m<12;m++){
+    var r=inspByM[m], sym=function(v){return v==='ปกติ'?'✓':(v?'✗':'');};
+    rowsHtml+='<tr><td class="m">'+SHORT_M[m]+'</td><td>'+(r?sym(r.gauge):'')+'</td><td>'+(r?sym(r.pinSeal):'')+'</td><td>'+(r?sym(r.hose):'')+'</td><td>'+(r?sym(r.bodySign):'')+'</td><td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.5px">'+(r?esc(r.inspector):'')+'</td></tr>';
+  }
+  return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
+    '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
+      '<div class="hdr-en">Fire Extinguisher Inspection Tag</div>'+
+      '<div class="hdr-th">ป้ายตรวจเช็คถังดับเพลิง ประจำปี '+yrTh+'</div>'+
+      '<div class="hdr-org">'+esc(org)+' • Green Office</div></div>'+
+    '<div class="info"><div style="flex:1;min-width:0"><div class="id-pill">รหัส: '+esc(e.id)+'</div>'+
+      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(e.size)+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div><div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
+      '<div class="qr-box"><img src="'+qrUrl+'" alt="QR"><span>สแกนตรวจเช็ค</span></div></div>'+
+    '<table><thead><tr><th>เดือน</th><th>เกจ์</th><th>สลัก</th><th>สาย</th><th>สภาพ</th><th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
+    '<div class="foot"><span>✓ = ปกติ &nbsp;&nbsp; ✗ = ชำรุด/แจ้งซ่อม</span><span>ตรวจเช็คเป็นประจำทุกเดือน</span></div>'+
+  '</div></div>';
+}
+function printFireTagsBatch(){
+  var rows=getFilteredFireTags(), yr=getSelectedTagYear();
+  if(!rows.length) return toast('ไม่มีรายการถังดับเพลิง');
+  openFireTagPrintWindow('พิมพ์ใบติดถัง ปี '+(yr+543)+' ('+rows.length+' ใบ)', rows.map(function(e){return buildFireTagHtml(e,'','',yr);}).join(''));
+}
+function openFireTagPrintWindow(title, tagsHtml){
+  var w=window.open('','_blank','width=860,height=820');
+  if(!w) return toast('กรุณาอนุญาตให้เบราว์เซอร์เปิด Pop-up เพื่อพิมพ์ใบติดถัง');
+  w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
+    '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">'+
+    '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;margin:6mm;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.grid{display:flex;flex-wrap:wrap;gap:4mm;justify-content:center}'+
+    '.tag{width:95mm;border:1.5px dashed #64748b;border-radius:8px;padding:2.5mm;background:#fff;page-break-inside:avoid;break-inside:avoid}'+
+    '.tag-in{border:2px solid #991b1b;border-radius:6px;overflow:hidden;background:#fff}'+
+    '.hole-wrap{background:linear-gradient(135deg,#dc2626,#991b1b);padding:2.2mm 3mm;text-align:center;color:#fff}'+
+    '.hole{width:5mm;height:5mm;border-radius:50%;background:#fff;border:1.5px solid #fecaca;margin:0 auto 1.2mm}'+
+    '.hdr-en{font-size:7px;letter-spacing:.8px;font-weight:700;opacity:.88;text-transform:uppercase}.hdr-th{font-size:13px;font-weight:800;line-height:1.2}.hdr-org{font-size:8.5px;font-weight:600;color:#fee2e2}'+
+    '.info{display:flex;gap:2mm;align-items:center;padding:2mm 2.5mm;background:#fef2f2;border-bottom:1.5px solid #fecaca}'+
+    '.id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:11.5px;font-weight:800;padding:.5mm 2.2mm;border-radius:99px;margin-bottom:.8mm}'+
+    '.meta{font-size:8.5px;line-height:1.35;color:#1e293b}'+
+    '.qr-box{flex:none;text-align:center;background:#fff;padding:1mm;border:1px solid #cbd5e1;border-radius:5px}.qr-box img{width:17mm;height:17mm;display:block}.qr-box span{display:block;font-size:6.8px;font-weight:700}'+
+    'table{width:100%;border-collapse:collapse;font-size:8.2px}th,td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:.8mm;text-align:center;height:4.7mm}th:last-child,td:last-child{border-right:0}'+
+    'th{background:#1e293b;color:#fff;font-weight:700;font-size:7.8px}tbody tr:nth-child(even){background:#f8fafc}td.m{font-weight:800;background:#f1f5f9;width:10mm}'+
+    '.foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:1.4mm 2.5mm;font-size:7.8px;color:#334155;display:flex;justify-content:space-between;font-weight:600}'+
+    '@media print{@page{size:A4 portrait;margin:6mm}body{margin:0}}</style></head><body><div class="grid">'+tagsHtml+'</div></body></html>');
+  w.document.close();
+  setTimeout(function(){ try{ w.focus(); w.print(); }catch(err){} }, 1200);
+}
+function printFireTag(id){
+  var e=(FIRE&&FIRE.exts||[]).filter(function(x){return x.id===id;})[0];
+  if(!e) return toast('ไม่พบข้อมูลถัง');
+  var yr=getSelectedTagYear();
+  openFireTagPrintWindow('ใบตรวจติดถัง '+e.id+' ปี '+(yr+543), buildFireTagHtml(e,'','',yr));
+}
+</script>
+</body>
+</html>

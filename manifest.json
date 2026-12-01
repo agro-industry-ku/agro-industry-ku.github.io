@@ -1,0 +1,25 @@
+{
+  "name": "Green Office • แอปตรวจเช็คไร้กระดาษ",
+  "short_name": "Green Office",
+  "description": "ระบบตรวจเช็คสำนักงานสีเขียว คณะอุตสาหกรรมเกษตร (แบบฟอร์ม 5.4 และถังดับเพลิง)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ecfdf5",
+  "theme_color": "#047857",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "hero-phone.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "hero-phone.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

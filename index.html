@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#047857">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Green Office">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="hero-phone.png">
+<title>Green Office • แอปตรวจเช็คไร้กระดาษ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+  body{font-family:'Noto Sans Thai','Sarabun',sans-serif;background:radial-gradient(circle at top,#d1fae5 0%,#eef5f2 55%,#e2e8f0 100%);color:#0f172a;font-size:17px;margin:0;min-height:100vh}
+  .app-shell{width:100%;min-height:100vh;background:#f4fbf8;position:relative;overflow-x:hidden}
+  @media (min-width:720px){
+    body{padding:22px 16px;display:flex;justify-content:center;align-items:flex-start}
+    .app-shell{max-width:440px;min-height:calc(100vh - 44px);border-radius:34px;border:6px solid #ffffff;box-shadow:0 24px 60px rgba(6,78,59,.18),0 0 0 1px rgba(16,185,129,.18);overflow:hidden}
+    .bottombar,.app-nav{max-width:428px;margin:0 auto;border-radius:22px 22px 28px 28px}
+  }
+  /* Top App Bar แบบโมเดิร์น */
+  .top{background:linear-gradient(135deg,#065f46 0%,#047857 60%,#0d9488 100%);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:40;box-shadow:0 6px 18px rgba(4,120,87,.22);border-radius:0 0 22px 22px}
+  .top-in{max-width:660px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .home-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+  .shield{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .top h1{font-size:16.5px;font-weight:700;color:#fff;line-height:1.25;margin:0}
+  .top .sub{font-size:12px;color:#a7f3d0;font-weight:600}
+  .st-pill{padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.28);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+
+  main{max-width:660px;margin:14px auto 0;padding:0 14px 110px}
+  .step{margin-bottom:14px}
+
+  /* หน้าแรกแบบโมเดิร์น */
+  .hero-home{position:relative;overflow:hidden;background:linear-gradient(135deg,#065f46 0%,#047857 52%,#0d9488 100%);color:#fff;border-radius:24px;padding:20px 20px 18px;margin-bottom:16px;box-shadow:0 12px 28px rgba(4,120,87,.22)}
+  .hero-home::after{content:'';position:absolute;right:-28px;top:-28px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .hero-home::before{content:'';position:absolute;right:36px;bottom:-42px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:8px}
+  .hero-home h2{font-size:22px;font-weight:700;margin:0 0 4px;line-height:1.25}
+  .hero-home p{font-size:14.5px;margin:0;color:#d1fae5;line-height:1.45}
+  .hero-art{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+
+  .forms{display:grid;grid-template-columns:1fr;gap:14px}
+  .fcard{background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.07);border:1.5px solid #e2e8f0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .fcard:active{transform:scale(.99)}
+  .fcard.active{border-color:#a7f3d0;background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);padding:20px}
+  .fcard-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .fcard .ic{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+  .fcard-tag{display:inline-block;font-size:12.5px;font-weight:700;color:#047857;background:#d1fae5;padding:3px 10px;border-radius:999px;margin-bottom:5px}
+  .fcard h3{font-size:21px;margin:0 0 2px;color:#0f172a;font-weight:700}
+  .fcard .d{font-size:14.5px;color:#475569}
+  .pest-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .pest-chip{font-size:13.5px;font-weight:600;color:#065f46;background:#fff;border:1px solid #bbf7d0;padding:5px 11px;border-radius:999px}
+  .fcard-cta{width:100%;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-size:17.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(4,120,87,.25)}
+
+  .guide-card{background:#fff;border-radius:20px;border:1px solid #e2e8f0;padding:16px 18px;margin-top:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);transition:box-shadow .25s,border-color .25s}
+  .guide-card.glow{border-color:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.18)}
+  .qb-card{background:#fff;border-radius:20px;border:1px solid #d1fae5;padding:14px 16px;margin-top:14px;box-shadow:0 6px 18px rgba(4,120,87,.05)}
+  .qb-title{font-size:14.5px;font-weight:700;color:#065f46;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+  .qb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .qb-btn{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;transition:transform .15s,background .15s}
+  .qb-btn:active{transform:scale(.94);background:#d1fae5}
+  .qb-btn .qbi{font-size:20px;display:block;margin-bottom:2px}
+  .qb-btn .qbn{font-size:13.5px;font-weight:700;color:#064e3b}
+  .app-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid #d1fae5;box-shadow:0 -8px 24px rgba(4,120,87,.09);padding:8px 14px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:8px;z-index:45}
+  .anav-btn{background:none;border:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer}
+  .anav-btn.on{color:#047857}
+  .anav-main{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border:0;border-radius:18px;padding:10px 12px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 16px rgba(4,120,87,.28);cursor:pointer}
+  .anav-main:active{transform:scale(.96)}
+  .guide-title{font-size:15px;font-weight:700;color:#0f4c5c;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .guide-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gstep{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 8px;text-align:center}
+  .gnum{width:26px;height:26px;border-radius:50%;background:#10b981;color:#fff;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:5px}
+  .gtxt{font-size:13px;font-weight:600;color:#334155;line-height:1.35}
+  @media (max-width:440px){.guide-steps{grid-template-columns:1fr;text-align:left}.gstep{display:flex;align-items:center;gap:10px;padding:10px 12px}.gnum{margin-bottom:0;flex:none}}
+
+  /* แอนิเมชันลูกเล่นนุ่มนวล */
+  @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes pulseRing{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(16,185,129,.35)}70%{transform:scale(1);box-shadow:0 0 0 14px rgba(16,185,129,0)}100%{transform:scale(.94);box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+  @keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+  /* การ์ดข้อมูล อาคาร / วันที่ / ผู้ตรวจ */
+  .meta-card{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:22px;border:1.5px solid #d1fae5;box-shadow:0 10px 26px rgba(4,120,87,.07);padding:12px 16px;margin-bottom:14px;animation:popIn .25s ease-out}
+  .meta-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9}
+  .meta-row:last-child{border-bottom:0}
+  .meta-ic{width:34px;height:34px;border-radius:11px;background:#ecfdf5;color:#047857;display:flex;align-items:center;justify-content:center;flex:none}
+  .meta-lbl{width:106px;font-weight:700;font-size:15.5px;color:#1e293b;flex:none}
+  .meta-in{flex:1;min-width:0;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:16px;font-weight:600;background:#f8fafc;color:#0f172a;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+  .meta-in:focus{border-color:#10b981;background:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+
+  /* แถบปุ่มสลับอาคารด่วน */
+  .bpills{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;scrollbar-width:none}
+  .bpills::-webkit-scrollbar{display:none}
+  .bpill{flex:none;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700;background:#fff;color:#475569;border:1.5px solid #cbd5e1;cursor:pointer;transition:all .15s;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+  .bpill:active{transform:scale(.95)}
+  .bpill.on{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border-color:#047857;box-shadow:0 4px 12px rgba(4,120,87,.25)}
+
+  /* ปุ่มไม่พบทั้งหมด */
+  .allnone-btn{width:100%;padding:13px 16px;font-size:16px;font-weight:700;border-radius:16px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#065f46;border:1.5px solid #6ee7b7;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(16,185,129,.12);transition:transform .15s}
+  .allnone-btn:active{transform:scale(.98)}
+
+  /* แถบชั้น + ปุ่มไม่พบทั้งชั้น */
+  .floorhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;flex-wrap:wrap}
+  .floorhead h2{font-size:18px;color:#0f4c5c;font-weight:700}
+
+  /* การ์ดห้องตรวจ แบบ 4 คอลัมน์ */
+  .rcard{background:#fff;border-radius:18px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.06);margin-bottom:14px;overflow:hidden}
+  .rcard.done{border-color:#86efac}
+  .rcard.found{border-color:#fdba74}
+  .rcard-head{background:linear-gradient(90deg,#0f766e,#14b8a6);color:#fff;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+  .rcard-head .rh-l{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px}
+  .rcard-head .rh-r{display:flex;align-items:center;gap:8px;font-size:13px}
+  .rcard-body{padding:12px}
+  .rcard.collapsed .rcard-body{display:none}
+
+  .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .pcol{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:8px 5px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .pcol .psvg{width:48px;height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+  .pcol .pname{font-weight:700;font-size:15.5px;color:#0f172a;margin-bottom:6px}
+  .pbtn{width:100%;padding:7px 2px;border-radius:999px;font-size:13.5px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;color:#475569;margin-bottom:5px;display:flex;align-items:center;justify-content:center;gap:3px;transition:.1s}
+  .pbtn:last-child{margin-bottom:0}
+  .pbtn.yes.on{background:#f97316;border-color:#ea580c;color:#fff;box-shadow:0 2px 6px rgba(234,88,12,.3)}
+  .pbtn.no.on{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 2px 6px rgba(21,128,61,.3)}
+
+  /* กล่องการจัดการแก้ไข สีฟ้าอ่อน */
+  .act-panel{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:10px 12px;margin-top:10px}
+  .act-panel label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px;color:#1e3a8a;margin-bottom:6px}
+  .act-panel textarea{width:100%;min-height:54px;border-radius:10px;border:1px solid #cbd5e1;padding:8px 10px;font-size:15px;background:#fff;resize:vertical;outline:none}
+  .act-panel textarea:focus{border-color:#0d9488}
+
+  /* Bottom Sticky Bar */
+  .bottombar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -6px 20px rgba(15,23,42,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:50}
+  .bottombar .inner{max-width:660px;margin:0 auto}
+  .prog-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .prog{flex:1;height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+  .prog > div{height:100%;background:linear-gradient(90deg,#10b981,#047857);width:0;transition:width .3s}
+  .prog-txt{font-size:14px;font-weight:700;color:#047857;white-space:nowrap}
+  .bot-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+  .bot-actions .btn{padding:12px 10px;font-size:16px;border-radius:14px}
+
+  .lockbox{position:relative;overflow:hidden;text-align:center;padding:28px 20px 24px;border-radius:24px;background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);border:1.5px solid #a7f3d0;box-shadow:0 12px 30px rgba(4,120,87,.09);animation:popIn .28s ease-out}
+  .lock-badge{width:76px;height:76px;margin:0 auto 12px;border-radius:24px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#047857;display:flex;align-items:center;justify-content:center;animation:pulseRing 2.4s infinite}
+  .lock-badge svg{animation:floatSoft 2.8s ease-in-out infinite}
+  .lock-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 16px;text-align:left}
+  .lock-item{background:#fff;border:1px solid #d1fae5;border-radius:14px;padding:10px 12px}
+  .lock-item.full{grid-column:1/-1}
+  .lock-k{font-size:12.5px;font-weight:600;color:#64748b;margin-bottom:2px}
+  .lock-v{font-size:15.5px;font-weight:700;color:#0f172a}
+  .lock-tip{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.45;margin-bottom:14px}
+  .lock-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .lock-actions .btn{padding:12px 10px;border-radius:14px;font-size:15px}
+  .paperwrap{overflow-x:auto;margin:0 -6px;padding:4px}
+  .paperwrap .paper{min-width:600px;font-size:14px;padding:18px}
+  #sig{width:100%;height:185px;border:2.5px dashed #94a3b8;border-radius:14px;background:#fff;touch-action:none;display:block}
+  .tabs2{display:flex;gap:8px;margin-bottom:12px}
+  .tabs2 button{flex:1;padding:12px;border-radius:12px;font-size:16px;font-weight:700;background:#f1f5f9;color:#334155;border:1.5px solid #cbd5e1}
+  .tabs2 button.on{background:#ecfdf5;border-color:#10b981;color:#064e3b}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:16.5px;background:#ecfdf5;padding:12px;border-radius:12px;border:1px solid #a7f3d0}
+  .check input{width:24px;height:24px;flex:none;margin-top:2px}
+  @media (max-width:420px){
+    .pgrid{gap:5px} .pbtn{font-size:12.5px;padding:6px 1px} .meta-lbl{width:102px;font-size:14.5px}
+  }
+  /* การ์ตูนเคลื่อนไหว AI-SMOKING HERO สอนใช้ถังดับเพลิง */
+  @keyframes fgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes fgPull{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-7px)}}
+  @keyframes fgAim{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-8deg)}}
+  @keyframes fgSqueeze{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  @keyframes fgSweep{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+  @keyframes fgMist{0%{opacity:.15;transform:translateX(0) scale(.7)}60%{opacity:.95;transform:translateX(14px) scale(1.1)}100%{opacity:0;transform:translateX(24px) scale(1.25)}}
+  @keyframes fgFlame{0%,100%{transform:scale(1) skewX(-2deg)}50%{transform:scale(1.08,.92) skewX(3deg)}}
+  .fg-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .fg-tab{padding:8px 4px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;font-size:13px;font-weight:700;color:#475569;cursor:pointer;text-align:center;transition:.15s}
+  .fg-tab.on{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border-color:#b91c1c;box-shadow:0 4px 10px rgba(185,28,28,.22)}
+  .fg-stage{background:radial-gradient(circle at 50% 35%,#ffffff 0%,#f0fdf4 100%);border:1.5px solid #bbf7d0;border-radius:18px;padding:12px;text-align:center}
+  .fg-caption{margin-top:6px;font-size:14.5px;font-weight:700;color:#0f172a}
+  .fg-sub{font-size:13px;color:#475569;margin-top:2px}
+  /* Video-style 3D Animated Player */
+  .vdo-wrap{background:#0f172a;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(15,23,42,.22);border:2px solid #1e293b}
+  .vdo-screen{position:relative;width:100%;aspect-ratio:1/1;max-height:320px;margin:0 auto;overflow:hidden;background:#ecfdf5}
+  .vdo-sprite{position:absolute;width:200%;height:200%;max-width:none;transition:left .55s cubic-bezier(.4,0,.2,1),top .55s cubic-bezier(.4,0,.2,1);animation:vdoKenBurns 4s ease-in-out infinite alternate}
+  @keyframes vdoKenBurns{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+  .vdo-ctrl{background:#0f172a;padding:10px 14px 12px;color:#fff}
+  .vdo-sub-t{font-size:15px;font-weight:800;color:#fde047}
+  .vdo-sub-d{font-size:13px;color:#cbd5e1;margin:2px 0 8px}
+  .vdo-prog{width:100%;height:5px;background:#334155;border-radius:99px;overflow:hidden;margin-bottom:8px;cursor:pointer}
+  .vdo-prog > div{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);width:0%;transition:width .1s linear}
+  .vdo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .vdo-btn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .vdo-btn:hover{background:rgba(255,255,255,.24)}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<header class="top">
+  <div class="top-in">
+    <button class="home-ic" id="homeBtn" onclick="goHome()" title="หน้าแรก">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </button>
+    <div class="shield">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </div>
+    <div class="grow">
+      <h1 id="hdrTitle">Green Office</h1>
+      <div class="sub" id="orgName">สำนักงานสีเขียว</div>
+    </div>
+    <div class="st-pill" id="stPill">🌿 พร้อมตรวจ</div>
+  </div>
+</header>
+
+<main>
+  <!-- 0) ตั้งค่า API ครั้งแรก -->
+  <section id="vApi" class="hidden">
+    <div class="card step">
+      <div class="title" style="font-size:20px;margin-bottom:8px">🔗 เชื่อมต่อฐานข้อมูล Google Sheets</div>
+      <div class="muted" style="margin-bottom:12px;font-size:15px">วางลิงก์ Web App API จากไฟล์ <code>Api.gs</code> (ตั้งค่าครั้งเดียว)</div>
+      <input class="input" id="apiInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn big" style="margin-top:12px" onclick="saveApiAndStart()">เชื่อมต่อและเริ่มใช้งาน ➜</button>
+    </div>
+  </section>
+
+  <!-- 1) หน้าแรก: การ์ดหัวข้อ -->
+  <section id="vHome" class="hidden">
+    <div id="offlineBar" class="hidden" style="background:#fffbeb;border:1.5px solid #fcd34d;color:#92400e;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px"></div>
+    <div id="pwaInstallBar" class="hidden" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #6ee7b7;color:#065f46;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span>📲 ติดตั้งเป็นแอปลงหน้าจอมือถือ (ใช้ได้แม้ไม่มีเน็ต)</span>
+      <button type="button" class="btn sm" style="flex:none;padding:6px 12px;font-size:13px" onclick="installPwaApp()">ติดตั้งเลย</button>
+    </div>
+    <div class="hero-home">
+      <div class="hero-badge" id="homeDateBadge">🌿 ระบบตรวจเช็คสำนักงานสีเขียว</div>
+      <div class="hero-top">
+        <div>
+          <h2>สวัสดีครับ 👋</h2>
+          <p>เลือกรายการตรวจด้านล่าง เพื่อบันทึกผลแบบไร้กระดาษ</p>
+        </div>
+        <div class="hero-art" id="homeHeroArt" aria-hidden="true" style="width:128px;height:128px;flex:none;background:none;border-radius:0;overflow:visible"></div>
+      </div>
+    </div>
+    <div class="forms" id="formCards"></div>
+    <div class="guide-card" id="homeGuideCard">
+      <div class="guide-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        วิธีใช้งานง่ายๆ 3 ขั้นตอน
+      </div>
+      <div class="guide-steps">
+        <div class="gstep"><div class="gnum">1</div><div class="gtxt">เลือกอาคาร และชื่อผู้ตรวจ</div></div>
+        <div class="gstep"><div class="gnum">2</div><div class="gtxt">แตะ “ไม่พบ” หรือ “พบ” ในแต่ละห้อง</div></div>
+        <div class="gstep"><div class="gnum">3</div><div class="gtxt">ตรวจสอบใบงาน เซ็นชื่อแล้วส่ง</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) หน้าตรวจหลัก (เลือกอาคาร/วันที่/ผู้ตรวจ + ห้องตรวจ 4 คอลัมน์) -->
+  <section id="vCheck" class="hidden">
+    <div class="bpills" id="buildPills"></div>
+    <div class="meta-card">
+      <div class="meta-row">
+        <div class="meta-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div>
+        <div class="meta-lbl">อาคาร</div>
+        <select id="selBuild" class="meta-in" onchange="loadBuilding()"></select>
+      </div>
+      <div class="meta-row">
+        <div class="meta-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="meta-lbl">วันที่ตรวจ</div>
+        <input type="date" id="inDate" class="meta-in" onchange="loadBuilding()">
+      </div>
+      <div class="meta-row">
+        <div class="meta-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="meta-lbl">ผู้ตรวจ</div>
+        <input id="inNameTop" list="userList" class="meta-in" placeholder="เลือกหรือพิมพ์ชื่อผู้ตรวจ" oninput="syncName(this.value)">
+        <datalist id="userList"></datalist>
+      </div>
+    </div>
+
+    <!-- กรณีล็อกแล้ว -->
+    <div id="lockedBox" class="card lockbox hidden">
+      <div class="lock-badge" id="lockIconWrap">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div class="title" style="font-size:22px;margin:4px 0 2px;color:#064e3b">อาคารนี้ตรวจเดือนนี้แล้ว</div>
+      <div class="muted" style="font-size:14px">บันทึกข้อมูลเข้าระบบเรียบร้อย</div>
+      <div id="lockInfo" class="lock-grid"></div>
+      <div class="lock-tip">💡 หากต้องการแก้ไข กรุณาแจ้ง <b>ผู้ดูแลระบบ</b> กดปลดล็อกก่อน หรือแตะเลือกอาคารอื่นด้านบนได้เลยครับ</div>
+      <div class="lock-actions">
+        <button class="btn light" onclick="nextBuilding()">🏢 อาคารอื่น</button>
+        <button class="btn" onclick="goHome()">🏠 กลับหน้าแรก</button>
+      </div>
+    </div>
+
+    <!-- กรณีตรวจได้ -->
+    <div id="openBox">
+      <div id="unlockNote" class="hidden" style="margin-bottom:12px;background:#fef3c7;border:1px solid #fcd34d;padding:10px 14px;border-radius:14px;font-size:15px">🔓 ผู้ดูแลปลดล็อกให้แก้ไข ระบบดึงผลตรวจเดิมมาให้แล้ว แก้เฉพาะจุดที่ต้องการได้เลย</div>
+      <button class="allnone-btn" onclick="allNone()"><span>✅</span> ไม่พบทั้งหมด ทุกห้อง (แล้วค่อยแก้เฉพาะจุดที่พบ)</button>
+      <div id="rooms"></div>
+    </div>
+  </section>
+
+  <!-- 3) ตรวจทานฟอร์มเต็มก่อนส่ง -->
+  <section id="vReview" class="hidden">
+    <div class="card step">
+      <div class="title" style="font-size:21px">📄 ตรวจทานแบบฟอร์มก่อนส่ง</div>
+      <div class="muted" style="font-size:15px">ดูให้ครบทุกห้องว่าถูกต้อง ถ้าผิดกด "กลับไปแก้ไข"</div>
+      <div class="row wrap" style="margin-top:10px;font-size:16px" id="revSummary"></div>
+    </div>
+    <div class="card step paperwrap" id="revPaper"></div>
+    <button class="btn big gray step" onclick="show('vCheck')">⬅ กลับไปแก้ไข</button>
+
+    <div class="card step">
+      <div class="title" style="font-size:20px;margin-bottom:10px">✍️ ยืนยันชื่อผู้ตรวจ</div>
+      <label class="field"><span>ชื่อ-นามสกุล ผู้ตรวจ</span>
+        <input class="input" id="inName" list="userList" placeholder="พิมพ์ชื่อของคุณ" oninput="syncName(this.value)">
+      </label>
+      <div class="tabs2">
+        <button id="tType" class="on" onclick="sigMode('type')">⌨️ พิมพ์ชื่ออย่างเดียว</button>
+        <button id="tDraw" onclick="sigMode('draw')">🖊️ เซ็นชื่อด้วย</button>
+      </div>
+      <div id="sigBox" class="hidden">
+        <canvas id="sig"></canvas>
+        <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted" style="font-size:14px">ใช้นิ้วเซ็นในกรอบ</span><button class="btn sm gray" onclick="clearSig()">ล้างลายเซ็น</button></div>
+      </div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="inConfirm"> ข้าพเจ้าได้เดินตรวจพื้นที่จริง และข้อมูลข้างต้นถูกต้อง</label>
+    </div>
+    <button class="btn big" id="sendBtn" onclick="send()">📨 ยืนยันและส่งผลตรวจ</button>
+  </section>
+
+  <!-- 4) ส่งสำเร็จ -->
+  <section id="vDone" class="hidden">
+    <div class="card lockbox">
+      <div class="big">🎉</div>
+      <div class="title" style="font-size:24px;margin:8px 0;color:var(--g7)">ส่งผลตรวจเรียบร้อย</div>
+      <div id="doneInfo" style="font-size:17px"></div>
+      <div class="muted" style="margin:12px 0 20px;font-size:15px">ระบบล็อกอาคารนี้ประจำเดือนแล้ว ขอบคุณครับ 🙏</div>
+      <button class="btn big" onclick="goHome()">🏠 กลับหน้าแรก</button>
+    </div>
+  </section>
+
+  <!-- 5) ตรวจเช็คถังดับเพลิง (สแกน QR / เลือกถัง) -->
+  <section id="vFire" class="hidden">
+    <div class="meta-card">
+      <div class="meta-row">
+        <div class="meta-ic">🏢</div>
+        <div class="meta-lbl">อาคาร</div>
+        <select id="fmBuild" class="meta-in" onchange="onFireMobBuild()"></select>
+      </div>
+      <div class="meta-row">
+        <div class="meta-ic">🧯</div>
+        <div class="meta-lbl">รหัสถัง</div>
+        <div style="display:flex;gap:6px;flex:1;min-width:0">
+          <select id="fmExt" class="meta-in" onchange="onFireMobExt()"></select>
+          <button type="button" class="btn sm" style="background:#0f766e;color:#fff;border-radius:12px;padding:0 12px;white-space:nowrap" onclick="openQrScanner()">📷 สแกน</button>
+        </div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-ic">👤</div>
+        <div class="meta-lbl">ผู้ตรวจ</div>
+        <input id="fmInspector" list="userList" class="meta-in" placeholder="เลือกหรือพิมพ์ชื่อผู้ตรวจ">
+      </div>
+    </div>
+
+    <div id="fmExtCard" class="card step" style="background:linear-gradient(135deg,#fff,#fef2f2);border:1.5px solid #fecaca;border-radius:20px;padding:14px 16px"></div>
+
+    <!-- คู่มือวิธีใช้ถังดับเพลิง (การ์ตูนเคลื่อนไหว AI-SMOKING HERO) -->
+    <div class="card step" style="border-radius:20px;padding:12px 14px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%)">
+      <button type="button" onclick="toggleFireGuide()" style="width:100%;background:none;border:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;cursor:pointer;text-align:left">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:22px">🔥</span>
+          <div>
+            <div style="font-size:15.5px;font-weight:800;color:#991b1b">วิธีใช้ถังดับเพลิง (ดึง • ปลด • กด • ส่าย)</div>
+            <div style="font-size:12.5px;color:#b45309">การ์ตูนเคลื่อนไหว AI-SMOKING HERO สาธิต 4 ขั้นตอน</div>
+          </div>
+        </div>
+        <span id="fmGuideArr" style="font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 10px;border-radius:99px;white-space:nowrap">ดูวิธีใช้ ▾</span>
+      </button>
+      <div id="fmGuideBody" class="hidden" style="margin-top:10px">
+        <div class="fg-tabs">
+          <button type="button" class="fg-tab on" data-s="1" onclick="setFireGuideStep(1,true)">1. ดึง</button>
+          <button type="button" class="fg-tab" data-s="2" onclick="setFireGuideStep(2,true)">2. ปลด</button>
+          <button type="button" class="fg-tab" data-s="3" onclick="setFireGuideStep(3,true)">3. กด</button>
+          <button type="button" class="fg-tab" data-s="4" onclick="setFireGuideStep(4,true)">4. ส่าย</button>
+        </div>
+        <div class="vdo-wrap">
+          <div class="vdo-screen" onclick="toggleFireGuideAuto()">
+            <img id="vdoSprite" class="vdo-sprite" src="fire-guide-3d.jpg" onerror="onVdoImgErr()" alt="3D Hero Video">
+            <div id="vdoFallbackSvg" style="width:100%;height:100%;display:none;align-items:center;justify-content:center;padding:12px"></div>
+          </div>
+          <div class="vdo-ctrl" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="flex:1;min-width:0">
+              <div class="vdo-sub-t" id="vdoSubT">ขั้นตอนที่ 1 : ดึง (PULL)</div>
+              <div class="vdo-sub-d" id="vdoSubD" style="margin:2px 0 0">ดึงสลักนิรภัยสีเงินออกจากหัวถังดับเพลิง</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex:none">
+              <button type="button" id="fgAutoBtn" class="vdo-btn" style="width:38px;height:38px;padding:0;justify-content:center;border-radius:50%;font-size:15px" onclick="toggleFireGuideAuto()" title="เล่น / หยุด">⏸</button>
+              <button type="button" id="vdoVoiceBtn" class="vdo-btn" style="width:38px;height:38px;padding:0;justify-content:center;border-radius:50%;font-size:15px" onclick="toggleFireVoice()" title="เปิด / ปิดเสียง">🔇</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card step" style="border-radius:20px;padding:16px">
+      <div class="title" style="font-size:18px;margin-bottom:10px;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
+      <div id="fmChecks"></div>
+      <label class="field" style="margin-top:12px"><span>หมายเหตุ / อาการที่พบ (ถ้ามี)</span>
+        <textarea id="fmNote" class="input" rows="2" placeholder="เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง" style="font-size:15px"></textarea>
+      </label>
+    </div>
+
+    <button class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
+  </section>
+</main>
+
+<div class="bottombar hidden" id="bar">
+  <div class="inner">
+    <div class="prog-row">
+      <div class="prog"><div id="progBar"></div></div>
+      <div class="prog-txt" id="progTxt">ตรวจแล้ว 0 / 0 ห้อง</div>
+    </div>
+    <button class="btn big" id="reviewBtn" onclick="toReview()" style="padding:14px;font-size:19px;border-radius:16px">ตรวจสอบและส่งผลตรวจ ➜</button>
+  </div>
+</div>
+
+<nav class="app-nav hidden" id="appNav">
+  <button class="anav-btn on" onclick="goHome()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>หน้าแรก</span>
+  </button>
+  <button class="anav-main" onclick="openQrScanner()">📷 สแกน QR</button>
+  <button class="anav-btn" onclick="scrollToGuide()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    <span>วิธีใช้</span>
+  </button>
+</nav>
+</div>
+
+<div id="qrScanModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:200;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:24px;padding:18px;width:100%;max-width:400px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:18px;color:#065f46">📷 สแกน QR Code หน้าถัง</b>
+      <button type="button" class="btn sm gray" onclick="closeQrScanner()">✕ ปิด</button>
+    </div>
+    <div id="qrReader" style="width:100%;border-radius:16px;overflow:hidden;background:#000;min-height:240px"></div>
+    <div class="muted" style="font-size:13px;margin-top:10px">นำกล้องส่องไปที่ QR Code บนป้ายถังดับเพลิง</div>
+  </div>
+</div>
+
+<div id="loading" class="hidden"><div class="spin"></div><div id="loadTxt">กำลังโหลด...</div></div>
+<div id="toast" class="hidden"></div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="app-core.js"></script>
+<script>
+// ภาพประกอบสัตว์พาหะแบบ Vector SVG คมชัด น่ารัก
+var PESTS = [
+  {
+    k:'bird', n:'นก',
+    svg:'<svg width="42" height="40" viewBox="0 0 64 64"><ellipse cx="30" cy="36" rx="16" ry="13" fill="#64748b"/><circle cx="42" cy="22" r="9" fill="#475569"/><polygon points="50,21 59,24 50,26" fill="#f59e0b"/><circle cx="44" cy="20" r="2" fill="#fff"/><circle cx="44.5" cy="20" r="1" fill="#0f172a"/><path d="M16 36 L6 42 L14 44 Z" fill="#334155"/><path d="M22 30 Q32 24 38 34 Q28 40 22 30 Z" fill="#94a3b8"/><line x1="28" y1="48" x2="26" y2="57" stroke="#f59e0b" stroke-width="2.5"/><line x1="34" y1="48" x2="36" y2="57" stroke="#f59e0b" stroke-width="2.5"/></svg>'
+  },
+  {
+    k:'rat', n:'หนู',
+    svg:'<svg width="44" height="40" viewBox="0 0 64 64"><path d="M14 44 Q4 38 8 28" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="39" rx="18" ry="12" fill="#94a3b8"/><circle cx="43" cy="26" r="7" fill="#cbd5e1"/><circle cx="43" cy="26" r="4" fill="#fbcfe8"/><circle cx="34" cy="26" r="7" fill="#cbd5e1"/><circle cx="34" cy="26" r="4" fill="#fbcfe8"/><ellipse cx="45" cy="37" rx="11" ry="8" fill="#cbd5e1"/><circle cx="56" cy="38" r="2.5" fill="#f43f5e"/><circle cx="48" cy="35" r="2" fill="#0f172a"/></svg>'
+  },
+  {
+    k:'roach', n:'แมลงสาบ',
+    svg:'<svg width="42" height="40" viewBox="0 0 64 64"><path d="M40 20 Q50 8 58 10" fill="none" stroke="#78350f" stroke-width="2"/><path d="M36 18 Q42 6 48 6" fill="none" stroke="#78350f" stroke-width="2"/><line x1="24" y1="26" x2="14" y2="18" stroke="#78350f" stroke-width="2.2"/><line x1="22" y1="34" x2="10" y2="34" stroke="#78350f" stroke-width="2.2"/><line x1="24" y1="42" x2="14" y2="50" stroke="#78350f" stroke-width="2.2"/><line x1="40" y1="26" x2="50" y2="18" stroke="#78350f" stroke-width="2.2"/><line x1="42" y1="34" x2="54" y2="34" stroke="#78350f" stroke-width="2.2"/><line x1="40" y1="42" x2="50" y2="50" stroke="#78350f" stroke-width="2.2"/><ellipse cx="32" cy="36" rx="12" ry="18" transform="rotate(20 32 36)" fill="#92400e"/><ellipse cx="32" cy="38" rx="9" ry="14" transform="rotate(20 32 38)" fill="#b45309"/><circle cx="38" cy="22" r="5" fill="#78350f"/></svg>'
+  },
+  {
+    k:'mosq', n:'ยุง',
+    svg:'<svg width="42" height="40" viewBox="0 0 64 64"><ellipse cx="26" cy="26" rx="10" ry="4" transform="rotate(-30 26 26)" fill="#cbd5e1" opacity=".85"/><ellipse cx="34" cy="24" rx="10" ry="4" transform="rotate(-10 34 24)" fill="#e2e8f0" opacity=".85"/><line x1="24" y1="38" x2="12" y2="52" stroke="#334155" stroke-width="2"/><line x1="32" y1="38" x2="26" y2="56" stroke="#334155" stroke-width="2"/><line x1="38" y1="38" x2="48" y2="54" stroke="#334155" stroke-width="2"/><ellipse cx="28" cy="37" rx="12" ry="5" transform="rotate(-15 28 37)" fill="#475569"/><circle cx="42" cy="32" r="4.5" fill="#1e293b"/><line x1="46" y1="33" x2="58" y2="38" stroke="#0f172a" stroke-width="2"/></svg>'
+  }
+];
+
+var APP={}, ST={buildingId:'', form:null, items:[], locked:false}, SIG={mode:'type', drawn:false};
+
+function loading(on,t){ document.getElementById('loading').classList.toggle('hidden',!on); if(t) document.getElementById('loadTxt').textContent=t; }
+function toast(m,ms){ var t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.add('hidden');},ms||3500); }
+function show(id){
+  ['vApi','vHome','vCheck','vReview','vDone','vFire'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id);});
+  document.getElementById('bar').classList.toggle('hidden', id!=='vCheck' || ST.locked);
+  var nav=document.getElementById('appNav');
+  if(nav) nav.classList.toggle('hidden', id!=='vHome' && id!=='vDone');
+  document.getElementById('hdrTitle').textContent = id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'Green Office');
+  if(id==='vReview') setTimeout(initSig,50);
+  window.scrollTo(0,0);
+}
+function scrollToGuide(){
+  goHome();
+  var g=document.getElementById('homeGuideCard');
+  if(!g) return;
+  g.scrollIntoView({behavior:'smooth',block:'center'});
+  g.classList.add('glow');
+  setTimeout(function(){g.classList.remove('glow');},1600);
+}
+function goHome(){ show('vHome'); document.getElementById('stPill').textContent='🌿 พร้อมตรวจ'; }
+function syncName(v){ document.getElementById('inNameTop').value=v; document.getElementById('inName').value=v; if(ST.form) renderReviewPaper(); }
+
+function saveApiAndStart(){
+  var u = document.getElementById('apiInput').value.trim();
+  if(!u) return toast('กรุณาวางลิงก์ API URL');
+  setApiUrl(u);
+  boot();
+}
+
+function homeHeroImg(mode){
+  var map={phone:'hero-phone.jpg',search:'hero-search.jpg',fire:'hero-fire.jpg'};
+  var st = mode==='phone'
+    ? 'width:100%;height:100%;object-fit:contain;border-radius:20px;-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);animation:fgBob 2.2s ease-in-out infinite'
+    : 'width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:fgBob 2.4s ease-in-out infinite';
+  return '<img src="'+map[mode]+'" alt="AI-SMOKING HERO" style="'+st+'" onerror="this.parentNode.innerHTML=homeHeroSvg(\''+mode+'\')">';
+}
+function homeHeroSvg(mode){
+  var prop='';
+  if(mode==='phone'){
+    prop='<g transform="translate(8,88) rotate(-14)">'+
+      '<rect x="0" y="0" width="24" height="38" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>'+
+      '<rect x="2.5" y="4" width="19" height="29" rx="3" fill="#dcfce7"/>'+
+      '<path d="M12 12c4 0 7 4 7 8c0 4-3 6-7 6s-7-2-7-6c0-4 3-8 7-8Z" fill="#16a34a"/>'+
+      '<polygon points="-10,-2 -2,-8 0,-4" fill="#facc15"/><polygon points="-13,6 -4,4 -3,9" fill="#facc15"/>'+
+      '</g><circle cx="48" cy="116" r="7" fill="#fff" stroke="#0f172a" stroke-width="2"/>';
+  } else if(mode==='search'){
+    prop='<g transform="translate(6,84)">'+
+      '<circle cx="16" cy="16" r="13" fill="#e0f2fe" stroke="#475569" stroke-width="3.5"/>'+
+      '<line x1="25" y1="26" x2="36" y2="38" stroke="#334155" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M10 16q4-6 12 0" fill="none" stroke="#64748b" stroke-width="1.5"/>'+
+      '</g>'+
+      '<g transform="translate(8,124)">'+
+      '<circle cx="14" cy="14" r="12" fill="#fff" stroke="#dc2626" stroke-width="2.5"/>'+
+      '<line x1="6" y1="6" x2="22" y2="22" stroke="#dc2626" stroke-width="2.5"/>'+
+      '</g>';
+  } else {
+    prop='<g transform="translate(10,80) rotate(-12)">'+
+      '<rect x="4" y="16" width="26" height="50" rx="8" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>'+
+      '<rect x="8" y="30" width="18" height="14" rx="3" fill="#fff"/><text x="17" y="40" text-anchor="middle" font-size="8" font-weight="800" fill="#dc2626">FE</text>'+
+      '<rect x="11" y="9" width="12" height="8" fill="#334155"/>'+
+      '<path d="M7 9h20" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>'+
+      '<path d="M5 18 Q-4 32 0 58" stroke="#0f172a" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+
+      '</g><circle cx="46" cy="122" r="7" fill="#fff" stroke="#0f172a" stroke-width="2"/>';
+  }
+  return '<svg viewBox="0 0 155 162" width="100%" height="100%" style="animation:fgBob 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(6,78,59,.18))">'+
+    '<path d="M62 100 L108 138 Q86 150 58 142 L44 100 Z" fill="#0f766e" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<path d="M62 128 L58 145 H74 L76 130 Z" fill="#f4549d" stroke="#0f172a" stroke-width="2"/>'+
+    '<path d="M84 130 L86 145 H102 L98 128 Z" fill="#f4549d" stroke="#0f172a" stroke-width="2"/>'+
+    '<path d="M52 142 H76 V155 H49 Q45 155 45 150 Q45 142 52 142 Z" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>'+
+    '<path d="M84 142 H108 Q115 142 115 150 Q115 155 111 155 H84 Z" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>'+
+    '<path d="M58 100 Q80 97 101 100 L99 130 Q80 135 60 130 Z" fill="#f4549d" stroke="#0f172a" stroke-width="2.2"/>'+
+    '<path d="M66 103 Q80 101 94 103 Q96 119 80 128 Q64 119 66 103 Z" fill="#fff"/>'+
+    '<text x="80" y="118" text-anchor="middle" font-size="10" font-weight="900" fill="#0f766e" font-family="sans-serif">AI</text>'+
+    '<circle cx="80" cy="100" r="4.5" fill="#22c55e" stroke="#0f172a" stroke-width="2"/>'+
+    '<path d="M100 108 Q114 115 106 124" fill="none" stroke="#f4549d" stroke-width="9" stroke-linecap="round"/>'+
+    '<ellipse cx="102" cy="124" rx="7.5" ry="6.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>'+
+    '<ellipse cx="80" cy="73" rx="31" ry="26" fill="#ffd5bc" stroke="#0f172a" stroke-width="2.2"/>'+
+    '<ellipse cx="58" cy="81" rx="6" ry="4.2" fill="#fb7185" opacity=".72"/><ellipse cx="102" cy="81" rx="6" ry="4.2" fill="#fb7185" opacity=".72"/>'+
+    '<ellipse cx="66" cy="72" rx="5.5" ry="6.8" fill="#0f172a"/><circle cx="68" cy="69" r="2.2" fill="#fff"/>'+
+    '<ellipse cx="93" cy="72" rx="5.5" ry="6.8" fill="#0f172a"/><circle cx="95" cy="69" r="2.2" fill="#fff"/>'+
+    '<path d="M71 83 Q80 85 89 83 Q87 93 80 93 Q72 93 71 83 Z" fill="#991b1b" stroke="#0f172a" stroke-width="1.8"/>'+
+    '<ellipse cx="80" cy="90.5" rx="4" ry="2" fill="#fb7185"/>'+
+    '<path d="M39 68 C36 50 56 41 81 41 C70 54 54 63 39 68 Z" fill="#a3e635" stroke="#0f172a" stroke-width="2"/>'+
+    '<path d="M81 40 C101 36 118 45 116 62 C107 63 99 59 92 53 Z" fill="#0d9488" stroke="#0f172a" stroke-width="2"/>'+
+    '<g transform="rotate(-6 79 30)">'+
+      '<path d="M47 20V36Q79 43 111 36V20Z" fill="#0891b2" stroke="#0f172a" stroke-width="2.2"/>'+
+      '<ellipse cx="79" cy="20" rx="32" ry="9" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.2"/>'+
+      '<text x="79" y="32" text-anchor="middle" font-size="5.6" font-weight="900" fill="#fff" font-family="sans-serif">AGRO-INDUSTRY.KU</text>'+
+    '</g>'+prop+'</svg>';
+}
+function callApiCached(action, params, cacheKey){
+  return callApi(action, params).then(function(res){
+    try{ localStorage.setItem(cacheKey, JSON.stringify(res)); }catch(e){}
+    return res;
+  }).catch(function(err){
+    try{
+      var raw=localStorage.getItem(cacheKey);
+      if(raw){
+        toast('📡 โหมดออฟไลน์: ใช้ข้อมูลที่บันทึกไว้ในเครื่อง', 3500);
+        return JSON.parse(raw);
+      }
+    }catch(e){}
+    throw err;
+  });
+}
+function getOffQ(){ try{return JSON.parse(localStorage.getItem('go_offline_queue')||'[]');}catch(e){return [];} }
+function saveOffQ(q){ try{localStorage.setItem('go_offline_queue',JSON.stringify(q));}catch(e){} refreshOfflineBar(); }
+function queueOfflineSubmit(action, payload, label){
+  var q=getOffQ();
+  q.push({id:'OQ-'+Date.now(), action:action, payload:payload, label:label, savedAt:new Date().toLocaleString('th-TH')});
+  saveOffQ(q);
+}
+function refreshOfflineBar(){
+  var bar=document.getElementById('offlineBar'); if(!bar) return;
+  var q=getOffQ(), off=!navigator.onLine;
+  if(!off && !q.length){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  if(off){
+    bar.innerHTML='<span>📡 โหมดออฟไลน์ — ตรวจเช็คได้ปกติ'+(q.length?' (รอส่ง '+q.length+' รายการ)':'')+'</span>';
+  } else {
+    bar.innerHTML='<span>⏳ มีข้อมูลออฟไลน์รอส่ง '+q.length+' รายการ</span><button type="button" class="btn sm" style="flex:none;padding:5px 12px;font-size:12.5px;background:#d97706" onclick="syncOfflineQueue(true)">📤 ส่งตอนนี้เลย</button>';
+  }
+}
+var _syncingOff=false;
+function syncOfflineQueue(manual){
+  if(_syncingOff || !navigator.onLine) return;
+  var q=getOffQ(); if(!q.length) return;
+  _syncingOff=true;
+  var okCount=0;
+  function next(){
+    if(!q.length){
+      _syncingOff=false; saveOffQ([]);
+      if(okCount) toast('✅ ซิงก์ข้อมูลออฟไลน์ขึ้น Google Sheets สำเร็จ '+okCount+' รายการ!', 5000);
+      return;
+    }
+    var item=q[0];
+    callApi(item.action, {payload:item.payload}).then(function(){
+      q.shift(); okCount++; saveOffQ(q); next();
+    }).catch(function(){
+      _syncingOff=false;
+      if(manual) toast('⚠️ ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้ จะลองส่งใหม่ภายหลัง', 4000);
+    });
+  }
+  next();
+}
+var _deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); _deferredPrompt=e;
+  var b=document.getElementById('pwaInstallBar'); if(b) b.classList.remove('hidden');
+});
+function installPwaApp(){
+  if(!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  _deferredPrompt.userChoice.then(function(){
+    _deferredPrompt=null;
+    var b=document.getElementById('pwaInstallBar'); if(b) b.classList.add('hidden');
+  });
+}
+window.addEventListener('online', function(){ refreshOfflineBar(); syncOfflineQueue(false); });
+window.addEventListener('offline', refreshOfflineBar);
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+
+function boot(){
+  if(!getApiUrl()) return show('vApi');
+  refreshOfflineBar();
+  loading(true,'กำลังเชื่อมต่อฐานข้อมูล...');
+  callApiCached('getAppData', null, 'go_cache_app').then(function(d){
+    APP=d; loading(false);
+    syncOfflineQueue(false);
+    if(d.orgName) document.getElementById('orgName').textContent=d.orgName;
+    document.getElementById('inDate').value=d.today;
+    document.getElementById('userList').innerHTML=d.users.map(function(u){return '<option value="'+esc(u)+'">';}).join('');
+    if(d.today){
+      var dt=new Date(d.today+'T00:00:00');
+      var thMonths=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+      if(!isNaN(dt.getTime())) document.getElementById('homeDateBadge').textContent='🌿 วันนี้ '+dt.getDate()+' '+thMonths[dt.getMonth()]+' '+(dt.getFullYear()+543);
+    }
+    var hHero=document.getElementById('homeHeroArt');
+    if(hHero) hHero.innerHTML=homeHeroImg('phone');
+    var activeForms=(d.forms||[]).filter(function(f){return f.status==='active';});
+    var h='';
+    activeForms.forEach(function(f){
+      if(f.id==='F543'){
+        h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px" onclick="openF543()">'+
+           '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
+             '<div class="ic" style="width:48px;height:48px;border-radius:14px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>'+
+             '<div class="grow">'+
+               '<div class="fcard-tag">แบบฟอร์ม 5.4 (3)</div>'+
+               '<h3 style="font-size:18.5px;line-height:1.25">'+esc(f.title)+'</h3>'+
+               '<div class="d" style="font-size:13.5px">บันทึกผลการตรวจสอบประจำเดือน</div>'+
+             '</div>'+
+           '</div>'+
+           '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('search')+'</div>'+
+           '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
+           '</div>';
+      } else {
+        h+='<div class="fcard active" onclick="toast(\'พร้อมใช้งาน\')">'+
+           '<div class="fcard-head"><div class="ic" style="font-size:28px">'+esc(f.icon||'📋')+'</div>'+
+           '<div class="grow"><h3>'+esc(f.title)+'</h3><div class="d">'+esc(f.desc)+'</div></div></div>'+
+           '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div></div>';
+      }
+    });
+    h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#fecaca;background:linear-gradient(180deg,#fff 0%,#fef2f2 100%)" onclick="openFireMobile()">'+
+       '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
+         '<div class="ic" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#fee2e2,#fecaca);color:#b91c1c;font-size:24px">🧯</div>'+
+         '<div class="grow">'+
+           '<div class="fcard-tag" style="background:#fee2e2;color:#b91c1c">ความปลอดภัย</div>'+
+           '<h3 style="font-size:18.5px;line-height:1.25">ตรวจเช็คถังดับเพลิง</h3>'+
+           '<div class="d" style="font-size:13.5px">สแกน QR หรือเลือกถังเพื่อตรวจเช็ครายเดือน</div>'+
+         '</div>'+
+       '</div>'+
+       '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('fire')+'</div>'+
+       '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
+       '</div>';
+    document.getElementById('formCards').innerHTML=h;
+    document.getElementById('selBuild').innerHTML=d.buildings.map(function(b){
+      return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';
+    }).join('');
+    document.getElementById('buildPills').innerHTML=d.buildings.map(function(b){
+      var shortName = b.name.replace(/\s*\(.*?\)/g,'').trim();
+      return '<button type="button" class="bpill" data-bid="'+esc(b.id)+'" onclick="pickBuilding(\''+esc(b.id)+'\')">🏢 '+esc(shortName)+'</button>';
+    }).join('');
+    var qp = new URLSearchParams(location.search);
+    var qForm = qp.get('form'), qBuild = qp.get('building'), qExt = qp.get('ext');
+    if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
+      document.getElementById('selBuild').value = qBuild;
+    }
+    if(qForm==='FIRE' || qExt){ openFireMobile(qExt); }
+    else if(qForm==='F543' || qBuild){ openF543(); } else { show('vHome'); }
+  }).catch(function(e){ loading(false); toast('เชื่อมต่อไม่สำเร็จ: '+e,8000); show('vApi'); });
+}
+boot();
+
+function openF543(){ show('vCheck'); loadBuilding(); }
+function openF543Building(id){ document.getElementById('selBuild').value=id; openF543(); }
+function pickBuilding(id){ document.getElementById('selBuild').value=id; loadBuilding(); }
+function nextBuilding(){
+  var sel=document.getElementById('selBuild');
+  if(!sel||!sel.options.length) return;
+  sel.selectedIndex=(sel.selectedIndex+1)%sel.options.length;
+  loadBuilding();
+}
+function syncBuildPills(id){
+  document.querySelectorAll('#buildPills .bpill').forEach(function(el){
+    el.classList.toggle('on', el.getAttribute('data-bid')===id);
+  });
+}
+
+function draftKey(){ return 'go543_'+ST.buildingId+'_'+(ST.form?ST.form.monthKey:''); }
+function loadBuilding(){
+  ST.buildingId = document.getElementById('selBuild').value;
+  syncBuildPills(ST.buildingId);
+  var date = document.getElementById('inDate').value;
+  if(!ST.buildingId || !date) return;
+  loading(true,'กำลังโหลดรายการห้อง...');
+  callApiCached('getBuildingForm',{buildingId:ST.buildingId, inspectDate:date}, 'go_cache_bld_'+ST.buildingId).then(function(f){
+    loading(false); ST.form=f; ST.date=date;
+    if(f.status==='LOCKED'||f.status==='VERIFIED'){
+      ST.locked=true;
+      document.getElementById('lockedBox').classList.remove('hidden');
+      document.getElementById('openBox').classList.add('hidden');
+      document.getElementById('bar').classList.add('hidden');
+      document.getElementById('stPill').textContent = f.status==='VERIFIED' ? '✔ ทวนสอบแล้ว' : '🔒 ล็อกแล้ว';
+      document.getElementById('lockIconWrap').innerHTML = f.status==='VERIFIED'
+        ? '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+        : '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      document.getElementById('lockInfo').innerHTML=
+        '<div class="lock-item full"><div class="lock-k">อาคารที่ตรวจ</div><div class="lock-v">'+esc(f.building.name)+'</div></div>'+
+        '<div class="lock-item"><div class="lock-k">ประจำเดือน</div><div class="lock-v">'+esc(f.monthText)+'</div></div>'+
+        '<div class="lock-item"><div class="lock-k">วันที่ตรวจ</div><div class="lock-v">'+esc(thaiDate(f.info.inspectDate))+'</div></div>'+
+        '<div class="lock-item"><div class="lock-k">ผู้ตรวจ</div><div class="lock-v">'+esc(f.info.inspectorName)+'</div></div>'+
+        '<div class="lock-item"><div class="lock-k">ส่งข้อมูลเมื่อ</div><div class="lock-v">'+esc(f.info.submittedAt)+'</div></div>';
+      return;
+    }
+    ST.locked=false;
+    document.getElementById('lockedBox').classList.add('hidden');
+    document.getElementById('openBox').classList.remove('hidden');
+    document.getElementById('bar').classList.remove('hidden');
+    document.getElementById('stPill').textContent = f.status==='UNLOCKED' ? '🔓 รอแก้ไข' : '🕒 รอตรวจ';
+
+    if(!f.locations.length){ document.getElementById('rooms').innerHTML='<div class="card center muted" style="margin-top:12px">ยังไม่มีรายชื่อห้องของอาคารนี้</div>'; return; }
+    var prev={}; (f.prefill||[]).forEach(function(p){prev[p.floor+'|'+p.location]=p;});
+    var draft=null; try{draft=JSON.parse(localStorage.getItem(draftKey())||'null');}catch(e){}
+    ST.items=f.locations.map(function(l){
+      var p=prev[l.floor+'|'+l.location]||{};
+      return {order:l.order,floor:l.floor,location:l.location,bird:p.bird||'',rat:p.rat||'',roach:p.roach||'',mosq:p.mosq||'',action:p.action||''};
+    });
+    if(draft && draft.length===ST.items.length && confirm('พบข้อมูลที่ตรวจค้างไว้ในเครื่องนี้ ต้องการทำต่อจากเดิมไหม?')) ST.items=draft;
+    document.getElementById('unlockNote').classList.toggle('hidden',f.status!=='UNLOCKED');
+    renderRooms();
+  }).catch(function(e){loading(false);toast(e,7000);});
+}
+
+function renderRooms(){
+  var h='', last=null;
+  ST.items.forEach(function(it,i){
+    if(it.floor!==last){
+      last=it.floor;
+      h+='<div class="floorhead"><h2>📍 '+esc(it.floor||'ไม่ระบุชั้น')+'</h2><button class="btn sm light" onclick="floorNone('+i+')">✅ ไม่พบทั้งชั้น</button></div>';
+    }
+    h+='<div class="rcard" id="room'+i+'">'+
+       '<div class="rcard-head" onclick="toggleRoom('+i+')">'+
+         '<div class="rh-l"><span>📍</span><span>สถานที่ : '+esc(it.floor)+' &nbsp;'+esc(it.location)+'</span></div>'+
+         '<div class="rh-r"><span id="rs'+i+'"></span><span>⌃</span></div>'+
+       '</div>'+
+       '<div class="rcard-body"><div class="pgrid">';
+    PESTS.forEach(function(p){
+      h+='<div class="pcol"><div class="psvg">'+p.svg+'</div><div class="pname">'+p.n+'</div>'+
+         '<button class="pbtn yes" id="b'+i+p.k+'P" onclick="setV('+i+',\''+p.k+'\',\'P\')">⚠️ พบ</button>'+
+         '<button class="pbtn no" id="b'+i+p.k+'x" onclick="setV('+i+',\''+p.k+'\',\'x\')">✓ ไม่พบ</button></div>';
+    });
+    h+='</div><div class="act-panel hidden" id="act'+i+'"><label>📋 การจัดการแก้ไข (กรอกเฉพาะจุดที่พบ)</label>'+
+       '<textarea id="ta'+i+'" placeholder="เช่น แจ้งช่าง / พ่นยา / ทำความสะอาด" oninput="setA('+i+',this.value)">'+esc(it.action)+'</textarea></div>'+
+       '</div></div>';
+  });
+  document.getElementById('rooms').innerHTML=h;
+  ST.items.forEach(function(_,i){paint(i);});
+  progress();
+}
+function toggleRoom(i){ document.getElementById('room'+i).classList.toggle('collapsed'); }
+function paint(i){
+  var it=ST.items[i], found=false, done=true;
+  PESTS.forEach(function(p){
+    document.getElementById('b'+i+p.k+'x').classList.toggle('on',it[p.k]==='x');
+    document.getElementById('b'+i+p.k+'P').classList.toggle('on',it[p.k]==='P');
+    if(it[p.k]==='P') found=true; if(!it[p.k]) done=false;
+  });
+  var actEl=document.getElementById('act'+i);
+  if(actEl) actEl.classList.toggle('hidden', !(found || !!it.action));
+  var room=document.getElementById('room'+i);
+  room.classList.toggle('done',done&&!found); room.classList.toggle('found',found);
+  document.getElementById('rs'+i).innerHTML=!done?'':(found?'<span class="badge b-unlocked">พบ</span>':'<span class="badge b-verified">✓ ครบ</span>');
+}
+function setV(i,k,v){ ST.items[i][k]=v; paint(i); progress(); }
+function setA(i,v){ ST.items[i].action=v; saveDraft(); }
+function floorNone(idx){ var fl=ST.items[idx].floor; ST.items.forEach(function(it,i){ if(it.floor===fl){ PESTS.forEach(function(p){ if(!it[p.k]) it[p.k]='x'; }); paint(i);} }); progress(); toast('ติ๊ก "ไม่พบ" ให้ช่องที่ยังว่างในชั้นนี้แล้ว'); }
+function allNone(){ ST.items.forEach(function(it,i){ PESTS.forEach(function(p){ if(!it[p.k]) it[p.k]='x'; }); paint(i); }); progress(); toast('ติ๊ก "ไม่พบ" ให้ทุกช่องที่ยังว่างแล้ว ✔'); }
+function isDone(it){ return PESTS.every(function(p){return !!it[p.k];}); }
+function progress(){
+  var d=ST.items.filter(isDone).length, n=ST.items.length;
+  document.getElementById('progTxt').textContent='ตรวจแล้ว '+d+' / '+n+' ห้อง';
+  document.getElementById('progBar').style.width=(n?d*100/n:0)+'%';
+  saveDraft();
+}
+function saveDraft(){ try{ localStorage.setItem(draftKey(),JSON.stringify(ST.items)); }catch(e){} }
+function saveDraftToast(){ saveDraft(); toast('บันทึกฉบับร่างไว้ในเครื่องเรียบร้อยแล้ว 💾'); }
+
+function toReview(){
+  for(var i=0;i<ST.items.length;i++){
+    var it=ST.items[i];
+    if(!isDone(it)){
+      var el=document.getElementById('room'+i); el.classList.remove('collapsed'); el.scrollIntoView({behavior:'smooth',block:'center'});
+      return toast('ยังตรวจไม่ครบ: '+it.floor+' • '+it.location,4500);
+    }
+    var found=PESTS.some(function(p){return it[p.k]==='P';});
+    if(found && !String(it.action||'').trim()){
+      var el2=document.getElementById('room'+i); el2.classList.remove('collapsed'); el2.scrollIntoView({behavior:'smooth',block:'center'});
+      return toast('ห้องที่ "พบ" กรุณาเขียนการจัดการแก้ไข: '+it.location,4500);
+    }
+  }
+  var cnt=0; ST.items.forEach(function(it){PESTS.forEach(function(p){if(it[p.k]==='P')cnt++;});});
+  document.getElementById('revSummary').innerHTML='<span class="badge b-verified">ตรวจครบ '+ST.items.length+' ห้อง</span>'+
+    (cnt?'<span class="badge b-unlocked">พบสัตว์พาหะ '+cnt+' จุด</span>':'<span class="badge b-verified">ไม่พบสัตว์พาหะ</span>');
+  renderReviewPaper();
+  show('vReview');
+}
+function renderReviewPaper(){
+  document.getElementById('revPaper').innerHTML=renderPaper({
+    buildingFullName:ST.form.building.fullName, orgName:APP.orgName, monthText:ST.form.monthText, items:ST.items,
+    left:{label:'ผู้ตรวจ', name:document.getElementById('inName').value, date:ST.date,
+          signImg:(SIG.mode==='draw'&&SIG.drawn)?document.getElementById('sig').toDataURL('image/png'):''},
+    right:null
+  });
+}
+
+function sigMode(m){
+  SIG.mode=m;
+  document.getElementById('tType').classList.toggle('on',m==='type');
+  document.getElementById('tDraw').classList.toggle('on',m==='draw');
+  document.getElementById('sigBox').classList.toggle('hidden',m!=='draw');
+  if(m==='draw') setTimeout(initSig,30);
+  renderReviewPaper();
+}
+function initSig(){
+  var c=document.getElementById('sig'); if(!c.offsetWidth) return;
+  if(c._w===c.offsetWidth) return;
+  var r=window.devicePixelRatio||1; c.width=c.offsetWidth*r; c.height=c.offsetHeight*r; c._w=c.offsetWidth;
+  var x=c.getContext('2d'); x.scale(r,r); x.lineWidth=3.2; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#111827';
+  SIG.drawn=false;
+  if(c._bound) return; c._bound=true;
+  var drawing=false;
+  function pos(e){ var b=c.getBoundingClientRect(); var t=e.touches?e.touches[0]:e; return {x:t.clientX-b.left,y:t.clientY-b.top}; }
+  function start(e){ e.preventDefault(); drawing=true; var p=pos(e); var x=c.getContext('2d'); x.beginPath(); x.moveTo(p.x,p.y); }
+  function move(e){ if(!drawing) return; e.preventDefault(); var p=pos(e); var x=c.getContext('2d'); x.lineTo(p.x,p.y); x.stroke(); SIG.drawn=true; }
+  function end(){ if(drawing){ drawing=false; renderReviewPaper(); } }
+  c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',end);
+}
+function clearSig(){ var c=document.getElementById('sig'); c.getContext('2d').clearRect(0,0,c.width,c.height); SIG.drawn=false; renderReviewPaper(); }
+
+function send(){
+  var name=document.getElementById('inName').value.trim();
+  if(!name) return toast('กรุณาพิมพ์หรือเลือกชื่อผู้ตรวจ');
+  if(SIG.mode==='draw'&&!SIG.drawn) return toast('กรุณาเซ็นชื่อในกรอบ หรือเลือก "พิมพ์ชื่ออย่างเดียว"');
+  if(!document.getElementById('inConfirm').checked) return toast('กรุณาติ๊กยืนยันว่าได้เดินตรวจจริง');
+  if(!confirm('ยืนยันส่งผลตรวจ '+ST.form.building.name+' ใช่ไหม?\nส่งแล้วจะแก้ไขไม่ได้ จนกว่าผู้ดูแลจะปลดล็อก')) return;
+  loading(true,'กำลังส่งผลตรวจ...');
+  var payloadObj={
+    buildingId:ST.buildingId, inspectDate:ST.date, inspectorName:name,
+    signature:(SIG.mode==='draw'&&SIG.drawn)?document.getElementById('sig').toDataURL('image/png'):'',
+    items:ST.items, device:navigator.userAgent
+  };
+  var onOffSaved=function(){
+    loading(false);
+    try{ localStorage.removeItem(draftKey()); }catch(e){}
+    queueOfflineSubmit('submitInspection', payloadObj, ST.form.building.name);
+    document.getElementById('stPill').textContent='📡 รอซิงก์ (ออฟไลน์)';
+    document.getElementById('doneInfo').innerHTML='<b>'+esc(ST.form.building.name)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted" style="color:#b45309">📡 บันทึกไว้ในเครื่องแล้ว (โหมดออฟไลน์)<br>ระบบจะส่งขึ้น Google Sheets อัตโนมัติเมื่อมีสัญญาณ</span>';
+    document.getElementById('inConfirm').checked=false; clearSig();
+    show('vDone');
+  };
+  if(!navigator.onLine) return onOffSaved();
+  callApi('submitInspection',{payload:payloadObj}).then(function(r){
+    loading(false);
+    try{ localStorage.removeItem(draftKey()); }catch(e){}
+    document.getElementById('stPill').textContent='🔒 ส่งแล้ว';
+    document.getElementById('doneInfo').innerHTML='<b>'+esc(ST.form.building.name)+'</b> • เดือน'+esc(r.monthText)+'<br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'<br>เลขที่ '+esc(r.submissionId)+'</span>';
+    document.getElementById('inConfirm').checked=false; clearSig();
+    show('vDone');
+  }).catch(function(e){
+    if(!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(String(e))) return onOffSaved();
+    loading(false); toast(e,9000);
+  });
+}
+
+/* ===================== โหมดตรวจถังดับเพลิงบนมือถือ ===================== */
+var FM={data:null, checks:{gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'}};
+var FM_ITEMS=[
+  {k:'gauge', t:'1. แรงดันเกจ์ (เข็มอยู่แถบสีเขียว)'},
+  {k:'pinSeal', t:'2. สลักนิรภัยและสายรัดซีลอยู่ครบ'},
+  {k:'hose', t:'3. สายฉีดและหัวฉีดไม่แตกหัก/อุดตัน'},
+  {k:'bodySign', t:'4. สภาพถัง ป้าย และพื้นที่ไม่กีดขวาง'}
+];
+function openFireMobile(targetExtId){
+  show('vFire');
+  loadFireVoiceCache();
+  document.getElementById('stPill').textContent='🧯 ตรวจถังดับเพลิง';
+  loading(true,'กำลังโหลดข้อมูลถังดับเพลิง...');
+  callApiCached('getFireExtPublic',{extId:targetExtId||''}, 'go_cache_fire').then(function(d){
+    loading(false); FM.data=d;
+    FM.checks={gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'};
+    document.getElementById('fmNote').value='';
+    var bSel=document.getElementById('fmBuild');
+    bSel.innerHTML=(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
+    if(d.target) bSel.value=d.target.buildingId;
+    onFireMobBuild(d.target?d.target.id:'');
+    renderFireMobChecks();
+  }).catch(function(e){ loading(false); toast('โหลดข้อมูลถังไม่สำเร็จ: '+e, 6000); });
+}
+function onFireMobBuild(forceExtId){
+  if(!FM.data) return;
+  var bid=document.getElementById('fmBuild').value;
+  var exts=(FM.data.exts||[]).filter(function(e){return e.buildingId===bid;});
+  var eSel=document.getElementById('fmExt');
+  eSel.innerHTML=exts.length
+    ? exts.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' ('+esc(e.floor)+')</option>';}).join('')
+    : '<option value="">ไม่มีถังในอาคารนี้</option>';
+  if(forceExtId) eSel.value=forceExtId;
+  onFireMobExt();
+}
+function onFireMobExt(){
+  var eid=document.getElementById('fmExt').value;
+  var e=(FM.data&&FM.data.exts||[]).filter(function(x){return x.id===eid;})[0];
+  var card=document.getElementById('fmExtCard');
+  if(!e){ card.innerHTML='<div class="muted center">ยังไม่มีรายการถังดับเพลิงในอาคารนี้</div>'; return; }
+  var bObj=(FM.data.buildings||[]).filter(function(x){return x.id===e.buildingId;})[0];
+  card.innerHTML=
+    '<div style="display:flex;align-items:center;gap:12px">'+
+      '<div style="width:52px;height:52px;border-radius:16px;background:#fee2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none">🧯</div>'+
+      '<div class="grow">'+
+        '<div style="font-size:19px;font-weight:800;color:#0f172a">'+esc(e.id)+' • '+esc(e.type)+'</div>'+
+        '<div style="font-size:14.5px;color:#475569">ขนาด <b>'+esc(e.size)+'</b> • สถานะปัจจุบัน: <b>'+esc(e.status)+'</b></div>'+
+        '<div style="font-size:14px;color:#065f46;margin-top:2px">📍 '+esc((bObj?bObj.name:e.buildingId)+' '+e.floor+' • '+e.location)+'</div>'+
+      '</div>'+
+    '</div>';
+}
+function renderFireMobChecks(){
+  document.getElementById('fmChecks').innerHTML=FM_ITEMS.map(function(it){
+    var ok = FM.checks[it.k]==='ปกติ';
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f1f5f9">'+
+      '<div style="font-size:15px;font-weight:600;color:#1e293b;flex:1">'+esc(it.t)+'</div>'+
+      '<div style="display:flex;gap:6px;flex:none">'+
+        '<button type="button" class="pbtn no'+(ok?' on':'')+'" style="width:auto;padding:6px 12px;margin:0" onclick="setFireChk(\''+it.k+'\',\'ปกติ\')">ปกติ</button>'+
+        '<button type="button" class="pbtn yes'+(!ok?' on':'')+'" style="width:auto;padding:6px 12px;margin:0" onclick="setFireChk(\''+it.k+'\',\'พบปัญหา\')">พบปัญหา</button>'+
+      '</div></div>';
+  }).join('');
+}
+function setFireChk(k, val){ FM.checks[k]=val; renderFireMobChecks(); }
+function sendFireMob(){
+  var eid=document.getElementById('fmExt').value;
+  var name=document.getElementById('fmInspector').value.trim();
+  if(!eid) return toast('กรุณาเลือกถังดับเพลิง');
+  if(!name) return toast('กรุณาเลือกหรือพิมพ์ชื่อผู้ตรวจ');
+  var hasIssue=Object.keys(FM.checks).some(function(k){return FM.checks[k]!=='ปกติ';});
+  var result = hasIssue ? 'แจ้งซ่อม' : 'พร้อมใช้';
+  loading(true,'กำลังบันทึกผลตรวจ...');
+  var fPayload={
+    extId:eid, inspector:name, inspectDate:(FM.data&&FM.data.today)||'',
+    gauge:FM.checks.gauge, pinSeal:FM.checks.pinSeal, hose:FM.checks.hose, bodySign:FM.checks.bodySign,
+    result:result, note:document.getElementById('fmNote').value.trim()
+  };
+  var onFireOffSaved=function(){
+    loading(false);
+    queueOfflineSubmit('submitFireInspection', fPayload, 'ถัง '+eid);
+    document.getElementById('stPill').textContent='📡 รอซิงก์ (ออฟไลน์)';
+    document.getElementById('doneInfo').innerHTML='<b>ถังดับเพลิง '+esc(eid)+'</b><br>ผลการตรวจ: <b>'+esc(result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted" style="color:#b45309">📡 บันทึกไว้ในเครื่องแล้ว (โหมดออฟไลน์)<br>ระบบจะส่งขึ้น Google Sheets อัตโนมัติเมื่อมีสัญญาณ</span>';
+    show('vDone');
+  };
+  if(!navigator.onLine) return onFireOffSaved();
+  callApi('submitFireInspection',{payload:fPayload}).then(function(r){
+    loading(false);
+    document.getElementById('stPill').textContent='✅ บันทึกแล้ว';
+    document.getElementById('doneInfo').innerHTML='<b>ถังดับเพลิง '+esc(r.extId)+'</b><br>ผลการตรวจ: <b>'+esc(r.result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'</span>';
+    show('vDone');
+  }).catch(function(e){
+    if(!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(String(e))) return onFireOffSaved();
+    loading(false); toast(e,8000);
+  });
+}
+
+var _qrScanner=null;
+function openQrScanner(){
+  if(typeof Html5Qrcode==='undefined') return toast('กำลังโหลดตัวสแกน QR กรุณาลองใหม่ (ต้องเชื่อมต่ออินเทอร์เน็ต)');
+  document.getElementById('qrScanModal').style.display='flex';
+  _qrScanner = new Html5Qrcode('qrReader');
+  _qrScanner.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 220, height: 220 } },
+    function(decodedText){
+      closeQrScanner();
+      handleScannedQr(decodedText);
+    },
+    function(){}
+  ).catch(function(err){
+    closeQrScanner();
+    toast('เปิดกล้องไม่ได้: ' + err + ' (ต้องเปิดผ่าน HTTPS หรืออนุญาตสิทธิ์กล้อง)', 6000);
+  });
+}
+function closeQrScanner(){
+  document.getElementById('qrScanModal').style.display='none';
+  if(_qrScanner){
+    try{ _qrScanner.stop().then(function(){ _qrScanner.clear(); }).catch(function(){}); }catch(e){}
+    _qrScanner=null;
+  }
+}
+function handleScannedQr(txt){
+  var extId='', bldId='', s=String(txt||'').trim();
+  try{
+    var mb=s.match(/[?&]building=([^&]+)/i);
+    if(mb) bldId=decodeURIComponent(mb[1]).toUpperCase();
+    var m=s.match(/[?&]ext=([^&]+)/i);
+    if(m) extId=decodeURIComponent(m[1]).toUpperCase();
+    else if(!bldId) extId=s.toUpperCase();
+  }catch(e){ extId=s.toUpperCase(); }
+  if(bldId && document.querySelector('#selBuild option[value="'+bldId+'"]')){
+    return openF543Building(bldId);
+  }
+  if(!extId) return toast('ไม่พบรหัสถังใน QR Code');
+  var found=(FM&&FM.data&&FM.data.exts||[]).filter(function(x){return x.id===extId;})[0];
+  if(found){
+    document.getElementById('fmBuild').value=found.buildingId;
+    onFireMobBuild(found.id);
+    toast('✅ สแกนพบถัง '+found.id+' แล้ว!');
+  } else {
+    openFireMobile(extId);
+  }
+}
+
+/* ตัวเล่นวิดีโอแอนิเมชัน 3D AI-SMOKING HERO สอนใช้ถังดับเพลิง 4 ขั้นตอน */
+var FG={step:1, auto:true, voice:false, timer:null, elapsed:0, dur:16000, useSvg:false};
+function onVdoImgErr(){
+  var sp=document.getElementById('vdoSprite');
+  if(!sp) return;
+  if(location.protocol==='file:' && !sp.dataset.triedLocal){
+    sp.dataset.triedLocal='1';
+    sp.src='file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/fire_guide_3d_v2_1796095444391.jpg';
+    return;
+  }
+  FG.useSvg=true;
+  sp.style.display='none';
+  var fb=document.getElementById('vdoFallbackSvg');
+  if(fb){ fb.style.display='flex'; renderVdoFallbackSvg(FG.step); }
+}
+function renderVdoFallbackSvg(s){
+  var fb=document.getElementById('vdoFallbackSvg'); if(!fb) return;
+  var act = s===1 ? '<g transform="translate(132,70)"><rect x="0" y="24" width="30" height="58" rx="9" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/><rect x="4" y="38" width="22" height="16" rx="3" fill="#fff"/><text x="15" y="49" text-anchor="middle" font-size="8.5" font-weight="800" fill="#dc2626">FE</text><rect x="9" y="15" width="12" height="9" fill="#334155"/><path d="M5 15h20" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/></g><g style="animation:fgPull 1.3s infinite"><path d="M94 112Q114 100 132 82" fill="none" stroke="#f4549d" stroke-width="10" stroke-linecap="round"/><circle cx="135" cy="80" r="7.5" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="143" cy="75" r="5" fill="none" stroke="#94a3b8" stroke-width="2.4"/></g>'
+          : s===2 ? '<g transform="translate(116,74)"><rect x="0" y="20" width="30" height="58" rx="9" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/><rect x="9" y="12" width="12" height="9" fill="#334155"/><path d="M5 12h20" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/></g><g style="transform-origin:95px 112px;animation:fgAim 1.4s infinite"><path d="M94 112L148 118" fill="none" stroke="#f4549d" stroke-width="10" stroke-linecap="round"/><path d="M122 92Q132 115 150 118" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="148" cy="118" r="7.5" fill="#fff" stroke="#0f172a" stroke-width="2"/><polygon points="154,114 170,111 170,125 154,122" fill="#1e293b"/></g><g transform="translate(198,108)" style="transform-origin:16px 36px;animation:fgFlame .9s infinite"><path d="M16 0C26 14 32 24 28 36C24 44 8 44 4 36C0 24 8 12 16 0Z" fill="#f97316"/><path d="M16 14C22 22 24 30 20 36C16 40 12 40 10 36C8 30 11 22 16 14Z" fill="#fde047"/></g>'
+          : s===3 ? '<g transform="translate(132,70)"><rect x="0" y="24" width="30" height="58" rx="9" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/><rect x="4" y="38" width="22" height="16" rx="3" fill="#fff"/><text x="15" y="49" text-anchor="middle" font-size="8.5" font-weight="800" fill="#dc2626">FE</text><rect x="9" y="15" width="12" height="9" fill="#334155"/><path d="M5 15h20" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/></g><g style="animation:fgSqueeze 1s infinite"><path d="M94 112Q115 92 145 82" fill="none" stroke="#f4549d" stroke-width="10" stroke-linecap="round"/><circle cx="147" cy="80" r="8" fill="#fff" stroke="#0f172a" stroke-width="2"/></g>'
+          : '<g transform="translate(116,74)"><rect x="0" y="20" width="30" height="58" rx="9" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/><rect x="9" y="12" width="12" height="9" fill="#334155"/><path d="M5 12h20" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/></g><g style="transform-origin:95px 115px;animation:fgSweep 1.1s infinite"><path d="M94 114L148 118" fill="none" stroke="#f4549d" stroke-width="10" stroke-linecap="round"/><path d="M122 92Q132 115 148 118" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="148" cy="118" r="7.5" fill="#fff" stroke="#0f172a" stroke-width="2"/><polygon points="154,114 170,111 170,125 154,122" fill="#1e293b"/><ellipse cx="188" cy="118" rx="18" ry="9" fill="#e0f2fe" style="animation:fgMist 1s infinite"/></g><g transform="translate(206,120)" style="animation:fgFlame .8s infinite;opacity:.65"><path d="M12 0C19 10 23 18 20 26C17 31 7 31 4 26C1 18 6 9 12 0Z" fill="#fb923c"/><path d="M12 10C16 16 17 22 14 26C11 29 9 29 8 26C6 22 9 16 12 10Z" fill="#fde047"/></g>';
+  var eyes = s===4
+    ? '<path d="M55 75q5-5 10 0M82 75q5-5 10 0" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/><path d="M64 85Q74 87 84 85Q82 97 74 97Q65 97 64 85Z" fill="#991b1b" stroke="#0f172a" stroke-width="1.8"/><ellipse cx="74" cy="94" rx="4.8" ry="2.5" fill="#fb7185"/>'
+    : '<ellipse cx="60" cy="74" rx="5.5" ry="6.8" fill="#0f172a"/><circle cx="62" cy="71" r="2.2" fill="#fff"/><ellipse cx="87" cy="74" rx="5.5" ry="6.8" fill="#0f172a"/><circle cx="89" cy="71" r="2.2" fill="#fff"/><path d="M65 85Q74 87 83 85Q81 95 74 95Q66 95 65 85Z" fill="#991b1b" stroke="#0f172a" stroke-width="1.8"/><ellipse cx="74" cy="92.5" rx="4.2" ry="2.2" fill="#fb7185"/>';
+  fb.innerHTML='<svg viewBox="0 0 245 168" width="100%" style="max-width:300px"><ellipse cx="122" cy="158" rx="95" ry="7" fill="#bbf7d0" opacity=".55"/><g style="animation:fgBob 2s infinite"><path d="M55 102L14 140Q42 153 74 144L95 102Z" fill="#0f766e" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/><path d="M57 129L53 146H69L71 131Z" fill="#f4549d" stroke="#0f172a" stroke-width="2"/><path d="M77 131L79 146H95L91 129Z" fill="#f4549d" stroke="#0f172a" stroke-width="2"/><path d="M47 143H71V157H44Q40 157 40 152Q40 143 47 143Z" fill="#fff" stroke="#0f172a" stroke-width="2.2"/><path d="M77 143H101Q108 143 108 152Q108 157 104 157H77Z" fill="#fff" stroke="#0f172a" stroke-width="2.2"/><path d="M53 102Q74 99 95 102L93 132Q74 137 55 132Z" fill="#f4549d" stroke="#0f172a" stroke-width="2.2"/><path d="M60 105Q74 103 88 105Q90 121 74 130Q58 121 60 105Z" fill="#fff"/><text x="74" y="120" text-anchor="middle" font-size="10" font-weight="900" fill="#0f766e" font-family="sans-serif">AI</text><circle cx="74" cy="102" r="4.5" fill="#22c55e" stroke="#0f172a" stroke-width="2"/><path d="M55 108Q42 115 51 124" fill="none" stroke="#f4549d" stroke-width="9" stroke-linecap="round"/><ellipse cx="56" cy="124" rx="7.5" ry="6.5" fill="#fff" stroke="#0f172a" stroke-width="2"/><ellipse cx="74" cy="75" rx="31" ry="26" fill="#ffd5bc" stroke="#0f172a" stroke-width="2.2"/><ellipse cx="52" cy="83" rx="6.2" ry="4.4" fill="#fb7185" opacity=".72"/><ellipse cx="96" cy="83" rx="6.2" ry="4.4" fill="#fb7185" opacity=".72"/>'+eyes+'<path d="M33 70C30 52 50 43 75 43C64 56 48 65 33 70Z" fill="#a3e635" stroke="#0f172a" stroke-width="2"/><path d="M75 42C95 38 112 47 110 64C101 65 93 61 86 55Z" fill="#0d9488" stroke="#0f172a" stroke-width="2"/><g transform="rotate(-7 73 32)"><path d="M41 22V38Q73 45 105 38V22Z" fill="#0891b2" stroke="#0f172a" stroke-width="2"/><ellipse cx="73" cy="22" rx="32" ry="9" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><text x="73" y="34" text-anchor="middle" font-size="5.6" font-weight="900" fill="#fff">AGRO-INDUSTRY.KU</text></g></g>'+act+'</svg>';
+}
+var _fgCtx=null;
+function unlockFireAudio(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      if(!_fgCtx) _fgCtx=new AC();
+      if(_fgCtx.state==='suspended') _fgCtx.resume();
+    }
+    if(window.speechSynthesis){ window.speechSynthesis.getVoices(); }
+  }catch(e){}
+}
+function playStepChime(s){
+  if(!FG.voice) return;
+  try{
+    unlockFireAudio();
+    if(!_fgCtx) return;
+    var freqs=[[523,659],[587,784],[659,880],[784,1046]][(s-1)%4]||[523,659];
+    freqs.forEach(function(f,i){
+      var osc=_fgCtx.createOscillator(), g=_fgCtx.createGain();
+      var t=_fgCtx.currentTime + i*0.11;
+      osc.type='sine'; osc.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.14,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+      osc.connect(g); g.connect(_fgCtx.destination);
+      osc.start(t); osc.stop(t+0.25);
+    });
+  }catch(e){}
+}
+var _fgTts=null, _fgVoiceCache={}, _fgVoiceLoading=false;
+function loadFireVoiceCache(){
+  if(_fgVoiceLoading || Object.keys(_fgVoiceCache).length>=4) return;
+  _fgVoiceLoading=true;
+  try{
+    callApi('getFireVoices').then(function(res){
+      _fgVoiceLoading=false;
+      if(res && typeof res==='object'){
+        _fgVoiceCache=res;
+        if(FG.voice && !_fgTtsPlaying){ speakFireStep(FG.step); }
+      }
+    }).catch(function(){ _fgVoiceLoading=false; });
+  }catch(e){ _fgVoiceLoading=false; }
+}
+var _fgTtsPlaying=false;
+function getFgAudio(){
+  if(!_fgTts){
+    _fgTts=document.createElement('audio');
+    _fgTts.setAttribute('playsinline','');
+    _fgTts.setAttribute('referrerpolicy','no-referrer');
+    _fgTts.onplay=function(){ _fgTtsPlaying=true; };
+    _fgTts.onended=function(){ _fgTtsPlaying=false; };
+    _fgTts.onpause=function(){ _fgTtsPlaying=false; };
+  }
+  return _fgTts;
+}
+function stopFireAudio(){
+  _fgTtsPlaying=false;
+  try{ if(_fgTts){ _fgTts.pause(); } }catch(e){}
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+}
+function toggleFireGuide(){
+  var b=document.getElementById('fmGuideBody'), a=document.getElementById('fmGuideArr');
+  b.classList.toggle('hidden');
+  var open=!b.classList.contains('hidden');
+  a.textContent=open?'ซ่อน ▴':'ดูวิธีใช้ ▾';
+  if(open){
+    FG.voice=true;
+    var vb=document.getElementById('vdoVoiceBtn'); if(vb) vb.textContent='🔊';
+    unlockFireAudio();
+    loadFireVoiceCache();
+    FG.elapsed=(FG.step-1)*4000; setFireGuideStep(FG.step,true); startFireGuideLoop();
+  }
+  else { clearInterval(FG.timer); FG.timer=null; stopFireAudio(); }
+}
+function toggleFireGuideAuto(){
+  FG.auto=!FG.auto;
+  document.getElementById('fgAutoBtn').textContent=FG.auto?'⏸':'▶';
+  if(FG.auto) startFireGuideLoop(); else { clearInterval(FG.timer); FG.timer=null; }
+}
+function toggleFireVoice(){
+  FG.voice=!FG.voice;
+  document.getElementById('vdoVoiceBtn').textContent=FG.voice?'🔊':'🔇';
+  if(FG.voice){ unlockFireAudio(); speakFireStep(FG.step); }
+  else stopFireAudio();
+}
+var _fgVoices=[];
+if(window.speechSynthesis){
+  try{
+    _fgVoices=window.speechSynthesis.getVoices()||[];
+    window.speechSynthesis.onvoiceschanged=function(){ try{_fgVoices=window.speechSynthesis.getVoices()||[];}catch(e){} };
+  }catch(e){}
+}
+function playCartoonChatter(s){
+  if(!FG.voice) return;
+  try{
+    unlockFireAudio();
+    if(!_fgCtx) return;
+    var pat=[[440,560,660,520,700],[480,620,540,720,660],[520,680,760,600,820],[560,720,640,800,880]][(s-1)%4]||[440,560,660,520];
+    pat.forEach(function(f,i){
+      var osc=_fgCtx.createOscillator(), flt=_fgCtx.createBiquadFilter(), g=_fgCtx.createGain();
+      var t=_fgCtx.currentTime + i*0.095;
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(f*0.92,t);
+      osc.frequency.exponentialRampToValueAtTime(f*1.12,t+0.05);
+      flt.type='bandpass'; flt.frequency.setValueAtTime(1100,t); flt.Q.setValueAtTime(2.2,t);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.16,t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.085);
+      osc.connect(flt); flt.connect(g); g.connect(_fgCtx.destination);
+      osc.start(t); osc.stop(t+0.09);
+    });
+  }catch(e){}
+}
+var _speakTmr=null, _speakFbTmr=null;
+function speakFireStep(s){
+  if(!FG.voice) return;
+  clearTimeout(_speakTmr); clearTimeout(_speakFbTmr);
+  var lines=['','ขั้นตอนที่ 1 ดึง ดึงสลักนิรภัยออกจากหัวถัง','ขั้นตอนที่ 2 ปลด ปลดสายฉีดเล็งไปที่ฐานไฟ','ขั้นตอนที่ 3 กด กดคันบีบด้านบนให้สุด','ขั้นตอนที่ 4 ส่าย ส่ายปลายสายไปมาจนไฟดับสนิท'];
+  var txt=lines[s]||'';
+  var fallbackLocal=function(){
+    if(!FG.voice) return;
+    if(!window.speechSynthesis || typeof SpeechSynthesisUtterance==='undefined'){
+      playCartoonChatter(s); return;
+    }
+    try{
+      var ss=window.speechSynthesis;
+      var needDelay=(ss.speaking||ss.pending);
+      if(needDelay) ss.cancel();
+      if(ss.paused) ss.resume();
+      var runSpeak=function(){
+        if(!FG.voice) return;
+        var u=new SpeechSynthesisUtterance(txt);
+        var voices=_fgVoices.length?_fgVoices:(ss.getVoices()||[]);
+        var th=voices.filter(function(v){return (v.lang||'').toLowerCase().indexOf('th')===0;})[0];
+        if(th) u.voice=th;
+        u.lang='th-TH'; u.pitch=1.65; u.rate=1.06; u.volume=1.0;
+        var started=false;
+        u.onstart=function(){ started=true; clearTimeout(_speakFbTmr); };
+        u.onerror=function(){ clearTimeout(_speakFbTmr); playCartoonChatter(s); };
+        _speakFbTmr=setTimeout(function(){ if(!started && FG.voice) playCartoonChatter(s); }, 450);
+        ss.speak(u);
+      };
+      if(needDelay) _speakTmr=setTimeout(runSpeak, 70);
+      else runSpeak();
+    }catch(e){ playCartoonChatter(s); }
+  };
+  try{
+    var a=getFgAudio();
+    a.pause();
+    var fellBack=false;
+    var doFb=function(){ if(!fellBack){ fellBack=true; fallbackLocal(); } };
+    a.onerror=doFb;
+    a.src=_fgVoiceCache[String(s)] || ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(txt));
+    a.preservesPitch=false; a.mozPreservesPitch=false; a.webkitPreservesPitch=false;
+    a.playbackRate=1.24;
+    var p=a.play();
+    if(p && p.catch) p.catch(doFb);
+  }catch(e){ fallbackLocal(); }
+}
+function seekFireVideo(ev){
+  var rect=ev.currentTarget.getBoundingClientRect();
+  var pct=Math.max(0,Math.min(0.999,(ev.clientX-rect.left)/rect.width));
+  FG.elapsed=Math.floor(pct*FG.dur);
+  var s=Math.floor(FG.elapsed/4000)+1;
+  setFireGuideStep(s, false);
+  updateVdoBar();
+}
+function updateVdoBar(){
+  var pct=Math.min(100,(FG.elapsed/FG.dur)*100);
+  var bar=document.getElementById('vdoProgBar'), txt=document.getElementById('vdoTimeTxt');
+  if(bar) bar.style.width=pct+'%';
+  if(txt){
+    var sec=Math.floor(FG.elapsed/1000);
+    txt.textContent='00:'+('0'+sec).slice(-2)+' / 00:16';
+  }
+}
+function startFireGuideLoop(){
+  clearInterval(FG.timer);
+  if(!FG.auto) return;
+  FG.timer=setInterval(function(){
+    var b=document.getElementById('fmGuideBody');
+    if(!b || b.classList.contains('hidden')) return;
+    FG.elapsed=(FG.elapsed+100)%FG.dur;
+    var nextStep=Math.floor(FG.elapsed/4000)+1;
+    if(nextStep!==FG.step) setFireGuideStep(nextStep, false);
+    updateVdoBar();
+  }, 100);
+}
+function setFireGuideStep(s, fromClick){
+  FG.step=s;
+  if(fromClick){ FG.elapsed=(s-1)*4000; updateVdoBar(); if(FG.auto) startFireGuideLoop(); }
+  document.querySelectorAll('.fg-tab').forEach(function(el){
+    el.classList.toggle('on', Number(el.getAttribute('data-s'))===s);
+  });
+  var info=[
+    null,
+    {tag:'STEP 1/4 • ดึง', t:'ขั้นตอนที่ 1 : ดึง (PULL)', d:'ดึงสลักนิรภัยสีเงินออกจากหัวถังดับเพลิง', lx:'0%', ty:'0%'},
+    {tag:'STEP 2/4 • ปลด', t:'ขั้นตอนที่ 2 : ปลด (AIM)', d:'ปลดสายฉีดออกมา แล้วเล็งหัวฉีดชี้ไปที่ฐานของกองไฟ', lx:'-100%', ty:'0%'},
+    {tag:'STEP 3/4 • กด', t:'ขั้นตอนที่ 3 : กด (SQUEEZE)', d:'จับคันบีบด้านบนแล้วกดลงให้สุดเพื่อปล่อยสารดับเพลิง', lx:'0%', ty:'-100%'},
+    {tag:'STEP 4/4 • ส่าย', t:'ขั้นตอนที่ 4 : ส่าย (SWEEP)', d:'ส่ายปลายสายฉีดไปมาซ้าย–ขวาที่ฐานไฟจนไฟมอดสนิท', lx:'-100%', ty:'-100%'}
+  ][s];
+  var sp=document.getElementById('vdoSprite');
+  if(sp && !FG.useSvg){ sp.style.left=info.lx; sp.style.top=info.ty; }
+  if(FG.useSvg) renderVdoFallbackSvg(s);
+  var tg=document.getElementById('vdoStepTag'), st=document.getElementById('vdoSubT'), sd=document.getElementById('vdoSubD');
+  if(tg) tg.textContent=info.tag;
+  if(st) st.textContent=info.t;
+  if(sd) sd.textContent=info.d;
+  if(FG.voice) speakFireStep(s);
+}
+</script>
+</body>
+</html>
