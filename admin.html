@@ -2673,11 +2673,7 @@ function stripOuterWhite(img){
     }
     ctx.putImageData(id,0,0);
     img.src=c.toDataURL('image/png');
-  }catch(e){
-    img.style.borderRadius='50%';
-    img.style.border='2.5px solid #fff';
-    img.style.boxShadow='0 4px 12px rgba(6,78,59,.28)';
-  }
+  }catch(e){}
 }
 function startFirePatrol(pins){
   if(FIRE_PATROL_TIMER){ clearInterval(FIRE_PATROL_TIMER); FIRE_PATROL_TIMER=null; }
