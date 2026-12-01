@@ -1,0 +1,25 @@
+{
+  "name": "Green Office Admin • ระบบผู้ดูแล",
+  "short_name": "GO Admin",
+  "description": "ระบบบริหารจัดการสำนักงานสีเขียว คณะอุตสาหกรรมเกษตร (สำหรับผู้ดูแล)",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ecfdf5",
+  "theme_color": "#064e3b",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "hero-admin.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "hero-admin.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
