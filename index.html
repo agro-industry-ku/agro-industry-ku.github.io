@@ -206,6 +206,9 @@
       <h1 id="hdrTitle">Green Office</h1>
       <div class="sub" id="orgName">สำนักงานสีเขียว</div>
     </div>
+    <button type="button" id="pwaInstallBar" class="home-ic hidden" onclick="installPwaApp()" title="ติดตั้งแอปลงมือถือ" style="background:rgba(250,204,21,.22);border-color:rgba(250,204,21,.55);color:#fef08a">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
     <div class="st-pill" id="stPill">🌿 พร้อมตรวจ</div>
   </div>
 </header>
@@ -224,10 +227,6 @@
   <!-- 1) หน้าแรก: การ์ดหัวข้อ -->
   <section id="vHome" class="hidden">
     <div id="offlineBar" class="hidden" style="background:#fffbeb;border:1.5px solid #fcd34d;color:#92400e;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px"></div>
-    <div id="pwaInstallBar" class="hidden" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #6ee7b7;color:#065f46;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span>📲 ติดตั้งเป็นแอปลงหน้าจอมือถือ (ใช้ได้แม้ไม่มีเน็ต)</span>
-      <button type="button" class="btn sm" style="flex:none;padding:6px 12px;font-size:13px" onclick="installPwaApp()">ติดตั้งเลย</button>
-    </div>
     <div class="hero-home">
       <div class="hero-badge" id="homeDateBadge">🌿 ระบบตรวจเช็คสำนักงานสีเขียว</div>
       <div class="hero-top">
@@ -240,14 +239,31 @@
     </div>
     <div class="forms" id="formCards"></div>
     <div class="guide-card" id="homeGuideCard">
-      <div class="guide-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-        วิธีใช้งานง่ายๆ 3 ขั้นตอน
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div class="guide-title" style="margin:0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          วิธีใช้งานง่ายๆ 3 ขั้นตอน
+        </div>
+        <div id="guideTabs" style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" data-gt="pest" onclick="setGuideTab('pest')" style="border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#047857;color:#fff">🛡️ สัตว์พาหะ</button>
+          <button type="button" data-gt="fire" onclick="setGuideTab('fire')" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">🧯 ถังดับเพลิง</button>
+          <button type="button" data-gt="app" onclick="setGuideTab('app')" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">📷 QR &amp; แอป</button>
+        </div>
       </div>
-      <div class="guide-steps">
+      <div id="gt-pest" class="guide-steps">
         <div class="gstep"><div class="gnum">1</div><div class="gtxt">เลือกอาคาร และชื่อผู้ตรวจ</div></div>
         <div class="gstep"><div class="gnum">2</div><div class="gtxt">แตะ “ไม่พบ” หรือ “พบ” ในแต่ละห้อง</div></div>
         <div class="gstep"><div class="gnum">3</div><div class="gtxt">ตรวจสอบใบงาน เซ็นชื่อแล้วส่ง</div></div>
+      </div>
+      <div id="gt-fire" class="guide-steps hidden">
+        <div class="gstep"><div class="gnum" style="background:#dc2626">1</div><div class="gtxt">สแกน QR หน้าถัง หรือเลือกอาคาร/รหัสถัง</div></div>
+        <div class="gstep"><div class="gnum" style="background:#dc2626">2</div><div class="gtxt">เช็ค 4 จุด (เกจ์ / สลัก / สาย / สภาพ)</div></div>
+        <div class="gstep"><div class="gnum" style="background:#dc2626">3</div><div class="gtxt">เลือกชื่อผู้ตรวจแล้วกดส่งผลตรวจ</div></div>
+      </div>
+      <div id="gt-app" class="guide-steps hidden">
+        <div class="gstep"><div class="gnum" style="background:#0284c7">1</div><div class="gtxt">กดปุ่ม “📷 สแกน QR” ด้านล่างเพื่อเข้าจุดตรวจทันที</div></div>
+        <div class="gstep"><div class="gnum" style="background:#0284c7">2</div><div class="gtxt">ไม่มีเน็ตก็ตรวจได้ ระบบเก็บไว้ในเครื่องให้</div></div>
+        <div class="gstep"><div class="gnum" style="background:#0284c7">3</div><div class="gtxt">เมื่อต่อเน็ต ระบบส่งขึ้น Google Sheets อัตโนมัติ</div></div>
       </div>
     </div>
   </section>
@@ -399,15 +415,19 @@
       </div>
     </div>
 
-    <div class="card step" style="border-radius:20px;padding:16px">
-      <div class="title" style="font-size:18px;margin-bottom:10px;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
-      <div id="fmChecks"></div>
-      <label class="field" style="margin-top:12px"><span>หมายเหตุ / อาการที่พบ (ถ้ามี)</span>
-        <textarea id="fmNote" class="input" rows="2" placeholder="เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง" style="font-size:15px"></textarea>
-      </label>
-    </div>
+    <div id="fmLockedCard" class="card step hidden" style="border-radius:20px;padding:18px;border:2px solid #86efac;background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%)"></div>
 
-    <button class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
+    <div id="fmOpenWrap">
+      <div class="card step" style="border-radius:20px;padding:16px">
+        <div class="title" style="font-size:18px;margin-bottom:10px;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
+        <div id="fmChecks"></div>
+        <label class="field" style="margin-top:12px"><span>หมายเหตุ / อาการที่พบ (ถ้ามี)</span>
+          <textarea id="fmNote" class="input" rows="2" placeholder="เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง" style="font-size:15px"></textarea>
+        </label>
+      </div>
+
+      <button class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
+    </div>
   </section>
 </main>
 
@@ -484,6 +504,19 @@ function show(id){
   document.getElementById('hdrTitle').textContent = id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'Green Office');
   if(id==='vReview') setTimeout(initSig,50);
   window.scrollTo(0,0);
+}
+function setGuideTab(k){
+  ['pest','fire','app'].forEach(function(id){
+    var el=document.getElementById('gt-'+id);
+    if(el) el.classList.toggle('hidden', id!==k);
+  });
+  var cols={pest:'#047857', fire:'#dc2626', app:'#0284c7'};
+  document.querySelectorAll('#guideTabs button').forEach(function(b){
+    var on=b.getAttribute('data-gt')===k;
+    b.style.background=on?cols[k]:'#fff';
+    b.style.color=on?'#fff':'#475569';
+    b.style.border=on?'0':'1px solid #cbd5e1';
+  });
 }
 function scrollToGuide(){
   goHome();
@@ -950,17 +983,66 @@ function onFireMobExt(){
   var eid=document.getElementById('fmExt').value;
   var e=(FM.data&&FM.data.exts||[]).filter(function(x){return x.id===eid;})[0];
   var card=document.getElementById('fmExtCard');
-  if(!e){ card.innerHTML='<div class="muted center">ยังไม่มีรายการถังดับเพลิงในอาคารนี้</div>'; return; }
+  var lBox=document.getElementById('fmLockedCard'), oWrap=document.getElementById('fmOpenWrap');
+  if(!e){
+    card.innerHTML='<div class="muted center">ยังไม่มีรายการถังดับเพลิงในอาคารนี้</div>';
+    if(lBox) lBox.classList.add('hidden');
+    if(oWrap) oWrap.classList.remove('hidden');
+    return;
+  }
   var bObj=(FM.data.buildings||[]).filter(function(x){return x.id===e.buildingId;})[0];
+  var thisM=(FM.data&&FM.data.thisMonth)||String((FM.data&&FM.data.today)||'').substring(0,7);
+  var mRec=(FM.data&&FM.data.monthInspMap&&FM.data.monthInspMap[e.id])||null;
+  var isDone=!!mRec || (thisM && String(e.lastInspectDate||'').substring(0,7)===thisM);
   card.innerHTML=
     '<div style="display:flex;align-items:center;gap:12px">'+
-      '<div style="width:52px;height:52px;border-radius:16px;background:#fee2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none">🧯</div>'+
+      '<div style="width:52px;height:52px;border-radius:16px;background:'+(isDone?'#dcfce7':'#fee2e2')+';color:'+(isDone?'#047857':'#b91c1c')+';display:flex;align-items:center;justify-content:center;font-size:28px;flex:none">'+(isDone?'🔒':'🧯')+'</div>'+
       '<div class="grow">'+
         '<div style="font-size:19px;font-weight:800;color:#0f172a">'+esc(e.id)+' • '+esc(e.type)+'</div>'+
         '<div style="font-size:14.5px;color:#475569">ขนาด <b>'+esc(e.size)+'</b> • สถานะปัจจุบัน: <b>'+esc(e.status)+'</b></div>'+
         '<div style="font-size:14px;color:#065f46;margin-top:2px">📍 '+esc((bObj?bObj.name:e.buildingId)+' '+e.floor+' • '+e.location)+'</div>'+
       '</div>'+
     '</div>';
+  if(isDone && lBox && oWrap){
+    oWrap.classList.add('hidden');
+    lBox.classList.remove('hidden');
+    document.getElementById('stPill').textContent='🔒 ตรวจรอบเดือนนี้แล้ว';
+    var mTxt=(FM.data&&FM.data.monthText)||thisM;
+    var res=(mRec&&mRec.result)||e.status||'พร้อมใช้';
+    var isRep=(res==='แจ้งซ่อม');
+    var chkRow=function(lbl,val){
+      if(!val) return '';
+      var ok=(val==='ปกติ');
+      return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:14px"><span>'+lbl+'</span><b style="color:'+(ok?'#047857':'#dc2626')+'">'+(ok?'✓ ปกติ':'✗ '+esc(val))+'</b></div>';
+    };
+    lBox.innerHTML=
+      '<div style="text-align:center;margin-bottom:12px">'+
+        '<div style="display:inline-flex;align-items:center;gap:6px;background:'+(isRep?'#fee2e2':'#dcfce7')+';color:'+(isRep?'#b91c1c':'#065f46')+';padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:800">🔒 ล็อกการตรวจซ้ำ • ตรวจรอบเดือน'+esc(mTxt)+'แล้ว</div>'+
+        '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:8px">ใบรับรองผลตรวจถังดับเพลิง</div>'+
+      '</div>'+
+      '<div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;padding:12px 14px;margin-bottom:12px">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1.5px dashed #cbd5e1">'+
+          '<div><div style="font-size:12px;color:#64748b">รหัสถังดับเพลิง</div><b style="font-size:17px;color:#b91c1c">'+esc(e.id)+'</b></div>'+
+          '<span style="padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:800;background:'+(isRep?'#fee2e2':'#d1fae5')+';color:'+(isRep?'#b91c1c':'#065f46')+'">'+(isRep?'🔧 แจ้งซ่อม':'✅ พร้อมใช้')+'</span>'+
+        '</div>'+
+        '<div style="font-size:14px;line-height:1.6;color:#1e293b;margin-bottom:8px">'+
+          '<div><b>ผู้ตรวจ:</b> '+esc((mRec&&mRec.inspector)||e.lastInspector||'-')+'</div>'+
+          '<div><b>วันที่ตรวจ:</b> '+esc(thaiDate((mRec&&mRec.inspectDate)||e.lastInspectDate||''))+'</div>'+
+          (mRec&&mRec.submittedAt?'<div><b>เวลาบันทึก:</b> '+esc(mRec.submittedAt)+'</div>':'')+
+          (mRec&&mRec.inspectId?'<div style="font-size:12.5px;color:#64748b"><b>เลขที่ใบตรวจ:</b> '+esc(mRec.inspectId)+'</div>':'')+
+        '</div>'+
+        (mRec?(chkRow('1. แรงดันเกจ์',mRec.gauge)+chkRow('2. สลักนิรภัย / ซีล',mRec.pinSeal)+chkRow('3. สายฉีด / หัวฉีด',mRec.hose)+chkRow('4. สภาพถัง / ป้าย',mRec.bodySign)):'')+
+        (mRec&&mRec.note?'<div style="margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13.5px;color:#92400e"><b>หมายเหตุ:</b> '+esc(mRec.note)+'</div>':'')+
+      '</div>'+
+      '<div style="display:flex;gap:8px">'+
+        '<button type="button" class="btn big" style="flex:1;padding:12px;font-size:15.5px;border-radius:14px" onclick="openQrScanner()">📷 สแกนถังถัดไป</button>'+
+        '<button type="button" class="btn big light" style="flex:none;width:auto;padding:12px 16px;font-size:15px;border-radius:14px" onclick="goHome()">หน้าแรก</button>'+
+      '</div>';
+  } else {
+    if(lBox) lBox.classList.add('hidden');
+    if(oWrap) oWrap.classList.remove('hidden');
+    document.getElementById('stPill').textContent='🧯 ตรวจถังดับเพลิง';
+  }
 }
 function renderFireMobChecks(){
   document.getElementById('fmChecks').innerHTML=FM_ITEMS.map(function(it){
@@ -997,6 +1079,11 @@ function sendFireMob(){
   if(!navigator.onLine) return onFireOffSaved();
   callApi('submitFireInspection',{payload:fPayload}).then(function(r){
     loading(false);
+    if(FM.data){
+      FM.data.monthInspMap=FM.data.monthInspMap||{};
+      FM.data.monthInspMap[eid]={inspectId:r.inspectId,extId:eid,inspectDate:fPayload.inspectDate,inspector:name,gauge:fPayload.gauge,pinSeal:fPayload.pinSeal,hose:fPayload.hose,bodySign:fPayload.bodySign,result:r.result,note:fPayload.note,submittedAt:r.submittedAt};
+      (FM.data.exts||[]).forEach(function(x){ if(x.id===eid){ x.status=r.result; x.lastInspectDate=fPayload.inspectDate; x.lastInspector=name; } });
+    }
     document.getElementById('stPill').textContent='✅ บันทึกแล้ว';
     document.getElementById('doneInfo').innerHTML='<b>ถังดับเพลิง '+esc(r.extId)+'</b><br>ผลการตรวจ: <b>'+esc(r.result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'</span>';
     show('vDone');

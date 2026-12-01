@@ -167,8 +167,8 @@ window.evaluateWeatherCondition = function (d, cfg) {
  */
 window.buildHeroSvg = function (code, withSprout) {
   var bodyAnim = code === 'GOOD_AIR' ? 'hero-jump' : (code === 'WINDY' ? 'hero-lean' : 'hero-bob');
-  return '<div class="hero-svg ' + bodyAnim + '" style="display:flex;align-items:center;justify-content:center">' +
-    '<img src="hero-admin.jpg" alt="AI-SMOKING HERO" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply" onerror="this.parentNode.innerHTML=window._buildHeroFallbackSvg(\'' + code + '\',' + (!!withSprout) + ')">' +
+  return '<div class="hero-svg ' + bodyAnim + '" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">' +
+    '<img src="hero-admin.png" alt="AGRO-INDUSTRY.KU" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-admin.jpg\';this.onload=function(){if(window.stripOuterWhite)stripOuterWhite(this);};}else{this.parentNode.innerHTML=window._buildHeroFallbackSvg(\'' + code + '\',' + (!!withSprout) + ');}">' +
     '</div>';
 };
 

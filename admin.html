@@ -56,8 +56,8 @@
   /* ===== Hero Mascot + 4 Glossy Cartoon KPI Cards ===== */
   .hero-kpis{display:grid;grid-template-columns:210px repeat(4,1fr);gap:13px;margin-bottom:16px;align-items:end}
   .hero-stand{position:relative;height:158px;display:flex;align-items:flex-end;justify-content:center}
-  .hero-stand .hero-char{width:196px;height:192px;position:absolute;bottom:-6px;left:0;filter:drop-shadow(0 8px 14px rgba(6,78,59,.18))}
-  .hero-stand .hero-char img{width:180px;height:180px;object-fit:contain;display:none}
+  .hero-stand .hero-char{width:196px;height:192px;position:absolute;bottom:-6px;left:0}
+  .hero-stand .hero-char img{width:100%;height:100%;object-fit:contain;display:block}
   .hero-stand .sign-board{position:absolute;top:-58px;right:-16px;background:#fff;border:2px solid #4ade80;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:800;color:#065f46;line-height:1.25;box-shadow:0 6px 16px rgba(6,78,59,.14);text-align:center;z-index:4;transform:rotate(2deg)}
   .hero-stand .sign-board::after{content:'';position:absolute;bottom:-8px;left:22px;width:12px;height:12px;background:#fff;border-right:2px solid #4ade80;border-bottom:2px solid #4ade80;transform:rotate(45deg)}
 
@@ -1673,19 +1673,20 @@ function renderKuStory(mode, d, err){
     msgTxt = 'น้องต้นอ่อนยังเข้าถึงสถานี KU TOWER ไม่ได้: '+esc(err||'');
   }
 
+  var walkerImg = '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.onload=function(){if(window.stripOuterWhite)stripOuterWhite(this);};}">';
   el.innerHTML =
     '<div class="ku-stage">'+
       '<div class="ku-node">'+towerSvg+'<b>สถานี KU TOWER</b><span>เซ็นเซอร์อากาศ</span></div>'+
       '<div class="ku-track">'+
         '<div class="ku-line"></div>'+
         '<div class="ku-pkt">📡 '+esc(pktTxt)+'</div>'+
-        '<div class="ku-walker" title="น้องต้นอ่อนกำลังเก็บข้อมูล">'+sproutWalkerSvg+'</div>'+
+        '<div class="ku-walker" title="ฮีโร่ AGRO-INDUSTRY.KU กำลังเก็บข้อมูล">'+walkerImg+'</div>'+
       '</div>'+
       '<div class="ku-node">'+dbSvg+'<b>ระบบ Green Office</b><span>ฐานข้อมูล &amp; กราฟ</span></div>'+
     '</div>'+
     '<div class="ku-foot">'+
       '<div class="ku-status"><span class="ku-dot"></span><span>'+msgTxt+'</span></div>'+
-      '<button class="btn sm" onclick="syncKuStation()">🔄 ส่งน้องต้นอ่อนไปเก็บข้อมูลใหม่</button>'+
+      '<button class="btn sm" onclick="syncKuStation()">🔄 ส่งฮีโร่ไปเก็บข้อมูลใหม่</button>'+
     '</div>';
 }
 function syncKuStation(){
