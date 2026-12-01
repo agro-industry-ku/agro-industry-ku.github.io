@@ -460,8 +460,13 @@
       <b style="font-size:18px;color:#065f46">📷 สแกน QR Code หน้าถัง</b>
       <button type="button" class="btn sm gray" onclick="closeQrScanner()">✕ ปิด</button>
     </div>
-    <div id="qrReader" style="width:100%;border-radius:16px;overflow:hidden;background:#000;min-height:240px"></div>
-    <div class="muted" style="font-size:13px;margin-top:10px">นำกล้องส่องไปที่ QR Code บนป้ายถังดับเพลิง</div>
+    <div id="qrReader" style="width:100%;border-radius:16px;overflow:hidden;background:#0f172a;min-height:200px"></div>
+    <div id="qrErrHint" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px;font-weight:600;line-height:1.45;text-align:left"></div>
+    <label class="btn big" style="margin-top:10px;padding:11px;font-size:15px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
+      📸 ถ่ายรูป / เลือกรูป QR Code
+      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanQrFromFile(this)">
+    </label>
+    <div class="muted" style="font-size:12.5px;margin-top:8px">หากเปิดผ่าน LINE แล้วกล้องไม่ขึ้น กดปุ่มถ่ายรูปด้านบน หรือกด ⋮ มุมขวาล่าง &gt; เปิดด้วย Chrome</div>
   </div>
 </div>
 
@@ -1097,6 +1102,7 @@ var _qrScanner=null;
 function openQrScanner(){
   if(typeof Html5Qrcode==='undefined') return toast('กำลังโหลดตัวสแกน QR กรุณาลองใหม่ (ต้องเชื่อมต่ออินเทอร์เน็ต)');
   document.getElementById('qrScanModal').style.display='flex';
+  var eh=document.getElementById('qrErrHint'); if(eh){ eh.classList.add('hidden'); eh.textContent=''; }
   _qrScanner = new Html5Qrcode('qrReader');
   _qrScanner.start(
     { facingMode: 'environment' },
@@ -1106,9 +1112,26 @@ function openQrScanner(){
       handleScannedQr(decodedText);
     },
     function(){}
-  ).catch(function(err){
+  ).catch(function(){
+    if(eh){
+      eh.innerHTML='⚠️ เบราว์เซอร์ใน LINE บล็อกกล้องสดครับ<br>• แตะปุ่ม <b>📸 ถ่ายรูป / เลือกรูป QR Code</b> ด้านล่างเพื่อสแกนได้เลย<br>• หรือกด <b>⋮ มุมขวาล่าง → เปิดด้วย Chrome</b> เพื่อใช้กล้องสด';
+      eh.classList.remove('hidden');
+    }
+  });
+}
+function scanQrFromFile(input){
+  var f=input&&input.files&&input.files[0]; if(!f) return;
+  input.value='';
+  if(typeof Html5Qrcode==='undefined') return toast('ตัวอ่าน QR ยังโหลดไม่เสร็จ');
+  var reader=_qrScanner || new Html5Qrcode('qrReader');
+  loading(true,'กำลังอ่าน QR Code จากภาพ...');
+  reader.scanFile(f, false).then(function(txt){
+    loading(false);
     closeQrScanner();
-    toast('เปิดกล้องไม่ได้: ' + err + ' (ต้องเปิดผ่าน HTTPS หรืออนุญาตสิทธิ์กล้อง)', 6000);
+    handleScannedQr(txt);
+  }).catch(function(){
+    loading(false);
+    toast('ไม่พบ QR Code ในภาพ กรุณาถ่ายให้ชัดและใกล้ขึ้นครับ', 5000);
   });
 }
 function closeQrScanner(){
