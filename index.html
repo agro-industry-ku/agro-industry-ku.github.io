@@ -1142,22 +1142,27 @@ function closeQrScanner(){
   }
 }
 function handleScannedQr(txt){
-  var extId='', bldId='', s=String(txt||'').trim();
+  var extId='', bldId='', isF543=false, s=String(txt||'').trim();
   try{
+    var mf=s.match(/[?&]form=([^&]+)/i);
+    if(mf && decodeURIComponent(mf[1]).toUpperCase()==='F543') isF543=true;
     var mb=s.match(/[?&]building=([^&]+)/i);
     if(mb) bldId=decodeURIComponent(mb[1]).toUpperCase();
     var m=s.match(/[?&]ext=([^&]+)/i);
     if(m) extId=decodeURIComponent(m[1]).toUpperCase();
-    else if(!bldId) extId=s.toUpperCase();
+    else if(!bldId && !isF543) extId=s.toUpperCase();
   }catch(e){ extId=s.toUpperCase(); }
   if(bldId && document.querySelector('#selBuild option[value="'+bldId+'"]')){
     return openF543Building(bldId);
   }
+  if(isF543 && !extId) return openF543();
   if(!extId) return toast('ไม่พบรหัสถังใน QR Code');
   var found=(FM&&FM.data&&FM.data.exts||[]).filter(function(x){return x.id===extId;})[0];
   if(found){
+    show('vFire');
     document.getElementById('fmBuild').value=found.buildingId;
     onFireMobBuild(found.id);
+    window.scrollTo(0,0);
     toast('✅ สแกนพบถัง '+found.id+' แล้ว!');
   } else {
     openFireMobile(extId);

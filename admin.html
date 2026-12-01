@@ -2387,13 +2387,31 @@ function renderFireTable(){
         '</td></tr>';
     }).join('')+'</table>';
 }
+function fireIssueSummary(r){
+  if(!r) return '';
+  var bad=[];
+  if(r.gauge && r.gauge!=='ปกติ') bad.push('แรงดันเกจ์');
+  if(r.pinSeal && r.pinSeal!=='ปกติ') bad.push('สลัก/ซีล');
+  if(r.hose && r.hose!=='ปกติ') bad.push('สายฉีด/หัวฉีด');
+  if(r.bodySign && r.bodySign!=='ปกติ') bad.push('สภาพถัง/ป้าย');
+  var txt=bad.length?('พบปัญหา: '+bad.join(', ')):'';
+  if(r.note) txt+=(txt?' • ':'')+r.note;
+  return txt;
+}
+function fireLatestIssue(extId){
+  var r=(FIRE&&FIRE.inspections||[]).filter(function(x){return x.extId===extId;})[0];
+  return fireIssueSummary(r);
+}
 function renderFireAlerts(){
   var box=document.getElementById('fireAlerts');
   if(!FIRE||!FIRE.exts.length){ box.innerHTML='<div class="muted center">ไม่มีแจ้งเตือน</div>'; return; }
   var items=[];
   FIRE.exts.forEach(function(e){
     var diff=fireDaysDiff(e.dueDate);
-    if(e.status==='แจ้งซ่อม') items.push({cls:'urg', t:'🔧 ถัง '+e.id+' แจ้งซ่อม / พบปัญหา', s:fireBName(e.buildingId)+' '+e.floor+' • '+e.location, d:e.lastInspectDate||'-', id:e.id});
+    if(e.status==='แจ้งซ่อม'){
+      var iss=fireLatestIssue(e.id);
+      items.push({cls:'urg', t:'🔧 ถัง '+e.id+' แจ้งซ่อม'+(iss?' — '+iss:''), s:fireBName(e.buildingId)+' '+e.floor+(e.location?' • '+e.location:''), d:e.lastInspectDate||'-', id:e.id});
+    }
     if(diff<=getFireDueDays()) items.push({cls:'urg', t:'⏰ ถัง '+e.id+' ใกล้ครบกำหนดบริการ ('+(diff<=0?'เกินกำหนดแล้ว':'อีก '+diff+' วัน')+')', s:fireBName(e.buildingId)+' '+e.floor, d:e.dueDate, id:e.id});
     else if(e.status==='รอตรวจ') items.push({cls:'warn', t:'⏳ ถัง '+e.id+' รอตรวจสอบประจำเดือน', s:fireBName(e.buildingId)+' '+e.floor, d:e.updatedAt.substring(0,10), id:e.id});
   });
@@ -2492,10 +2510,18 @@ function saveFireExt(){
   }).catch(fail);
 }
 function delFireExt(id){
-  if(!confirm('ยืนยันลบถังดับเพลิง '+id+' ออกจากทะเบียน?')) return;
+  if(!confirm('ยืนยันลบถังดับเพลิง '+id+' และประวัติการตรวจของถังนี้ออกจากฐานข้อมูลทั้งหมด?')) return;
   loading(true,'กำลังลบ...');
   callApi('deleteFireExtinguisher',{pin:PIN, extId:id}).then(function(){
-    loading(false); toast('ลบ '+id+' แล้ว'); loadFire();
+    loading(false); toast('ลบ '+id+' และประวัติตรวจออกจากฐานข้อมูลแล้ว'); loadFire();
+  }).catch(fail);
+}
+function unlockFireExt(id){
+  var reason=prompt('ระบุเหตุผลในการปลดล็อกให้ตรวจถัง '+id+' ใหม่ในเดือนนี้ (เว้นว่างได้):','แก้ไขผลตรวจ');
+  if(reason===null) return;
+  loading(true,'กำลังปลดล็อกถัง '+id+'...');
+  callApi('unlockFireInspection',{pin:PIN, extId:id, reason:reason}).then(function(){
+    loading(false); closeM(); toast('🔓 ปลดล็อกถัง '+id+' แล้ว! สามารถสแกนตรวจใหม่ได้ทันที'); loadFire();
   }).catch(fail);
 }
 function openFireQr(id){
@@ -2512,10 +2538,12 @@ function openFireQr(id){
         '<div><b>ตำแหน่งติดตั้ง</b>'+esc(fireBName(e.buildingId))+' • '+esc(e.floor)+' • '+esc(e.location)+'</div>'+
         '<div><b>ขนาด / วันครบกำหนด</b>'+esc(e.size)+' • '+esc(thaiDate(e.dueDate))+'</div>'+
         '<div><b>ตรวจล่าสุด</b>'+(e.lastInspectDate?esc(thaiDate(e.lastInspectDate))+' โดย '+esc(e.lastInspector):'ยังไม่มีประวัติ')+'</div>'+
+        (e.status==='แจ้งซ่อม' && fireLatestIssue(e.id) ? '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:10px"><b>⚠️ อาการ / ปัญหาที่แจ้งซ่อม:</b> '+esc(fireLatestIssue(e.id))+'</div>' : '')+
       '</div>'+
       '<div class="row wrap" style="gap:8px">'+
         '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ พิมพ์ใบติดถัง (ขนาดมาตรฐาน)</button>'+
         '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คถังนี้</a>'+
+        (FIRE&&FIRE.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===FIRE.thisMonth ? '<button class="btn sm orange" onclick="unlockFireExt(\''+esc(e.id)+'\')">🔓 ปลดล็อกให้ตรวจซ้ำ</button>' : '')+
         '<button class="btn sm light" onclick="closeM();openFireForm(\''+esc(e.id)+'\')">✏️ แก้ไขข้อมูล</button>'+
       '</div>'+
     '</div>'+
@@ -2679,17 +2707,20 @@ function renderFireFocusCards(id){
     '<div class="row wrap" style="gap:6px;margin-top:10px">'+
       '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\')">🔍 ดูรายละเอียด</button>'+
       '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ ใบติดถัง</button>'+
+      (FIRE&&FIRE.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===FIRE.thisMonth ? '<button class="btn sm orange" style="width:100%" onclick="unlockFireExt(\''+esc(e.id)+'\')">🔓 ปลดล็อกให้ตรวจซ้ำเดือนนี้</button>' : '')+
     '</div>';
 
   qrBox.innerHTML='<img src="'+qrUrl+'" style="width:128px;height:128px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">'+
     '<a class="btn sm blue" style="width:100%;margin-top:8px" target="_blank" href="'+inspectUrl+'">📱 เปิดข้อมูลถัง</a>';
 
   var lastInsp=(FIRE.inspections||[]).filter(function(r){return r.extId===e.id;})[0];
+  var issTxt=e.status==='แจ้งซ่อม'?fireIssueSummary(lastInsp):'';
   evBox.innerHTML='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">'+
     '<div style="font-size:28px">'+(e.status==='พร้อมใช้'?'✅':(e.status==='แจ้งซ่อม'?'🔧':'⏳'))+'</div>'+
     '<div>'+fireBadge(e.status)+'</div>'+
+    (issTxt?'<div style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px">⚠️ '+esc(issTxt)+'</div>':'')+
     '<div style="font-size:13px;font-weight:700;color:#0f172a">'+(e.lastInspectDate?'ตรวจล่าสุด '+esc(thaiDate(e.lastInspectDate)):'ยังไม่มีประวัติตรวจ')+'</div>'+
-    (lastInsp?'<div class="muted" style="font-size:12px">โดย '+esc(lastInsp.inspector)+(lastInsp.note?' • '+esc(lastInsp.note):'')+'</div>':'<div class="muted" style="font-size:12px">สแกน QR เพื่อบันทึกผลตรวจแรก</div>')+
+    (lastInsp?'<div class="muted" style="font-size:12px">โดย '+esc(lastInsp.inspector)+(lastInsp.note&&!issTxt?' • '+esc(lastInsp.note):'')+'</div>':'<div class="muted" style="font-size:12px">สแกน QR เพื่อบันทึกผลตรวจแรก</div>')+
   '</div>';
 }
 function openFireCheckLink(){
@@ -2803,7 +2834,8 @@ function buildFireReportData(){
       var r=inspMap[e.id];
       var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
       var dueTxt=e.dueDate?thaiDate(e.dueDate):'-';
-      var noteTxt=(r&&r.note)?(dueTxt+' • '+r.note):dueTxt;
+      var issTxt=fireIssueSummary(r);
+      var noteTxt=issTxt?(dueTxt+' • '+issTxt):dueTxt;
       return '<tr>'+
         '<td class="no" style="font-weight:700">'+esc(e.id)+'</td>'+
         '<td><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+'</td>'+
@@ -2856,7 +2888,7 @@ function exportFireCsv(){
   d.rows.forEach(function(e){
     var r=d.inspMap[e.id];
     var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
-    var row=[e.id, fireBName(e.buildingId), e.floor, e.location, e.type, e.size, r?r.gauge:'-', r?r.pinSeal:'-', r?r.hose:'-', r?r.bodySign:'-', resTxt, e.dueDate||'', r?r.note:''];
+    var row=[e.id, fireBName(e.buildingId), e.floor, e.location, e.type, e.size, r?r.gauge:'-', r?r.pinSeal:'-', r?r.hose:'-', r?r.bodySign:'-', resTxt, e.dueDate||'', fireIssueSummary(r)];
     lines.push(row.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(','));
   });
   downloadBlob('Fire_Report_'+d.mk+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
