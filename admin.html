@@ -262,11 +262,7 @@
   .ku-node b{font-size:12.5px;color:#065f46;margin-top:2px}
   .ku-node span{font-size:11px;color:#64748b}
   .ku-track{position:relative;flex:1;height:78px;display:flex;align-items:center}
-  .ku-line{position:relative;width:100%;height:5px;border-radius:99px;background:linear-gradient(90deg,rgba(14,165,233,.28),rgba(16,185,129,.55),rgba(14,165,233,.28));box-shadow:0 0 10px rgba(16,185,129,.35);overflow:hidden}
-  .ku-beam{position:absolute;top:-1px;width:54px;height:7px;border-radius:99px;background:linear-gradient(90deg,transparent,#0ea5e9,#34d399,#a7f3d0);box-shadow:0 0 12px #0ea5e9;animation:kuBeamFlow 2.2s linear infinite}
-  .ku-beam.b2{animation-delay:.75s;width:38px}
-  .ku-beam.b3{animation-delay:1.5s;width:46px}
-  @keyframes kuBeamFlow{0%{left:-60px;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+  .ku-line{width:100%;height:4px;border-radius:99px;background:repeating-linear-gradient(90deg,#34d399 0 10px,transparent 10px 18px);opacity:.65}
   .ku-pkt{position:absolute;top:50%;margin-top:-12px;background:#0ea5e9;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(14,165,233,.35);animation:kuPacket 5.5s linear infinite;white-space:nowrap}
   .ku-walker{position:absolute;top:2px;width:68px;height:72px;z-index:3;animation:kuHeroTravel 18s ease-in-out infinite}
   .ku-story.fetching .ku-walker{animation:kuHeroFetch 3.5s ease-in-out infinite}
@@ -569,8 +565,8 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span class="cnt hidden" id="bellCnt">0</span>
           </div>
-          <div class="profile" onclick="go('set');setTab('prof')" style="cursor:pointer" title="คลิกเพื่อแก้ไขชื่อและรูปโปรไฟล์ในหน้าตั้งค่า">
-            <div class="av" id="avInit" style="padding:0;overflow:hidden;background:#ecfdf5;border:2px solid #86efac"><img src="hero-admin.png?v=6" alt="Admin" style="width:100%;height:100%;object-fit:contain;border-radius:50%" onerror="this.outerHTML='T'"></div>
+          <div class="profile" onclick="go('set')" style="cursor:pointer" title="คลิกเพื่อแก้ไขชื่อและรูปโปรไฟล์ในหน้าตั้งค่า">
+            <div class="av" id="avInit" style="padding:0;overflow:hidden;background:#ecfdf5;border:2px solid #86efac"><img src="hero-admin.jpg" alt="Admin" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.outerHTML='T'"></div>
             <div><div class="pname" id="adminName">ผู้ดูแลระบบ</div><div class="prole" id="adminRole">ผู้ดูแลระบบ</div></div>
           </div>
         </div>
@@ -586,8 +582,7 @@
         /* ===== Dashboard Interactive Delights ===== */
         .kpi{position:relative;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease}
         .kpi:hover{transform:translateY(-4px);box-shadow:0 16px 32px -10px rgba(6,78,59,.22)}
-        #kpiCard1{overflow:visible}
-        .kpi-crown{position:absolute;top:-11px;right:14px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#78350f;font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(245,158,11,.35);z-index:3;animation:crownGlow 2s ease-in-out infinite}
+        .kpi-crown{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#78350f;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(245,158,11,.35);animation:crownGlow 2s ease-in-out infinite}
         @keyframes crownGlow{0%,100%{transform:scale(1);box-shadow:0 4px 12px rgba(245,158,11,.35)}50%{transform:scale(1.06);box-shadow:0 6px 18px rgba(245,158,11,.65)}}
         .hero-stand .hero-char{cursor:pointer}
         .hero-stand .hero-char.poke{animation:heroPoke .55s cubic-bezier(.34,1.56,.64,1)}
@@ -603,13 +598,6 @@
         #skyStars{transition:opacity .8s ease}
         body.sky-night #skyStars{opacity:.95;animation:starTwinkle 2.4s ease-in-out infinite}
         @keyframes starTwinkle{0%,100%{opacity:.55}50%{opacity:1}}
-        /* ===== แอนิเมชันน้องฮีโร่ตามสภาพอากาศ (KU TOWER) ===== */
-        .mood-jump{animation:moodJump 2.1s ease-in-out infinite}
-        .mood-sway{animation:moodSway 2.4s ease-in-out infinite;transform-origin:bottom center}
-        .mood-warn{animation:moodWarn 1.6s ease-in-out infinite}
-        @keyframes moodJump{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) rotate(-3deg) scale(1.04)}70%{transform:translateY(-3px) rotate(3deg) scale(1.02)}}
-        @keyframes moodSway{0%,100%{transform:rotate(-6deg) translateX(-2px)}50%{transform:rotate(6deg) translateX(2px)}}
-        @keyframes moodWarn{0%,100%{transform:scale(1) rotate(0deg)}25%{transform:scale(1.06) rotate(-4deg)}50%{transform:scale(1.06) rotate(4deg)}75%{transform:scale(1.03) rotate(-2deg)}}
       </style>
       <div id="sosGlobalBanner" class="sos-banner hidden" onclick="go('sos')">
         <div style="display:flex;align-items:center;gap:12px">
@@ -722,17 +710,15 @@
                 <option value="365">1 ปี (365 วัน)</option>
               </select>
               <select id="dashWType" onchange="CHART_TYPE=this.value;drawChart()">
-                <option value="bar" selected>📊 แท่ง + เส้นแนวโน้ม</option>
-                <option value="wave">🌊 คลื่นไล่สีโมเดิร์น</option>
-                <option value="cartoon">🦸 การ์ตูนน้องใบไม้</option>
-                <option value="radar">🎯 เรดาร์ (Radar)</option>
+                <option value="bar" selected>📊 กราฟแท่ง + เส้นแนวโน้ม</option>
+                <option value="line">📈 กราฟเส้น</option>
               </select>
             </div>
             <div class="panel-body">
               <div id="wMascot" class="w-banner hidden"></div>
               <div id="wAvgBox" class="w-subcards hidden"></div>
               <div id="wErrBox" class="hidden" style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:14px;font-size:14px;color:#92400e;margin-bottom:10px"></div>
-              <div style="height:260px"><canvas id="dashChart"></canvas></div>
+              <div style="height:235px"><canvas id="dashChart"></canvas></div>
             </div>
           </div>
 
@@ -1110,13 +1096,10 @@
             </div>
             <label class="field"><span>รูปโปรไฟล์การ์ตูน</span>
               <select class="input" id="sAdminAv" style="font-size:15px;padding:10px 14px">
-                <option value="hero-admin.png">🦸 ฮีโร่ผู้ดูแล (AGRO-INDUSTRY.KU)</option>
-                <option value="hero-phone.png">📱 ฮีโร่ถือมือถือ (เสื้อโปโล KU)</option>
-                <option value="air-good.png">🧪 ฮีโร่เสื้อกาวน์แล็บ (ตรา KU)</option>
-                <option value="air-pm25.png">😷 ฮีโร่เสื้อกั๊กสะท้อนแสง (PM2.5)</option>
-                <option value="air-rain.png">☔ ฮีโร่เสื้อกันฝนเหลือง (ตรา KU)</option>
+                <option value="hero-admin.jpg">🦸 ฮีโร่ชูนิ้ว (AGRO-INDUSTRY.KU)</option>
+                <option value="hero-phone.png">📱 ฮีโร่ถือมือถือ (พื้นใส)</option>
                 <option value="hero-search.jpg">🔍 ฮีโร่ถือแว่นขยาย</option>
-                <option value="hero-fire.jpg">🧯 ฮีโร่ถังดับเพลิง</option>
+                <option value="hero-fire.jpg">🧯 ฮีโร่กอดถังดับเพลิง</option>
               </select>
             </label>
             <div style="margin-top:12px">
@@ -1292,7 +1275,7 @@
 
 <script src="config.js"></script>
 <script src="app-core.js"></script>
-<script src="mascot.js?v=7"></script>
+<script src="mascot.js?v=5"></script>
 <script>
 var PIN=sessionStorage.getItem('goPin')||'', A={}, DASH=null, CUR=null, CHART=null, DCHART=null, WD=null, SHOW_BLIST=false;
 var STATUS={PENDING:['ยังไม่ตรวจ','b-pending','#94a3b8'],LOCKED:['รอทวนสอบ','b-locked','#2563eb'],VERIFIED:['ทวนสอบแล้ว','b-verified','#059669'],UNLOCKED:['ปลดล็อก','b-unlocked','#d97706'],REPLACED:['ถูกแทนที่','b-replaced','#94a3b8']};
@@ -1332,7 +1315,7 @@ window.stripOuterWhite = function(img){
   }catch(e){}
 };
 function stripAllHeroImgs(){
-  document.querySelectorAll('#spotSvg img, .lg-hero-img, #wMascot img').forEach(function(im){
+  document.querySelectorAll('#spotSvg img, .lg-hero-img').forEach(function(im){
     if(im.complete && im.naturalWidth) window.stripOuterWhite(im);
     else im.addEventListener('load', function(){ window.stripOuterWhite(im); }, {once:true});
   });
@@ -2029,7 +2012,7 @@ function renderKuStory(mode, d, err){
     '<div class="ku-stage">'+
       '<div class="ku-node">'+towerSvg+'<b>สถานี KU TOWER</b><span>เซ็นเซอร์อากาศ</span></div>'+
       '<div class="ku-track">'+
-        '<div class="ku-line"><span class="ku-beam"></span><span class="ku-beam b2"></span><span class="ku-beam b3"></span></div>'+
+        '<div class="ku-line"></div>'+
         '<div class="ku-pkt">📡 '+esc(pktTxt)+'</div>'+
         '<div class="ku-walker" title="ฮีโร่ AGRO-INDUSTRY.KU กำลังเก็บข้อมูล">'+walkerImg+'</div>'+
       '</div>'+
@@ -2125,97 +2108,34 @@ function aqiColor(val, colName){
   return '#ef4444';
 }
 
-var cartoonEcoPlugin = {
-  id: 'cartoonEcoPlugin',
-  afterDatasetsDraw: function(chart){
-    if(!chart.config._cartoonMode) return;
-    var ctx=chart.ctx, meta=chart.getDatasetMeta(0), ds=chart.data.datasets[0];
-    if(!meta || !meta.data || !ds) return;
-    var count=meta.data.length;
-    if(count>18) return; // ถ้ารายการเยอะมากไม่วาดหน้าซ้อนกัน
-    meta.data.forEach(function(bar, i){
-      var val=ds.data[i];
-      if(val===null || val===undefined) return;
-      var col=Array.isArray(ds.backgroundColor)?ds.backgroundColor[i]:ds.backgroundColor;
-      var x=bar.x, topY=bar.y, r=count>10?10:13;
-      var cy=topY-r+2;
-      ctx.save();
-      // ยอดใบไม้ 2 ใบด้านบนหัวน้อง
-      ctx.fillStyle='#84cc16'; ctx.strokeStyle='#064e3b'; ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.ellipse(x-4.5, cy-r-2, 5.5, 3, -0.55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='#22c55e';
-      ctx.beginPath(); ctx.ellipse(x+4.5, cy-r-2, 5.5, 3, 0.55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      // หัวน้องกลมน่ารัก ขอบเข้มสไตล์การ์ตูน
-      ctx.fillStyle=col||'#22c55e'; ctx.strokeStyle='#064e3b'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      // ไฮไลต์เงาวับ
-      ctx.fillStyle='rgba(255,255,255,0.42)';
-      ctx.beginPath(); ctx.ellipse(x-r*0.36, cy-r*0.36, r*0.28, r*0.18, -0.6, 0, Math.PI*2); ctx.fill();
-      // ตา + แก้มชมพู + ปากตามระดับ AQI
-      var isBad=(col==='#f97316'||col==='#ef4444');
-      var isMid=(col==='#eab308');
-      ctx.fillStyle='#0f172a';
-      ctx.beginPath(); ctx.arc(x-r*0.34, cy-1, 1.9, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x+r*0.34, cy-1, 1.9, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle='rgba(251,113,133,0.75)';
-      ctx.beginPath(); ctx.ellipse(x-r*0.56, cy+2.5, 2.5, 1.4, 0, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x+r*0.56, cy+2.5, 2.5, 1.4, 0, 0, Math.PI*2); ctx.fill();
-      if(isBad){
-        // ใส่หน้ากากอนามัยเมื่อฝุ่นสูง
-        ctx.fillStyle='#ffffff'; ctx.strokeStyle='#0284c7'; ctx.lineWidth=1.2;
-        ctx.beginPath(); ctx.roundRect(x-r*0.48, cy+1.5, r*0.96, r*0.55, 3); ctx.fill(); ctx.stroke();
-      } else if(isMid){
-        ctx.strokeStyle='#0f172a'; ctx.lineWidth=1.6; ctx.lineCap='round';
-        ctx.beginPath(); ctx.moveTo(x-3, cy+4.2); ctx.lineTo(x+3, cy+4.2); ctx.stroke();
-      } else {
-        ctx.strokeStyle='#0f172a'; ctx.lineWidth=1.7; ctx.lineCap='round';
-        ctx.beginPath(); ctx.arc(x, cy+2.2, 3.6, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
-      }
-      // ตัวเลขค่าจริงลอยเหนือยอดใบไม้
-      ctx.fillStyle='#064e3b'; ctx.font='800 11px "Noto Sans Thai",sans-serif'; ctx.textAlign='center';
-      ctx.fillText(String(val), x, cy-r-8);
-      ctx.restore();
-    });
-  }
-};
-
 function chartCfg(d, short, type){
-  var rawType = type || 'cartoon';
-  var isCartoon = short && rawType==='cartoon';
-  var isWave = rawType==='wave' || rawType==='line';
-  var isRadar = rawType==='radar';
-  var t = isRadar ? 'radar' : (isWave ? 'line' : 'bar');
+  var t = type || 'line';
   var agg = aggregateWeather(d, W_GROUP);
   var labels = short ? agg.labels : agg.rawLabels;
   var seriesRows = agg.rows;
   var activeCols = (short && DASH_METRIC && DASH_METRIC!=='all') ? [Number(DASH_METRIC)] : d.numeric.filter(function(i){return d.sel.indexOf(i)>=0;});
   var suffix = W_GROUP==='week'?' (เฉลี่ยสัปดาห์)':(W_GROUP==='month'?' (เฉลี่ย/เดือน)':'');
   var ds=activeCols.map(function(i, kIdx){
-    var c = (short && activeCols.length===1) ? '#10b981' : COLORS[d.numeric.indexOf(i)%COLORS.length];
+    var c = (short && activeCols.length===1) ? '#22c55e' : COLORS[d.numeric.indexOf(i)%COLORS.length];
     var colData = seriesRows.map(function(r){var v=parseFloat(r[i]);return isNaN(v)?null:v;});
-    var useAqi = short && activeCols.length===1 && (t==='bar');
+    var useAqi = short && activeCols.length===1 && t==='bar';
     return {
       label:d.headers[i]+suffix,
       data:colData,
-      borderColor:isCartoon ? '#064e3b' : c,
-      backgroundColor:useAqi
-        ? colData.map(function(v){return aqiColor(v, d.headers[i]);})
-        : (isWave ? 'rgba(16,185,129,0.22)' : (isRadar ? 'rgba(14,165,233,0.24)' : (t==='bar'?c+'cc':c+'20'))),
-      borderRadius:isCartoon?14:(t==='bar'?9:0),
-      borderWidth:isCartoon?2.2:(t==='bar'?0:3),
-      maxBarThickness:isCartoon?34:36,
-      tension:isWave?.45:.38,
-      pointRadius:isWave?5:(isRadar?4:(seriesRows.length>45?0:3.5)),
-      pointBackgroundColor:isWave ? colData.map(function(v){return aqiColor(v, d.headers[i]);}) : '#fff',
-      pointBorderColor:isWave ? '#fff' : c,
-      pointBorderWidth:2.2,
-      pointHoverRadius:6.5,
-      fill:isWave || isRadar,
+      borderColor:c,
+      backgroundColor:useAqi ? colData.map(function(v){return aqiColor(v, d.headers[i]);}) : (t==='bar'?c+'cc':c+'20'),
+      borderRadius:t==='bar'?9:0,
+      borderWidth:t==='bar'?0:2.6,
+      maxBarThickness:36,
+      tension:.38,
+      pointRadius:seriesRows.length>45?0:3.5,
+      pointHoverRadius:5,
+      fill:t==='line',
       spanGaps:true,
       order:2
     };
   });
-  if(short && rawType==='bar' && activeCols.length===1 && seriesRows.length>1){
+  if(short && t==='bar' && activeCols.length===1 && seriesRows.length>1){
     var mCol=activeCols[0];
     var vals=seriesRows.map(function(r){var v=parseFloat(r[mCol]);return isNaN(v)?null:v;});
     var ma=vals.map(function(_, idx){
@@ -2230,29 +2150,15 @@ function chartCfg(d, short, type){
       tension:.38, fill:false, spanGaps:true, order:1
     });
   }
-  var cfg = {
-    type:t,
-    _cartoonMode:isCartoon,
-    plugins:isCartoon?[cartoonEcoPlugin]:[],
-    data:{labels:labels,datasets:ds},
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      layout:{padding:{top:isCartoon?36:6}},
-      interaction:{mode:'index',intersect:false},
+  return {type:t,data:{labels:labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{family:'Noto Sans Thai',size:13,weight:'700'}}}},
-      scales:isRadar
-        ? {r:{beginAtZero:true,grid:{color:'#e2e8f0'},pointLabels:{font:{family:'Noto Sans Thai',size:11.5,weight:'700'}}}}
-        : {x:{grid:{display:false},ticks:{maxTicksLimit:12,font:{size:12,weight:'600'}}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{font:{size:12}}}}
-    }
-  };
-  return cfg;
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,font:{size:12,weight:'600'}}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{font:{size:12}}}}}};
 }
 function drawChart(){
   if(typeof Chart==='undefined') return;
   if(DCHART) DCHART.destroy();
-  var sel=document.getElementById('dashWType');
-  var mode=(sel && sel.value) || CHART_TYPE || 'bar';
-  DCHART=new Chart(document.getElementById('dashChart'), chartCfg(WD, true, mode));
+  DCHART=new Chart(document.getElementById('dashChart'), chartCfg(WD, true, CHART_TYPE));
 }
 
 /* ===== หน้ารายงานคุณภาพอากาศย้อนหลัง (#v-weather) ===== */
@@ -2671,13 +2577,12 @@ function setTab(id){
 function applyAdminProfile(s){
   var nm=localStorage.getItem('go_admin_name') || (s&&s.REPORT_INSPECTOR_NAME) || 'ผู้ดูแลระบบ';
   var rl=localStorage.getItem('go_admin_role') || 'ผู้ดูแลระบบ';
-  var av=localStorage.getItem('go_admin_av') || 'hero-admin.png';
-  if(av==='hero-admin.jpg') av='hero-admin.png';
+  var av=localStorage.getItem('go_admin_av') || 'hero-admin.jpg';
   var initCh=nm.replace(/^(นาย|นางสาว|นาง)/,'').trim().charAt(0)||'A';
   var nEl=document.getElementById('adminName'), rEl=document.getElementById('adminRole'), aEl=document.getElementById('avInit');
   if(nEl) nEl.textContent=nm;
   if(rEl) rEl.textContent=rl;
-  if(aEl) aEl.innerHTML='<img src="'+esc(av)+'?v=6" alt="Admin" style="width:100%;height:100%;object-fit:contain;border-radius:50%" onerror="this.outerHTML=\''+esc(initCh)+'\'">';
+  if(aEl) aEl.innerHTML='<img src="'+esc(av)+'" alt="Admin" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.outerHTML=\''+esc(initCh)+'\'">';
 }
 function fillSet(s){
   document.getElementById('sORG').value=s.ORG_NAME; document.getElementById('sRIN').value=s.REPORT_INSPECTOR_NAME;
@@ -2689,9 +2594,7 @@ function fillSet(s){
   document.getElementById('sAGE').value=s.WEATHER_MAX_AGE_HOURS||'48';
   if(document.getElementById('sAdminName')) document.getElementById('sAdminName').value=localStorage.getItem('go_admin_name')||s.REPORT_INSPECTOR_NAME||'';
   if(document.getElementById('sAdminRole')) document.getElementById('sAdminRole').value=localStorage.getItem('go_admin_role')||'ผู้ดูแลระบบ';
-  var savedAv=localStorage.getItem('go_admin_av')||'hero-admin.png';
-  if(savedAv==='hero-admin.jpg') savedAv='hero-admin.png';
-  if(document.getElementById('sAdminAv')) document.getElementById('sAdminAv').value=savedAv;
+  if(document.getElementById('sAdminAv')) document.getElementById('sAdminAv').value=localStorage.getItem('go_admin_av')||'hero-admin.jpg';
   if(document.getElementById('sFireDueDays')) document.getElementById('sFireDueDays').value=getFireDueDays();
   if(document.getElementById('sFirePatrol')) document.getElementById('sFirePatrol').value=localStorage.getItem('go_fire_patrol')==='0'?'0':'1';
   if(document.getElementById('sNtfyTopic')) document.getElementById('sNtfyTopic').value=s.SOS_NTFY_TOPIC||localStorage.getItem('go_sos_ntfy_topic')||'';
@@ -2850,29 +2753,23 @@ function renderFireTable(){
   });
   var box=document.getElementById('fireTableBox');
   if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:20px">ไม่พบข้อมูลถังดับเพลิง</div>'; return; }
-  box.innerHTML='<div style="overflow-x:auto"><table class="tb" style="min-width:760px"><tr>'+
-    '<th style="white-space:nowrap;width:120px">รหัสถัง</th>'+
-    '<th style="white-space:nowrap;width:120px">ประเภท / ขนาด</th>'+
-    '<th style="min-width:210px">อาคาร / ชั้น / ตำแหน่ง</th>'+
-    '<th style="white-space:nowrap;width:130px">ครบกำหนด</th>'+
-    '<th style="white-space:nowrap;width:105px;text-align:center">สถานะ</th>'+
-    '<th style="white-space:nowrap;text-align:right;width:230px">จัดการ</th></tr>'+
+  box.innerHTML='<table class="tb"><tr><th>รหัสถัง</th><th>ประเภท / ขนาด</th><th>อาคาร / ชั้น / ตำแหน่ง</th><th>ครบกำหนด</th><th>สถานะ</th><th>จัดการ</th></tr>'+
     rows.map(function(e){
       var diff=fireDaysDiff(e.dueDate);
       var dueTag=e.dueDate?(diff<=14?'<span style="color:#dc2626;font-weight:700">'+esc(thaiDate(e.dueDate))+'</span>':esc(thaiDate(e.dueDate))):'-';
       return '<tr>'+
-        '<td style="white-space:nowrap;vertical-align:middle"><span style="display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:8px">'+esc(e.id)+'</span></td>'+
-        '<td style="white-space:nowrap;vertical-align:middle"><div style="font-weight:700;color:#0f172a">'+esc(e.type)+'</div><div class="muted" style="font-size:12px">'+esc(e.size)+'</div></td>'+
-        '<td style="vertical-align:middle"><div style="font-weight:700;color:#0f172a;white-space:nowrap">'+esc(fireBName(e.buildingId))+' <span style="color:#10b981">•</span> '+esc(e.floor)+'</div><div class="muted" style="font-size:12.5px;margin-top:1px">'+esc(e.location)+'</div></td>'+
-        '<td style="white-space:nowrap;vertical-align:middle;font-size:13.5px">'+dueTag+'</td>'+
-        '<td style="white-space:nowrap;vertical-align:middle;text-align:center">'+fireBadge(e.status)+'</td>'+
-        '<td style="white-space:nowrap;vertical-align:middle;text-align:right"><div style="display:inline-flex;gap:5px;align-items:center">'+
-          '<button class="btn sm" style="background:#0284c7;border:0;padding:5px 10px;font-size:12px" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ใบตรวจติดถัง">🏷️ ใบติดถัง</button>'+
-          '<button class="btn sm" style="background:#059669;border:0;padding:5px 10px;font-size:12px" onclick="openFireQr(\''+esc(e.id)+'\')" title="QR Code">📱 QR</button>'+
-          '<button class="btn sm light" style="padding:5px 8px;font-size:12px" onclick="openFireForm(\''+esc(e.id)+'\')" title="แก้ไข">✏️</button>'+
-          '<button class="btn sm" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:5px 8px;font-size:12px" onclick="delFireExt(\''+esc(e.id)+'\')" title="ลบ">🗑️</button>'+
-        '</div></td></tr>';
-    }).join('')+'</table></div>';
+        '<td style="white-space:nowrap"><b>'+esc(e.id)+'</b></td>'+
+        '<td>'+esc(e.type)+'<br><span class="muted" style="font-size:12px">'+esc(e.size)+'</span></td>'+
+        '<td><b>'+esc(fireBName(e.buildingId))+'</b> • '+esc(e.floor)+'<br><span class="muted" style="font-size:12.5px">'+esc(e.location)+'</span></td>'+
+        '<td style="white-space:nowrap">'+dueTag+'</td>'+
+        '<td style="white-space:nowrap">'+fireBadge(e.status)+'</td>'+
+        '<td style="white-space:nowrap">'+
+          '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ใบตรวจติดถัง">🏷️ ใบติดถัง</button> '+
+          '<button class="btn sm" onclick="openFireQr(\''+esc(e.id)+'\')" title="QR Code">📱 QR</button> '+
+          '<button class="btn sm light" onclick="openFireForm(\''+esc(e.id)+'\')" title="แก้ไข">✏️</button> '+
+          '<button class="btn sm" style="background:#fee2e2;color:#b91c1c" onclick="delFireExt(\''+esc(e.id)+'\')" title="ลบ">🗑️</button>'+
+        '</td></tr>';
+    }).join('')+'</table>';
 }
 function fireIssueSummary(r){
   if(!r) return '';
