@@ -1776,22 +1776,31 @@ function toggleSosSiren(){
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return toast('เบราว์เซอร์ไม่รองรับเสียงไซเรน');
-    SOS.sirenCtx=new AC();
+    var ctx=new AC();
+    if(ctx.state==='suspended') ctx.resume();
+    SOS.sirenCtx=ctx;
     SOS.sirenOn=true;
-    var hi=true;
-    function beep(){
+    function wail(){
       if(!SOS.sirenOn || !SOS.sirenCtx) return;
-      var o=SOS.sirenCtx.createOscillator(), g=SOS.sirenCtx.createGain();
-      o.type='sawtooth';
-      o.frequency.value=hi?1050:720;
-      hi=!hi;
-      g.gain.setValueAtTime(0.28, SOS.sirenCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.01, SOS.sirenCtx.currentTime+0.42);
-      o.connect(g); g.connect(SOS.sirenCtx.destination);
-      o.start(); o.stop(SOS.sirenCtx.currentTime+0.43);
+      var t=ctx.currentTime;
+      var o1=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain();
+      o1.type='sawtooth'; o2.type='triangle';
+      o1.frequency.setValueAtTime(520, t);
+      o1.frequency.exponentialRampToValueAtTime(1220, t+0.78);
+      o1.frequency.exponentialRampToValueAtTime(520, t+1.55);
+      o2.frequency.setValueAtTime(524, t);
+      o2.frequency.exponentialRampToValueAtTime(1228, t+0.78);
+      o2.frequency.exponentialRampToValueAtTime(524, t+1.55);
+      g.gain.setValueAtTime(0.02, t);
+      g.gain.linearRampToValueAtTime(0.32, t+0.12);
+      g.gain.setValueAtTime(0.32, t+1.42);
+      g.gain.linearRampToValueAtTime(0.02, t+1.56);
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+      o1.start(t); o2.start(t);
+      o1.stop(t+1.58); o2.stop(t+1.58);
     }
-    beep();
-    SOS.sirenTimer=setInterval(beep, 460);
+    wail();
+    SOS.sirenTimer=setInterval(wail, 1600);
     renderSosActive();
   }catch(e){ toast('ไม่สามารถเปิดเสียงได้'); }
 }
