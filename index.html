@@ -384,7 +384,7 @@
           <span style="font-size:22px">🔥</span>
           <div>
             <div style="font-size:15.5px;font-weight:800;color:#991b1b">วิธีใช้ถังดับเพลิง (ดึง • ปลด • กด • ส่าย)</div>
-            <div style="font-size:12.5px;color:#b45309">การ์ตูนเคลื่อนไหว AI-SMOKING HERO สาธิต 4 ขั้นตอน</div>
+            <div style="font-size:12.5px;color:#b45309">การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน</div>
           </div>
         </div>
         <span id="fmGuideArr" style="font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 10px;border-radius:99px;white-space:nowrap">ดูวิธีใช้ ▾</span>
@@ -419,7 +419,19 @@
 
     <div id="fmOpenWrap">
       <div class="card step" style="border-radius:20px;padding:16px">
-        <div class="title" style="font-size:18px;margin-bottom:10px;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+          <div class="title" style="font-size:17.5px;margin:0;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
+          <button type="button" id="fmExBtn" onclick="toggleFireEx()" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">🔍 ดูตัวอย่าง ▾</button>
+        </div>
+        <div id="fmExBox" class="hidden" style="margin-bottom:12px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:10px">
+          <div id="fmExTabs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px">
+            <button type="button" data-e="1" onclick="pickFireEx(1)" style="border:0;border-radius:10px;padding:5px 2px;font-size:12px;font-weight:700;cursor:pointer;background:#047857;color:#fff">1. เกจ์</button>
+            <button type="button" data-e="2" onclick="pickFireEx(2)" style="border:1px solid #cbd5e1;border-radius:10px;padding:5px 2px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">2. สลัก</button>
+            <button type="button" data-e="3" onclick="pickFireEx(3)" style="border:1px solid #cbd5e1;border-radius:10px;padding:5px 2px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">3. สาย</button>
+            <button type="button" data-e="4" onclick="pickFireEx(4)" style="border:1px solid #cbd5e1;border-radius:10px;padding:5px 2px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">4. สภาพ</button>
+          </div>
+          <div id="fmExView"></div>
+        </div>
         <div id="fmChecks"></div>
         <label class="field" style="margin-top:12px"><span>หมายเหตุ / อาการที่พบ (ถ้ามี)</span>
           <textarea id="fmNote" class="input" rows="2" placeholder="เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง" style="font-size:15px"></textarea>
@@ -542,11 +554,12 @@ function saveApiAndStart(){
 }
 
 function homeHeroImg(mode){
-  var map={phone:'hero-phone.jpg',search:'hero-search.jpg',fire:'hero-fire.jpg'};
-  var st = mode==='phone'
-    ? 'width:100%;height:100%;object-fit:contain;border-radius:20px;-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);animation:fgBob 2.2s ease-in-out infinite'
-    : 'width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:fgBob 2.4s ease-in-out infinite';
-  return '<img src="'+map[mode]+'" alt="AI-SMOKING HERO" style="'+st+'" onerror="this.parentNode.innerHTML=homeHeroSvg(\''+mode+'\')">';
+  if(mode==='phone'){
+    return '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" style="width:100%;height:100%;object-fit:contain;animation:fgBob 2.2s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.style.borderRadius=\'20px\';}else{this.parentNode.innerHTML=homeHeroSvg(\'phone\');}">';
+  }
+  var map={search:'hero-search.jpg',fire:'hero-fire.jpg'};
+  var st='width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:fgBob 2.4s ease-in-out infinite';
+  return '<img src="'+map[mode]+'" alt="AGRO-INDUSTRY.KU" style="'+st+'" onerror="this.parentNode.innerHTML=homeHeroSvg(\''+mode+'\')">';
 }
 function homeHeroSvg(mode){
   var prop='';
@@ -1061,6 +1074,48 @@ function renderFireMobChecks(){
   }).join('');
 }
 function setFireChk(k, val){ FM.checks[k]=val; renderFireMobChecks(); }
+var FM_EX_DATA={
+  1:{t:'1. แรงดันเกจ์', okD:'เข็มชี้ตรงกลางแถบสีเขียว', badD:'เข็มตกแถบแดงซ้าย–ขวา',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><circle cx="55" cy="45" r="32" fill="#fff" stroke="#334155" stroke-width="4"/><path d="M29 45 A26 26 0 0 1 44 22" fill="none" stroke="#ef4444" stroke-width="7"/><path d="M44 22 A26 26 0 0 1 66 22" fill="none" stroke="#22c55e" stroke-width="7"/><path d="M66 22 A26 26 0 0 1 81 45" fill="none" stroke="#ef4444" stroke-width="7"/><line x1="55" y1="45" x2="55" y2="20" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/><circle cx="55" cy="45" r="4.5" fill="#0f172a"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><circle cx="55" cy="45" r="32" fill="#fff" stroke="#334155" stroke-width="4"/><path d="M29 45 A26 26 0 0 1 44 22" fill="none" stroke="#ef4444" stroke-width="7"/><path d="M44 22 A26 26 0 0 1 66 22" fill="none" stroke="#22c55e" stroke-width="7"/><path d="M66 22 A26 26 0 0 1 81 45" fill="none" stroke="#ef4444" stroke-width="7"/><line x1="55" y1="45" x2="32" y2="37" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/><circle cx="55" cy="45" r="4.5" fill="#dc2626"/></svg>'},
+  2:{t:'2. สลักนิรภัยและสายรัดซีล', okD:'สลักอยู่ครบ ซีลไม่ขาด', badD:'สลักหลุดหรือซีลขาดแล้ว',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="42" y="40" width="26" height="34" rx="6" fill="#dc2626"/><rect x="47" y="26" width="16" height="15" fill="#334155"/><path d="M35 26 L75 20" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="none" stroke="#64748b" stroke-width="3"/><line x1="40" y1="32" x2="54" y2="32" stroke="#64748b" stroke-width="3"/><path d="M48 22 Q42 34 50 40" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="42" y="40" width="26" height="34" rx="6" fill="#dc2626"/><rect x="47" y="26" width="16" height="15" fill="#334155"/><path d="M35 26 L75 20" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="42" r="7" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="4 3"/><path d="M24 20 L38 34 M38 20 L24 34" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/></svg>'},
+  3:{t:'3. สายฉีดและหัวฉีด', okD:'สายไม่กรอบ ปลายหัวฉีดโล่ง', badD:'สายแตกร้าวหรือมีสิ่งอุดตัน',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><path d="M25 20 Q20 64 58 60 L76 54" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><polygon points="74,47 93,42 93,65 74,59" fill="#0f172a"/><path d="M62 22 L70 30 L84 16" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><path d="M25 20 Q20 64 58 60 L76 54" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><path d="M40 48 L48 56 L44 64" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="74,47 93,42 93,65 74,59" fill="#0f172a"/><circle cx="93" cy="54" r="6.5" fill="#ef4444"/></svg>'},
+  4:{t:'4. สภาพถัง ป้าย และพื้นที่', okD:'ถังไม่บุบไม่สนิม ไม่มีของขวาง', badD:'ถังบุบ/สนิม หรือมีของวางบัง',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="40" y="18" width="30" height="54" rx="9" fill="#dc2626"/><rect x="45" y="32" width="20" height="16" rx="3" fill="#fff"/><rect x="49" y="10" width="12" height="9" fill="#334155"/><path d="M22 73 H88" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="30" y="18" width="30" height="54" rx="9" fill="#b91c1c"/><circle cx="42" cy="54" r="6.5" fill="#78350f" opacity=".75"/><rect x="52" y="38" width="34" height="34" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2.5"/><text x="69" y="59" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">ขวาง</text></svg>'}
+};
+function toggleFireEx(){
+  var box=document.getElementById('fmExBox'), btn=document.getElementById('fmExBtn');
+  if(!box) return;
+  box.classList.toggle('hidden');
+  var open=!box.classList.contains('hidden');
+  if(btn) btn.textContent=open?'ซ่อนตัวอย่าง ▴':'🔍 ดูตัวอย่าง ▾';
+  if(open && !document.getElementById('fmExView').innerHTML) pickFireEx(1);
+}
+function pickFireEx(n){
+  var it=FM_EX_DATA[n]; if(!it) return;
+  document.querySelectorAll('#fmExTabs button').forEach(function(b){
+    var on=Number(b.getAttribute('data-e'))===n;
+    b.style.background=on?'#047857':'#fff';
+    b.style.color=on?'#fff':'#475569';
+    b.style.border=on?'0':'1px solid #cbd5e1';
+  });
+  document.getElementById('fmExView').innerHTML=
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+      '<div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:12px;padding:8px;text-align:center">'+
+        '<div style="font-size:12px;font-weight:800;color:#047857">✅ ปกติ</div>'+it.okS+
+        '<div style="font-size:11.5px;color:#065f46;font-weight:600;line-height:1.3">'+it.okD+'</div>'+
+      '</div>'+
+      '<div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:8px;text-align:center">'+
+        '<div style="font-size:12px;font-weight:800;color:#dc2626">❌ พบปัญหา</div>'+it.badS+
+        '<div style="font-size:11.5px;color:#991b1b;font-weight:600;line-height:1.3">'+it.badD+'</div>'+
+      '</div>'+
+    '</div>';
+}
 function sendFireMob(){
   var eid=document.getElementById('fmExt').value;
   var name=document.getElementById('fmInspector').value.trim();
