@@ -1714,21 +1714,21 @@ function renderKuStory(mode, d, err){
     '</svg>';
 
   var pktTxt = 'PM2.5';
-  var msgTxt = 'น้องต้นอ่อนกำลังเดินไปเก็บข้อมูลจากสถานี KU TOWER...';
+  var msgTxt = 'น้องฮีโร่ AGRO-INDUSTRY.KU กำลังเดินไปเก็บข้อมูลจากสถานี KU TOWER...';
   var srcRows = (d && d.allRows && d.allRows.length) ? d.allRows : (d && d.rows ? d.rows : []);
   if(mode==='done' && srcRows.length){
     var last = srcRows[srcRows.length-1];
     var fCol = (DASH_METRIC&&DASH_METRIC!=='all') ? Number(DASH_METRIC) : (d.numeric[0]||1);
     var val = last[fCol]!==undefined ? last[fCol] : '-';
     pktTxt = val;
-    msgTxt = '🌱 น้องต้นอ่อนเก็บข้อมูลจากสถานี KU TOWER มาใส่ระบบแล้ว ('+esc(d.headers[fCol]||'')+': <b>'+esc(val)+'</b> • ล่าสุด '+esc(String(last[d.dateCol]||''))+')';
+    msgTxt = '🦸 น้องฮีโร่ AGRO-INDUSTRY.KU เก็บข้อมูลจากสถานี KU TOWER มาใส่ระบบแล้ว ('+esc(d.headers[fCol]||'')+': <b>'+esc(val)+'</b> • ล่าสุด '+esc(String(last[d.dateCol]||''))+')';
   } else if(mode==='done'){
     msgTxt = 'เชื่อมต่อสถานี KU TOWER แล้ว (กำลังรอข้อมูลในช่วงวันที่ที่เลือก)';
   } else if(mode==='error'){
-    msgTxt = 'น้องต้นอ่อนยังเข้าถึงสถานี KU TOWER ไม่ได้: '+esc(err||'');
+    msgTxt = 'น้องฮีโร่ AGRO-INDUSTRY.KU ยังเข้าถึงสถานี KU TOWER ไม่ได้: '+esc(err||'');
   }
 
-  var walkerImg = '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}">';
+  var walkerImg = '<img src="hero-data.png" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-data.jpg\';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src=\'hero-phone.png\';}">';
   el.innerHTML =
     '<div class="ku-stage">'+
       '<div class="ku-node">'+towerSvg+'<b>สถานี KU TOWER</b><span>เซ็นเซอร์อากาศ</span></div>'+
@@ -1746,7 +1746,7 @@ function renderKuStory(mode, d, err){
 }
 function syncKuStation(){
   loadWeather(false);
-  toast('🌱 ส่งน้องต้นอ่อนไปเก็บข้อมูลจากสถานี KU TOWER แล้ว!');
+  toast('🦸 ส่งน้องฮีโร่ AGRO-INDUSTRY.KU ไปเก็บข้อมูลจากสถานี KU TOWER แล้ว!');
 }
 function renderWeatherMascot(d){
   var box=document.getElementById('wMascot');
