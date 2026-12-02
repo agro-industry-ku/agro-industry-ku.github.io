@@ -441,6 +441,100 @@
       <button class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
     </div>
   </section>
+
+  <!-- หน้าแจ้งเหตุฉุกเฉิน SOS ผู้ติดค้างในอาคาร -->
+  <section id="vSos" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+      <button class="btn ghost sm" onclick="closeSosMobile()">‹ กลับหน้าแรก</button>
+      <div id="sosGpsPill" onclick="captureSosGps(true)" style="cursor:pointer;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d">📡 กำลังจับพิกัด GPS...</div>
+    </div>
+
+    <div class="card step" style="border-radius:20px;padding:14px;border:2px solid #fca5a5;background:linear-gradient(180deg,#fef2f2 0%,#ffffff 100%)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;box-shadow:0 6px 16px rgba(220,38,38,.3)">🚨</div>
+        <div>
+          <div style="font-size:17.5px;font-weight:800;color:#991b1b;line-height:1.2">แจ้งเหตุฉุกเฉิน / ผู้ติดค้างในอาคาร</div>
+          <div style="font-size:12.5px;color:#7f1d1d">ส่งตำแหน่งอาคาร ชั้น ห้อง และพิกัด GPS ให้หน่วยกู้ภัยทันที</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <button type="button" id="sosModeReal" onclick="setSosMode('REAL')" style="border:2px solid #dc2626;background:#dc2626;color:#fff;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:800;cursor:pointer">🔴 เหตุฉุกเฉินจริง</button>
+        <button type="button" id="sosModeDrill" onclick="setSosMode('DRILL')" style="border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:700;cursor:pointer">🧪 ทดสอบ / ซ้อมหนีไฟ</button>
+      </div>
+      <div id="sosModeHint" style="font-size:12px;color:#991b1b;background:#fee2e2;border-radius:10px;padding:7px 10px;font-weight:600">
+        ⚠️ หากมีสัญญาณไฟไหม้ โปรดกดกริ่ง Fire Alarm / โทร 199 ร่วมด้วย และปิดช่องประตูด้วยผ้าชุบน้ำกันควัน
+      </div>
+    </div>
+
+    <div id="sosFormBox">
+      <div class="card step" style="border-radius:20px;padding:16px">
+        <div style="font-size:15.5px;font-weight:800;color:#0f172a;margin-bottom:10px">📍 ตำแหน่งที่ติดค้าง (สำคัญมาก)</div>
+        <div style="display:grid;grid-template-columns:1.3fr .7fr;gap:8px">
+          <label class="field" style="margin:0"><span>อาคาร</span>
+            <select id="sosBuild" class="input" style="font-size:15px"></select>
+          </label>
+          <label class="field" style="margin:0"><span>ชั้น</span>
+            <select id="sosFloor" class="input" style="font-size:15px">
+              <option value="ชั้น 1">ชั้น 1</option>
+              <option value="ชั้น 2">ชั้น 2</option>
+              <option value="ชั้น 3">ชั้น 3</option>
+              <option value="ชั้น 4">ชั้น 4</option>
+              <option value="ชั้น 5">ชั้น 5</option>
+              <option value="ชั้น 6">ชั้น 6</option>
+              <option value="ชั้น 7">ชั้น 7</option>
+              <option value="ชั้นใต้ดิน">ชั้นใต้ดิน</option>
+              <option value="ดาดฟ้า">ดาดฟ้า</option>
+              <option value="นอกอาคาร">นอกอาคาร</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" style="margin-top:10px"><span>ห้อง / จุดสังเกตที่ติดอยู่ *</span>
+          <input id="sosRoom" class="input" placeholder="เช่น ห้อง 304 / บันไดหนีไฟฝั่งทิศเหนือ / ห้องแล็บ" style="font-size:15.5px">
+        </label>
+
+        <div style="margin-top:12px">
+          <div style="font-size:13.5px;font-weight:700;color:#334155;margin-bottom:6px">👥 จำนวนผู้ติดค้าง</div>
+          <div id="sosPeoplePills" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+            <button type="button" data-v="1 คน" onclick="setSosPeople('1 คน')" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;border-radius:12px;padding:9px 4px;font-size:13.5px;font-weight:800;cursor:pointer">1 คน</button>
+            <button type="button" data-v="2–5 คน" onclick="setSosPeople('2–5 คน')" style="border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 4px;font-size:13.5px;font-weight:700;cursor:pointer">2–5 คน</button>
+            <button type="button" data-v="มากกว่า 5 คน" onclick="setSosPeople('มากกว่า 5 คน')" style="border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 4px;font-size:13.5px;font-weight:700;cursor:pointer">มากกว่า 5 คน</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="font-size:13.5px;font-weight:700;color:#334155;margin-bottom:6px">🔥 สถานการณ์ / อาการ</div>
+          <div id="sosCondPills" style="display:grid;grid-template-columns:1fr;gap:6px">
+            <button type="button" data-v="หาทางออกไม่ได้ / ติดในห้อง" onclick="setSosCond('หาทางออกไม่ได้ / ติดในห้อง')" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left">🚪 หาทางออกไม่ได้ / ติดในห้อง</button>
+            <button type="button" data-v="มีควันหนาแน่น / หายใจลำบาก" onclick="setSosCond('มีควันหนาแน่น / หายใจลำบาก')" style="border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left">💨 มีควันหนาแน่น / หายใจลำบาก</button>
+            <button type="button" data-v="มีผู้บาดเจ็บ / เคลื่อนย้ายไม่ได้" onclick="setSosCond('มีผู้บาดเจ็บ / เคลื่อนย้ายไม่ได้')" style="border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left">🩹 มีผู้บาดเจ็บ / เคลื่อนย้ายไม่ได้</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <label class="field" style="margin:0"><span>ชื่อผู้แจ้ง</span>
+            <input id="sosName" class="input" placeholder="ชื่อ-นามสกุล" style="font-size:14.5px">
+          </label>
+          <label class="field" style="margin:0"><span>เบอร์โทรติดต่อกลับ *</span>
+            <input id="sosPhone" class="input" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" style="font-size:14.5px">
+          </label>
+        </div>
+
+        <label class="field" style="margin-top:10px"><span>รายละเอียดเพิ่มเติม (ถ้ามี)</span>
+          <input id="sosNote" class="input" placeholder="เช่น อยู่ใกล้หน้าต่างฝั่งลานจอดรถ" style="font-size:14.5px">
+        </label>
+      </div>
+
+      <button id="sosSubmitBtn" class="btn big" style="background:linear-gradient(135deg,#ef4444,#991b1b);border-radius:18px;padding:17px;font-size:19px;box-shadow:0 10px 26px rgba(220,38,38,.38)" onclick="sendSosMob()">🚨 ส่งพิกัดขอความช่วยเหลือทันที</button>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <a href="tel:199" class="btn ghost sm" style="text-align:center;text-decoration:none;border-color:#fca5a5;color:#b91c1c;font-weight:800;padding:10px">📞 โทรดับเพลิง 199</a>
+        <a href="tel:1669" class="btn ghost sm" style="text-align:center;text-decoration:none;border-color:#fca5a5;color:#b91c1c;font-weight:800;padding:10px">🚑 โทรกู้ชีพ 1669</a>
+      </div>
+    </div>
+
+    <div id="sosActiveBox" class="hidden"></div>
+  </section>
 </main>
 
 <div class="bottombar hidden" id="bar">
@@ -514,11 +608,12 @@ var APP={}, ST={buildingId:'', form:null, items:[], locked:false}, SIG={mode:'ty
 function loading(on,t){ document.getElementById('loading').classList.toggle('hidden',!on); if(t) document.getElementById('loadTxt').textContent=t; }
 function toast(m,ms){ var t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.add('hidden');},ms||3500); }
 function show(id){
-  ['vApi','vHome','vCheck','vReview','vDone','vFire'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id);});
+  ['vApi','vHome','vCheck','vReview','vDone','vFire','vSos'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id);});
   document.getElementById('bar').classList.toggle('hidden', id!=='vCheck' || ST.locked);
   var nav=document.getElementById('appNav');
   if(nav) nav.classList.toggle('hidden', id!=='vHome' && id!=='vDone');
-  document.getElementById('hdrTitle').textContent = id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'Green Office');
+  document.getElementById('hdrTitle').textContent = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'Green Office'));
+  if(id!=='vSos' && typeof stopSosSiren==='function') stopSosSiren();
   if(id==='vReview') setTimeout(initSig,50);
   window.scrollTo(0,0);
 }
@@ -741,6 +836,17 @@ function boot(){
        '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('fire')+'</div>'+
        '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
        '</div>';
+    h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border:2px solid #ef4444;background:linear-gradient(135deg,#fff5f5 0%,#fee2e2 100%);box-shadow:0 8px 22px rgba(220,38,38,.14)" onclick="openSosMobile()">'+
+       '<div class="fcard-head" style="gap:10px;min-height:76px;margin-bottom:12px">'+
+         '<div class="ic" style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:26px;box-shadow:0 6px 14px rgba(220,38,38,.3)">🚨</div>'+
+         '<div class="grow">'+
+           '<div class="fcard-tag" style="background:#dc2626;color:#fff">ฉุกเฉิน • SOS</div>'+
+           '<h3 style="font-size:18.5px;line-height:1.25;color:#991b1b">แจ้งเหตุไฟไหม้ / ผู้ติดค้าง</h3>'+
+           '<div class="d" style="font-size:13.5px;color:#7f1d1d">ส่งพิกัดอาคาร ชั้น ห้อง และ GPS ขอความช่วยเหลือ</div>'+
+         '</div>'+
+       '</div>'+
+       '<div class="fcard-cta" style="background:#dc2626;color:#fff">🚨 แตะเพื่อแจ้งพิกัดขอความช่วยเหลือ ➜</div>'+
+       '</div>';
     document.getElementById('formCards').innerHTML=h;
     document.getElementById('selBuild').innerHTML=d.buildings.map(function(b){
       return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';
@@ -754,7 +860,8 @@ function boot(){
     if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
       document.getElementById('selBuild').value = qBuild;
     }
-    if(qForm==='FIRE' || qExt){ openFireMobile(qExt); }
+    if(qForm==='SOS'){ openSosMobile(); }
+    else if(qForm==='FIRE' || qExt){ openFireMobile(qExt); }
     else if(qForm==='F543' || qBuild){ openF543(); } else { show('vHome'); }
   }).catch(function(e){ loading(false); toast('เชื่อมต่อไม่สำเร็จ: '+e,8000); show('vApi'); });
 }
@@ -1459,6 +1566,244 @@ function setFireGuideStep(s, fromClick){
   if(st) st.textContent=info.t;
   if(sd) sd.textContent=info.d;
   if(FG.voice) speakFireStep(s);
+}
+
+/* ==================== ระบบแจ้งเหตุฉุกเฉิน SOS ผู้ติดค้างในอาคาร ==================== */
+var SOS={mode:'REAL', people:'1 คน', cond:'หาทางออกไม่ได้ / ติดในห้อง', lat:'', lng:'', acc:'', active:null, pollTimer:null, sirenCtx:null, sirenTimer:null, sirenOn:false};
+
+function openSosMobile(){
+  show('vSos');
+  document.getElementById('stPill').textContent='🚨 โหมดฉุกเฉิน SOS';
+  var bSel=document.getElementById('sosBuild');
+  if(bSel && !bSel.options.length){
+    var list=(APP&&APP.buildings&&APP.buildings.length)?APP.buildings:[{id:'B1',name:'อาคาร 1'}];
+    bSel.innerHTML=list.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('')+
+      '<option value="OTHER">อาคาร / พื้นที่อื่น</option>';
+  }
+  try{
+    var sn=localStorage.getItem('go_sos_name')||document.getElementById('inNameTop').value||'';
+    var sp=localStorage.getItem('go_sos_phone')||'';
+    if(sn && !document.getElementById('sosName').value) document.getElementById('sosName').value=sn;
+    if(sp && !document.getElementById('sosPhone').value) document.getElementById('sosPhone').value=sp;
+  }catch(e){}
+  captureSosGps(false);
+  if(SOS.active){
+    document.getElementById('sosFormBox').classList.add('hidden');
+    document.getElementById('sosActiveBox').classList.remove('hidden');
+    renderSosActive();
+    startSosPoll();
+  } else {
+    document.getElementById('sosFormBox').classList.remove('hidden');
+    document.getElementById('sosActiveBox').classList.add('hidden');
+  }
+}
+
+function closeSosMobile(){
+  stopSosSiren();
+  clearInterval(SOS.pollTimer);
+  goHome();
+}
+
+function captureSosGps(manual){
+  var pill=document.getElementById('sosGpsPill');
+  if(!navigator.geolocation){
+    if(pill){ pill.textContent='⚠️ อุปกรณ์ไม่รองรับ GPS'; pill.style.background='#fee2e2'; pill.style.color='#991b1b'; }
+    return;
+  }
+  if(pill){ pill.textContent='📡 กำลังจับพิกัด GPS...'; pill.style.background='#fef3c7'; pill.style.color='#92400e'; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    SOS.lat=pos.coords.latitude.toFixed(6);
+    SOS.lng=pos.coords.longitude.toFixed(6);
+    SOS.acc=Math.round(pos.coords.accuracy||0);
+    if(pill){
+      pill.textContent='📍 GPS พร้อม (±'+SOS.acc+' ม.)';
+      pill.style.background='#dcfce7'; pill.style.color='#166534'; pill.style.borderColor='#86efac';
+    }
+    if(manual) toast('📍 อัปเดตพิกัด GPS แล้ว (±'+SOS.acc+' ม.)');
+  }, function(){
+    if(pill){
+      pill.textContent='⚠️ ระบุชั้น/ห้องแทน GPS';
+      pill.style.background='#ffedd5'; pill.style.color='#9a3412'; pill.style.borderColor='#fdba74';
+    }
+    if(manual) toast('ไม่สามารถเข้าถึง GPS ได้ — ระบบจะใช้ตำแหน่งอาคาร/ชั้น/ห้องที่คุณระบุแทน', 4500);
+  }, {enableHighAccuracy:true, timeout:10000, maximumAge:15000});
+}
+
+function setSosMode(m){
+  SOS.mode=m;
+  var r=document.getElementById('sosModeReal'), d=document.getElementById('sosModeDrill'), hint=document.getElementById('sosModeHint'), btn=document.getElementById('sosSubmitBtn');
+  if(m==='REAL'){
+    r.style.cssText='border:2px solid #dc2626;background:#dc2626;color:#fff;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:800;cursor:pointer';
+    d.style.cssText='border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:700;cursor:pointer';
+    hint.textContent='⚠️ หากมีสัญญาณไฟไหม้ โปรดกดกริ่ง Fire Alarm / โทร 199 ร่วมด้วย และปิดช่องประตูด้วยผ้าชุบน้ำกันควัน';
+    hint.style.background='#fee2e2'; hint.style.color='#991b1b';
+    if(btn){ btn.textContent='🚨 ส่งพิกัดขอความช่วยเหลือทันที'; btn.style.background='linear-gradient(135deg,#ef4444,#991b1b)'; }
+  } else {
+    d.style.cssText='border:2px solid #0284c7;background:#0284c7;color:#fff;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:800;cursor:pointer';
+    r.style.cssText='border:1.5px solid #cbd5e1;background:#fff;color:#475569;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:700;cursor:pointer';
+    hint.textContent='🧪 โหมดทดสอบ / ซ้อมหนีไฟ — ข้อมูลจะติดป้าย "ซ้อม/ทดสอบ" และไม่ทำให้แอดมินตื่นตระหนกว่าเป็นเหตุจริง';
+    hint.style.background='#e0f2fe'; hint.style.color='#075985';
+    if(btn){ btn.textContent='🧪 ส่งสัญญาณทดสอบ / ซ้อมหนีไฟ'; btn.style.background='linear-gradient(135deg,#0284c7,#0369a1)'; }
+  }
+}
+
+function setSosPeople(v){
+  SOS.people=v;
+  document.querySelectorAll('#sosPeoplePills button').forEach(function(b){
+    var on=b.getAttribute('data-v')===v;
+    b.style.border=on?'2px solid #dc2626':'1.5px solid #cbd5e1';
+    b.style.background=on?'#fef2f2':'#fff';
+    b.style.color=on?'#991b1b':'#475569';
+    b.style.fontWeight=on?'800':'700';
+  });
+}
+
+function setSosCond(v){
+  SOS.cond=v;
+  document.querySelectorAll('#sosCondPills button').forEach(function(b){
+    var on=b.getAttribute('data-v')===v;
+    b.style.border=on?'2px solid #dc2626':'1.5px solid #cbd5e1';
+    b.style.background=on?'#fef2f2':'#fff';
+    b.style.color=on?'#991b1b':'#475569';
+    b.style.fontWeight=on?'800':'700';
+  });
+}
+
+function sendSosMob(){
+  var bSel=document.getElementById('sosBuild');
+  var buildingId=bSel?bSel.value:'';
+  var buildingName=(bSel && bSel.options[bSel.selectedIndex])?bSel.options[bSel.selectedIndex].text:buildingId;
+  var floor=document.getElementById('sosFloor').value;
+  var room=document.getElementById('sosRoom').value.trim();
+  var name=document.getElementById('sosName').value.trim();
+  var phone=document.getElementById('sosPhone').value.trim();
+  var note=document.getElementById('sosNote').value.trim();
+  if(!room){ document.getElementById('sosRoom').focus(); return toast('⚠️ กรุณาระบุห้องหรือจุดสังเกตที่ติดอยู่'); }
+  if(!phone){ document.getElementById('sosPhone').focus(); return toast('⚠️ กรุณาระบุเบอร์โทรเพื่อให้เจ้าหน้าที่ติดต่อกลับ'); }
+  try{ localStorage.setItem('go_sos_name', name); localStorage.setItem('go_sos_phone', phone); }catch(e){}
+  var payload={
+    mode:SOS.mode, buildingId:buildingId, buildingName:buildingName, floor:floor, room:room,
+    people:SOS.people, condition:SOS.cond, name:name||'ไม่ระบุชื่อ', phone:phone,
+    lat:SOS.lat, lng:SOS.lng, accuracy:SOS.acc, note:note
+  };
+  loading(true, SOS.mode==='REAL'?'🚨 กำลังส่งพิกัดขอความช่วยเหลือ...':'🧪 กำลังส่งสัญญาณทดสอบ...');
+  callApi('submitSos', {payload:payload}).then(function(r){
+    loading(false);
+    SOS.active={
+      id:r.id, timestamp:r.timestamp, status:r.status||'ACTIVE', mode:SOS.mode,
+      buildingName:buildingName, floor:floor, room:room, people:SOS.people,
+      condition:SOS.cond, name:payload.name, phone:phone, lat:SOS.lat, lng:SOS.lng,
+      mapsUrl:r.mapsUrl||'', note:''
+    };
+    document.getElementById('sosFormBox').classList.add('hidden');
+    document.getElementById('sosActiveBox').classList.remove('hidden');
+    renderSosActive();
+    startSosPoll();
+    toast(SOS.mode==='REAL'?'🚨 ส่งพิกัดขอความช่วยเหลือสำเร็จแล้ว!':'🧪 ส่งสัญญาณทดสอบเรียบร้อย', 5000);
+  }).catch(function(e){
+    loading(false);
+    toast('ส่งสัญญาณไม่สำเร็จ: '+e+' — กรุณาโทร 199 ทันที!', 8000);
+  });
+}
+
+function renderSosActive(){
+  var a=SOS.active, box=document.getElementById('sosActiveBox');
+  if(!a || !box) return;
+  var stMap={
+    ACTIVE:{bg:'#fef2f2',bd:'#dc2626',c:'#991b1b',ic:'🔴',t:'ส่งสัญญาณแล้ว — รอเจ้าหน้าที่รับเรื่อง',sub:'ระบบกำลังแจ้งเตือนศูนย์ควบคุมทุกวินาที โปรดรอในจุดปลอดภัย'},
+    RESCUING:{bg:'#fefce8',bd:'#eab308',c:'#854d0e',ic:'🟡',t:'เจ้าหน้าที่กำลังเข้าช่วยเหลือ!',sub:'ทีมกู้ภัยรับทราบพิกัดของคุณแล้ว โปรดเปิดเสียงไซเรนเมื่อได้ยินเสียงเรียก'},
+    SAFE:{bg:'#f0fdf4',bd:'#22c55e',c:'#166534',ic:'🟢',t:'ยืนยันความปลอดภัยแล้ว',sub:'ขอขอบคุณที่แจ้งเหตุ หากต้องการแจ้งจุดอื่นสามารถกดปุ่มด้านล่างได้'}
+  };
+  var s=stMap[a.status]||stMap.ACTIVE;
+  box.innerHTML=
+    '<div class="card step" style="border-radius:20px;padding:18px;border:2.5px solid '+s.bd+';background:'+s.bg+'">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">'+
+        '<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fff;color:'+s.c+';border:1px solid '+s.bd+'">'+(a.mode==='DRILL'?'🧪 โหมดซ้อม/ทดสอบ':'🚨 เหตุฉุกเฉินจริง')+' • '+esc(a.id)+'</span>'+
+        '<span style="font-size:12px;color:#64748b">อัปเดตอัตโนมัติ</span>'+
+      '</div>'+
+      '<div style="font-size:20px;font-weight:800;color:'+s.c+';line-height:1.3">'+s.ic+' '+s.t+'</div>'+
+      '<div style="font-size:13.5px;color:#334155;margin-top:4px">'+s.sub+'</div>'+
+      (a.note?'<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;font-size:13.5px;color:#0f172a;border:1px solid #cbd5e1">💬 ข้อความจากเจ้าหน้าที่: <b>'+esc(a.note)+'</b></div>':'')+
+      '<div style="margin-top:12px;background:#fff;border-radius:14px;padding:12px;border:1px solid #e2e8f0;font-size:14px;line-height:1.6">'+
+        '<div><b>📍 พิกัด:</b> '+esc(a.buildingName)+' • '+esc(a.floor)+' • <b>'+esc(a.room)+'</b></div>'+
+        '<div><b>👥 จำนวน:</b> '+esc(a.people)+' &nbsp;|&nbsp; <b>🔥 สถานการณ์:</b> '+esc(a.condition)+'</div>'+
+        '<div><b>📞 ติดต่อกลับ:</b> '+esc(a.name)+' ('+esc(a.phone)+')</div>'+
+        (a.mapsUrl?'<div><b>🗺️ GPS:</b> <a href="'+esc(a.mapsUrl)+'" target="_blank" style="color:#0284c7;font-weight:700">เปิดดูพิกัด Google Maps ↗</a></div>':'')+
+      '</div>'+
+      '<button type="button" id="sosSirenBtn" onclick="toggleSosSiren()" class="btn big" style="margin-top:12px;border-radius:14px;background:'+(SOS.sirenOn?'#1e293b':'linear-gradient(135deg,#f59e0b,#d97706)')+';font-size:16px">'+(SOS.sirenOn?'🔇 ปิดเสียงไซเรน':'🔊 เปิดเสียงไซเรนให้หน่วยกู้ภัยได้ยิน')+'</button>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'+
+        '<a href="tel:199" class="btn sm" style="text-align:center;text-decoration:none;background:#dc2626;color:#fff;padding:11px;border-radius:12px">📞 โทร 199</a>'+
+        '<a href="tel:1669" class="btn sm" style="text-align:center;text-decoration:none;background:#0284c7;color:#fff;padding:11px;border-radius:12px">🚑 โทร 1669</a>'+
+      '</div>'+
+      '<button type="button" onclick="shareSosLine()" class="btn ghost sm" style="width:100%;margin-top:8px;border-color:#22c55e;color:#15803d;font-weight:800;padding:10px;border-radius:12px">💬 แชร์พิกัดด่วนเข้ากลุ่ม LINE</button>'+
+      '<button type="button" onclick="resetSosForm()" class="btn ghost sm" style="width:100%;margin-top:8px;color:#64748b;padding:9px;border-radius:12px">ส่งแจ้งเหตุจุดใหม่</button>'+
+    '</div>';
+}
+
+function startSosPoll(){
+  clearInterval(SOS.pollTimer);
+  SOS.pollTimer=setInterval(function(){
+    if(!SOS.active || !SOS.active.id) return;
+    callApi('getSosStatus', {sosId:SOS.active.id}).then(function(r){
+      if(r && r.found && SOS.active){
+        SOS.active.status=r.status;
+        if(r.note) SOS.active.note=r.note;
+        renderSosActive();
+        if(r.status==='SAFE') clearInterval(SOS.pollTimer);
+      }
+    }).catch(function(){});
+  }, 8000);
+}
+
+function resetSosForm(){
+  stopSosSiren();
+  clearInterval(SOS.pollTimer);
+  SOS.active=null;
+  document.getElementById('sosRoom').value='';
+  document.getElementById('sosNote').value='';
+  document.getElementById('sosActiveBox').classList.add('hidden');
+  document.getElementById('sosFormBox').classList.remove('hidden');
+}
+
+function toggleSosSiren(){
+  if(SOS.sirenOn){ stopSosSiren(); renderSosActive(); return; }
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return toast('เบราว์เซอร์ไม่รองรับเสียงไซเรน');
+    SOS.sirenCtx=new AC();
+    SOS.sirenOn=true;
+    var hi=true;
+    function beep(){
+      if(!SOS.sirenOn || !SOS.sirenCtx) return;
+      var o=SOS.sirenCtx.createOscillator(), g=SOS.sirenCtx.createGain();
+      o.type='sawtooth';
+      o.frequency.value=hi?1050:720;
+      hi=!hi;
+      g.gain.setValueAtTime(0.28, SOS.sirenCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.01, SOS.sirenCtx.currentTime+0.42);
+      o.connect(g); g.connect(SOS.sirenCtx.destination);
+      o.start(); o.stop(SOS.sirenCtx.currentTime+0.43);
+    }
+    beep();
+    SOS.sirenTimer=setInterval(beep, 460);
+    renderSosActive();
+  }catch(e){ toast('ไม่สามารถเปิดเสียงได้'); }
+}
+
+function stopSosSiren(){
+  SOS.sirenOn=false;
+  clearInterval(SOS.sirenTimer);
+  if(SOS.sirenCtx){ try{ SOS.sirenCtx.close(); }catch(e){} SOS.sirenCtx=null; }
+}
+
+function shareSosLine(){
+  var a=SOS.active; if(!a) return;
+  var msg=(a.mode==='DRILL'?'[ทดสอบ/ซ้อมหนีไฟ] ':'🚨 SOS ขอความช่วยเหลือด่วน! มีผู้ติดค้างในอาคาร\n')+
+    '📍 '+a.buildingName+' '+a.floor+' ห้อง/จุด: '+a.room+'\n'+
+    '👥 จำนวน: '+a.people+' | 🔥 '+a.condition+'\n'+
+    '📞 ผู้แจ้ง: '+a.name+' ('+a.phone+')'+
+    (a.mapsUrl?'\n🗺️ พิกัด GPS: '+a.mapsUrl:'');
+  window.open('https://line.me/R/msg/text/?'+encodeURIComponent(msg), '_blank');
 }
 </script>
 </body>
