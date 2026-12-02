@@ -1,4 +1,4 @@
-const CACHE_NAME = 'green-office-pwa-v2';
+const CACHE_NAME = 'green-office-pwa-v3';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const APP_ASSETS = [
   './hero-admin.jpg',
   './hero-search.jpg',
   './hero-fire.jpg',
+  './hero-data.png',
   './fire-guide-3d.jpg'
 ];
 
@@ -49,25 +50,8 @@ self.addEventListener('fetch', function (event) {
   var url = req.url || '';
   if (url.indexOf('script.google.com') >= 0 || url.indexOf('script.googleusercontent.com') >= 0) return;
 
-  var isImg = /\.(png|jpe?g|webp|svg|gif)(\?|$)/i.test(url);
-  if (isImg) {
-    event.respondWith(
-      caches.match(req).then(function (cached) {
-        if (cached) return cached;
-        return fetch(req).then(function (res) {
-          if (res && res.status === 200) {
-            var cp = res.clone();
-            caches.open(CACHE_NAME).then(function (c) { c.put(req, cp); });
-          }
-          return res;
-        }).catch(function () { return cached; });
-      })
-    );
-    return;
-  }
-
   event.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: 'no-cache' }).then(function (res) {
       if (res && res.status === 200 && url.indexOf(self.location.origin) === 0) {
         var cp = res.clone();
         caches.open(CACHE_NAME).then(function (c) { c.put(req, cp); });
