@@ -1054,7 +1054,7 @@
 
       <!-- ===================== ศูนย์รับแจ้งเหตุฉุกเฉิน SOS ===================== -->
       <section id="v-sos" class="hidden">
-        <div class="box" style="border:2px solid #fca5a5;background:linear-gradient(180deg,#fef2f2 0%,#ffffff 100%);margin-bottom:16px">
+        <div class="card" style="border:2px solid #fca5a5;background:linear-gradient(180deg,#fef2f2 0%,#ffffff 100%);margin-bottom:14px;padding:16px 18px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <div>
               <h2 style="margin:0;color:#991b1b;font-size:20px;display:flex;align-items:center;gap:8px">🚨 ศูนย์รับแจ้งเหตุฉุกเฉิน / ผู้ติดค้างในอาคาร (SOS)</h2>
@@ -1068,26 +1068,26 @@
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px">
-          <div class="box" style="margin:0;border-left:5px solid #dc2626;padding:14px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">
+          <div class="card" style="margin:0;border-left:5px solid #dc2626;padding:14px 16px">
             <div class="muted" style="font-size:13px;font-weight:700">🔴 รอช่วยเหลือ (เหตุจริง)</div>
             <div id="sosKpiAct" style="font-size:30px;font-weight:800;color:#dc2626;margin-top:4px">0</div>
           </div>
-          <div class="box" style="margin:0;border-left:5px solid #eab308;padding:14px">
+          <div class="card" style="margin:0;border-left:5px solid #eab308;padding:14px 16px">
             <div class="muted" style="font-size:13px;font-weight:700">🟡 กำลังเข้าช่วย</div>
             <div id="sosKpiRes" style="font-size:30px;font-weight:800;color:#ca8a04;margin-top:4px">0</div>
           </div>
-          <div class="box" style="margin:0;border-left:5px solid #16a34a;padding:14px">
+          <div class="card" style="margin:0;border-left:5px solid #16a34a;padding:14px 16px">
             <div class="muted" style="font-size:13px;font-weight:700">🟢 ปลอดภัยแล้ว</div>
             <div id="sosKpiSafe" style="font-size:30px;font-weight:800;color:#16a34a;margin-top:4px">0</div>
           </div>
-          <div class="box" style="margin:0;border-left:5px solid #0284c7;padding:14px">
+          <div class="card" style="margin:0;border-left:5px solid #0284c7;padding:14px 16px">
             <div class="muted" style="font-size:13px;font-weight:700">🧪 ทดสอบ / ซ้อมหนีไฟ</div>
             <div id="sosKpiDrill" style="font-size:30px;font-weight:800;color:#0284c7;margin-top:4px">0</div>
           </div>
         </div>
 
-        <div class="box">
+        <div class="card" style="padding:16px 18px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
             <div id="sosFilterBar" style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" data-f="OPEN" class="btn sm" onclick="setSosFilter('OPEN')">🔥 กำลังดำเนินการ</button>
@@ -3182,14 +3182,37 @@ function copySosLink(){
     prompt('คัดลอกลิงก์แจ้งเหตุ SOS:', url);
   }
 }
+function normSosItem(x){
+  var m=String(x.mode||'');
+  var isDrill = m==='DRILL' || m.indexOf('ทดสอบ')>=0 || m.indexOf('ซ้อม')>=0;
+  var stRaw=String(x.status||'');
+  var stCode = (stRaw==='ปลอดภัยแล้ว'||stRaw==='SAFE') ? 'SAFE' : ((stRaw==='กำลังเข้าช่วย'||stRaw==='RESCUING') ? 'RESCUING' : 'ACTIVE');
+  return {
+    id:x.id||x.sosId||'',
+    timestamp:x.createdAt||x.timestamp||'',
+    isDrill:isDrill,
+    mode:isDrill?'DRILL':'REAL',
+    status:stCode,
+    buildingName:x.building||x.buildingName||'-',
+    floor:x.floor||'-',
+    room:x.room||'-',
+    people:x.people||'1 คน',
+    condition:x.condition||'-',
+    name:x.name||'ไม่ระบุชื่อ',
+    phone:x.phone||'',
+    mapsUrl:x.mapUrl||x.mapsUrl||'',
+    note:x.note||''
+  };
+}
 function loadSos(showLoad, isBg){
   if(!PIN) return;
   if(showLoad) loading(true, 'กำลังโหลดรายการแจ้งเหตุฉุกเฉิน...');
   callApi('getSosList', {pin:PIN}).then(function(r){
     if(showLoad) loading(false);
-    var items=(r&&r.items)||[];
+    var raw=(r&&(r.list||r.items))||[];
+    var items=raw.map(normSosItem);
     SOS_ADM.list=items;
-    var activeReal=items.filter(function(x){return x.mode!=='DRILL' && (x.status==='ACTIVE'||x.status==='RESCUING');});
+    var activeReal=items.filter(function(x){return !x.isDrill && (x.status==='ACTIVE'||x.status==='RESCUING');});
     var newAlarm=false;
     activeReal.forEach(function(x){
       if(x.status==='ACTIVE' && !SOS_ADM.lastActiveIds[x.id]) newAlarm=true;
@@ -3282,13 +3305,14 @@ function renderSosList(){
 }
 function setSosStatusAdm(id, status){
   var note='';
+  var thStatus = status==='SAFE' ? 'ปลอดภัยแล้ว' : (status==='RESCUING' ? 'กำลังเข้าช่วย' : status);
   if(status==='RESCUING'){
     var n=prompt('ส่งข้อความสั้นๆ ถึงผู้ติดค้าง (เช่น "ทีมกู้ภัยกำลังขึ้นไปชั้น 3" หรือเว้นว่าง):','ทีมกู้ภัยรับทราบแล้ว กำลังเข้าช่วยเหลือ');
     if(n===null) return;
     note=n.trim();
   }
   loading(true, 'กำลังอัปเดตสถานะการช่วยเหลือ...');
-  callApi('updateSosStatus', {pin:PIN, sosId:id, status:status, note:note}).then(function(){
+  callApi('updateSosStatus', {pin:PIN, sosId:id, status:thStatus, note:note}).then(function(){
     loading(false);
     toast(status==='RESCUING'?'🟡 อัปเดตสถานะเป็นกำลังเข้าช่วยแล้ว':'🟢 ยืนยันความปลอดภัยเรียบร้อย');
     loadSos(false);

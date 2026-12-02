@@ -1682,7 +1682,7 @@ function sendSosMob(){
   if(!phone){ document.getElementById('sosPhone').focus(); return toast('⚠️ กรุณาระบุเบอร์โทรเพื่อให้เจ้าหน้าที่ติดต่อกลับ'); }
   try{ localStorage.setItem('go_sos_name', name); localStorage.setItem('go_sos_phone', phone); }catch(e){}
   var payload={
-    mode:SOS.mode, buildingId:buildingId, buildingName:buildingName, floor:floor, room:room,
+    isDrill:SOS.mode==='DRILL', mode:SOS.mode, buildingId:buildingId, buildingName:buildingName, floor:floor, room:room,
     people:SOS.people, condition:SOS.cond, name:name||'ไม่ระบุชื่อ', phone:phone,
     lat:SOS.lat, lng:SOS.lng, accuracy:SOS.acc, note:note
   };
@@ -1690,10 +1690,10 @@ function sendSosMob(){
   callApi('submitSos', {payload:payload}).then(function(r){
     loading(false);
     SOS.active={
-      id:r.id, timestamp:r.timestamp, status:r.status||'ACTIVE', mode:SOS.mode,
+      id:r.sosId||r.id||'', timestamp:r.createdAt||r.timestamp||'', status:r.status||'รอช่วยเหลือ', mode:SOS.mode,
       buildingName:buildingName, floor:floor, room:room, people:SOS.people,
       condition:SOS.cond, name:payload.name, phone:phone, lat:SOS.lat, lng:SOS.lng,
-      mapsUrl:r.mapsUrl||'', note:''
+      mapsUrl:r.mapUrl||r.mapsUrl||'', note:''
     };
     document.getElementById('sosFormBox').classList.add('hidden');
     document.getElementById('sosActiveBox').classList.remove('hidden');
@@ -1706,6 +1706,12 @@ function sendSosMob(){
   });
 }
 
+function sosStatusKey(st){
+  if(st==='ปลอดภัยแล้ว' || st==='SAFE') return 'SAFE';
+  if(st==='กำลังเข้าช่วย' || st==='RESCUING') return 'RESCUING';
+  return 'ACTIVE';
+}
+
 function renderSosActive(){
   var a=SOS.active, box=document.getElementById('sosActiveBox');
   if(!a || !box) return;
@@ -1714,7 +1720,7 @@ function renderSosActive(){
     RESCUING:{bg:'#fefce8',bd:'#eab308',c:'#854d0e',ic:'🟡',t:'เจ้าหน้าที่กำลังเข้าช่วยเหลือ!',sub:'ทีมกู้ภัยรับทราบพิกัดของคุณแล้ว โปรดเปิดเสียงไซเรนเมื่อได้ยินเสียงเรียก'},
     SAFE:{bg:'#f0fdf4',bd:'#22c55e',c:'#166534',ic:'🟢',t:'ยืนยันความปลอดภัยแล้ว',sub:'ขอขอบคุณที่แจ้งเหตุ หากต้องการแจ้งจุดอื่นสามารถกดปุ่มด้านล่างได้'}
   };
-  var s=stMap[a.status]||stMap.ACTIVE;
+  var s=stMap[sosStatusKey(a.status)]||stMap.ACTIVE;
   box.innerHTML=
     '<div class="card step" style="border-radius:20px;padding:18px;border:2.5px solid '+s.bd+';background:'+s.bg+'">'+
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">'+
@@ -1745,11 +1751,11 @@ function startSosPoll(){
   SOS.pollTimer=setInterval(function(){
     if(!SOS.active || !SOS.active.id) return;
     callApi('getSosStatus', {sosId:SOS.active.id}).then(function(r){
-      if(r && r.found && SOS.active){
-        SOS.active.status=r.status;
+      if(r && (r.sosId || r.found) && SOS.active){
+        SOS.active.status=r.status||SOS.active.status;
         if(r.note) SOS.active.note=r.note;
         renderSosActive();
-        if(r.status==='SAFE') clearInterval(SOS.pollTimer);
+        if(sosStatusKey(SOS.active.status)==='SAFE') clearInterval(SOS.pollTimer);
       }
     }).catch(function(){});
   }, 8000);
