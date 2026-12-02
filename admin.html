@@ -2450,7 +2450,7 @@ function fillSet(s){
   if(document.getElementById('sAdminAv')) document.getElementById('sAdminAv').value=localStorage.getItem('go_admin_av')||'hero-admin.jpg';
   if(document.getElementById('sFireDueDays')) document.getElementById('sFireDueDays').value=getFireDueDays();
   if(document.getElementById('sFirePatrol')) document.getElementById('sFirePatrol').value=localStorage.getItem('go_fire_patrol')==='0'?'0':'1';
-  if(document.getElementById('sNtfyTopic')) document.getElementById('sNtfyTopic').value=s.SOS_NTFY_TOPIC||'';
+  if(document.getElementById('sNtfyTopic')) document.getElementById('sNtfyTopic').value=s.SOS_NTFY_TOPIC||localStorage.getItem('go_sos_ntfy_topic')||'';
   if(document.getElementById('sSosL1')) document.getElementById('sSosL1').value=s.SOS_PHONE1_LABEL||'โทรดับเพลิง';
   if(document.getElementById('sSosN1')) document.getElementById('sSosN1').value=s.SOS_PHONE1_NUM||'199';
   if(document.getElementById('sSosL2')) document.getElementById('sSosL2').value=s.SOS_PHONE2_LABEL||'โทรกู้ชีพ';
@@ -2462,7 +2462,8 @@ function fillSet(s){
 function genNtfyTopic(){
   var el=document.getElementById('sNtfyTopic'); if(!el) return;
   el.value='ku-agro-sos-'+Math.floor(1000+Math.random()*9000);
-  toast('สุ่มชื่อช่องลับแล้ว — กด "บันทึกการตั้งค่าทั้งหมด" ด้านล่างด้วยนะครับ');
+  try{ localStorage.setItem('go_sos_ntfy_topic', el.value); }catch(e){}
+  toast('สุ่มชื่อช่องลับแล้ว — กด "💾 บันทึกการตั้งค่าทั้งหมด" ด้านล่างเพื่อส่งขึ้น Google Sheets ด้วยนะครับ');
 }
 function testNtfyNow(){
   var raw=(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'';
@@ -2508,10 +2509,12 @@ function saveSet(){
   if(pBtn) pBtn.textContent=FIRE_PATROL_ON?'🦸 ฮีโร่เดินตรวจถัง: เปิด':'🦸 ฮีโร่เดินตรวจถัง: ปิด';
   if(apiVal) setApiUrl(apiVal);
 
+  var ntfyVal=(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'';
+  try{ if(ntfyVal) localStorage.setItem('go_sos_ntfy_topic', ntfyVal); else localStorage.removeItem('go_sos_ntfy_topic'); }catch(e){}
   var o={ORG_NAME:sORG.value,REPORT_INSPECTOR_NAME:sRIN.value,REPORT_INSPECTOR_POSITION:sRIP.value,VERIFIER_NAME:sVN.value,
          VERIFIER_POSITION:sVP.value,WEATHER_SHEET_ID:sWID.value,WEATHER_TAB:sWTAB.value,WEATHER_DATE_COL:sWDC.value,
          PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,
-         SOS_NTFY_TOPIC:(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'',
+         SOS_NTFY_TOPIC:ntfyVal,
          SOS_PHONE1_LABEL:(document.getElementById('sSosL1')&&document.getElementById('sSosL1').value.trim())||'โทรดับเพลิง',
          SOS_PHONE1_NUM:(document.getElementById('sSosN1')&&document.getElementById('sSosN1').value.trim())||'199',
          SOS_PHONE2_LABEL:(document.getElementById('sSosL2')&&document.getElementById('sSosL2').value.trim())||'โทรกู้ชีพ',
