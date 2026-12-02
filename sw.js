@@ -64,3 +64,19 @@ self.addEventListener('fetch', function (event) {
     })
   );
 });
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.url && c.url.indexOf('admin.html') >= 0 && 'focus' in c) {
+          c.postMessage({ type: 'OPEN_SOS' });
+          return c.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./admin.html');
+    })
+  );
+});

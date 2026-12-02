@@ -1064,6 +1064,7 @@
               <div class="muted" style="font-size:13.5px;margin-top:3px">ระบบตรวจสอบสัญญาณขอความช่วยเหลืออัตโนมัติทุก 5 วินาที พร้อมเสียงว้อและพิกัด Google Maps</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="sosNotifyBtn" class="btn ghost sm" onclick="requestSosNotify()">📲 เปิดแจ้งเตือนมือถือ</button>
               <button type="button" id="sosSoundBtn" class="btn ghost sm" onclick="toggleSosAdminSound()">🔔 เสียงเตือน: เปิด</button>
               <button type="button" id="sosTestSirenBtn" class="btn ghost sm" onclick="toggleSosTestSiren()">🔊 ทดสอบเสียงว้อ</button>
               <button type="button" class="btn ghost sm" onclick="copySosLink()">🔗 คัดลอกลิงก์แจ้งเหตุ SOS</button>
@@ -3144,7 +3145,7 @@ function printFireTag(id){
 }
 
 /* ==================== ศูนย์รับแจ้งเหตุฉุกเฉิน SOS (Admin) ==================== */
-var SOS_ADM={list:[], filter:'OPEN', pollTimer:null, polling:false, sound:true, mutedUntilNew:false, lastActiveIds:{}, firstLoaded:false, ctx:null, sirenTimer:null, sirenOn:false};
+var SOS_ADM={list:[], filter:'OPEN', pollTimer:null, polling:false, sound:true, mutedUntilNew:false, lastActiveIds:{}, firstLoaded:false, ctx:null, sirenTimer:null, sirenOn:false, titleTimer:null, origTitle:document.title};
 
 function unlockAdminAudio(){
   try{
@@ -3155,9 +3156,52 @@ function unlockAdminAudio(){
     return SOS_ADM.ctx;
   }catch(e){ return null; }
 }
-['pointerdown','keydown'].forEach(function(ev){
+['pointerdown','touchstart','click','keydown'].forEach(function(ev){
   window.addEventListener(ev, function(){ unlockAdminAudio(); }, {passive:true});
 });
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', function(ev){
+    if(ev.data && ev.data.type==='OPEN_SOS' && PIN) go('sos');
+  });
+}
+function updateSosNotifyBtn(){
+  var b=document.getElementById('sosNotifyBtn'); if(!b) return;
+  if(!('Notification' in window)){ b.textContent='📲 เบราว์เซอร์ไม่รองรับแจ้งเตือน'; return; }
+  if(Notification.permission==='granted'){ b.textContent='✅ แจ้งเตือนมือถือ: เปิดแล้ว'; b.style.borderColor='#86efac'; b.style.color='#15803d'; }
+  else if(Notification.permission==='denied'){ b.textContent='⚠️ แจ้งเตือนถูกบล็อก (เปิดในตั้งค่า)'; }
+  else { b.textContent='📲 เปิดแจ้งเตือนมือถือ'; }
+}
+function requestSosNotify(){
+  unlockAdminAudio();
+  if(!('Notification' in window)) return toast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน (แนะนำเปิดผ่าน Chrome หรือติดตั้งแอปลงหน้าจอโฮม)', 5000);
+  Notification.requestPermission().then(function(perm){
+    updateSosNotifyBtn();
+    if(perm==='granted'){
+      toast('✅ เปิดแจ้งเตือนบนมือถือเรียบร้อย! จะเด้งแจ้งเตือนพร้อมสั่นทันทีที่มีเหตุ SOS', 4500);
+      fireSosOsNotification({id:'TEST', isDrill:true, buildingName:'ทดสอบระบบแจ้งเตือน', floor:'พร้อมใช้งาน', room:'รับสัญญาณ SOS อัตโนมัติ', people:'-', phone:'-'});
+    } else {
+      toast('⚠️ กรุณาอนุญาตการแจ้งเตือนในตั้งค่าเบราว์เซอร์เพื่อให้เด้งแจ้งเตือนบนมือถือ', 5000);
+    }
+  });
+}
+function fireSosOsNotification(x){
+  try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,600]); }catch(e){}
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  var title=(x.isDrill?'🧪 [ทดสอบ SOS] ':'🚨 แจ้งเหตุฉุกเฉิน SOS! ')+x.buildingName+' '+x.floor;
+  var body='📍 ห้อง/จุด: '+x.room+' ('+x.people+')'+(x.phone?' • โทร '+x.phone:'');
+  var opts={body:body, icon:'hero-admin.png', badge:'hero-admin.png', tag:'go-sos-'+x.id, renotify:true, requireInteraction:true, vibrate:[400,200,400,200,600]};
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.ready.then(function(reg){
+      if(reg && reg.showNotification) reg.showNotification(title, opts);
+      else new Notification(title, opts);
+    }).catch(function(){ try{ new Notification(title, opts); }catch(e){} });
+  } else {
+    try{
+      var n=new Notification(title, opts);
+      n.onclick=function(){ window.focus(); go('sos'); };
+    }catch(e){}
+  }
+}
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden && PIN) loadSos(false, true);
 });
@@ -3167,6 +3211,7 @@ window.addEventListener('focus', function(){
 
 function startSosAdminPoller(){
   stopSosAdminPoller();
+  updateSosNotifyBtn();
   loadSos(false, true);
   SOS_ADM.pollTimer=setInterval(function(){ loadSos(false, true); }, 5000);
 }
@@ -3208,16 +3253,28 @@ function startSosAdminSiren(){
   var tb=document.getElementById('sosTestSirenBtn');
   if(tb) tb.textContent='🔇 หยุดเสียงว้อ';
   playOneWail(ctx);
+  try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,600]); }catch(e){}
+  clearInterval(SOS_ADM.titleTimer);
+  var flip=false;
+  SOS_ADM.titleTimer=setInterval(function(){
+    flip=!flip;
+    document.title=flip?'🚨 [SOS!] มีผู้ติดค้างในอาคาร!':SOS_ADM.origTitle;
+  }, 900);
   SOS_ADM.sirenTimer=setInterval(function(){
     if(!SOS_ADM.sirenOn || !SOS_ADM.ctx) return;
     if(SOS_ADM.ctx.state==='suspended') SOS_ADM.ctx.resume();
     playOneWail(SOS_ADM.ctx);
+    try{ if(navigator.vibrate) navigator.vibrate([350,150,350]); }catch(e){}
   }, 1600);
 }
 function stopSosAdminSiren(fromUser){
   SOS_ADM.sirenOn=false;
   clearInterval(SOS_ADM.sirenTimer);
   SOS_ADM.sirenTimer=null;
+  clearInterval(SOS_ADM.titleTimer);
+  SOS_ADM.titleTimer=null;
+  document.title=SOS_ADM.origTitle;
+  try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
   if(fromUser) SOS_ADM.mutedUntilNew=true;
   var tb=document.getElementById('sosTestSirenBtn');
   if(tb) tb.textContent='🔊 ทดสอบเสียงว้อ';
@@ -3274,14 +3331,15 @@ function loadSos(showLoad, isBg){
     var items=raw.map(normSosItem);
     SOS_ADM.list=items;
     var activeAll=items.filter(function(x){return x.status==='ACTIVE';});
-    var newAlarm=false;
+    var newItems=[];
     activeAll.forEach(function(x){
-      if(!SOS_ADM.lastActiveIds[x.id]) newAlarm=true;
+      if(!SOS_ADM.lastActiveIds[x.id]) newItems.push(x);
       SOS_ADM.lastActiveIds[x.id]=true;
     });
-    if(newAlarm){
+    if(newItems.length){
       SOS_ADM.mutedUntilNew=false;
       startSosAdminSiren();
+      fireSosOsNotification(newItems[0]);
     } else if(activeAll.length>0 && !SOS_ADM.mutedUntilNew && !SOS_ADM.firstLoaded){
       startSosAdminSiren();
     } else if(activeAll.length===0){
