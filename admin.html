@@ -522,7 +522,12 @@
         <defs>
           <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc" stop-opacity=".65"/><stop offset="65%" stop-color="#e0f2fe" stop-opacity=".5"/><stop offset="100%" stop-color="#dcfce7" stop-opacity="0"/></linearGradient>
         </defs>
-        <rect width="1440" height="255" fill="url(#skyG)"/>
+        <rect id="skyRect" width="1440" height="255" fill="url(#skyG)"/>
+        <g id="skyStars" opacity="0" fill="#fef08a">
+          <circle cx="140" cy="34" r="2.2"/><circle cx="290" cy="64" r="1.6"/><circle cx="460" cy="28" r="2.4"/>
+          <circle cx="650" cy="48" r="1.8"/><circle cx="820" cy="24" r="2.2"/><circle cx="980" cy="58" r="1.7"/>
+          <circle cx="1180" cy="30" r="2.3"/><circle cx="1340" cy="46" r="1.8"/>
+        </g>
         <g class="cloud-drift" opacity=".85" fill="#ffffff">
           <path d="M280 54h76a18 18 0 0 0 2-35a26 26 0 0 0-49-5a20 20 0 0 0-29 40Z"/>
           <path d="M880 44h68a15 15 0 0 0 2-30a22 22 0 0 0-42-4a17 17 0 0 0-28 34Z"/>
@@ -547,7 +552,7 @@
         <div class="topbar-l">
           <svg width="38" height="38" viewBox="0 0 40 40"><path d="M8 32C8 16 20 8 34 6c-2 14-10 26-26 26Z" fill="#22c55e"/><path d="M8 32c8-8 16-14 26-26" fill="none" stroke="#dcfce7" stroke-width="2.2" stroke-linecap="round"/></svg>
           <div>
-            <h2>ระบบ Green Office</h2>
+            <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">ระบบ Green Office <span id="liveGreetPill" style="font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.85);color:#065f46;border:1px solid #a7f3d0;box-shadow:0 2px 8px rgba(6,78,59,.1);text-shadow:none"></span></h2>
             <div class="q">สำนักงานสีเขียว ลดใช้ทรัพยากร รักษาสิ่งแวดล้อม • <span id="orgTxt"></span></div>
           </div>
         </div>
@@ -574,6 +579,25 @@
         .sos-card.st-ACTIVE{border-color:#ef4444;background:linear-gradient(180deg,#fef2f2 0%,#ffffff 100%)}
         .sos-card.st-RESCUING{border-color:#eab308;background:linear-gradient(180deg,#fefce8 0%,#ffffff 100%)}
         .sos-card.st-SAFE{border-color:#86efac;opacity:.88}
+        /* ===== Dashboard Interactive Delights ===== */
+        .kpi{position:relative;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease}
+        .kpi:hover{transform:translateY(-4px);box-shadow:0 16px 32px -10px rgba(6,78,59,.22)}
+        .kpi-crown{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#78350f;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(245,158,11,.35);animation:crownGlow 2s ease-in-out infinite}
+        @keyframes crownGlow{0%,100%{transform:scale(1);box-shadow:0 4px 12px rgba(245,158,11,.35)}50%{transform:scale(1.06);box-shadow:0 6px 18px rgba(245,158,11,.65)}}
+        .hero-stand .hero-char{cursor:pointer}
+        .hero-stand .hero-char.poke{animation:heroPoke .55s cubic-bezier(.34,1.56,.64,1)}
+        @keyframes heroPoke{0%{transform:scale(1) translateY(0)}40%{transform:scale(1.12) translateY(-14px)}70%{transform:scale(.96) translateY(2px)}100%{transform:scale(1) translateY(0)}}
+        .hero-say-pop{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #22c55e;color:#065f46;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 20px rgba(6,78,59,.2);z-index:20;pointer-events:none;animation:sayFade 2.3s ease forwards}
+        @keyframes sayFade{0%{opacity:0;transform:translate(-50%,10px) scale(.85)}14%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1;transform:translate(-50%,-4px)}100%{opacity:0;transform:translate(-50%,-16px)}}
+        .eco-spark{position:fixed;pointer-events:none;z-index:999;font-size:18px;animation:sparkFly 1.15s cubic-bezier(.2,.8,.3,1) forwards}
+        @keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(var(--rot))}}
+        body.sky-night{background:linear-gradient(180deg,#1e3a5f 0%,#0f766e 32%,#dcfce7 65%,#bbf7d0 100%);background-attachment:fixed}
+        body.sky-night .topbar h2{color:#ecfdf5;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+        body.sky-night .topbar .q{color:#d1fae5;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+        body.sky-evening{background:linear-gradient(180deg,#fed7aa 0%,#fef3c7 26%,#dcfce7 58%,#bbf7d0 100%);background-attachment:fixed}
+        #skyStars{transition:opacity .8s ease}
+        body.sky-night #skyStars{opacity:.95;animation:starTwinkle 2.4s ease-in-out infinite}
+        @keyframes starTwinkle{0%,100%{opacity:.55}50%{opacity:1}}
       </style>
       <div id="sosGlobalBanner" class="sos-banner hidden" onclick="go('sos')">
         <div style="display:flex;align-items:center;gap:12px">
@@ -595,14 +619,15 @@
           <!-- AI-SMOKING HERO + น้องต้นอ่อน + ป้ายรักษ์โลก -->
           <div class="hero-stand">
             <div class="sign-board hidden" id="spotSign">รักษ์โลก<br>เริ่มได้ที่เรา 💚</div>
-            <div class="hero-char">
+            <div class="hero-char" onclick="pokeHero(event)" title="คลิกทักทายน้องฮีโร่ 🌿">
               <img id="spotPng" alt="AI-SMOKING HERO" onload="this.style.display='block';this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
               <div id="spotSvg"></div>
             </div>
           </div>
 
           <!-- KPI 1: อาคารที่ตรวจแล้ว -->
-          <div class="kpi k-green">
+          <div class="kpi k-green" id="kpiCard1">
+            <div id="k1Crown" class="kpi-crown hidden">🏆 ครบ 100%!</div>
             <div class="kpi-row">
               <div class="kpi-orb" style="background:linear-gradient(135deg,#4ade80,#15803d)">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
@@ -685,15 +710,17 @@
                 <option value="365">1 ปี (365 วัน)</option>
               </select>
               <select id="dashWType" onchange="CHART_TYPE=this.value;drawChart()">
-                <option value="bar" selected>📊 กราฟแท่ง + เส้นแนวโน้ม</option>
-                <option value="line">📈 กราฟเส้น</option>
+                <option value="cartoon" selected>🦸 การ์ตูนน้องใบไม้</option>
+                <option value="bar">📊 แท่ง + เส้นแนวโน้ม</option>
+                <option value="wave">🌊 คลื่นไล่สีโมเดิร์น</option>
+                <option value="radar">🎯 เรดาร์ (Radar)</option>
               </select>
             </div>
             <div class="panel-body">
               <div id="wMascot" class="w-banner hidden"></div>
               <div id="wAvgBox" class="w-subcards hidden"></div>
               <div id="wErrBox" class="hidden" style="background:#fef3c7;border:1px solid #fcd34d;border-radius:14px;padding:14px;font-size:14px;color:#92400e;margin-bottom:10px"></div>
-              <div style="height:235px"><canvas id="dashChart"></canvas></div>
+              <div style="height:260px"><canvas id="dashChart"></canvas></div>
             </div>
           </div>
 
@@ -1403,16 +1430,25 @@ function loadDash(){
     document.getElementById('dMonthTxt').textContent='เดือน'+d.monthText;
     var n=d.list.length, done=0, ver=0, wait=0, found=0;
     d.list.forEach(function(x){ if(x.status==='LOCKED'||x.status==='VERIFIED'){done++;} if(x.status==='VERIFIED')ver++; if(x.status==='LOCKED')wait++; found+=x.found; });
-    document.getElementById('k1').textContent=done+' / '+n;
-    document.getElementById('k2').textContent=wait;
-    document.getElementById('k3').textContent=found;
+    animCount(document.getElementById('k1'), done, ' / '+n);
+    animCount(document.getElementById('k2'), wait, '');
+    animCount(document.getElementById('k3'), found, '');
     var bell=document.getElementById('bellCnt'); bell.textContent=wait; bell.classList.toggle('hidden',!wait);
     var pct=n?Math.round(done*100/n):0;
     document.getElementById('k1bar').style.width=pct+'%';
-    document.getElementById('k1pct').textContent=pct+'%';
+    animCount(document.getElementById('k1pct'), pct, '%');
     var circ=314.16;
     document.getElementById('ringArc').setAttribute('stroke-dashoffset', circ - (circ * pct / 100));
-    document.getElementById('donutTxt').textContent=pct+'%';
+    animCount(document.getElementById('donutTxt'), pct, '%');
+    var crown=document.getElementById('k1Crown');
+    if(crown){
+      crown.classList.toggle('hidden', pct<100);
+      if(pct>=100 && !window._celebrated100){
+        window._celebrated100=true;
+        var k1El=document.getElementById('kpiCard1');
+        if(k1El){ var r=k1El.getBoundingClientRect(); burstEcoSparks(r.left+r.width/2, r.top+24, 12); }
+      }
+    }
     document.getElementById('pDone').textContent=done; document.getElementById('pVer').textContent=ver; document.getElementById('pPend').textContent=n-done;
 
     document.getElementById('bList').innerHTML=d.list.map(function(x){
@@ -2074,34 +2110,97 @@ function aqiColor(val, colName){
   return '#ef4444';
 }
 
+var cartoonEcoPlugin = {
+  id: 'cartoonEcoPlugin',
+  afterDatasetsDraw: function(chart){
+    if(!chart.config._cartoonMode) return;
+    var ctx=chart.ctx, meta=chart.getDatasetMeta(0), ds=chart.data.datasets[0];
+    if(!meta || !meta.data || !ds) return;
+    var count=meta.data.length;
+    if(count>18) return; // ถ้ารายการเยอะมากไม่วาดหน้าซ้อนกัน
+    meta.data.forEach(function(bar, i){
+      var val=ds.data[i];
+      if(val===null || val===undefined) return;
+      var col=Array.isArray(ds.backgroundColor)?ds.backgroundColor[i]:ds.backgroundColor;
+      var x=bar.x, topY=bar.y, r=count>10?10:13;
+      var cy=topY-r+2;
+      ctx.save();
+      // ยอดใบไม้ 2 ใบด้านบนหัวน้อง
+      ctx.fillStyle='#84cc16'; ctx.strokeStyle='#064e3b'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.ellipse(x-4.5, cy-r-2, 5.5, 3, -0.55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#22c55e';
+      ctx.beginPath(); ctx.ellipse(x+4.5, cy-r-2, 5.5, 3, 0.55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      // หัวน้องกลมน่ารัก ขอบเข้มสไตล์การ์ตูน
+      ctx.fillStyle=col||'#22c55e'; ctx.strokeStyle='#064e3b'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      // ไฮไลต์เงาวับ
+      ctx.fillStyle='rgba(255,255,255,0.42)';
+      ctx.beginPath(); ctx.ellipse(x-r*0.36, cy-r*0.36, r*0.28, r*0.18, -0.6, 0, Math.PI*2); ctx.fill();
+      // ตา + แก้มชมพู + ปากตามระดับ AQI
+      var isBad=(col==='#f97316'||col==='#ef4444');
+      var isMid=(col==='#eab308');
+      ctx.fillStyle='#0f172a';
+      ctx.beginPath(); ctx.arc(x-r*0.34, cy-1, 1.9, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x+r*0.34, cy-1, 1.9, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(251,113,133,0.75)';
+      ctx.beginPath(); ctx.ellipse(x-r*0.56, cy+2.5, 2.5, 1.4, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x+r*0.56, cy+2.5, 2.5, 1.4, 0, 0, Math.PI*2); ctx.fill();
+      if(isBad){
+        // ใส่หน้ากากอนามัยเมื่อฝุ่นสูง
+        ctx.fillStyle='#ffffff'; ctx.strokeStyle='#0284c7'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.roundRect(x-r*0.48, cy+1.5, r*0.96, r*0.55, 3); ctx.fill(); ctx.stroke();
+      } else if(isMid){
+        ctx.strokeStyle='#0f172a'; ctx.lineWidth=1.6; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(x-3, cy+4.2); ctx.lineTo(x+3, cy+4.2); ctx.stroke();
+      } else {
+        ctx.strokeStyle='#0f172a'; ctx.lineWidth=1.7; ctx.lineCap='round';
+        ctx.beginPath(); ctx.arc(x, cy+2.2, 3.6, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+      }
+      // ตัวเลขค่าจริงลอยเหนือยอดใบไม้
+      ctx.fillStyle='#064e3b'; ctx.font='800 11px "Noto Sans Thai",sans-serif'; ctx.textAlign='center';
+      ctx.fillText(String(val), x, cy-r-8);
+      ctx.restore();
+    });
+  }
+};
+
 function chartCfg(d, short, type){
-  var t = type || 'line';
+  var rawType = type || 'cartoon';
+  var isCartoon = short && rawType==='cartoon';
+  var isWave = rawType==='wave' || rawType==='line';
+  var isRadar = rawType==='radar';
+  var t = isRadar ? 'radar' : (isWave ? 'line' : 'bar');
   var agg = aggregateWeather(d, W_GROUP);
   var labels = short ? agg.labels : agg.rawLabels;
   var seriesRows = agg.rows;
   var activeCols = (short && DASH_METRIC && DASH_METRIC!=='all') ? [Number(DASH_METRIC)] : d.numeric.filter(function(i){return d.sel.indexOf(i)>=0;});
   var suffix = W_GROUP==='week'?' (เฉลี่ยสัปดาห์)':(W_GROUP==='month'?' (เฉลี่ย/เดือน)':'');
   var ds=activeCols.map(function(i, kIdx){
-    var c = (short && activeCols.length===1) ? '#22c55e' : COLORS[d.numeric.indexOf(i)%COLORS.length];
+    var c = (short && activeCols.length===1) ? '#10b981' : COLORS[d.numeric.indexOf(i)%COLORS.length];
     var colData = seriesRows.map(function(r){var v=parseFloat(r[i]);return isNaN(v)?null:v;});
-    var useAqi = short && activeCols.length===1 && t==='bar';
+    var useAqi = short && activeCols.length===1 && (t==='bar');
     return {
       label:d.headers[i]+suffix,
       data:colData,
-      borderColor:c,
-      backgroundColor:useAqi ? colData.map(function(v){return aqiColor(v, d.headers[i]);}) : (t==='bar'?c+'cc':c+'20'),
-      borderRadius:t==='bar'?9:0,
-      borderWidth:t==='bar'?0:2.6,
-      maxBarThickness:36,
-      tension:.38,
-      pointRadius:seriesRows.length>45?0:3.5,
-      pointHoverRadius:5,
-      fill:t==='line',
+      borderColor:isCartoon ? '#064e3b' : c,
+      backgroundColor:useAqi
+        ? colData.map(function(v){return aqiColor(v, d.headers[i]);})
+        : (isWave ? 'rgba(16,185,129,0.22)' : (isRadar ? 'rgba(14,165,233,0.24)' : (t==='bar'?c+'cc':c+'20'))),
+      borderRadius:isCartoon?14:(t==='bar'?9:0),
+      borderWidth:isCartoon?2.2:(t==='bar'?0:3),
+      maxBarThickness:isCartoon?34:36,
+      tension:isWave?.45:.38,
+      pointRadius:isWave?5:(isRadar?4:(seriesRows.length>45?0:3.5)),
+      pointBackgroundColor:isWave ? colData.map(function(v){return aqiColor(v, d.headers[i]);}) : '#fff',
+      pointBorderColor:isWave ? '#fff' : c,
+      pointBorderWidth:2.2,
+      pointHoverRadius:6.5,
+      fill:isWave || isRadar,
       spanGaps:true,
       order:2
     };
   });
-  if(short && t==='bar' && activeCols.length===1 && seriesRows.length>1){
+  if(short && rawType==='bar' && activeCols.length===1 && seriesRows.length>1){
     var mCol=activeCols[0];
     var vals=seriesRows.map(function(r){var v=parseFloat(r[mCol]);return isNaN(v)?null:v;});
     var ma=vals.map(function(_, idx){
@@ -2116,15 +2215,29 @@ function chartCfg(d, short, type){
       tension:.38, fill:false, spanGaps:true, order:1
     });
   }
-  return {type:t,data:{labels:labels,datasets:ds},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  var cfg = {
+    type:t,
+    _cartoonMode:isCartoon,
+    plugins:isCartoon?[cartoonEcoPlugin]:[],
+    data:{labels:labels,datasets:ds},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{top:isCartoon?36:6}},
+      interaction:{mode:'index',intersect:false},
       plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{family:'Noto Sans Thai',size:13,weight:'700'}}}},
-      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,font:{size:12,weight:'600'}}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{font:{size:12}}}}}};
+      scales:isRadar
+        ? {r:{beginAtZero:true,grid:{color:'#e2e8f0'},pointLabels:{font:{family:'Noto Sans Thai',size:11.5,weight:'700'}}}}
+        : {x:{grid:{display:false},ticks:{maxTicksLimit:12,font:{size:12,weight:'600'}}},y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{font:{size:12}}}}
+    }
+  };
+  return cfg;
 }
 function drawChart(){
   if(typeof Chart==='undefined') return;
   if(DCHART) DCHART.destroy();
-  DCHART=new Chart(document.getElementById('dashChart'), chartCfg(WD, true, CHART_TYPE));
+  var sel=document.getElementById('dashWType');
+  var mode=(sel && sel.value) || CHART_TYPE || 'cartoon';
+  DCHART=new Chart(document.getElementById('dashChart'), chartCfg(WD, true, mode));
 }
 
 /* ===== หน้ารายงานคุณภาพอากาศย้อนหลัง (#v-weather) ===== */
@@ -3671,6 +3784,93 @@ function deleteSosAdm(id){
     loadSos(false);
   }).catch(fail);
 }
+
+/* ==================== ลูกเล่นหน้าหลัก (Dynamic Sky, Clock, Counter, Hero Poke) ==================== */
+function animCount(el, target, suffix){
+  if(!el) return;
+  var end=Number(target)||0, dur=620, start=performance.now();
+  function step(now){
+    var p=Math.min(1, (now-start)/dur);
+    var ease=1-Math.pow(1-p, 3);
+    el.textContent=Math.round(end*ease)+(suffix||'');
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function burstEcoSparks(x, y, cnt){
+  var icons=['🌿','🍃','💚','✨','🌱','🏆'];
+  for(var i=0;i<(cnt||8);i++){
+    var s=document.createElement('span');
+    s.className='eco-spark';
+    s.textContent=icons[Math.floor(Math.random()*icons.length)];
+    s.style.left=x+'px'; s.style.top=y+'px';
+    s.style.setProperty('--dx', ((Math.random()-.5)*150).toFixed(0)+'px');
+    s.style.setProperty('--dy', (-55-Math.random()*95).toFixed(0)+'px');
+    s.style.setProperty('--rot', ((Math.random()-.5)*220).toFixed(0)+'deg');
+    document.body.appendChild(s);
+    setTimeout(function(el){ if(el.parentNode) el.parentNode.removeChild(el); }, 1200, s);
+  }
+}
+var HERO_QUOTES=[
+  'รักษ์โลกเริ่มได้ที่เรา 💚',
+  'ลดใช้กระดาษ ช่วยลดโลกร้อน 🌿',
+  'AGRO-INDUSTRY.KU สู้ๆ! 🌾',
+  'ปิดไฟ-ปิดแอร์เมื่อไม่ใช้ 💡',
+  'ความปลอดภัยมาก่อนเสมอ 🧯',
+  'ขอบคุณที่ช่วยดูแลคณะครับ ✨'
+];
+function pokeHero(ev){
+  var ch=document.querySelector('.hero-stand .hero-char');
+  if(!ch) return;
+  ch.classList.remove('poke');
+  void ch.offsetWidth;
+  ch.classList.add('poke');
+  var r=ch.getBoundingClientRect();
+  var cx=ev&&ev.clientX?ev.clientX:(r.left+r.width/2);
+  var cy=ev&&ev.clientY?ev.clientY:(r.top+r.height/3);
+  burstEcoSparks(cx, cy, 9);
+  var stand=document.querySelector('.hero-stand');
+  if(stand){
+    var old=stand.querySelector('.hero-say-pop');
+    if(old) old.remove();
+    var pop=document.createElement('div');
+    pop.className='hero-say-pop';
+    pop.textContent=HERO_QUOTES[Math.floor(Math.random()*HERO_QUOTES.length)];
+    stand.appendChild(pop);
+    setTimeout(function(){ if(pop.parentNode) pop.parentNode.removeChild(pop); }, 2350);
+  }
+}
+function applyDynamicSky(){
+  var now=new Date(), h=now.getHours();
+  var hh=('0'+h).slice(-2), mm=('0'+now.getMinutes()).slice(-2);
+  var greet='', cls='';
+  if(h>=5 && h<12){ greet='☀️ สวัสดีตอนเช้า'; }
+  else if(h>=12 && h<17){ greet='🌤️ สวัสดีตอนบ่าย'; }
+  else if(h>=17 && h<19){ greet='🌅 สวัสดีตอนเย็น'; cls='sky-evening'; }
+  else { greet='🌙 สวัสดีตอนค่ำ'; cls='sky-night'; }
+  document.body.classList.remove('sky-evening','sky-night');
+  if(cls) document.body.classList.add(cls);
+  var pill=document.getElementById('liveGreetPill');
+  if(pill) pill.textContent=greet+' • '+hh+':'+mm+' น.';
+  var skyG=document.getElementById('skyG');
+  if(skyG){
+    var stops=skyG.querySelectorAll('stop');
+    if(stops.length>=3){
+      if(cls==='sky-night'){
+        stops[0].setAttribute('stop-color','#0f172a'); stops[0].setAttribute('stop-opacity','.78');
+        stops[1].setAttribute('stop-color','#1e3a5f'); stops[1].setAttribute('stop-opacity','.55');
+      } else if(cls==='sky-evening'){
+        stops[0].setAttribute('stop-color','#fb923c'); stops[0].setAttribute('stop-opacity','.45');
+        stops[1].setAttribute('stop-color','#fde68a'); stops[1].setAttribute('stop-opacity','.48');
+      } else {
+        stops[0].setAttribute('stop-color','#7dd3fc'); stops[0].setAttribute('stop-opacity','.65');
+        stops[1].setAttribute('stop-color','#e0f2fe'); stops[1].setAttribute('stop-opacity','.5');
+      }
+    }
+  }
+}
+applyDynamicSky();
+setInterval(applyDynamicSky, 30000);
 </script>
 </body>
 </html>
