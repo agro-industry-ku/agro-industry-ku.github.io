@@ -4,7 +4,7 @@
   "short_name": "GO Admin",
   "description": "ระบบบริหารจัดการสำนักงานสีเขียว คณะอุตสาหกรรมเกษตร (สำหรับผู้ดูแล)",
   "start_url": "./admin.html",
-  "scope": "./",
+  "scope": "./admin.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ecfdf5",
