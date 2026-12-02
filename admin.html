@@ -490,7 +490,7 @@
         </div>
         <div class="topbar-r">
           <input type="month" id="dMonth" class="pill-in" onchange="loadDash()">
-          <button type="button" id="adminInstallBtn" class="bell hidden" title="ติดตั้งแอปแอดมินลงมือถือ" onclick="installAdminPwa()" style="background:#fef9c3;border-color:#facc15;color:#854d0e">
+          <button type="button" id="adminInstallBtn" class="bell" title="ติดตั้งแอปแอดมินลงมือถือ" onclick="installAdminPwa()" style="background:#fef9c3;border-color:#facc15;color:#854d0e">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
           <div class="bell" title="รายการรอทวนสอบ" onclick="openFirstPending()">
@@ -1163,17 +1163,37 @@ function fail(e){ loading(false); if(String(e).indexOf('PIN')>=0){ logout(); } t
 document.getElementById('spotSvg').innerHTML = window.buildHeroSvg('GOOD_AIR', true);
 
 var _admPwaPrompt=null;
+(function(){
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+  if(isStandalone){ var b=document.getElementById('adminInstallBtn'); if(b) b.classList.add('hidden'); }
+})();
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault(); _admPwaPrompt=e;
   var b=document.getElementById('adminInstallBtn'); if(b) b.classList.remove('hidden');
 });
 function installAdminPwa(){
-  if(!_admPwaPrompt) return;
-  _admPwaPrompt.prompt();
-  _admPwaPrompt.userChoice.then(function(){
-    _admPwaPrompt=null;
-    var b=document.getElementById('adminInstallBtn'); if(b) b.classList.add('hidden');
-  });
+  if(_admPwaPrompt){
+    _admPwaPrompt.prompt();
+    _admPwaPrompt.userChoice.then(function(ch){
+      if(ch && ch.outcome==='accepted'){
+        _admPwaPrompt=null;
+        var b=document.getElementById('adminInstallBtn'); if(b) b.classList.add('hidden');
+      }
+    });
+    return;
+  }
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua);
+  var isLine=/Line\//i.test(ua);
+  var html='<div style="text-align:left">'+
+    '<h3 style="margin:0 0 8px;color:#065f46;font-size:19px">📲 ติดตั้งแอป "GO Admin" ลงหน้าจอมือถือ</h3>'+
+    (isLine?'<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:12px;font-size:13.5px;margin-bottom:12px">⚠️ ตอนนี้เปิดอยู่ในแอป LINE — กดปุ่ม <b>⋮ หรือ ⋯ มุมขวาล่าง/ขวาบน</b> แล้วเลือก <b>"เปิดในเบราว์เซอร์เริ่มต้น (Chrome / Safari)"</b> ก่อนนะครับ</div>':'')+
+    (isIOS
+      ? '<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:14px;font-size:14.5px;line-height:1.7"><b>วิธีติดตั้งบน iPhone / iPad (Safari):</b><br>1. แตะปุ่ม <b>แชร์ (⬆️)</b> ด้านล่างหน้าจอ<br>2. เลื่อนลงแล้วแตะ <b>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</b><br>3. กด <b>"เพิ่ม" (Add)</b> มุมขวาบน จะได้ไอคอน <b>GO Admin</b> บนหน้าจอทันทีครับ</div>'
+      : '<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:14px;font-size:14.5px;line-height:1.7"><b>วิธีติดตั้งบน Android (Chrome / Edge):</b><br>1. แตะปุ่ม <b>จุด 3 จุด (⋮)</b> มุมขวาบนของเบราว์เซอร์<br>2. เลือก <b>"เพิ่มลงในหน้าจอหลัก" (Add to Home screen)</b> หรือ <b>"ติดตั้งแอป" (Install app)</b><br>3. กด <b>"ติดตั้ง"</b> จะได้ไอคอน <b>GO Admin</b> แยกต่างหากบนหน้าจอมือถือทันทีครับ</div>')+
+    '<button type="button" class="btn big" style="margin-top:14px" onclick="closeM()">เข้าใจแล้ว</button>'+
+  '</div>';
+  openM(html);
 }
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   navigator.serviceWorker.register('./sw.js').catch(function(){});
