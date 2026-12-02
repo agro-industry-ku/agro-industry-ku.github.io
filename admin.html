@@ -582,7 +582,8 @@
         /* ===== Dashboard Interactive Delights ===== */
         .kpi{position:relative;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease}
         .kpi:hover{transform:translateY(-4px);box-shadow:0 16px 32px -10px rgba(6,78,59,.22)}
-        .kpi-crown{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#78350f;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(245,158,11,.35);animation:crownGlow 2s ease-in-out infinite}
+        #kpiCard1{overflow:visible}
+        .kpi-crown{position:absolute;top:-11px;right:14px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#78350f;font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(245,158,11,.35);z-index:3;animation:crownGlow 2s ease-in-out infinite}
         @keyframes crownGlow{0%,100%{transform:scale(1);box-shadow:0 4px 12px rgba(245,158,11,.35)}50%{transform:scale(1.06);box-shadow:0 6px 18px rgba(245,158,11,.65)}}
         .hero-stand .hero-char{cursor:pointer}
         .hero-stand .hero-char.poke{animation:heroPoke .55s cubic-bezier(.34,1.56,.64,1)}
@@ -598,6 +599,13 @@
         #skyStars{transition:opacity .8s ease}
         body.sky-night #skyStars{opacity:.95;animation:starTwinkle 2.4s ease-in-out infinite}
         @keyframes starTwinkle{0%,100%{opacity:.55}50%{opacity:1}}
+        /* ===== แอนิเมชันน้องฮีโร่ตามสภาพอากาศ (KU TOWER) ===== */
+        .mood-jump{animation:moodJump 2.1s ease-in-out infinite}
+        .mood-sway{animation:moodSway 2.4s ease-in-out infinite;transform-origin:bottom center}
+        .mood-warn{animation:moodWarn 1.6s ease-in-out infinite}
+        @keyframes moodJump{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) rotate(-3deg) scale(1.04)}70%{transform:translateY(-3px) rotate(3deg) scale(1.02)}}
+        @keyframes moodSway{0%,100%{transform:rotate(-6deg) translateX(-2px)}50%{transform:rotate(6deg) translateX(2px)}}
+        @keyframes moodWarn{0%,100%{transform:scale(1) rotate(0deg)}25%{transform:scale(1.06) rotate(-4deg)}50%{transform:scale(1.06) rotate(4deg)}75%{transform:scale(1.03) rotate(-2deg)}}
       </style>
       <div id="sosGlobalBanner" class="sos-banner hidden" onclick="go('sos')">
         <div style="display:flex;align-items:center;gap:12px">
@@ -710,9 +718,9 @@
                 <option value="365">1 ปี (365 วัน)</option>
               </select>
               <select id="dashWType" onchange="CHART_TYPE=this.value;drawChart()">
-                <option value="cartoon" selected>🦸 การ์ตูนน้องใบไม้</option>
-                <option value="bar">📊 แท่ง + เส้นแนวโน้ม</option>
+                <option value="bar" selected>📊 แท่ง + เส้นแนวโน้ม</option>
                 <option value="wave">🌊 คลื่นไล่สีโมเดิร์น</option>
+                <option value="cartoon">🦸 การ์ตูนน้องใบไม้</option>
                 <option value="radar">🎯 เรดาร์ (Radar)</option>
               </select>
             </div>
@@ -1277,7 +1285,7 @@
 
 <script src="config.js"></script>
 <script src="app-core.js"></script>
-<script src="mascot.js?v=5"></script>
+<script src="mascot.js?v=7"></script>
 <script>
 var PIN=sessionStorage.getItem('goPin')||'', A={}, DASH=null, CUR=null, CHART=null, DCHART=null, WD=null, SHOW_BLIST=false;
 var STATUS={PENDING:['ยังไม่ตรวจ','b-pending','#94a3b8'],LOCKED:['รอทวนสอบ','b-locked','#2563eb'],VERIFIED:['ทวนสอบแล้ว','b-verified','#059669'],UNLOCKED:['ปลดล็อก','b-unlocked','#d97706'],REPLACED:['ถูกแทนที่','b-replaced','#94a3b8']};
@@ -1317,7 +1325,7 @@ window.stripOuterWhite = function(img){
   }catch(e){}
 };
 function stripAllHeroImgs(){
-  document.querySelectorAll('#spotSvg img, .lg-hero-img').forEach(function(im){
+  document.querySelectorAll('#spotSvg img, .lg-hero-img, #wMascot img').forEach(function(im){
     if(im.complete && im.naturalWidth) window.stripOuterWhite(im);
     else im.addEventListener('load', function(){ window.stripOuterWhite(im); }, {once:true});
   });
@@ -2236,7 +2244,7 @@ function drawChart(){
   if(typeof Chart==='undefined') return;
   if(DCHART) DCHART.destroy();
   var sel=document.getElementById('dashWType');
-  var mode=(sel && sel.value) || CHART_TYPE || 'cartoon';
+  var mode=(sel && sel.value) || CHART_TYPE || 'bar';
   DCHART=new Chart(document.getElementById('dashChart'), chartCfg(WD, true, mode));
 }
 

@@ -174,21 +174,17 @@ window.stripOuterWhite = function (img) {
     var ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0);
     var im = ctx.getImageData(0, 0, w, h), d = im.data;
-    // ถ้ามุมทั้ง 4 โปร่งใสอยู่แล้ว ไม่ต้องทำซ้ำ
-    var corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
-    var allTrans = corners.every(function (i) { return d[i + 3] < 20; });
-    if (allTrans) { img.dataset.stripped = '1'; return; }
 
     var vis = new Uint8Array(w * h);
     var q = new Int32Array(w * h);
     var head = 0, tail = 0;
     function isBg(p) {
       var i = p * 4;
-      if (d[i + 3] < 20) return true;
+      if (d[i + 3] < 25) return true;
       var r = d[i], g = d[i + 1], b = d[i + 2];
       var mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
       var mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-      return mn >= 218 && (mx - mn) <= 24;
+      return mn >= 200 && (mx - mn) <= 32;
     }
     function push(p) {
       if (!vis[p] && isBg(p)) { vis[p] = 1; q[tail++] = p; }
@@ -205,6 +201,11 @@ window.stripOuterWhite = function (img) {
       if (py > 0) push(p - w);
       if (py + 1 < h) push(p + w);
     }
+    // ลบขอบขาวบางๆ 1px รอบตัวการ์ตูนให้เนียนขึ้น
+    for (var j = 0; j < w * h; j++) {
+      if (!vis[j]) continue;
+      d[j * 4 + 3] = 0;
+    }
     ctx.putImageData(im, 0, 0);
     img.dataset.stripped = '1';
     img.src = c.toDataURL('image/png');
@@ -214,7 +215,7 @@ window.stripOuterWhite = function (img) {
 window.buildHeroSvg = function (code, withSprout) {
   var bodyAnim = code === 'GOOD_AIR' ? 'hero-jump' : (code === 'WINDY' ? 'hero-lean' : 'hero-bob');
   return '<div class="hero-svg ' + bodyAnim + '" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">' +
-    '<img src="hero-admin.png" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-admin.jpg\';}else{this.parentNode.innerHTML=window._buildHeroFallbackSvg(\'' + code + '\',' + (!!withSprout) + ');}">' +
+    '<img src="hero-admin.png?v=5" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-admin.jpg?v=5\';}else{this.parentNode.innerHTML=window._buildHeroFallbackSvg(\'' + code + '\',' + (!!withSprout) + ');}">' +
     '</div>';
 };
 
@@ -377,8 +378,9 @@ window.renderHeroMascotBox = function (el, evalRes, d) {
     }).join('');
   }
 
+  var moodBase = (st.code === 'PM25_HIGH') ? 'air-pm25' : ((st.code === 'RAINY' || st.code === 'WINDY') ? 'air-rain' : 'air-good');
   var spriteColor = st.code === 'PM25_HIGH' ? '#fb923c' : (st.code === 'RAINY' ? '#38bdf8' : '#22c55e');
-  var spriteSvg = '<svg width="54" height="54" viewBox="0 0 60 60" class="hero-bob" style="flex:none">' +
+  var fallbackSvg = '<svg width="58" height="58" viewBox="0 0 60 60" class="hero-bob" style="flex:none">' +
     '<circle cx="30" cy="34" r="19" fill="' + spriteColor + '"/>' +
     '<circle cx="24" cy="31" r="2.3" fill="#064e3b"/><circle cx="36" cy="31" r="2.3" fill="#064e3b"/>' +
     '<ellipse cx="20" cy="35" rx="3" ry="1.8" fill="#fda4af" opacity=".75"/><ellipse cx="40" cy="35" rx="3" ry="1.8" fill="#fda4af" opacity=".75"/>' +
@@ -387,8 +389,12 @@ window.renderHeroMascotBox = function (el, evalRes, d) {
       : '<path d="M25 37q5 5 10 0" fill="none" stroke="#064e3b" stroke-width="2.2" stroke-linecap="round"/>') +
     '<path d="M30 15c-2-8-12-8-11-1c1 5 8 5 11 1Z" fill="#84cc16"/><path d="M30 15c2-8 12-8 11-1c-1 5-8 5-11 1Z" fill="#16a34a"/>' +
     '</svg>';
+  var moodAnim = (st.code === 'PM25_HIGH') ? 'mood-warn' : ((st.code === 'RAINY' || st.code === 'WINDY') ? 'mood-sway' : 'mood-jump');
+  var spriteImg = '<div class="' + moodAnim + '" onclick="if(window.burstEcoSparks){var r=this.getBoundingClientRect();burstEcoSparks(r.left+r.width/2,r.top+16,8);}" title="แตะทักทายน้องฮีโร่" style="width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer">' +
+    '<img src="' + moodBase + '.png?v=1" alt="' + esc(st.label) + '" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'' + moodBase + '.jpg?v=1\';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src=\'hero-phone.png?v=3\';}else{this.parentNode.outerHTML=decodeURIComponent(\'' + encodeURIComponent(fallbackSvg) + '\');}">' +
+    '</div>';
 
-  el.innerHTML = spriteSvg +
+  el.innerHTML = spriteImg +
     '<div class="hero-info">' +
       '<div class="hero-top">' +
         '<b style="font-size:15px;color:#064e3b">' + esc(st.label) + '</b>' +
@@ -398,3 +404,8 @@ window.renderHeroMascotBox = function (el, evalRes, d) {
     '</div>';
   el.classList.remove('hidden');
 };
+
+document.addEventListener('DOMContentLoaded', function () {
+  var lg = document.querySelector('.lg-hero-img');
+  if (lg && lg.complete && window.stripOuterWhite) window.stripOuterWhite(lg);
+});
