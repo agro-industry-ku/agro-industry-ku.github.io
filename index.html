@@ -1680,6 +1680,7 @@ function sendSosMob(){
   var note=document.getElementById('sosNote').value.trim();
   if(!room){ document.getElementById('sosRoom').focus(); return toast('⚠️ กรุณาระบุห้องหรือจุดสังเกตที่ติดอยู่'); }
   if(!phone){ document.getElementById('sosPhone').focus(); return toast('⚠️ กรุณาระบุเบอร์โทรเพื่อให้เจ้าหน้าที่ติดต่อกลับ'); }
+  unlockSosMobAudio();
   try{ localStorage.setItem('go_sos_name', name); localStorage.setItem('go_sos_phone', phone); }catch(e){}
   var payload={
     isDrill:SOS.mode==='DRILL', mode:SOS.mode, buildingId:buildingId, buildingName:buildingName, floor:floor, room:room,
@@ -1697,6 +1698,7 @@ function sendSosMob(){
     };
     document.getElementById('sosFormBox').classList.add('hidden');
     document.getElementById('sosActiveBox').classList.remove('hidden');
+    startSosMobSiren();
     renderSosActive();
     startSosPoll();
     toast(SOS.mode==='REAL'?'🚨 ส่งพิกัดขอความช่วยเหลือสำเร็จแล้ว!':'🧪 ส่งสัญญาณทดสอบเรียบร้อย', 5000);
@@ -1771,44 +1773,56 @@ function resetSosForm(){
   document.getElementById('sosFormBox').classList.remove('hidden');
 }
 
-function toggleSosSiren(){
-  if(SOS.sirenOn){ stopSosSiren(); renderSosActive(); return; }
+function unlockSosMobAudio(){
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC) return toast('เบราว์เซอร์ไม่รองรับเสียงไซเรน');
-    var ctx=new AC();
-    if(ctx.state==='suspended') ctx.resume();
-    SOS.sirenCtx=ctx;
-    SOS.sirenOn=true;
-    function wail(){
-      if(!SOS.sirenOn || !SOS.sirenCtx) return;
-      var t=ctx.currentTime;
-      var o1=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain();
-      o1.type='sawtooth'; o2.type='triangle';
-      o1.frequency.setValueAtTime(520, t);
-      o1.frequency.exponentialRampToValueAtTime(1220, t+0.78);
-      o1.frequency.exponentialRampToValueAtTime(520, t+1.55);
-      o2.frequency.setValueAtTime(524, t);
-      o2.frequency.exponentialRampToValueAtTime(1228, t+0.78);
-      o2.frequency.exponentialRampToValueAtTime(524, t+1.55);
-      g.gain.setValueAtTime(0.02, t);
-      g.gain.linearRampToValueAtTime(0.32, t+0.12);
-      g.gain.setValueAtTime(0.32, t+1.42);
-      g.gain.linearRampToValueAtTime(0.02, t+1.56);
-      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
-      o1.start(t); o2.start(t);
-      o1.stop(t+1.58); o2.stop(t+1.58);
-    }
-    wail();
-    SOS.sirenTimer=setInterval(wail, 1600);
-    renderSosActive();
-  }catch(e){ toast('ไม่สามารถเปิดเสียงได้'); }
+    if(!AC) return null;
+    if(!SOS.sirenCtx) SOS.sirenCtx=new AC();
+    if(SOS.sirenCtx.state==='suspended') SOS.sirenCtx.resume();
+    return SOS.sirenCtx;
+  }catch(e){ return null; }
+}
+function playMobWail(ctx){
+  var t=ctx.currentTime;
+  var o1=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain();
+  o1.type='sawtooth'; o2.type='triangle';
+  o1.frequency.setValueAtTime(520, t);
+  o1.frequency.exponentialRampToValueAtTime(1220, t+0.78);
+  o1.frequency.exponentialRampToValueAtTime(520, t+1.55);
+  o2.frequency.setValueAtTime(524, t);
+  o2.frequency.exponentialRampToValueAtTime(1228, t+0.78);
+  o2.frequency.exponentialRampToValueAtTime(524, t+1.55);
+  g.gain.setValueAtTime(0.02, t);
+  g.gain.linearRampToValueAtTime(0.28, t+0.12);
+  g.gain.setValueAtTime(0.28, t+1.42);
+  g.gain.linearRampToValueAtTime(0.02, t+1.56);
+  o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+  o1.start(t); o2.start(t);
+  o1.stop(t+1.58); o2.stop(t+1.58);
+}
+function startSosMobSiren(){
+  if(SOS.sirenOn) return;
+  var ctx=unlockSosMobAudio();
+  if(!ctx) return;
+  SOS.sirenOn=true;
+  playMobWail(ctx);
+  SOS.sirenTimer=setInterval(function(){
+    if(!SOS.sirenOn || !SOS.sirenCtx) return;
+    if(SOS.sirenCtx.state==='suspended') SOS.sirenCtx.resume();
+    playMobWail(SOS.sirenCtx);
+  }, 1600);
+}
+function toggleSosSiren(){
+  if(SOS.sirenOn){ stopSosSiren(); renderSosActive(); return; }
+  startSosMobSiren();
+  if(!SOS.sirenOn) toast('ไม่สามารถเปิดเสียงได้');
+  renderSosActive();
 }
 
 function stopSosSiren(){
   SOS.sirenOn=false;
   clearInterval(SOS.sirenTimer);
-  if(SOS.sirenCtx){ try{ SOS.sirenCtx.close(); }catch(e){} SOS.sirenCtx=null; }
+  SOS.sirenTimer=null;
 }
 
 function shareSosLine(){

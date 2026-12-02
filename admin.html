@@ -1061,7 +1061,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <div>
               <h2 style="margin:0;color:#991b1b;font-size:20px;display:flex;align-items:center;gap:8px">🚨 ศูนย์รับแจ้งเหตุฉุกเฉิน / ผู้ติดค้างในอาคาร (SOS)</h2>
-              <div class="muted" style="font-size:13.5px;margin-top:3px">ระบบตรวจสอบสัญญาณขอความช่วยเหลืออัตโนมัติทุก 15 วินาที พร้อมพิกัดอาคาร ชั้น ห้อง และ Google Maps</div>
+              <div class="muted" style="font-size:13.5px;margin-top:3px">ระบบตรวจสอบสัญญาณขอความช่วยเหลืออัตโนมัติทุก 5 วินาที พร้อมเสียงว้อและพิกัด Google Maps</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" id="sosSoundBtn" class="btn ghost sm" onclick="toggleSosAdminSound()">🔔 เสียงเตือน: เปิด</button>
@@ -3144,7 +3144,7 @@ function printFireTag(id){
 }
 
 /* ==================== ศูนย์รับแจ้งเหตุฉุกเฉิน SOS (Admin) ==================== */
-var SOS_ADM={list:[], filter:'OPEN', pollTimer:null, sound:true, mutedUntilNew:false, lastActiveIds:{}, firstLoaded:false, ctx:null, sirenTimer:null, sirenOn:false};
+var SOS_ADM={list:[], filter:'OPEN', pollTimer:null, polling:false, sound:true, mutedUntilNew:false, lastActiveIds:{}, firstLoaded:false, ctx:null, sirenTimer:null, sirenOn:false};
 
 function unlockAdminAudio(){
   try{
@@ -3158,11 +3158,17 @@ function unlockAdminAudio(){
 ['pointerdown','keydown'].forEach(function(ev){
   window.addEventListener(ev, function(){ unlockAdminAudio(); }, {passive:true});
 });
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && PIN) loadSos(false, true);
+});
+window.addEventListener('focus', function(){
+  if(PIN) loadSos(false, true);
+});
 
 function startSosAdminPoller(){
   stopSosAdminPoller();
   loadSos(false, true);
-  SOS_ADM.pollTimer=setInterval(function(){ loadSos(false, true); }, 15000);
+  SOS_ADM.pollTimer=setInterval(function(){ loadSos(false, true); }, 5000);
 }
 function stopSosAdminPoller(){
   clearInterval(SOS_ADM.pollTimer);
@@ -3258,8 +3264,11 @@ function normSosItem(x){
 }
 function loadSos(showLoad, isBg){
   if(!PIN) return;
+  if(isBg && SOS_ADM.polling) return;
+  SOS_ADM.polling=true;
   if(showLoad) loading(true, 'กำลังโหลดรายการแจ้งเหตุฉุกเฉิน...');
   callApi('getSosList', {pin:PIN}).then(function(r){
+    SOS_ADM.polling=false;
     if(showLoad) loading(false);
     var raw=(r&&(r.list||r.items))||[];
     var items=raw.map(normSosItem);
@@ -3282,23 +3291,24 @@ function loadSos(showLoad, isBg){
     updateSosBadges(items);
     renderSosList();
     var sync=document.getElementById('sosLastSync');
-    if(sync) sync.textContent='อัปเดตล่าสุด: '+new Date().toLocaleTimeString('th-TH');
+    if(sync) sync.textContent='อัปเดตอัตโนมัติทุก 5 วิ • ล่าสุด: '+new Date().toLocaleTimeString('th-TH');
   }).catch(function(e){
+    SOS_ADM.polling=false;
     if(showLoad){ loading(false); toast('โหลดรายการ SOS ไม่สำเร็จ: '+e); }
   });
 }
 function updateSosBadges(items){
-  var realActive=items.filter(function(x){return x.mode!=='DRILL' && x.status==='ACTIVE';});
-  var realRes=items.filter(function(x){return x.mode!=='DRILL' && x.status==='RESCUING';});
-  var openReal=realActive.length+realRes.length;
+  var realActive=items.filter(function(x){return !x.isDrill && x.status==='ACTIVE';});
+  var realRes=items.filter(function(x){return !x.isDrill && x.status==='RESCUING';});
+  var openAll=items.filter(function(x){return x.status==='ACTIVE' || x.status==='RESCUING';});
   var nb=document.getElementById('sosNavBadge'), mb=document.getElementById('sosMobBadge'), bn=document.getElementById('sosGlobalBanner');
-  if(nb){ nb.textContent=openReal; nb.classList.toggle('hidden', !openReal); }
-  if(mb){ mb.textContent=openReal; mb.classList.toggle('hidden', !openReal); }
+  if(nb){ nb.textContent=openAll.length; nb.classList.toggle('hidden', !openAll.length); }
+  if(mb){ mb.textContent=openAll.length; mb.classList.toggle('hidden', !openAll.length); }
   if(bn){
-    if(openReal>0){
-      var first=realActive[0]||realRes[0];
+    if(openAll.length>0){
+      var first=realActive[0]||openAll[0];
       bn.classList.remove('hidden');
-      document.getElementById('sosBannerTitle').textContent='🚨 แจ้งเหตุฉุกเฉิน! มีผู้ติดค้างในอาคาร '+openReal+' รายการ';
+      document.getElementById('sosBannerTitle').textContent=(first.isDrill?'🧪 [ทดสอบ/ซ้อม] ':'🚨 แจ้งเหตุฉุกเฉิน! ')+'มีผู้ติดค้างในอาคาร '+openAll.length+' รายการ';
       document.getElementById('sosBannerSub').textContent='ล่าสุด: '+first.buildingName+' '+first.floor+' ห้อง/จุด: '+first.room+' ('+first.people+' • '+first.condition+') — โทร '+first.phone;
     } else {
       bn.classList.add('hidden');
