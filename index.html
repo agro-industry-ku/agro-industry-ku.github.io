@@ -530,7 +530,7 @@
 
       <button id="sosSubmitBtn" class="btn big" style="background:linear-gradient(135deg,#ef4444,#991b1b);border-radius:18px;padding:17px;font-size:19px;box-shadow:0 10px 26px rgba(220,38,38,.38)" onclick="sendSosMob()">🚨 ส่งพิกัดขอความช่วยเหลือทันที</button>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+      <div id="sosFormCallBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
         <a href="tel:199" class="btn ghost sm" style="text-align:center;text-decoration:none;border-color:#fca5a5;color:#b91c1c;font-weight:800;padding:10px">📞 โทรดับเพลิง 199</a>
         <a href="tel:1669" class="btn ghost sm" style="text-align:center;text-decoration:none;border-color:#fca5a5;color:#b91c1c;font-weight:800;padding:10px">🚑 โทรกู้ชีพ 1669</a>
       </div>
@@ -1563,8 +1563,27 @@ function setFireGuideStep(s, fromClick){
 /* ==================== ระบบแจ้งเหตุฉุกเฉิน SOS ผู้ติดค้างในอาคาร ==================== */
 var SOS={mode:'REAL', people:'1 คน', cond:'หาทางออกไม่ได้ / ติดในห้อง', lat:'', lng:'', acc:'', active:null, pollTimer:null, sirenCtx:null, sirenTimer:null, sirenOn:false};
 
+function getSosPhonesMob(){
+  if(APP && APP.sosPhones && APP.sosPhones.length) return APP.sosPhones;
+  return [
+    {label:'โทรดับเพลิง', num:'199', color:'#dc2626', icon:'📞'},
+    {label:'โทรกู้ชีพ', num:'1669', color:'#0284c7', icon:'🚑'}
+  ];
+}
+function renderSosFormCalls(){
+  var box=document.getElementById('sosFormCallBtns'); if(!box) return;
+  var list=getSosPhonesMob();
+  box.style.gridTemplateColumns=list.length===1?'1fr':'1fr 1fr';
+  box.innerHTML=list.map(function(p, idx){
+    var span=(list.length===3 && idx===2)?'grid-column:1 / -1;':'';
+    var cleanNum=String(p.num||'').replace(/[^0-9+*#]/g,'');
+    return '<a href="tel:'+esc(cleanNum)+'" class="btn sm" style="'+span+'text-align:center;text-decoration:none;background:#fff;border:1.5px solid #fca5a5;color:#991b1b;font-weight:800;padding:10px;border-radius:12px">'+esc(p.icon||'📞')+' '+esc(p.label)+' '+esc(p.num)+'</a>';
+  }).join('');
+}
+
 function openSosMobile(){
   show('vSos');
+  renderSosFormCalls();
   document.getElementById('stPill').textContent='🚨 โหมดฉุกเฉิน SOS';
   var bSel=document.getElementById('sosBuild');
   if(bSel && !bSel.options.length){
@@ -1690,6 +1709,7 @@ function sendSosMob(){
     };
     document.getElementById('sosFormBox').classList.add('hidden');
     document.getElementById('sosActiveBox').classList.remove('hidden');
+    pushNtfyFromMob(r.ntfyTopic||(APP&&APP.sosNtfyTopic)||'', SOS.active);
     startSosMobSiren();
     renderSosActive();
     startSosPoll();
@@ -1698,6 +1718,29 @@ function sendSosMob(){
     loading(false);
     toast('ส่งสัญญาณไม่สำเร็จ: '+e+' — กรุณาโทร 199 ทันที!', 8000);
   });
+}
+
+function pushNtfyFromMob(rawTopic, a){
+  var topic=String(rawTopic||'').replace(/^https?:\/\/ntfy\.sh\//i,'').replace(/[^a-zA-Z0-9_-]/g,'');
+  if(!topic || !a) return;
+  var isDrill=a.mode==='DRILL';
+  var adminUrl='https://agro-industry-ku.github.io/admin.html';
+  var actions=[{action:'view',label:'เปิดศูนย์ SOS',url:adminUrl}];
+  if(a.mapsUrl) actions.push({action:'view',label:'เปิดแผนที่ GPS',url:a.mapsUrl});
+  var body={
+    topic:topic,
+    title:(isDrill?'[ทดสอบ SOS] ':'SOS แจ้งเหตุไฟไหม้! ')+a.buildingName+' '+a.floor,
+    message:'ห้อง/จุด: '+a.room+'\nจำนวน: '+a.people+' | อาการ: '+a.condition+'\nผู้แจ้ง: '+a.name+(a.phone?' โทร '+a.phone:''),
+    priority:isDrill?4:5,
+    tags:isDrill?['test_tube','rotating_light']:['rotating_light','fire','sos'],
+    click:adminUrl,
+    actions:actions
+  };
+  fetch('https://ntfy.sh', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  }).catch(function(){});
 }
 
 function sosStatusKey(st){
@@ -1731,9 +1774,12 @@ function renderSosActive(){
         (a.mapsUrl?'<div><b>🗺️ GPS:</b> <a href="'+esc(a.mapsUrl)+'" target="_blank" style="color:#0284c7;font-weight:700">เปิดดูพิกัด Google Maps ↗</a></div>':'')+
       '</div>'+
       '<button type="button" id="sosSirenBtn" onclick="toggleSosSiren()" class="btn big" style="margin-top:12px;border-radius:14px;background:'+(SOS.sirenOn?'#1e293b':'linear-gradient(135deg,#f59e0b,#d97706)')+';font-size:16px">'+(SOS.sirenOn?'🔇 ปิดเสียงไซเรน':'🔊 เปิดเสียงไซเรนให้หน่วยกู้ภัยได้ยิน')+'</button>'+
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'+
-        '<a href="tel:199" class="btn sm" style="text-align:center;text-decoration:none;background:#dc2626;color:#fff;padding:11px;border-radius:12px">📞 โทร 199</a>'+
-        '<a href="tel:1669" class="btn sm" style="text-align:center;text-decoration:none;background:#0284c7;color:#fff;padding:11px;border-radius:12px">🚑 โทร 1669</a>'+
+      '<div style="display:grid;grid-template-columns:'+(getSosPhonesMob().length===1?'1fr':'1fr 1fr')+';gap:8px;margin-top:10px">'+
+        getSosPhonesMob().map(function(p, idx){
+          var span=(getSosPhonesMob().length===3 && idx===2)?'grid-column:1 / -1;':'';
+          var cleanNum=String(p.num||'').replace(/[^0-9+*#]/g,'');
+          return '<a href="tel:'+esc(cleanNum)+'" class="btn sm" style="'+span+'text-align:center;text-decoration:none;background:'+esc(p.color||'#dc2626')+';color:#fff;padding:11px;border-radius:12px">'+esc(p.icon||'📞')+' '+esc(p.label)+' '+esc(p.num)+'</a>';
+        }).join('')+
       '</div>'+
       '<button type="button" onclick="shareSosLine()" class="btn sm" style="width:100%;margin-top:8px;background:#06c755;color:#fff;font-weight:800;padding:11px;border-radius:12px">💬 แชร์พิกัดด่วนเข้ากลุ่ม LINE</button>'+
       '<button type="button" onclick="resetSosForm()" class="btn sm" style="width:100%;margin-top:8px;background:#ffffff;color:#334155;border:1.5px solid #cbd5e1;font-weight:700;padding:10px;border-radius:12px">ส่งแจ้งเหตุจุดใหม่</button>'+
