@@ -377,6 +377,7 @@
     </div>
     <input type="password" inputmode="numeric" id="pin" class="input pinin" placeholder="PIN" maxlength="8" onkeydown="if(event.key==='Enter')login()">
     <button class="btn big" style="margin-top:16px" onclick="login()">เข้าสู่ระบบ</button>
+    <button type="button" class="btn ghost sm" style="width:100%;margin-top:10px" onclick="location.href='index.html'">‹ กลับหน้าตรวจเช็ค (แอปมือถือ)</button>
   </div>
 </div>
 
@@ -490,6 +491,9 @@
         </div>
         <div class="topbar-r">
           <input type="month" id="dMonth" class="pill-in" onchange="loadDash()">
+          <button type="button" class="bell" title="สลับกลับหน้าตรวจเช็ค (แอปมือถือ)" onclick="location.href='index.html'" style="background:#ecfdf5;border-color:#86efac;color:#065f46;font-size:17px">
+            📱
+          </button>
           <button type="button" id="adminInstallBtn" class="bell" title="ติดตั้งแอปแอดมินลงมือถือ" onclick="installAdminPwa()" style="background:#fef9c3;border-color:#facc15;color:#854d0e">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
@@ -1017,7 +1021,7 @@
           </div>
 
           <div id="st-fire" class="st-pane hidden">
-            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🧯 ระบบถังดับเพลิง &amp; แผนผัง</h3>
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🧯 ระบบถังดับเพลิง &amp; แจ้งเตือน SOS ตอนปิดจอ</h3>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
               <label class="field"><span>แจ้งเตือนใกล้ครบกำหนด (วันล่วงหน้า)</span><input class="input" id="sFireDueDays" type="number" min="1" max="90" style="font-size:15px;padding:10px 14px"></label>
               <label class="field"><span>ฮีโร่เดินตรวจบนผัง</span>
@@ -1025,6 +1029,22 @@
                   <option value="1">เปิดใช้งาน</option><option value="0">ปิด</option>
                 </select>
               </label>
+            </div>
+            <div style="margin-top:14px;padding:14px;border-radius:16px;border:2px solid #fca5a5;background:#fef2f2">
+              <div style="font-weight:800;color:#991b1b;font-size:15.5px;margin-bottom:6px">🚨 แจ้งเตือน SOS ทะลุจอล็อก / ปิดแอปก็ดัง (ผ่านแอป ntfy ฟรี)</div>
+              <label class="field" style="margin:0"><span>ชื่อช่องลับ ntfy (ภาษาอังกฤษ/ตัวเลข เช่น ku-agro-sos-9842)</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+                  <input class="input" id="sNtfyTopic" placeholder="เช่น ku-agro-sos-9842" style="flex:1;min-width:180px;font-size:15px;padding:10px 14px">
+                  <button type="button" class="btn ghost sm" onclick="genNtfyTopic()">🎲 สุ่มชื่อช่อง</button>
+                  <button type="button" class="btn sm" style="background:#dc2626" onclick="testNtfyNow()">🚀 ทดสอบยิงเข้ามือถือ</button>
+                </div>
+              </label>
+              <div style="font-size:13px;color:#7f1d1d;margin-top:8px;line-height:1.6">
+                <b>วิธีตั้งค่าในมือถือแอดมิน (ทำครั้งเดียว 1 นาที):</b><br>
+                1. โหลดแอปฟรี <b>ntfy</b> จาก Play Store / App Store (ไม่ต้องสมัครสมาชิก)<br>
+                2. กดปุ่ม <b>+</b> ในแอป <b>ntfy</b> แล้วพิมพ์ชื่อช่องลับด้านบนให้ตรงกัน<br>
+                3. ตั้งค่าเสียงเตือนของแอป <b>ntfy</b> เป็น <b>เสียงไซเรน</b> → ปิดหน้าจออยู่ก็ดังลั่นทันทีเมื่อมีคนกด SOS!
+              </div>
             </div>
           </div>
 
@@ -1064,6 +1084,7 @@
               <div class="muted" style="font-size:13.5px;margin-top:3px">ระบบตรวจสอบสัญญาณขอความช่วยเหลืออัตโนมัติทุก 5 วินาที พร้อมเสียงว้อและพิกัด Google Maps</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn ghost sm" style="border-color:#fca5a5;color:#991b1b" onclick="go('set');setTab('fire')">📲 ตั้งค่าเตือนตอนปิดจอ (ntfy)</button>
               <button type="button" id="sosNotifyBtn" class="btn ghost sm" onclick="requestSosNotify()">📲 เปิดแจ้งเตือนมือถือ</button>
               <button type="button" id="sosSoundBtn" class="btn ghost sm" onclick="toggleSosAdminSound()">🔔 เสียงเตือน: เปิด</button>
               <button type="button" id="sosTestSirenBtn" class="btn ghost sm" onclick="toggleSosTestSiren()">🔊 ทดสอบเสียงว้อ</button>
@@ -2417,7 +2438,22 @@ function fillSet(s){
   if(document.getElementById('sAdminAv')) document.getElementById('sAdminAv').value=localStorage.getItem('go_admin_av')||'hero-admin.jpg';
   if(document.getElementById('sFireDueDays')) document.getElementById('sFireDueDays').value=getFireDueDays();
   if(document.getElementById('sFirePatrol')) document.getElementById('sFirePatrol').value=localStorage.getItem('go_fire_patrol')==='0'?'0':'1';
+  if(document.getElementById('sNtfyTopic')) document.getElementById('sNtfyTopic').value=s.SOS_NTFY_TOPIC||'';
   if(document.getElementById('sApiUrl')) document.getElementById('sApiUrl').value=getApiUrl();
+}
+function genNtfyTopic(){
+  var el=document.getElementById('sNtfyTopic'); if(!el) return;
+  el.value='ku-agro-sos-'+Math.floor(1000+Math.random()*9000);
+  toast('สุ่มชื่อช่องลับแล้ว — กด "บันทึกการตั้งค่าทั้งหมด" ด้านล่างด้วยนะครับ');
+}
+function testNtfyNow(){
+  var topic=(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'';
+  if(!topic) return toast('กรุณาใส่หรือกดสุ่มชื่อช่อง ntfy ก่อนครับ');
+  loading(true, 'กำลังยิงสัญญาณทดสอบเข้าแอป ntfy...');
+  callApi('testSosNtfy', {pin:PIN, topic:topic}).then(function(r){
+    loading(false);
+    toast('🚀 ยิงแจ้งเตือนเข้าช่อง "'+r.topic+'" สำเร็จ! เช็คหน้าจอมือถือได้เลยครับ', 5000);
+  }).catch(fail);
 }
 function saveSet(){
   var dueD=Math.max(1, Number((document.getElementById('sFireDueDays')&&document.getElementById('sFireDueDays').value)||14));
@@ -2438,7 +2474,9 @@ function saveSet(){
 
   var o={ORG_NAME:sORG.value,REPORT_INSPECTOR_NAME:sRIN.value,REPORT_INSPECTOR_POSITION:sRIP.value,VERIFIER_NAME:sVN.value,
          VERIFIER_POSITION:sVP.value,WEATHER_SHEET_ID:sWID.value,WEATHER_TAB:sWTAB.value,WEATHER_DATE_COL:sWDC.value,
-         PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,NEW_PIN:sPIN.value.trim()};
+         PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,
+         SOS_NTFY_TOPIC:(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'',
+         NEW_PIN:sPIN.value.trim()};
   loading(true,'กำลังบันทึก...');
   callApi('saveSettings',{pin:PIN, settings:o}).then(function(s){
     loading(false); if(o.NEW_PIN){ PIN=o.NEW_PIN; sessionStorage.setItem('goPin',PIN); sPIN.value=''; }

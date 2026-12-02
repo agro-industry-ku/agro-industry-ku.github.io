@@ -24,15 +24,16 @@
   ],
   "icons": [
     {
-      "src": "hero-phone.png",
+      "src": "hero-phone.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "hero-phone.jpg",
+      "src": "hero-phone.jpg?v=3",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

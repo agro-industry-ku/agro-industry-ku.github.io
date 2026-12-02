@@ -165,6 +165,52 @@ window.evaluateWeatherCondition = function (d, cfg) {
  * สร้างภาพ 3D Chibi SVG ของ AI-SMOKING HERO + น้องต้นอ่อน (Sprout Buddy)
  * รักษาเอกลักษณ์ต้นฉบับครบ 100%: หมวก AI-SMOKING HERO, ผมใบไม้เขียว-ฟ้า, แก้มชมพู, ชุดชมพู โลโก้ AI, ผ้าคลุมน้ำเงินเขียว, ถุงมือ-รองเท้าขาว
  */
+window.stripOuterWhite = function (img) {
+  try {
+    if (!img || img.dataset.stripped || !img.naturalWidth) return;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    var im = ctx.getImageData(0, 0, w, h), d = im.data;
+    // ถ้ามุมทั้ง 4 โปร่งใสอยู่แล้ว ไม่ต้องทำซ้ำ
+    var corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+    var allTrans = corners.every(function (i) { return d[i + 3] < 20; });
+    if (allTrans) { img.dataset.stripped = '1'; return; }
+
+    var vis = new Uint8Array(w * h);
+    var q = new Int32Array(w * h);
+    var head = 0, tail = 0;
+    function isBg(p) {
+      var i = p * 4;
+      if (d[i + 3] < 20) return true;
+      var r = d[i], g = d[i + 1], b = d[i + 2];
+      var mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      var mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      return mn >= 218 && (mx - mn) <= 24;
+    }
+    function push(p) {
+      if (!vis[p] && isBg(p)) { vis[p] = 1; q[tail++] = p; }
+    }
+    for (var x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (var y = 1; y < h - 1; y++) { push(y * w); push(y * w + (w - 1)); }
+
+    while (head < tail) {
+      var p = q[head++];
+      d[p * 4 + 3] = 0;
+      var px = p % w, py = (p - px) / w;
+      if (px > 0) push(p - 1);
+      if (px + 1 < w) push(p + 1);
+      if (py > 0) push(p - w);
+      if (py + 1 < h) push(p + w);
+    }
+    ctx.putImageData(im, 0, 0);
+    img.dataset.stripped = '1';
+    img.src = c.toDataURL('image/png');
+  } catch (e) {}
+};
+
 window.buildHeroSvg = function (code, withSprout) {
   var bodyAnim = code === 'GOOD_AIR' ? 'hero-jump' : (code === 'WINDY' ? 'hero-lean' : 'hero-bob');
   return '<div class="hero-svg ' + bodyAnim + '" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">' +
