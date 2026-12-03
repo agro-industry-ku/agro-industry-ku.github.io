@@ -1292,7 +1292,7 @@
 
 <script src="config.js"></script>
 <script src="app-core.js"></script>
-<script src="mascot.js?v=8"></script>
+<script src="mascot.js?v=10"></script>
 <script>
 var PIN=sessionStorage.getItem('goPin')||'', A={}, DASH=null, CUR=null, CHART=null, DCHART=null, WD=null, SHOW_BLIST=false;
 var STATUS={PENDING:['ยังไม่ตรวจ','b-pending','#94a3b8'],LOCKED:['รอทวนสอบ','b-locked','#2563eb'],VERIFIED:['ทวนสอบแล้ว','b-verified','#059669'],UNLOCKED:['ปลดล็อก','b-unlocked','#d97706'],REPLACED:['ถูกแทนที่','b-replaced','#94a3b8']};
@@ -1859,14 +1859,14 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
       var allSorted=rows.slice();
       if(from) rows=rows.filter(function(r){return String(r[dc]).substring(0,10)>=from;});
       if(to) rows=rows.filter(function(r){return String(r[dc]).substring(0,10)<=to;});
-      var srcForNum = rows.length ? rows : allSorted;
+      var srcForNum = allSorted.length ? allSorted : rows;
       var numeric=[];
       headers.forEach(function(h,i){
         if(i===dc||i===timeCol||!h) return;
         var vals=srcForNum.map(function(r){return r[i];}).filter(function(v){return v!==''&&v!==null&&v!=='-';});
         if(!vals.length) return;
-        var nc=vals.filter(function(v){return typeof v==='number'||(!isNaN(parseFloat(v))&&isFinite(v));}).length;
-        if(nc/vals.length>=0.5) numeric.push(i);
+        var nc=vals.filter(function(v){ var n=parseFloat(String(v).replace(/,/g,'')); return typeof v==='number'||(!isNaN(n)&&isFinite(n)); }).length;
+        if(nc/vals.length>=0.5 || /pm\s*10|pm\s*2\.?5|o3|โอโซน/i.test(h)) numeric.push(i);
       });
       resolve({headers:headers, rows:rows, allRows:allSorted, numeric:numeric, dateCol:dc});
     };
@@ -1897,7 +1897,7 @@ function loadWeather(silent){
         }
       }
       document.getElementById('wErrBox').classList.add('hidden');
-      WD=d; WD.sel=WD.sel||d.numeric.slice(0,4);
+      WD=d; WD.sel=WD.sel||d.numeric.slice(0,6);
       if(DASH_METRIC===null && d.numeric.length){
         var pmCol=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0; })[0];
         DASH_METRIC = pmCol!==undefined ? String(pmCol) : String(d.numeric[0]);
@@ -1910,10 +1910,35 @@ function loadWeather(silent){
       }).join('');
       drawChart(); initWeatherPageControls(d); renderWeatherReport(); renderWeatherMascot(d); renderWeatherAvgs(d); renderKuStory('done', d);
       if(d.rows.length && d.numeric.length){
-        var last=d.rows[d.rows.length-1], fCol=(DASH_METRIC&&DASH_METRIC!=='all')?Number(DASH_METRIC):d.numeric[0];
-        document.getElementById('k4').textContent=last[fCol];
+        var srcAll=(d.allRows&&d.allRows.length)?d.allRows:d.rows;
+        function latestColVal(colIdx){
+          for(var k=srcAll.length-1;k>=0;k--){
+            var v=srcAll[k][colIdx];
+            if(v!==''&&v!==null&&v!==undefined&&v!=='-') return {val:v, dt:srcAll[k][d.dateCol]};
+          }
+          return null;
+        }
+        var fCol=(DASH_METRIC&&DASH_METRIC!=='all')?Number(DASH_METRIC):d.numeric[0];
+        var fRec=latestColVal(fCol);
+        document.getElementById('k4').textContent=fRec?fRec.val:'-';
         document.getElementById('k4l').textContent=d.headers[fCol];
-        document.getElementById('k4s').textContent=shortDate(last[d.dateCol]);
+        var pm10Col=d.numeric.filter(function(i){ return /pm\s*10/i.test(String(d.headers[i]||'')); })[0];
+        var pm10Rec=(pm10Col!==undefined && pm10Col!==fCol) ? latestColVal(pm10Col) : null;
+        var pm10Txt=pm10Rec ? (' • PM10: '+pm10Rec.val) : '';
+        document.getElementById('k4s').textContent=shortDate(fRec?fRec.dt:d.rows[d.rows.length-1][d.dateCol])+pm10Txt;
+        // ถ้าในชีตยังไม่มีคอลัมน์ PM10 ให้ดึงสดจาก Air4Thai สถานี 13t (กรมควบคุมโรค) อัตโนมัติ
+        if(pm10Col===undefined && PIN){
+          callApi('getAir4Thai13t', {pin:PIN}).then(function(a4){
+            if(a4 && a4.pm10 && a4.pm10!=='-1' && a4.pm10!=='-'){
+              var k4s=document.getElementById('k4s');
+              if(k4s && k4s.textContent.indexOf('PM10')<0) k4s.textContent += ' • PM10 (13t): '+a4.pm10;
+              var wm=document.querySelector('#wMascot .w-inline-metrics');
+              if(wm && wm.textContent.indexOf('PM10')<0){
+                wm.insertAdjacentHTML('beforeend', '<span>PM10 (Air4Thai 13t): <b>'+esc(a4.pm10)+' µg/m³</b></span>');
+              }
+            }
+          }).catch(function(){});
+        }
       }
     }).catch(function(e){
       renderWeatherMascot(null);
@@ -1947,14 +1972,15 @@ function renderWeatherAvgs(d){
   var cards = [];
   // การ์ดใบที่ 1: ค่าเฉลี่ยของตัวแปรที่เลือกอยู่
   cards.push('<div class="w-scard c0 on" onclick="pickDashMetric(\''+focusCol+'\')"><div class="sl">🌡️ ค่าเฉลี่ย '+esc(d.headers[focusCol])+' ('+esc(rTxt)+')</div><div class="sv">'+avgs[focusCol]+'</div></div>');
-  // การ์ดใบถัดๆ ไป: ค่าเฉลี่ยของคอลัมน์อื่นๆ สูงสุดรวม 4 ใบเหมือนภาพตัวอย่าง
-  var icons=['💧','💨','🟠','🌿'];
-  d.numeric.slice(0, 4).forEach(function(col, idx){
-    if(cards.length>=4) return;
+  // การ์ดใบถัดๆ ไป: แสดงครบทุกค่าเฉลี่ย (รวม PM10 สูงสุด 6 ใบ)
+  var icons=['💧','💨','🟠','🌿','🌫️','✨'];
+  d.numeric.slice(0, 6).forEach(function(col, idx){
+    if(cards.length>=6) return;
     if(col===focusCol && d.numeric.length>1) return;
     var on = String(col)===DASH_METRIC ? ' on' : '';
     cards.push('<div class="w-scard c'+(cards.length%4)+on+'" onclick="pickDashMetric(\''+col+'\')"><div class="sl">'+icons[idx%icons.length]+' เฉลี่ย '+esc(d.headers[col])+'</div><div class="sv">'+avgs[col]+'</div></div>');
   });
+  box.style.gridTemplateColumns = cards.length>4 ? 'repeat(auto-fit,minmax(126px,1fr))' : '';
   box.innerHTML=cards.join('');
   box.classList.remove('hidden');
 }
