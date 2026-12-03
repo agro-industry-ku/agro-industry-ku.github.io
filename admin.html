@@ -356,7 +356,7 @@
     .kpi{padding:12px;min-height:98px;border-radius:18px}
     .kpi .v{font-size:24px}
     .kpi-orb{width:38px;height:38px}
-    .w-subcards{grid-template-columns:repeat(2,1fr);gap:8px}
+    .w-subcards{grid-template-columns:repeat(2,1fr)!important;gap:8px}
     .grid2,.dash-main,.fire-main{grid-template-columns:1fr!important}
     .panel,.card{border-radius:20px;padding:14px}
     .panel{padding:0}
@@ -1839,7 +1839,7 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
           if(!isNaN(vNum)) pivotMap[dt][tp]=vNum;
         });
         headers=['วันที่ตรวจวัด'].concat(colLabels);
-        dc=0;
+        dc=0; timeCol=-1;
         rows=orderKeys.map(function(dt){
           return [dt].concat(colOrder.map(function(tp){ return pivotMap[dt][tp]!==undefined ? pivotMap[dt][tp] : ''; }));
         });
@@ -1980,7 +1980,7 @@ function renderWeatherAvgs(d){
     var on = String(col)===DASH_METRIC ? ' on' : '';
     cards.push('<div class="w-scard c'+(cards.length%4)+on+'" onclick="pickDashMetric(\''+col+'\')"><div class="sl">'+icons[idx%icons.length]+' เฉลี่ย '+esc(d.headers[col])+'</div><div class="sv">'+avgs[col]+'</div></div>');
   });
-  box.style.gridTemplateColumns = cards.length>4 ? 'repeat(auto-fit,minmax(126px,1fr))' : '';
+  box.style.gridTemplateColumns = cards.length>4 ? 'repeat('+cards.length+',minmax(0,1fr))' : '';
   box.innerHTML=cards.join('');
   box.classList.remove('hidden');
 }
