@@ -215,7 +215,7 @@ window.stripOuterWhite = function (img) {
 window.buildHeroSvg = function (code, withSprout) {
   var bodyAnim = code === 'GOOD_AIR' ? 'hero-jump' : (code === 'WINDY' ? 'hero-lean' : 'hero-bob');
   return '<div class="hero-svg ' + bodyAnim + '" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">' +
-    '<img src="hero-admin.png?v=5" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-admin.jpg?v=5\';}else{this.parentNode.innerHTML=window._buildHeroFallbackSvg(\'' + code + '\',' + (!!withSprout) + ');}">' +
+    '<img src="hero-admin.png?v=8" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-admin.jpg?v=8\';}else{this.parentNode.innerHTML=window._buildHeroFallbackSvg(\'' + code + '\',' + (!!withSprout) + ');}">' +
     '</div>';
 };
 
@@ -391,7 +391,7 @@ window.renderHeroMascotBox = function (el, evalRes, d) {
     '</svg>';
   var moodAnim = (st.code === 'PM25_HIGH') ? 'mood-warn' : ((st.code === 'RAINY' || st.code === 'WINDY') ? 'mood-sway' : 'mood-jump');
   var spriteImg = '<div class="' + moodAnim + '" onclick="if(window.burstEcoSparks){var r=this.getBoundingClientRect();burstEcoSparks(r.left+r.width/2,r.top+16,8);}" title="แตะทักทายน้องฮีโร่" style="width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer">' +
-    '<img src="' + moodBase + '.png?v=1" alt="' + esc(st.label) + '" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'' + moodBase + '.jpg?v=1\';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src=\'hero-phone.png?v=3\';}else{this.parentNode.outerHTML=decodeURIComponent(\'' + encodeURIComponent(fallbackSvg) + '\');}">' +
+    '<img src="' + moodBase + '.png?v=8" alt="' + esc(st.label) + '" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:100%;height:100%;object-fit:contain" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'' + moodBase + '.jpg?v=8\';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src=\'hero-phone.png?v=8\';}else{this.parentNode.outerHTML=decodeURIComponent(\'' + encodeURIComponent(fallbackSvg) + '\');}">' +
     '</div>';
 
   el.innerHTML = spriteImg +
