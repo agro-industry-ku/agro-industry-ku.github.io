@@ -705,7 +705,11 @@
           <div class="panel">
             <div class="panel-head">
               <h3>🍃 คุณภาพอากาศ KU TOWER ย้อนหลัง</h3>
-              <button class="btn sm light" onclick="go('weather')">ดูรายงานเต็ม ›</button>
+              <div class="row wrap" style="gap:6px">
+                <input type="date" id="dashHistDate" class="input" title="เลือกวันที่ย้อนหลังเพื่อดูสถานะ AQI วันนั้น" style="width:auto;padding:4px 8px;font-size:12.5px;border-radius:10px" onchange="pickDashHistDate(this.value)">
+                <button id="dashHistReset" class="btn sm light hidden" onclick="pickDashHistDate('')" title="กลับไปแสดงค่าล่าสุด">↻ ล่าสุด</button>
+                <button class="btn sm light" onclick="go('weather')">ดูรายงานเต็ม ›</button>
+              </div>
             </div>
             <div class="filter-bar">
               <select id="dashWMetric" onchange="pickDashMetric(this.value)"></select>
@@ -822,10 +826,17 @@
               <h3 style="margin-bottom:4px">คุณภาพอากาศย้อนหลัง (KU TOWER)</h3>
               <div id="wpRangeLabel" class="muted" style="font-size:13.5px">กำลังโหลดข้อมูล...</div>
             </div>
-            <div class="row wrap" style="gap:8px">
-              <button class="btn sm blue" onclick="printWeather()">🖨️ พิมพ์ / PDF</button>
-              <button class="btn sm" onclick="downloadWeatherExcel()">📊 ดาวน์โหลด Excel</button>
-              <button class="btn sm light" onclick="downloadWeatherCsv()">📄 ดาวน์โหลด CSV</button>
+            <div style="position:relative" id="wExportWrap">
+              <button type="button" class="btn sm" onclick="toggleWExportMenu(event)">📥 ส่งออก / โปสเตอร์ ▾</button>
+              <div id="wExportMenu" class="hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:215px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:6px;z-index:80;display:flex;flex-direction:column;gap:3px">
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();previewWeatherPng()">📸 บันทึกภาพกราฟ + รูป AQI (PNG)</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();printWeather()">🖨️ พิมพ์ / บันทึก PDF</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();previewWeatherDownload('excel')">📊 ดาวน์โหลด Excel (.xls)</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();previewWeatherDownload('csv')">📄 ดาวน์โหลด CSV (.csv)</button>
+                <div style="height:1px;background:#e2e8f0;margin:3px 6px"></div>
+                <a class="btn sm light" href="aqi-poster.html" target="_blank" style="justify-content:flex-start;border-radius:10px;background:transparent;text-decoration:none" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu()">🖼️ โปสเตอร์เกณฑ์ TH AQI</a>
+                <a class="btn sm light" href="aqi-widget.html" target="_blank" style="justify-content:flex-start;border-radius:10px;background:transparent;text-decoration:none" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu()">🪪 การ์ด AQI + พยากรณ์ 3 วัน</a>
+              </div>
             </div>
           </div>
 
@@ -850,23 +861,25 @@
 
           <!-- ตัวเลือกวันที่ตามช่วงเวลา + เมนูขั้นสูง -->
           <div class="row wrap" style="gap:10px;margin-bottom:14px;align-items:center">
-            <div id="wpPickDay" class="row wrap" style="gap:8px">
+            <div id="wpPickDay" class="row wrap" style="gap:6px">
               <span style="font-size:14px;font-weight:600">เลือกวันที่:</span>
-              <input type="date" id="wpDate" class="input" style="width:auto;padding:6px 12px;font-size:14px" onchange="renderWeatherReport()">
+              <button type="button" class="btn sm light" onclick="shiftWpDate(-1)" title="วันก่อนหน้า">◀</button>
+              <input type="date" id="wpDate" class="input" style="width:auto;padding:6px 12px;font-size:14px" onchange="setWpMode('day')">
+              <button type="button" class="btn sm light" onclick="shiftWpDate(1)" title="วันถัดไป">▶</button>
             </div>
             <div id="wpPickWeek" class="row wrap hidden" style="gap:8px">
               <span style="font-size:14px;font-weight:600">ดูรายสัปดาห์ (4 ช่วง/เดือน):</span>
-              <select id="wpWeekMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
-              <select id="wpWeekYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
+              <select id="wpWeekMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="setWpMode('week')"></select>
+              <select id="wpWeekYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="setWpMode('week')"></select>
             </div>
             <div id="wpPickMonth" class="row wrap hidden" style="gap:8px">
               <span style="font-size:14px;font-weight:600">เลือกเดือน/ปี:</span>
-              <select id="wpMonthNum" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
-              <select id="wpMonthYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderWeatherReport()"></select>
+              <select id="wpMonthNum" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="setWpMode('month')"></select>
+              <select id="wpMonthYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="setWpMode('month')"></select>
             </div>
             <div id="wpPickYear" class="row wrap hidden" style="gap:8px">
               <span style="font-size:14px;font-weight:600">เลือกปี:</span>
-              <select id="wpYearOnly" class="input" style="width:auto;padding:6px 12px;font-size:14px" onchange="renderWeatherReport()"></select>
+              <select id="wpYearOnly" class="input" style="width:auto;padding:6px 12px;font-size:14px" onchange="setWpMode('year')"></select>
             </div>
 
             <button class="btn sm light" style="margin-left:auto" onclick="document.getElementById('wpAdvBox').classList.toggle('hidden')">⚙️ กำหนดช่วงวันที่เอง</button>
@@ -883,19 +896,23 @@
             </div>
           </div>
 
+          <div id="wVisualCapture" style="background:#ffffff;border-radius:16px;padding:8px">
+          <!-- การ์ดดัชนีคุณภาพอากาศประเทศไทย (TH AQI) 5 ระดับ -->
+          <div id="wThaiAqiBar" class="hidden" style="margin-bottom:12px"></div>
           <!-- การ์ดสรุป 4 ค่า: เฉลี่ย / สูงสุด / ต่ำสุด / จำนวนวันที่มีข้อมูล -->
           <div id="wAvgPage" class="w-subcards" style="margin-bottom:10px"></div>
           <div id="wpWeekCards" class="w-subcards hidden" style="margin-bottom:10px"></div>
           <div class="row wrap" style="gap:8px;margin-bottom:10px;font-size:12px;color:#475569">
-            <b>เกณฑ์สีมาตรฐาน:</b>
-            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#0ea5e9"></span>ดีมาก</span>
-            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e"></span>ดี</span>
-            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#eab308"></span>ปานกลาง</span>
-            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f97316"></span>เริ่มมีผลกระทบ</span>
-            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span>มีผลกระทบ</span>
+            <b>เกณฑ์ TH AQI (กรมควบคุมมลพิษ):</b>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#0ea5e9"></span>0–25 ดีมาก</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e"></span>26–50 ดี</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#eab308"></span>51–100 ปานกลาง</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f97316"></span>101–200 มีผลกระทบต่อสุขภาพ</span>
+            <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span>&gt;200 มีผลกระทบมาก</span>
           </div>
           <div id="wSeries" class="hidden"></div>
           <div style="height:320px"><canvas id="wChart"></canvas></div>
+          </div>
         </div>
         <div class="card print-area" id="wTableBox"><div class="scroll" id="wTable"></div></div>
       </section>
@@ -1166,9 +1183,12 @@
 
           <div id="st-air" class="st-pane hidden">
             <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🍃 คุณภาพอากาศ (KU TOWER) &amp; เกณฑ์แจ้งเตือน</h3>
-            <label class="field"><span>ลิงก์หรือ ID ไฟล์ Google Sheets ของบอท (รองรับ gid=...)</span><input class="input" id="sWID" placeholder="https://docs.google.com/spreadsheets/d/..." style="font-size:15px;padding:10px 14px"></label>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;color:#065f46">
+              ✅ <b>ล็อกใช้ฐานข้อมูลหลักเพียงไฟล์เดียว:</b> ดึงจากแท็บ <b>KU_AirQuality</b> ในไฟล์ Google Sheets หลักของระบบ Green Office โดยตรง (ตัดชีตอื่นออกทั้งหมดเพื่อกันดึงซ้ำ)
+            </div>
+            <label class="field"><span>ลิงก์ไฟล์ Google Sheets หลัก (ล็อกอัตโนมัติ)</span><input class="input" id="sWID" readonly style="font-size:14px;padding:10px 14px;background:#f8fafc;color:#475569"></label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-              <label class="field"><span>ชื่อแท็บ หรือ gid=เลขแท็บ</span><input class="input" id="sWTAB" placeholder="เช่น gid=1979784176" style="font-size:15px;padding:10px 14px"></label>
+              <label class="field"><span>ชื่อแท็บข้อมูลอากาศ</span><input class="input" id="sWTAB" placeholder="KU_AirQuality" style="font-size:15px;padding:10px 14px"></label>
               <label class="field"><span>คอลัมน์วันที่ (1 = A, 2 = B, ...)</span><input class="input" id="sWDC" type="number" min="1" style="font-size:15px;padding:10px 14px"></label>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
@@ -1292,7 +1312,7 @@
 
 <script src="config.js"></script>
 <script src="app-core.js"></script>
-<script src="mascot.js?v=11"></script>
+<script src="mascot.js?v=14"></script>
 <script>
 var PIN=sessionStorage.getItem('goPin')||'', A={}, DASH=null, CUR=null, CHART=null, DCHART=null, WD=null, SHOW_BLIST=false;
 var STATUS={PENDING:['ยังไม่ตรวจ','b-pending','#94a3b8'],LOCKED:['รอทวนสอบ','b-locked','#2563eb'],VERIFIED:['ทวนสอบแล้ว','b-verified','#059669'],UNLOCKED:['ปลดล็อก','b-unlocked','#d97706'],REPLACED:['ถูกแทนที่','b-replaced','#94a3b8']};
@@ -1315,7 +1335,7 @@ window.stripOuterWhite = function(img){
       if(d[i+3]<25) return true;
       var r=d[i], g=d[i+1], b=d[i+2];
       var mx=r>g?(r>b?r:b):(g>b?g:b), mn=r<g?(r<b?r:b):(g<b?g:b);
-      return mn>=190 && (mx-mn)<=36;
+      return mn>=155 && (mx-mn)<=28;
     }
     function push(p){ if(!vis[p] && isBg(p)){ vis[p]=1; q[tail++]=p; } }
     for(var x=0;x<w;x++){ push(x); push((h-1)*w+x); }
@@ -1332,7 +1352,7 @@ window.stripOuterWhite = function(img){
   }catch(e){}
 };
 function stripAllHeroImgs(){
-  document.querySelectorAll('#spotSvg img, .lg-hero-img, #wMascot img').forEach(function(im){
+  document.querySelectorAll('#spotSvg img, .lg-hero-img, #wMascot img, #wThaiAqiBar img').forEach(function(im){
     if(im.complete && im.naturalWidth) window.stripOuterWhite(im);
     else im.addEventListener('load', function(){ window.stripOuterWhite(im); }, {once:true});
   });
@@ -1424,12 +1444,12 @@ function go(v){
   if(v==='fire-report'){ if(FIRE) initFireReportPage(); loadFire(initFireReportPage, !!FIRE); }
   if(v==='fire-tags'){ if(FIRE) initFireTagsPage(); loadFire(initFireTagsPage, !!FIRE); }
   if(v==='sos'){ loadSos(false); }
-  if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); }
+  if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); loadWeather(true); }
   if(v==='dash'){ loadDash(true); if(DCHART) DCHART.resize(); }
   window.scrollTo(0,0);
 }
 
-var LIVE_SYNC_TIMER=null, LIVE_SYNC_BUSY=false;
+var LIVE_SYNC_TIMER=null, LIVE_SYNC_BUSY=false, LAST_WEATHER_SYNC=0;
 function runAdminLiveSync(){
   if(!PIN || document.hidden || LIVE_SYNC_BUSY) return;
   LIVE_SYNC_BUSY=true;
@@ -1443,6 +1463,10 @@ function runAdminLiveSync(){
     loadFire(initFireReportPage, true);
   } else if(CUR_VIEW==='fire-tags'){
     loadFire(initFireTagsPage, true);
+  }
+  if((CUR_VIEW==='dash' || CUR_VIEW==='weather') && Date.now()-LAST_WEATHER_SYNC > 180000){
+    LAST_WEATHER_SYNC=Date.now();
+    loadWeather(true);
   }
 }
 function startAdminLiveSync(){
@@ -1811,7 +1835,7 @@ function setWGroup(g, noDraw){
   if(document.getElementById('wGroupPage')) document.getElementById('wGroupPage').value=g;
   if(!noDraw && WD){ drawChart(); }
 }
-var DEFAULT_BOT_SHEET='https://docs.google.com/spreadsheets/d/1CHD_o3TVFvJMurTBUpqAUqUbS2KTVlc4pZ1JiBe2s0o/edit?gid=1979784176#gid=1979784176';
+var DEFAULT_BOT_SHEET='https://docs.google.com/spreadsheets/d/1X_HVCEN1Whkwsh5DGHqRuo5TDAzGJONJBtSKaoUG5uY/edit';
 
 function normalizeDtStr(v){
   var t=String(v==null?'':v).trim();
@@ -1836,9 +1860,15 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
     var mId=u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) || u.match(/^([a-zA-Z0-9-_]{20,})/);
     var id=mId?mId[1]:'';
     if(!id) return reject('no_id');
+    var tabName=String(rawTab||'').trim();
     var gid='';
-    var mG=u.match(/[?#&]gid=(\d+)/) || String(rawTab||'').match(/^gid=(\d+)$/i);
-    if(mG) gid=mG[1];
+    if(/^gid=(\d+)$/i.test(tabName)){
+      gid=tabName.match(/^gid=(\d+)$/i)[1];
+      tabName='';
+    } else if(!tabName || tabName==='Weather_Bot'){
+      var mG=u.match(/[?#&]gid=(\d+)/);
+      if(mG) gid=mG[1];
+    }
     var cbName='__goGviz_'+Date.now()+'_'+Math.floor(Math.random()*1e5);
     var timer=setTimeout(function(){ cleanup(); reject('timeout'); }, 6500);
     var sc=document.createElement('script');
@@ -1910,7 +1940,7 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
       });
       resolve({headers:headers, rows:rows, allRows:allSorted, numeric:numeric, dateCol:dc});
     };
-    var qUrl='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=responseHandler:'+cbName+(gid?'&gid='+gid:(rawTab&&rawTab!=='Weather_Bot'?'&sheet='+encodeURIComponent(rawTab):''));
+    var qUrl='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=responseHandler:'+cbName+(tabName && tabName!=='Weather_Bot'?'&sheet='+encodeURIComponent(tabName):(gid?'&gid='+gid:''))+'&_ts='+Date.now();
     sc.onerror=function(){ cleanup(); reject('net_err'); };
     sc.src=qUrl;
     document.head.appendChild(sc);
@@ -1921,8 +1951,9 @@ function loadWeather(silent){
   renderKuStory('fetching', WD);
   var from=document.getElementById('wFrom').value, to=document.getElementById('wTo').value;
   var cfg=(A&&A.settings)||{};
-  var sheetRef=cfg.WEATHER_SHEET_ID||DEFAULT_BOT_SHEET;
-  var tabRef=cfg.WEATHER_TAB||'gid=1979784176';
+  // ล็อกใช้ฐานข้อมูลหลักไฟล์เดียว (1X_HVCEN1Whkwsh5DGHqRuo5TDAzGJONJBtSKaoUG5uY) แท็บ KU_AirQuality เท่านั้น กันดึงซ้ำจากชีตอื่น
+  var sheetRef=DEFAULT_BOT_SHEET;
+  var tabRef='KU_AirQuality';
   fetchGvizDirect(sheetRef, tabRef, cfg.WEATHER_DATE_COL||1, from, to)
     .catch(function(){ return callApi('getWeather',{pin:PIN, from:from, to:to}); })
     .then(function(d){
@@ -1965,20 +1996,8 @@ function loadWeather(silent){
         var pm10Col=d.numeric.filter(function(i){ return /pm\s*10/i.test(String(d.headers[i]||'')); })[0];
         var pm10Rec=(pm10Col!==undefined && pm10Col!==fCol) ? latestColVal(pm10Col) : null;
         var pm10Txt=pm10Rec ? (' • PM10: '+pm10Rec.val) : '';
-        document.getElementById('k4s').textContent=shortDate(fRec?fRec.dt:d.rows[d.rows.length-1][d.dateCol])+pm10Txt;
-        // ถ้าในชีตยังไม่มีคอลัมน์ PM10 ให้ดึงสดจาก Air4Thai สถานี 13t (กรมควบคุมโรค) อัตโนมัติ
-        if(pm10Col===undefined && PIN){
-          callApi('getAir4Thai13t', {pin:PIN}).then(function(a4){
-            if(a4 && a4.pm10 && a4.pm10!=='-1' && a4.pm10!=='-'){
-              var k4s=document.getElementById('k4s');
-              if(k4s && k4s.textContent.indexOf('PM10')<0) k4s.textContent += ' • PM10 (13t): '+a4.pm10;
-              var wm=document.querySelector('#wMascot .w-inline-metrics');
-              if(wm && wm.textContent.indexOf('PM10')<0){
-                wm.insertAdjacentHTML('beforeend', '<span>PM10 (Air4Thai 13t): <b>'+esc(a4.pm10)+' µg/m³</b></span>');
-              }
-            }
-          }).catch(function(){});
-        }
+        var aqiTxt=(window._LAST_THAI_AQI) ? (' • AQI: '+window._LAST_THAI_AQI.aqi) : '';
+        document.getElementById('k4s').textContent=shortDate(fRec?fRec.dt:d.rows[d.rows.length-1][d.dateCol])+aqiTxt+pm10Txt;
       }
     }).catch(function(e){
       renderWeatherMascot(null);
@@ -2110,6 +2129,159 @@ function syncKuStation(){
   loadWeather(false);
   toast('🦸 ส่งน้องฮีโร่ AGRO-INDUSTRY.KU ไปเก็บข้อมูลจากสถานี KU TOWER แล้ว!');
 }
+window.zoomAqiMascot = function(level){
+  var old=document.getElementById('aqiZoomOverlay');
+  if(old){ old.remove(); return; }
+  var lv=(window.THAI_AQI_LEVELS||[]).filter(function(x){ return x.level===Number(level); })[0];
+  if(!lv) return;
+  var ov=document.createElement('div');
+  ov.id='aqiZoomOverlay';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.58);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;animation:fadeIn .18s ease';
+  ov.onclick=function(){ ov.remove(); };
+  ov.innerHTML=
+    '<div style="max-width:360px;width:100%;border-radius:26px;background:'+lv.bg+';border:3px solid '+lv.color+';box-shadow:0 24px 60px rgba(0,0,0,.32);padding:22px 20px;text-align:center;transform:scale(1);animation:popZoom .22s cubic-bezier(.34,1.56,.64,1);cursor:zoom-out">'+
+      '<img src="aqi-'+lv.level+'.png?v=12" alt="'+esc(lv.label)+'" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}" style="width:240px;height:240px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.15))">'+
+      '<div style="display:inline-block;padding:4px 14px;border-radius:999px;background:'+lv.badgeBg+';color:'+lv.badgeColor+';font-size:14px;font-weight:800;margin-bottom:6px">TH AQI '+lv.range+' • '+esc(lv.short)+'</div>'+
+      '<div style="font-size:16px;font-weight:800;color:'+lv.textColor+';margin-bottom:4px">'+esc(lv.label)+'</div>'+
+      '<div style="font-size:12.5px;color:#334155;margin-bottom:8px">PM2.5 (24 ชม.): <b>'+lv.pm25Range+'</b> • PM10 (24 ชม.): <b>'+lv.pm10Range+'</b> µg/m³</div>'+
+      '<div style="font-size:13px;color:'+lv.textColor+';background:rgba(255,255,255,.72);padding:9px 12px;border-radius:14px;line-height:1.5">💡 '+esc(lv.advice)+'</div>'+
+      '<div style="font-size:11.5px;color:#64748b;margin-top:10px">คลิกที่รูปหรือพื้นที่ว่างเพื่อย่อกลับเหมือนเดิม</div>'+
+    '</div>';
+  if(!document.getElementById('aqiZoomCss')){
+    var st=document.createElement('style'); st.id='aqiZoomCss';
+    st.textContent='@keyframes popZoom{from{opacity:0;transform:scale(.68)}to{opacity:1;transform:scale(1)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}';
+    document.head.appendChild(st);
+  }
+  document.body.appendChild(ov);
+  var onEsc=function(ev){ if(ev.key==='Escape'){ var el=document.getElementById('aqiZoomOverlay'); if(el) el.remove(); document.removeEventListener('keydown',onEsc); } };
+  document.addEventListener('keydown', onEsc);
+};
+
+function renderThaiAqiBar(aqi, periodTitle){
+  var aqiBar=document.getElementById('wThaiAqiBar');
+  if(!aqiBar) return;
+  if(!aqi || !window.THAI_AQI_LEVELS){
+    aqiBar.innerHTML='<div style="padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:13.5px">ℹ️ ไม่พบข้อมูล PM2.5 / PM10 สำหรับคำนวณ TH AQI ในช่วงเวลาที่เลือก'+(periodTitle?' ('+esc(periodTitle)+')':'')+'</div>';
+    aqiBar.classList.remove('hidden');
+    return;
+  }
+  var pills=window.THAI_AQI_LEVELS.map(function(lv){
+    var act=(lv.level===aqi.level);
+    var imgTag='<img src="aqi-'+lv.level+'.png?v=12" alt="AQI '+lv.level+'" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:44px;height:44px;object-fit:contain;flex:none;transition:transform .2s">';
+    return '<div onclick="zoomAqiMascot('+lv.level+')" title="คลิกเพื่อขยายดูน้องการ์ตูนระดับ '+lv.range+'" style="flex:1;min-width:140px;padding:8px 10px;border-radius:12px;border:'+(act?'2.5px solid '+lv.color:'1px solid #e2e8f0')+';background:'+(act?lv.bg:'#fff')+';box-shadow:'+(act?'0 4px 12px rgba(0,0,0,.09)':'none')+';display:flex;align-items:center;gap:8px;cursor:pointer;transition:.2s" onmouseover="this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.transform=\'\'">'+
+      imgTag+
+      '<div style="min-width:0;flex:1">'+
+        '<div style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:'+lv.textColor+'">'+
+          '<span style="width:9px;height:9px;border-radius:50%;background:'+lv.color+';flex:none"></span>'+
+          '<span>AQI '+lv.range+'</span>'+(act?' <span style="margin-left:auto;font-size:10px;background:'+lv.color+';color:#fff;padding:1px 6px;border-radius:999px">ช่วงนี้</span>':'')+
+        '</div>'+
+        '<div style="font-size:11.5px;font-weight:700;color:#1e293b;margin-top:1px">'+esc(lv.short)+'</div>'+
+        '<div style="font-size:10px;color:#64748b">PM2.5: '+lv.pm25Range+' • PM10: '+lv.pm10Range+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  var heroImg='<img src="aqi-'+aqi.level+'.png?v=12" alt="AQI '+aqi.level+'" onclick="zoomAqiMascot('+aqi.level+')" title="คลิกเพื่อขยายรูป" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+aqi.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:66px;height:66px;object-fit:contain;flex:none;cursor:zoom-in;transition:transform .2s" onmouseover="this.style.transform=\'scale(1.12)\'" onmouseout="this.style.transform=\'\'">';
+  aqiBar.innerHTML='<div style="padding:12px 14px;border-radius:16px;background:'+aqi.bg+';border:1.5px solid '+aqi.border+'">'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:9px;flex-wrap:wrap">'+
+      heroImg+
+      '<div style="flex:1;min-width:220px">'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">'+
+          '<span style="padding:4px 12px;border-radius:999px;background:'+aqi.badgeBg+';color:'+aqi.badgeColor+';font-size:14px;font-weight:800">TH AQI '+aqi.aqi+'</span>'+
+          '<b style="font-size:15.5px;color:'+aqi.textColor+'">'+esc(aqi.label)+'</b>'+
+          (periodTitle?'<span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.75);color:#334155">📅 '+esc(periodTitle)+'</span>':'')+
+        '</div>'+
+        '<div style="font-size:12.5px;color:#334155;margin-bottom:3px">คำนวณจาก PM2.5 เฉลี่ย 24 ชม.: <b>'+(aqi.pm25_24!=null?aqi.pm25_24:'-')+' µg/m³</b> • PM10 เฉลี่ย 24 ชม.: <b>'+(aqi.pm10_24!=null?aqi.pm10_24:'-')+' µg/m³</b> (ตัวชี้วัดหลัก: '+esc(aqi.dominant)+')</div>'+
+        '<div style="font-size:13px;color:'+aqi.textColor+'">💡 <b>แนวทางการป้องกัน:</b> '+esc(aqi.advice)+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap">'+pills+'</div>'+
+  '</div>';
+  aqiBar.classList.remove('hidden');
+}
+
+function calcAqiForRows(d, rows){
+  if(!d || !rows || !rows.length || !window.calcThaiAqi) return null;
+  var hdr=(d.headers||[]).map(function(h){ return String(h||'').toLowerCase(); });
+  var pm25Col=-1, pm25Any=-1, pm10Col=-1;
+  hdr.forEach(function(h,i){
+    if((h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0)){
+      if(pm25Any<0) pm25Any=i;
+      if(h.indexOf('24')>=0 && pm25Col<0) pm25Col=i;
+    }
+    if((h.indexOf('pm10')>=0||h.indexOf('pm 10')>=0) && pm10Col<0) pm10Col=i;
+  });
+  if(pm25Col<0) pm25Col=pm25Any;
+  function avgCol(ci){
+    if(ci<0) return NaN;
+    var s=0, c=0;
+    rows.forEach(function(r){ var v=parseFloat(r[ci]); if(!isNaN(v)){ s+=v; c++; } });
+    return c ? Number((s/c).toFixed(1)) : NaN;
+  }
+  return window.calcThaiAqi(avgCol(pm25Col), avgCol(pm10Col));
+}
+
+function pickDashHistDate(ymdVal){
+  var resetBtn=document.getElementById('dashHistReset');
+  if(resetBtn) resetBtn.classList.toggle('hidden', !ymdVal);
+  if(!WD) return;
+  if(!ymdVal){
+    renderWeatherMascot(WD);
+    return;
+  }
+  var all=(WD.allRows && WD.allRows.length) ? WD.allRows : WD.rows;
+  var dayRows=all.filter(function(r){ return String(r[WD.dateCol]).substring(0,10)===ymdVal; });
+  if(!dayRows.length){
+    toast('ไม่พบข้อมูลคุณภาพอากาศของวันที่ '+thaiDate(ymdVal), 4000);
+    return;
+  }
+  var subD=Object.assign({}, WD, { rows: dayRows, allRows: dayRows });
+  var histAqi=calcAqiForRows(WD, dayRows);
+  var res={
+    state: (histAqi && histAqi.aqi>=101) ? MASCOT_STATES.PM25_HIGH : MASCOT_STATES.GOOD_AIR,
+    thaiAqi: histAqi,
+    metrics: {}
+  };
+  window.renderHeroMascotBox(document.getElementById('wMascot'), res, subD);
+  var topEl=document.querySelector('#wMascot .hero-top');
+  if(topEl) topEl.insertAdjacentHTML('beforeend', '<span style="font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.8);color:#0f172a">📅 ย้อนหลัง: '+esc(thaiDate(ymdVal))+'</span>');
+}
+
+function shiftWpDate(delta){
+  var el=document.getElementById('wpDate'); if(!el || !el.value) return;
+  var d=new Date(el.value+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  el.value=ymd(d);
+  setWpMode('day');
+}
+
+function downloadAllWeatherCsv(){
+  if(!WD) return toast('ยังไม่มีข้อมูลให้ดาวน์โหลด');
+  var all=(WD.allRows && WD.allRows.length) ? WD.allRows : WD.rows;
+  if(!all.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var dc=WD.dateCol;
+  var hdrs=WD.headers.slice().concat(['TH AQI', 'ระดับคุณภาพอากาศ']);
+  var lines=[hdrs.map(function(h){ return '"'+String(h||'').replace(/"/g,'""')+'"'; }).join(',')];
+  // คำนวณ TH AQI รายวันของแต่ละแถว
+  var dayCache={};
+  all.forEach(function(r){
+    var dk=String(r[dc]).substring(0,10);
+    if(!dayCache[dk]) dayCache[dk]=[];
+    dayCache[dk].push(r);
+  });
+  var dayAqi={};
+  Object.keys(dayCache).forEach(function(dk){ dayAqi[dk]=calcAqiForRows(WD, dayCache[dk]); });
+  all.slice().reverse().forEach(function(r){
+    var dk=String(r[dc]).substring(0,10);
+    var aq=dayAqi[dk];
+    var row=r.map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; });
+    row.push(aq ? aq.aqi : '');
+    row.push(aq ? ('"'+aq.label+'"') : '');
+    lines.push(row.join(','));
+  });
+  downloadBlob('KU_AirQuality_All_TH_AQI.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
+  toast('📥 ดาวน์โหลดข้อมูลคุณภาพอากาศทั้งหมด + TH AQI แล้ว ✓');
+}
+
 function renderWeatherMascot(d){
   var box=document.getElementById('wMascot');
   var cfg=A && A.settings ? A.settings : {};
@@ -2121,6 +2293,10 @@ function renderWeatherMascot(d){
   if(spotSvg){ spotSvg.innerHTML=window.buildHeroSvg(res.state.code, true); }
   var spotSign=document.getElementById('spotSign');
   if(spotSign){ spotSign.innerHTML=res.state.shortSign || 'รักษ์โลก<br>เริ่มได้ที่เรา 💚'; }
+
+  var aqi=res && res.thaiAqi;
+  window._LAST_THAI_AQI = aqi || null;
+  renderThaiAqiBar(aqi, 'ข้อมูลล่าสุด');
 }
 function toggleS(i,on){ WD.sel=WD.sel.filter(function(x){return x!==i;}); if(on) WD.sel.push(i); drawChart(); }
 function aggregateWeather(d, mode){
@@ -2471,6 +2647,10 @@ function renderWeatherReport(){
     return (!from || k>=from) && (!to || k<=to);
   });
 
+  // อัปเดตแถบสถานะ + น้องการ์ตูน TH AQI ให้เปลี่ยนตามช่วงเวลาย้อนหลังที่เลือกจริง
+  var periodAqi = calcAqiForRows(d, filtered);
+  renderThaiAqiBar(periodAqi, rangeTitle);
+
   // 1) จัดกลุ่มค่าเฉลี่ยรายวันจากวันที่มีข้อมูลจริง (ไม่นับวันที่ไม่มีข้อมูลเป็น 0)
   var dayMap={}, dayOrder=[];
   filtered.forEach(function(r){
@@ -2550,14 +2730,28 @@ function renderWeatherReport(){
     wkCardsEl.classList.add('hidden');
   }
 
-  // ข้อมูลสำหรับกราฟและตาราง
+  // จัดกลุ่มแถวดิบตามวันเพื่อคำนวณ TH AQI ของแต่ละวัน/สัปดาห์/เดือน
+  var rawByDay={};
+  filtered.forEach(function(r){
+    var dk=String(r[dc]).substring(0,10);
+    if(!rawByDay[dk]) rawByDay[dk]=[];
+    rawByDay[dk].push(r);
+  });
+  function aqiInfo(rowsList){
+    var aq=calcAqiForRows(d, rowsList);
+    return aq ? { aqi: aq.aqi, aqiLabel: aq.label, aqiShort: aq.short, aqiColor: aq.color, aqiText: aq.textColor } : { aqi: '-', aqiLabel: '-', aqiShort: '-', aqiColor: '#94a3b8', aqiText: '#64748b' };
+  }
+
+  // ข้อมูลสำหรับกราฟและตาราง (พร้อม TH AQI ของแต่ละแถว)
   var labels=[], chartVals=[], tableRows=[];
   if(WP_MODE==='day'){
+    var dayAq = aqiInfo(filtered);
     filtered.forEach(function(r){
       var v=parseFloat(r[col]); if(isNaN(v)) return;
       var tm=String(r[dc]).substring(11,16) || String(r[dc]);
       labels.push(tm); chartVals.push(v);
-      tableRows.push({lbl:String(r[dc]), avg:v.toFixed(1), min:v.toFixed(1), max:v.toFixed(1), cnt:1});
+      var rowAq = calcAqiForRows(d, [r]) ? aqiInfo([r]) : dayAq;
+      tableRows.push(Object.assign({lbl:String(r[dc]), avg:v.toFixed(1), min:v.toFixed(1), max:v.toFixed(1), cnt:1}, rowAq));
     });
   } else if(WP_MODE==='week'){
     var wMap={}, wOrder=[];
@@ -2566,9 +2760,10 @@ function renderWeatherReport(){
       var wk = dy<=7 ? 1 : (dy<=14 ? 2 : (dy<=21 ? 3 : 4));
       var rng = wk===1?'1–7':(wk===2?'8–14':(wk===3?'15–21':'22–สิ้นเดือน'));
       var key=k.substring(0,7)+'-W'+wk;
-      if(!wMap[key]){ wMap[key]={mo:mo, yr:yr, wk:wk, rng:rng, sum:0, cnt:0, min:Infinity, max:-Infinity}; wOrder.push(key); }
+      if(!wMap[key]){ wMap[key]={mo:mo, yr:yr, wk:wk, rng:rng, sum:0, cnt:0, min:Infinity, max:-Infinity, raw:[]}; wOrder.push(key); }
       var da=dayMap[k].sum/dayMap[k].cnt;
       wMap[key].sum+=da; wMap[key].cnt++;
+      if(rawByDay[k]) wMap[key].raw = wMap[key].raw.concat(rawByDay[k]);
       if(da<wMap[key].min) wMap[key].min=da;
       if(da>wMap[key].max) wMap[key].max=da;
     });
@@ -2577,15 +2772,16 @@ function renderWeatherReport(){
       var av=Number((w.sum/w.cnt).toFixed(1));
       labels.push(SHORT_M[w.mo-1]+' สัปดาห์ '+w.wk);
       chartVals.push(av);
-      tableRows.push({lbl:THAI_M[w.mo-1]+' '+w.yr+' • สัปดาห์ที่ '+w.wk+' ('+w.rng+')', avg:av, min:w.min.toFixed(1), max:w.max.toFixed(1), cnt:w.cnt+' วัน'});
+      tableRows.push(Object.assign({lbl:THAI_M[w.mo-1]+' '+w.yr+' • สัปดาห์ที่ '+w.wk+' ('+w.rng+')', avg:av, min:w.min.toFixed(1), max:w.max.toFixed(1), cnt:w.cnt+' วัน'}, aqiInfo(w.raw)));
     });
   } else if(WP_MODE==='year'){
     var mMap={}, mOrder=[];
     dayOrder.forEach(function(k){
       var mk=k.substring(0,7);
-      if(!mMap[mk]){ mMap[mk]={sum:0,cnt:0,min:Infinity,max:-Infinity}; mOrder.push(mk); }
+      if(!mMap[mk]){ mMap[mk]={sum:0,cnt:0,min:Infinity,max:-Infinity,raw:[]}; mOrder.push(mk); }
       var da=dayMap[k].sum/dayMap[k].cnt;
       mMap[mk].sum+=da; mMap[mk].cnt++;
+      if(rawByDay[k]) mMap[mk].raw = mMap[mk].raw.concat(rawByDay[k]);
       if(da<mMap[mk].min) mMap[mk].min=da;
       if(da>mMap[mk].max) mMap[mk].max=da;
     });
@@ -2594,13 +2790,13 @@ function renderWeatherReport(){
       var lbl=THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543);
       var av=Number((mMap[mk].sum/mMap[mk].cnt).toFixed(1));
       labels.push(SHORT_M[Number(p[1])-1]); chartVals.push(av);
-      tableRows.push({lbl:lbl, avg:av, min:mMap[mk].min.toFixed(1), max:mMap[mk].max.toFixed(1), cnt:mMap[mk].cnt+' วัน'});
+      tableRows.push(Object.assign({lbl:lbl, avg:av, min:mMap[mk].min.toFixed(1), max:mMap[mk].max.toFixed(1), cnt:mMap[mk].cnt+' วัน'}, aqiInfo(mMap[mk].raw)));
     });
   } else {
     dayOrder.forEach(function(k){
       var av=Number((dayMap[k].sum/dayMap[k].cnt).toFixed(1));
       labels.push(shortDate(k)); chartVals.push(av);
-      tableRows.push({lbl:thaiDate(k), avg:av, min:dayMap[k].min.toFixed(1), max:dayMap[k].max.toFixed(1), cnt:dayMap[k].cnt+' รอบ'});
+      tableRows.push(Object.assign({lbl:thaiDate(k), avg:av, min:dayMap[k].min.toFixed(1), max:dayMap[k].max.toFixed(1), cnt:dayMap[k].cnt+' รอบ'}, aqiInfo(rawByDay[k]||[])));
     });
   }
 
@@ -2639,11 +2835,15 @@ function renderWeatherReport(){
     });
   }
 
-  // ตารางข้อมูลย้อนหลัง + สรุปสำหรับพิมพ์รายงาน
-  var summaryBanner = '<div style="margin-bottom:14px;padding:12px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px">'+
+  // ตารางข้อมูลย้อนหลัง + สรุปสำหรับพิมพ์รายงาน (รวม TH AQI)
+  var aqiSummarySpan = periodAqi
+    ? ('<span>TH AQI: <b style="color:'+periodAqi.textColor+'">'+periodAqi.aqi+' ('+esc(periodAqi.short)+')</b></span>')
+    : '';
+  var summaryBanner = '<div style="margin-bottom:14px;padding:12px 16px;background:'+(periodAqi?periodAqi.bg:'#f0fdf4')+';border:1px solid '+(periodAqi?periodAqi.border:'#bbf7d0')+';border-radius:12px">'+
     '<div style="font-weight:800;font-size:16px;color:#064e3b;margin-bottom:6px">รายงานคุณภาพอากาศย้อนหลัง KU TOWER • '+esc(colName)+'</div>'+
     '<div style="font-size:14px;color:#334155;margin-bottom:8px">'+esc(rangeTitle)+'</div>'+
     '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px">'+
+      aqiSummarySpan+
       '<span>ค่าเฉลี่ย: <b style="color:#047857">'+overallAvg+' '+esc(unit)+'</b></span>'+
       '<span>สูงสุด: <b>'+overallMax+' '+esc(unit)+'</b></span>'+
       '<span>ต่ำสุด: <b>'+overallMin+' '+esc(unit)+'</b></span>'+
@@ -2652,13 +2852,16 @@ function renderWeatherReport(){
 
   var colDateTitle = WP_MODE==='day'?'วันที่ / เวลา':(WP_MODE==='week'?'เดือน / ช่วงสัปดาห์ (4 ช่วง/เดือน)':(WP_MODE==='year'?'เดือน':'วันที่'));
   var tbl = tableRows.length
-    ? '<table class="tb"><tr><th>'+colDateTitle+'</th><th>ค่าเฉลี่ย ('+esc(unit)+')</th><th>ต่ำสุด</th><th>สูงสุด</th><th>จำนวนข้อมูล</th></tr>'+
+    ? '<table class="tb"><tr><th>'+colDateTitle+'</th><th>ค่าเฉลี่ย ('+esc(unit)+')</th><th>ต่ำสุด</th><th>สูงสุด</th><th>TH AQI</th><th>ระดับคุณภาพอากาศ</th><th>จำนวนข้อมูล</th></tr>'+
       tableRows.slice().reverse().map(function(r){
-        return '<tr><td>'+esc(r.lbl)+'</td><td><b>'+esc(r.avg)+'</b></td><td>'+esc(r.min)+'</td><td>'+esc(r.max)+'</td><td class="muted">'+esc(r.cnt)+'</td></tr>';
+        var aqBadge = (r.aqi!=='-')
+          ? '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:'+r.aqiColor+';color:#fff;font-weight:800;font-size:12px">'+esc(r.aqi)+'</span>'
+          : '<span class="muted">-</span>';
+        return '<tr><td>'+esc(r.lbl)+'</td><td><b>'+esc(r.avg)+'</b></td><td>'+esc(r.min)+'</td><td>'+esc(r.max)+'</td><td>'+aqBadge+'</td><td style="color:'+r.aqiText+';font-weight:700">'+esc(r.aqiLabel)+'</td><td class="muted">'+esc(r.cnt)+'</td></tr>';
       }).join('')+'</table>'
     : '<div class="muted center" style="padding:24px">ไม่พบข้อมูลในช่วงเวลาที่เลือก</div>';
 
-  window._wpExport = { colName:colName, unit:unit, rangeTitle:rangeTitle, overallAvg:overallAvg, overallMax:overallMax, overallMin:overallMin, validDays:validDays, tableRows:tableRows, colDateTitle:colDateTitle };
+  window._wpExport = { colName:colName, unit:unit, rangeTitle:rangeTitle, overallAvg:overallAvg, overallMax:overallMax, overallMin:overallMin, validDays:validDays, tableRows:tableRows, colDateTitle:colDateTitle, periodAqi:periodAqi, from:from, to:to };
   document.getElementById('wTable').innerHTML = summaryBanner + tbl;
 }
 function printWeather(){
@@ -2674,6 +2877,14 @@ function printWeather(){
     '<div style="font-size:14px;color:#475569;margin-top:4px">ประเภทข้อมูล: <b>'+esc(e.colName)+'</b> &nbsp;|&nbsp; '+esc(e.rangeTitle)+'</div>'+
   '</div>';
 
+  var aqiPrintBox = e.periodAqi
+    ? '<div style="padding:10px 14px;margin-bottom:12px;border-radius:8px;border:1.5px solid '+e.periodAqi.color+';background:#f8fafc;font-size:13.5px">'+
+        '<b>ดัชนีคุณภาพอากาศ TH AQI: '+e.periodAqi.aqi+' ('+esc(e.periodAqi.label)+')</b> — '+
+        'PM2.5 (24 ชม.): '+(e.periodAqi.pm25_24!=null?e.periodAqi.pm25_24:'-')+' µg/m³ | PM10 (24 ชม.): '+(e.periodAqi.pm10_24!=null?e.periodAqi.pm10_24:'-')+' µg/m³<br>'+
+        '<span style="color:#334155">แนวทางการป้องกัน: '+esc(e.periodAqi.advice)+'</span>'+
+      '</div>'
+    : '';
+
   var kpiGrid = '<table style="width:100%;border-collapse:collapse;margin:0 0 12px 0"><tr>'+
     '<td style="width:25%;text-align:center;padding:8px;background:#f8fafc;border:1px solid #cbd5e1"><div style="font-size:12px;color:#64748b">ค่าเฉลี่ย</div><div style="font-size:18px;font-weight:700;color:#047857">'+esc(e.overallAvg)+' '+esc(e.unit)+'</div></td>'+
     '<td style="width:25%;text-align:center;padding:8px;background:#f8fafc;border:1px solid #cbd5e1"><div style="font-size:12px;color:#64748b">ค่าสูงสุด</div><div style="font-size:18px;font-weight:700;color:#0f172a">'+esc(e.overallMax)+' '+esc(e.unit)+'</div></td>'+
@@ -2687,14 +2898,16 @@ function printWeather(){
         '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">ค่าเฉลี่ย ('+esc(e.unit)+')</th>'+
         '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">ต่ำสุด</th>'+
         '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">สูงสุด</th>'+
+        '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">TH AQI</th>'+
+        '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">ระดับคุณภาพอากาศ</th>'+
         '<th style="background:#f1f5f9;text-align:center;padding:7px 10px">จำนวนข้อมูล</th>'+
       '</tr></thead><tbody>'+
       e.tableRows.map(function(r){
-        return '<tr><td style="padding:6px 10px">'+esc(r.lbl)+'</td><td style="text-align:center;font-weight:700;padding:6px 10px">'+esc(r.avg)+'</td><td style="text-align:center;padding:6px 10px">'+esc(r.min)+'</td><td style="text-align:center;padding:6px 10px">'+esc(r.max)+'</td><td style="text-align:center;color:#475569;padding:6px 10px">'+esc(r.cnt)+'</td></tr>';
+        return '<tr><td style="padding:6px 10px">'+esc(r.lbl)+'</td><td style="text-align:center;font-weight:700;padding:6px 10px">'+esc(r.avg)+'</td><td style="text-align:center;padding:6px 10px">'+esc(r.min)+'</td><td style="text-align:center;padding:6px 10px">'+esc(r.max)+'</td><td style="text-align:center;font-weight:800;color:'+r.aqiText+';padding:6px 10px">'+esc(r.aqi)+'</td><td style="text-align:center;color:'+r.aqiText+';padding:6px 10px">'+esc(r.aqiLabel)+'</td><td style="text-align:center;color:#475569;padding:6px 10px">'+esc(r.cnt)+'</td></tr>';
       }).join('')+'</tbody></table>'
     : '<div style="text-align:center;color:#64748b;padding:20px">ไม่พบข้อมูลในช่วงเวลาที่เลือก</div>';
 
-  openCleanPrint('รายงานคุณภาพอากาศ KU TOWER', '<div class="paper" style="padding:0;border:0;box-shadow:none">'+headHtml+kpiGrid+chartImg+tblHtml+'</div>');
+  openCleanPrint('รายงานคุณภาพอากาศ KU TOWER', '<div class="paper" style="padding:0;border:0;box-shadow:none">'+headHtml+aqiPrintBox+kpiGrid+chartImg+tblHtml+'</div>');
 }
 function downloadBlob(filename, mime, content){
   var blob=new Blob(['\ufeff'+content], {type:mime});
@@ -2703,22 +2916,199 @@ function downloadBlob(filename, mime, content){
   a.download=filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
+function toggleWExportMenu(ev){
+  if(ev) ev.stopPropagation();
+  var m=document.getElementById('wExportMenu');
+  if(m) m.classList.toggle('hidden');
+}
+function closeWExportMenu(){
+  var m=document.getElementById('wExportMenu');
+  if(m) m.classList.add('hidden');
+}
+document.addEventListener('click', function(ev){
+  var w=document.getElementById('wExportWrap');
+  if(w && !w.contains(ev.target)) closeWExportMenu();
+});
+
+function ensureHtml2Canvas(cb){
+  if(window.html2canvas) return cb();
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+  s.onload=cb;
+  s.onerror=function(){ loading(false); toast('โหลดตัวสร้างภาพไม่สำเร็จ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', 5000); };
+  document.head.appendChild(s);
+}
+function previewWeatherPng(){
+  var target=document.getElementById('wVisualCapture');
+  if(!target) return toast('ไม่พบส่วนกราฟสำหรับบันทึกภาพ');
+  var e=window._wpExport||{};
+  loading(true, 'กำลังสร้างภาพกราฟ + น้องการ์ตูน TH AQI...');
+  ensureHtml2Canvas(function(){
+    window.html2canvas(target, {scale:2, useCORS:true, backgroundColor:'#ffffff'}).then(function(canvas){
+      loading(false);
+      var dataUrl;
+      try{ dataUrl=canvas.toDataURL('image/png'); }catch(err){
+        toast('เบราว์เซอร์บล็อกการบันทึก PNG เมื่อเปิดแบบ file:/// ในเครื่อง — ให้อัปโหลดขึ้น GitHub แล้วกดบันทึกจากเว็บออนไลน์ หรือใช้ปุ่ม 🖨️ พิมพ์ / PDF ครับ', 7000);
+        return;
+      }
+      var fn='KU_AirQuality_Graph_'+(e.from||WP_MODE||'report')+'.png';
+      window._lastWeatherPng={url:dataUrl, name:fn};
+      var h=
+        '<div style="margin-bottom:10px;padding-right:28px">'+
+          '<h2 style="margin:0;color:var(--em9);font-size:18px">📸 ตัวอย่างภาพกราฟ + รูป TH AQI ก่อนดาวน์โหลด</h2>'+
+          '<div class="muted" style="font-size:13px;margin-top:2px">ไฟล์: <b>'+esc(fn)+'</b> • ความละเอียดคมชัด 2x</div>'+
+        '</div>'+
+        '<div class="scroll" style="max-height:58vh;border:1px solid #e2e8f0;border-radius:14px;padding:8px;background:#f8fafc;text-align:center">'+
+          '<img src="'+dataUrl+'" style="max-width:100%;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.08)">'+
+        '</div>'+
+        '<div class="row wrap" style="margin-top:14px;justify-content:flex-end;gap:8px">'+
+          '<button class="btn light" onclick="closeM()">ยกเลิก</button>'+
+          '<button class="btn" onclick="savePreviewedWeatherPng()">✅ ยืนยันดาวน์โหลด PNG</button>'+
+        '</div>';
+      document.getElementById('mBody').innerHTML=h;
+      document.getElementById('mBg').classList.remove('hidden');
+    }).catch(function(err){
+      loading(false);
+      toast('สร้างภาพไม่สำเร็จ: '+err, 5000);
+    });
+  });
+}
+function savePreviewedWeatherPng(){
+  var p=window._lastWeatherPng; if(!p) return;
+  var a=document.createElement('a');
+  a.href=p.url; a.download=p.name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  closeM();
+  toast('📸 บันทึกภาพกราฟ + รูป TH AQI แล้ว ✓');
+}
+
+function previewWeatherDownload(fmt){
+  var e=window._wpExport;
+  if(!e || !e.tableRows || !e.tableRows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var isExcel = (fmt==='excel');
+  var fmtName = isExcel ? 'Excel (.xls)' : 'CSV (.csv)';
+  var fileName = 'KU_AirQuality_' + WP_MODE + (isExcel ? '.xls' : '.csv');
+  var aq = e.periodAqi;
+  var aqChip = aq
+    ? '<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:'+aq.badgeBg+';color:'+aq.badgeColor+';font-size:12.5px;font-weight:800">TH AQI '+aq.aqi+' • '+esc(aq.short)+'</span>'
+    : '';
+  var rowsHtml = e.tableRows.slice().reverse().map(function(r){
+    var aqBadge = (r.aqi!=='-')
+      ? '<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:'+r.aqiColor+';color:#fff;font-weight:800;font-size:11.5px">'+esc(r.aqi)+'</span>'
+      : '<span class="muted">-</span>';
+    return '<tr><td>'+esc(r.lbl)+'</td><td style="text-align:center"><b>'+esc(r.avg)+'</b></td><td style="text-align:center">'+esc(r.min)+'</td><td style="text-align:center">'+esc(r.max)+'</td><td style="text-align:center">'+aqBadge+'</td><td style="color:'+r.aqiText+';font-weight:700">'+esc(r.aqiLabel)+'</td><td class="muted" style="text-align:center">'+esc(r.cnt)+'</td></tr>';
+  }).join('');
+  var h =
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding-right:28px">'+
+      '<div>'+
+        '<h2 style="margin:0;color:var(--em9);font-size:18px">👁️ ตัวอย่างข้อมูลก่อนดาวน์โหลด '+fmtName+'</h2>'+
+        '<div class="muted" style="font-size:13px;margin-top:2px">ไฟล์: <b>'+esc(fileName)+'</b> • '+e.tableRows.length+' แถว</div>'+
+      '</div>'+
+      aqChip+
+    '</div>'+
+    '<div style="padding:10px 14px;border-radius:12px;background:'+(aq?aq.bg:'#f0fdf4')+';border:1px solid '+(aq?aq.border:'#bbf7d0')+';margin-bottom:12px;font-size:13.5px">'+
+      '<div><b>'+esc(e.colName)+'</b> • '+esc(e.rangeTitle)+'</div>'+
+      '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px">'+
+        '<span>ค่าเฉลี่ย: <b>'+esc(e.overallAvg)+' '+esc(e.unit)+'</b></span>'+
+        '<span>สูงสุด: <b>'+esc(e.overallMax)+'</b></span>'+
+        '<span>ต่ำสุด: <b>'+esc(e.overallMin)+'</b></span>'+
+        '<span>จำนวนวันที่มีข้อมูล: <b>'+e.validDays+' วัน</b></span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="scroll" style="max-height:48vh;border:1px solid #e2e8f0;border-radius:12px">'+
+      '<table class="tb" style="margin:0"><tr><th>'+esc(e.colDateTitle)+'</th><th style="text-align:center">ค่าเฉลี่ย ('+esc(e.unit)+')</th><th style="text-align:center">ต่ำสุด</th><th style="text-align:center">สูงสุด</th><th style="text-align:center">TH AQI</th><th>ระดับคุณภาพอากาศ</th><th style="text-align:center">จำนวนข้อมูล</th></tr>'+
+      rowsHtml+
+      '</table>'+
+    '</div>'+
+    '<div class="row wrap" style="margin-top:14px;justify-content:flex-end;gap:8px">'+
+      '<button class="btn light" onclick="closeM()">ยกเลิก</button>'+
+      '<button class="btn" onclick="closeM();'+(isExcel?'downloadWeatherExcel()':'downloadWeatherCsv()')+'">✅ ยืนยันดาวน์โหลด '+fmtName+'</button>'+
+    '</div>';
+  document.getElementById('mBody').innerHTML=h;
+  document.getElementById('mBg').classList.remove('hidden');
+}
+
 function downloadWeatherCsv(){
   var e=window._wpExport; if(!e || !e.tableRows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
+  var aqiLine = e.periodAqi ? (['TH AQI', e.periodAqi.aqi, e.periodAqi.label, 'PM2.5 24hr: '+(e.periodAqi.pm25_24!=null?e.periodAqi.pm25_24:'-'), 'PM10 24hr: '+(e.periodAqi.pm10_24!=null?e.periodAqi.pm10_24:'-')].join(',')) : '';
   var lines=[
     ['รายงานคุณภาพอากาศ KU TOWER', e.colName, e.rangeTitle].join(','),
-    ['ค่าเฉลี่ย', e.overallAvg+' '+e.unit, 'สูงสุด', e.overallMax, 'ต่ำสุด', e.overallMin, 'จำนวนวันที่มีข้อมูล', e.validDays+' วัน'].join(','),
-    [e.colDateTitle, 'ค่าเฉลี่ย ('+e.unit+')', 'ต่ำสุด', 'สูงสุด', 'จำนวนข้อมูล'].join(',')
+    ['ค่าเฉลี่ย', e.overallAvg+' '+e.unit, 'สูงสุด', e.overallMax, 'ต่ำสุด', e.overallMin, 'จำนวนวันที่มีข้อมูล', e.validDays+' วัน'].join(',')
   ];
+  if(aqiLine) lines.push(aqiLine);
+  lines.push([e.colDateTitle, 'ค่าเฉลี่ย ('+e.unit+')', 'ต่ำสุด', 'สูงสุด', 'TH AQI', 'ระดับคุณภาพอากาศ', 'จำนวนข้อมูล'].join(','));
   e.tableRows.slice().reverse().forEach(function(r){
-    lines.push(['"'+String(r.lbl).replace(/"/g,'""')+'"', r.avg, r.min, r.max, '"'+r.cnt+'"'].join(','));
+    lines.push(['"'+String(r.lbl).replace(/"/g,'""')+'"', r.avg, r.min, r.max, r.aqi, '"'+String(r.aqiLabel||'').replace(/"/g,'""')+'"', '"'+r.cnt+'"'].join(','));
   });
   downloadBlob('KU_AirQuality_'+WP_MODE+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
 }
+function downloadDailySummaryCsv(exportAll){
+  if(!WD) return toast('ยังไม่มีข้อมูลให้ดาวน์โหลด');
+  var all=(WD.allRows && WD.allRows.length) ? WD.allRows : WD.rows;
+  var dc=WD.dateCol, e=window._wpExport||{};
+  var src = (!exportAll && (e.from || e.to))
+    ? all.filter(function(r){ var k=String(r[dc]).substring(0,10); return (!e.from || k>=e.from) && (!e.to || k<=e.to); })
+    : all;
+  if(!src.length) return toast('ไม่พบข้อมูลในช่วงเวลาที่เลือก');
+  var byDay={}, dayKeys=[];
+  src.forEach(function(r){
+    var dk=String(r[dc]).substring(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+    if(!byDay[dk]){ byDay[dk]=[]; dayKeys.push(dk); }
+    byDay[dk].push(r);
+  });
+  dayKeys.sort();
+  var hdrs=['วันที่', 'PM2.5 เฉลี่ย 24 ชม. (µg/m³)', 'PM10 เฉลี่ย 24 ชม. (µg/m³)', 'TH AQI', 'ระดับคุณภาพอากาศ'];
+  var lines=[hdrs.map(function(h){ return '"'+h+'"'; }).join(',')];
+  dayKeys.slice().reverse().forEach(function(dk){
+    var aq=calcAqiForRows(WD, byDay[dk]);
+    var line=[
+      '"'+thaiDate(dk)+'"',
+      (aq && aq.pm25_24!=null) ? aq.pm25_24 : '',
+      (aq && aq.pm10_24!=null) ? aq.pm10_24 : '',
+      aq ? aq.aqi : '',
+      aq ? ('"'+aq.label+'"') : ''
+    ];
+    lines.push(line.join(','));
+  });
+  var tag = (!exportAll && e.from && e.from===e.to) ? e.from : (exportAll ? 'All_Days' : (WP_MODE||'Range'));
+  downloadBlob('KU_AirQuality_24hr_TH_AQI_'+tag+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
+  toast('📅 ดาวน์โหลดค่า 24 ชม. + TH AQI รายวัน ('+dayKeys.length+' วัน) แล้ว ✓');
+}
 function downloadWeatherExcel(){
   var e=window._wpExport; if(!e || !e.tableRows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
-  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>'+
-    document.getElementById('wTable').innerHTML+'</body></html>';
+  var aq = e.periodAqi;
+  var headRows =
+    '<tr><th colspan="7" style="font-size:15pt;font-weight:bold;text-align:left;background:#dcfce7;color:#064e3b;padding:8px">รายงานคุณภาพอากาศย้อนหลัง KU TOWER • '+esc(e.colName)+'</th></tr>'+
+    '<tr><td colspan="7" style="font-size:11pt;color:#334155;padding:6px">'+esc(e.rangeTitle)+'</td></tr>'+
+    '<tr>'+
+      '<td style="background:#f8fafc;font-weight:bold">TH AQI (ช่วงนี้)</td><td style="font-weight:bold;color:'+(aq?aq.textColor:'#334155')+'">'+(aq?(aq.aqi+' ('+esc(aq.short)+')'):'-')+'</td>'+
+      '<td style="background:#f8fafc;font-weight:bold">ค่าเฉลี่ย</td><td style="font-weight:bold">'+esc(e.overallAvg)+' '+esc(e.unit)+'</td>'+
+      '<td style="background:#f8fafc;font-weight:bold">สูงสุด / ต่ำสุด</td><td>'+esc(e.overallMax)+' / '+esc(e.overallMin)+'</td>'+
+      '<td style="background:#f8fafc">จำนวนวัน: <b>'+e.validDays+' วัน</b></td>'+
+    '</tr>'+
+    '<tr><td colspan="7"></td></tr>'+
+    '<tr style="background:#f1f5f9;font-weight:bold;text-align:center">'+
+      '<th style="text-align:left;padding:6px">'+esc(e.colDateTitle)+'</th>'+
+      '<th style="padding:6px">ค่าเฉลี่ย ('+esc(e.unit)+')</th>'+
+      '<th style="padding:6px">ต่ำสุด</th>'+
+      '<th style="padding:6px">สูงสุด</th>'+
+      '<th style="padding:6px">TH AQI</th>'+
+      '<th style="padding:6px">ระดับคุณภาพอากาศ</th>'+
+      '<th style="padding:6px">จำนวนข้อมูล</th>'+
+    '</tr>';
+  var bodyRows = e.tableRows.slice().reverse().map(function(r){
+    return '<tr>'+
+      '<td style="padding:5px">'+esc(r.lbl)+'</td>'+
+      '<td style="text-align:center;font-weight:bold;padding:5px">'+esc(r.avg)+'</td>'+
+      '<td style="text-align:center;padding:5px">'+esc(r.min)+'</td>'+
+      '<td style="text-align:center;padding:5px">'+esc(r.max)+'</td>'+
+      '<td style="text-align:center;font-weight:bold;color:'+r.aqiText+';padding:5px">'+esc(r.aqi)+'</td>'+
+      '<td style="font-weight:bold;color:'+r.aqiText+';padding:5px">'+esc(r.aqiLabel)+'</td>'+
+      '<td style="text-align:center;color:#475569;padding:5px">'+esc(r.cnt)+'</td>'+
+    '</tr>';
+  }).join('');
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:"Sarabun","Tahoma",sans-serif;font-size:11pt}td,th{border:1px solid #cbd5e1}</style></head><body><table>'+headRows+bodyRows+'</table></body></html>';
   downloadBlob('KU_AirQuality_'+WP_MODE+'.xls', 'application/vnd.ms-excel;charset=utf-8;', html);
 }
 
@@ -2748,8 +3138,8 @@ function applyAdminProfile(s){
 function fillSet(s){
   document.getElementById('sORG').value=s.ORG_NAME; document.getElementById('sRIN').value=s.REPORT_INSPECTOR_NAME;
   document.getElementById('sRIP').value=s.REPORT_INSPECTOR_POSITION; document.getElementById('sVN').value=s.VERIFIER_NAME;
-  document.getElementById('sVP').value=s.VERIFIER_POSITION; document.getElementById('sWID').value=s.WEATHER_SHEET_ID;
-  document.getElementById('sWTAB').value=s.WEATHER_TAB; document.getElementById('sWDC').value=s.WEATHER_DATE_COL;
+  document.getElementById('sVP').value=s.VERIFIER_POSITION; document.getElementById('sWID').value=DEFAULT_BOT_SHEET;
+  document.getElementById('sWTAB').value='KU_AirQuality'; document.getElementById('sWDC').value=s.WEATHER_DATE_COL||'1';
   document.getElementById('sPM').value=s.PM25_THRESHOLD||'37.5';
   document.getElementById('sWIND').value=s.WIND_THRESHOLD||'8';
   document.getElementById('sAGE').value=s.WEATHER_MAX_AGE_HOURS||'48';

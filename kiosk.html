@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiosk ภาพรวมคุณภาพอากาศ TH AQI • คณะอุตสาหกรรมเกษตร มก.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Noto Sans Thai',sans-serif;
+    min-height:100vh;
+    background:#0f172a;
+    color:#0f172a;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+    transition:background .4s;
+  }
+
+  /* แถบควบคุมด้านบน (ซ่อนอัตโนมัติเมื่อเปิดเต็มจอหรือ ?kiosk=1) */
+  .k-bar{
+    width:1220px;max-width:100%;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    background:rgba(255,255,255,.96);
+    padding:8px 14px;border-radius:16px;margin-bottom:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+  }
+  .k-bar .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .kbtn{
+    font-family:inherit;font-size:12.5px;font-weight:700;
+    padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;
+    background:#f8fafc;color:#1e293b;cursor:pointer;transition:.16s;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .kbtn:hover{transform:translateY(-1px);background:#e2e8f0}
+  .kbtn.on{background:#0f172a;color:#fff;border-color:#0f172a}
+  .kbtn.orange{background:#fff7ed;color:#c2410c;border-color:#fdba74}
+  .kbtn.orange.on{background:#ea580c;color:#fff;border-color:#ea580c}
+  .kbtn.red{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
+  .kbtn.red.on{background:#dc2626;color:#fff;border-color:#dc2626}
+  .kbtn.green{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border:0}
+  .kbtn.blue{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;border:0}
+
+  body.kiosk-full{padding:0;background:#000}
+  body.kiosk-full .k-bar{display:none!important}
+  body.kiosk-full #kioskPoster{width:100vw;min-height:100vh;border-radius:0;border:0;max-width:none}
+
+  /* กรอบจอ Kiosk หลัก */
+  #kioskPoster{
+    width:1220px;max-width:100%;
+    border-radius:26px;
+    overflow:hidden;
+    background:#ffffff;
+    box-shadow:0 24px 70px rgba(0,0,0,.38);
+    border:4px solid #22c55e;
+    display:flex;flex-direction:column;
+    transition:border-color .35s;
+    position:relative;
+  }
+
+  /* แถบ progress เลื่อนเวลาเปลี่ยนสไลด์อัตโนมัติ (สไตล์ VDO) */
+  .kp-prog-wrap{height:5px;background:rgba(255,255,255,.28);width:100%;overflow:hidden}
+  .kp-prog-bar{height:100%;width:0%;background:#fde047;transition:width .1s linear}
+
+  /* แถบหัวโปสเตอร์ */
+  .kp-head{
+    padding:18px 30px;
+    color:#fff;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+    position:relative;overflow:hidden;
+  }
+  .kp-head::after{
+    content:'';position:absolute;right:-40px;top:-50px;width:240px;height:240px;
+    border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none;
+  }
+  .kp-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:4px 14px;border-radius:999px;
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);
+    font-size:13px;font-weight:800;margin-bottom:5px;
+  }
+  .kp-head h1{font-size:30px;font-weight:900;line-height:1.18}
+  .kp-head .sub{font-size:14.5px;opacity:.92;margin-top:3px;font-weight:600}
+  .kp-clock{text-align:right;position:relative;z-index:1}
+  .kp-clock .time{font-size:32px;font-weight:900;line-height:1;letter-spacing:.5px}
+  .kp-clock .date{font-size:14px;opacity:.92;margin-top:4px;font-weight:600}
+
+  /* แถบประกาศเตือนภัย (โชว์เด่นเมื่อ AQI >= 101 ส้ม/แดง) */
+  .kp-alert{
+    padding:11px 30px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:19px;font-weight:900;color:#fff;text-align:center;
+    animation:alertPulse 1.8s infinite;
+  }
+  .kp-alert.hidden{display:none}
+  @keyframes alertPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+
+  /* พื้นที่สไลด์ (เลื่อนแบบ VDO) */
+  .kp-stage{
+    position:relative;
+    flex:1;
+    min-height:430px;
+    display:flex;
+    flex-direction:column;
+  }
+  .kp-slide{
+    display:none;
+    flex:1;
+    animation:slideIn .48s cubic-bezier(.22,1,.36,1);
+  }
+  .kp-slide.active{display:flex;flex-direction:column}
+  @keyframes slideIn{
+    from{opacity:0;transform:translateX(28px)}
+    to{opacity:1;transform:translateX(0)}
+  }
+
+  /* สไลด์ 1: ภาพรวมวันนี้ */
+  .kp-main{
+    padding:22px 30px 18px;
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:26px;
+    align-items:center;
+    flex:1;
+  }
+  .kp-hero{
+    border-radius:24px;padding:18px 16px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:2.5px solid transparent;
+  }
+  .kp-hero img{
+    width:215px;height:215px;object-fit:contain;
+    filter:drop-shadow(0 12px 20px rgba(0,0,0,.16));
+    animation:heroFloat 3s ease-in-out infinite;
+  }
+  @keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .kp-aqi-box{
+    margin-top:8px;display:inline-flex;align-items:baseline;gap:10px;
+    padding:7px 22px;border-radius:999px;color:#fff;
+    box-shadow:0 8px 20px rgba(0,0,0,.18);
+  }
+  .kp-aqi-box .lbl{font-size:14.5px;font-weight:800;opacity:.92}
+  .kp-aqi-box .num{font-size:42px;font-weight:900;line-height:1}
+  .kp-status-title{font-size:22px;font-weight:900;margin-top:8px;line-height:1.25}
+  .kp-dom{font-size:13px;font-weight:700;opacity:.82;margin-top:3px}
+
+  .kp-right{display:flex;flex-direction:column;gap:16px}
+  .kp-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kp-mcard{
+    background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;
+    padding:12px 10px;text-align:center;
+  }
+  .kp-mcard .ml{font-size:12.5px;font-weight:700;color:#475569}
+  .kp-mcard .mv{font-size:30px;font-weight:900;color:#0f172a;line-height:1.15;margin-top:3px}
+  .kp-mcard .mu{font-size:11.5px;font-weight:700;color:#64748b}
+
+  .kp-guide-head{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .kp-guides{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .kp-gcard{
+    background:#fff;border-radius:16px;padding:14px 13px;
+    border:2px solid #e2e8f0;box-shadow:0 6px 16px rgba(15,23,42,.06);
+    display:flex;flex-direction:column;gap:5px;
+  }
+  .kp-gcard .gi{font-size:32px;line-height:1}
+  .kp-gcard .gt{font-size:15.5px;font-weight:900;color:#0f172a;line-height:1.25}
+  .kp-gcard .gd{font-size:13px;color:#334155;line-height:1.45;font-weight:600}
+
+  /* สไลด์ 2: กราฟแนวโน้มย้อนหลัง 7 วัน */
+  .kp-chart-slide{padding:22px 32px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .kp-chart-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .kp-chart-top h2{font-size:22px;font-weight:900;color:#0f172a}
+  .kp-chart-kpis{display:flex;gap:10px;flex-wrap:wrap}
+  .kp-ckpi{padding:7px 14px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0;font-size:13.5px;font-weight:700;color:#334155}
+  .kp-ckpi b{font-size:17px;color:#0f172a;margin-left:4px}
+  .kp-chart-box{flex:1;min-height:310px;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px 18px}
+
+  /* สไลด์ 3: เกณฑ์ TH AQI 5 ระดับ */
+  .kp-guide-slide{padding:18px 30px 16px;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center}
+  .kp-guide-slide h2{font-size:21px;font-weight:900;color:#0f172a;margin-bottom:2px}
+  .kp-lv-list{display:flex;flex-direction:column;gap:8px}
+  .kp-lv-row{
+    display:grid;grid-template-columns:64px 115px 150px 1fr;gap:12px;align-items:center;
+    padding:8px 14px;border-radius:14px;border:2px solid transparent;
+  }
+  .kp-lv-row img{width:54px;height:54px;object-fit:contain;margin:0 auto}
+
+  /* แถบด้านล่าง: จุดบอกสไลด์ + เกณฑ์ 5 สี */
+  .kp-foot{
+    padding:10px 30px 14px;
+    background:#f8fafc;
+    border-top:1.5px solid #e2e8f0;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .kp-dots{display:flex;align-items:center;gap:8px}
+  .kp-dot{
+    height:10px;width:10px;border-radius:999px;background:#cbd5e1;
+    cursor:pointer;transition:.25s;border:0;
+  }
+  .kp-dot.on{width:34px;background:#047857}
+  .kp-slide-lbl{font-size:13px;font-weight:800;color:#334155;margin-left:4px}
+
+  @media (max-width:960px){
+    .kp-main{grid-template-columns:1fr;padding:18px}
+    .kp-metrics{grid-template-columns:repeat(2,1fr)}
+    .kp-guides{grid-template-columns:1fr}
+    .kp-lv-row{grid-template-columns:54px 1fr;gap:6px}
+    .kp-head h1{font-size:22px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .k-bar{display:none!important}
+    #kioskPoster{box-shadow:none;width:100%;border-radius:12px}
+    @page{size:A4 landscape;margin:6mm}
+  }
+</style>
+</head>
+<body>
+
+<div class="k-bar">
+  <div class="grp">
+    <button class="kbtn on" id="btnLive" onclick="setMode('live')">📡 ค่าจริงวันนี้</button>
+    <button class="kbtn blue" id="btnTour" onclick="startAllLevelsTour()">🎬 VDO นำเสนอครบ 5 ระดับ</button>
+    <button class="kbtn orange" id="btnLv4" onclick="setMode(4)">🟠 ส้ม (145)</button>
+    <button class="kbtn red" id="btnLv5" onclick="setMode(5)">🔴 แดง (225)</button>
+  </div>
+  <div class="grp">
+    <button class="kbtn" id="btnPlay" onclick="toggleAutoPlay()">⏸️ หยุดเลื่อน</button>
+    <button class="kbtn" onclick="stepSlide(-1)" title="ก่อนหน้า">◀</button>
+    <button class="kbtn" onclick="stepSlide(1)" title="ถัดไป">▶</button>
+    <button class="kbtn" id="btnVoice" onclick="toggleKioskVoice()">🔇 เสียงน้องพูด: ปิด</button>
+    <button class="kbtn red" id="btnRec" onclick="recordTourVideo()">🎥 อัดไฟล์ VDO</button>
+    <button class="kbtn green" onclick="saveKioskPng()">📥 ภาพ PNG</button>
+    <button class="kbtn" onclick="toggleKioskFull()">⛶ เต็มจอ</button>
+    <button class="kbtn" onclick="location.href='admin.html'">‹ Admin</button>
+  </div>
+</div>
+
+<div id="kioskPoster">
+  <div class="kp-head" id="kpHead">
+    <div>
+      <div class="kp-pill">🌿 GREEN OFFICE • คณะอุตสาหกรรมเกษตร มหาวิทยาลัยเกษตรศาสตร์</div>
+      <h1 id="kpMainTitle">รายงานสถานการณ์คุณภาพอากาศวันนี้</h1>
+      <div class="sub" id="kpSubTitle">สถานีตรวจวัด KU TOWER • อ้างอิงเกณฑ์ดัชนีคุณภาพอากาศประเทศไทย (TH AQI)</div>
+    </div>
+    <div class="kp-clock">
+      <div class="time" id="kpTime">--:-- น.</div>
+      <div class="date" id="kpDate">กำลังโหลดวันที่...</div>
+    </div>
+  </div>
+  <div class="kp-prog-wrap"><div class="kp-prog-bar" id="kpProgBar"></div></div>
+  <div class="kp-alert hidden" id="kpAlert">⚠️ แจ้งเตือนค่าฝุ่น PM2.5 สูงเกินมาตรฐาน — กรุณาสวมหน้ากาก N95 และลดกิจกรรมกลางแจ้ง</div>
+
+  <div class="kp-stage">
+    <!-- ===== สไลด์ 1: ภาพรวมคุณภาพอากาศวันนี้ + น้องการ์ตูน + 3 ข้อควรปฏิบัติ ===== -->
+    <div class="kp-slide active" id="slide0">
+      <div class="kp-main">
+        <div class="kp-hero" id="kpHero">
+          <img id="kpMascot" src="aqi-2.png" alt="AGRO-INDUSTRY.KU Mascot">
+          <div class="kp-aqi-box" id="kpAqiBox">
+            <span class="lbl">TH AQI</span>
+            <span class="num" id="kpAqiNum">--</span>
+          </div>
+          <div class="kp-status-title" id="kpStatusTitle">กำลังโหลดข้อมูล...</div>
+          <div class="kp-dom" id="kpDom">สถานี KU TOWER</div>
+        </div>
+        <div class="kp-right">
+          <div class="kp-metrics">
+            <div class="kp-mcard"><div class="ml">PM2.5 (24 ชม.)</div><div class="mv" id="mPm25_24">-</div><div class="mu">µg/m³</div></div>
+            <div class="kp-mcard"><div class="ml">PM10 (24 ชม.)</div><div class="mv" id="mPm10_24">-</div><div class="mu">µg/m³</div></div>
+            <div class="kp-mcard"><div class="ml">PM2.5 (1 นาที)</div><div class="mv" id="mPm25_1">-</div><div class="mu">µg/m³</div></div>
+            <div class="kp-mcard"><div class="ml">ก๊าซโอโซน O3</div><div class="mv" id="mO3">-</div><div class="mu">ppb</div></div>
+          </div>
+          <div>
+            <div class="kp-guide-head" id="kpGuideHead">💡 ข้อควรปฏิบัติเพื่อดูแลสุขภาพวันนี้</div>
+            <div class="kp-guides" id="kpGuides"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== สไลด์ 2: แนวโน้มค่าฝุ่น PM2.5 (24 ชม.) ย้อนหลัง 7 วัน ===== -->
+    <div class="kp-slide" id="slide1">
+      <div class="kp-chart-slide">
+        <div class="kp-chart-top">
+          <h2>📊 แนวโน้มค่าฝุ่น PM2.5 (24 ชม.) ย้อนหลัง 7 วัน • สถานี KU TOWER</h2>
+          <div class="kp-chart-kpis" id="kpChartKpis"></div>
+        </div>
+        <div class="kp-chart-box"><canvas id="kpChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ===== สไลด์ 3: เกณฑ์ TH AQI 5 ระดับ + น้องการ์ตูนครบ 5 ตัว ===== -->
+    <div class="kp-slide" id="slide2">
+      <div class="kp-guide-slide">
+        <h2>🌿 เกณฑ์ดัชนีคุณภาพอากาศของประเทศไทย (TH AQI) ทั้ง 5 ระดับ</h2>
+        <div class="kp-lv-list" id="kpLvList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kp-foot">
+    <div class="kp-dots">
+      <button class="kp-dot on" id="dot0" onclick="goSlide(0)"></button>
+      <button class="kp-dot" id="dot1" onclick="goSlide(1)"></button>
+      <button class="kp-dot" id="dot2" onclick="goSlide(2)"></button>
+      <span class="kp-slide-lbl" id="kpSlideLbl">สไลด์ 1/3 • สถานการณ์คุณภาพอากาศวันนี้</span>
+    </div>
+    <div style="font-size:12.5px;font-weight:700;color:#475569">📡 อัปเดตอัตโนมัติจากระบบ Green Office • agro-industry-ku.github.io</div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="mascot.js?v=13"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+var MASTER_SHEET_ID = '1X_HVCEN1Whkwsh5DGHqRuo5TDAzGJONJBtSKaoUG5uY';
+var THAI_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+var SHORT_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var THAI_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+var SLIDE_TITLES = [
+  'สไลด์ 1/3 • สถานการณ์คุณภาพอากาศวันนี้',
+  'สไลด์ 2/3 • กราฟแนวโน้มฝุ่น PM2.5 ย้อนหลัง 7 วัน',
+  'สไลด์ 3/3 • เกณฑ์ TH AQI 5 ระดับและแนวทางป้องกัน'
+];
+var CUR_MODE = 'live', LIVE_DATA = null, LIVE_7D = null, KP_CHART = null;
+var CUR_SLIDE = 0, AUTO_PLAY = true, SLIDE_MS = 10000, PROG_ELAPSED = 0, VOICE_ON = false;
+function toggleKioskVoice(){
+  VOICE_ON = !VOICE_ON;
+  var bv=document.getElementById('btnVoice');
+  if(bv) bv.textContent = VOICE_ON ? '🔊 เสียงน้องพูด: เปิด' : '🔇 เสียงน้องพูด: ปิด';
+  if(!VOICE_ON && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  else if(VOICE_ON && window._KIOSK_CUR_AQI) speakKioskAqi(window._KIOSK_CUR_AQI);
+}
+function speakKioskAqi(aqi){
+  if(!VOICE_ON || !aqi || !('speechSynthesis' in window)) return;
+  var synth=window.speechSynthesis;
+  var mImg=document.getElementById('kpMascot');
+  var intro=aqi.level>=5?'เตือนภัยวิกฤตครับ! ':(aqi.level>=4?'แจ้งเตือนฝุ่นสูงครับ! ':'รายงานคุณภาพอากาศครับ ');
+  var u=new SpeechSynthesisUtterance(intro+'ดัชนีทีเอชเอคิวไอ '+aqi.aqi+' '+aqi.label+' '+aqi.advice+' ครับ');
+  u.lang='th-TH'; u.rate=1.02; u.pitch=1.08;
+  var thV=(synth.getVoices?synth.getVoices():[]).filter(function(v){return /th/i.test(v.lang);})[0];
+  if(thV) u.voice=thV;
+  u.onstart=function(){ if(mImg) mImg.style.animation='heroFloat .45s ease-in-out infinite'; };
+  u.onend=u.onerror=function(){ if(mImg) mImg.style.animation='heroFloat 3s ease-in-out infinite'; };
+  synth.cancel(); synth.speak(u);
+}
+var TOUR_ON = false, TOUR_STEP = 0;
+var TOUR_STEPS = [
+  { type:'level', lv:1, ms:4800, title:'🎬 นำเสนอ 1/6 • ระดับสีฟ้า (AQI 0–25 ดีมาก)' },
+  { type:'level', lv:2, ms:4800, title:'🎬 นำเสนอ 2/6 • ระดับสีเขียว (AQI 26–50 ดี)' },
+  { type:'level', lv:3, ms:5200, title:'🎬 นำเสนอ 3/6 • ระดับสีเหลือง (AQI 51–100 ปานกลาง)' },
+  { type:'level', lv:4, ms:5800, title:'🎬 นำเสนอ 4/6 • ระดับสีส้ม (AQI 101–200 มีผลกระทบต่อสุขภาพ)' },
+  { type:'level', lv:5, ms:5800, title:'🎬 นำเสนอ 5/6 • ระดับสีแดง (AQI >200 มีผลกระทบต่อสุขภาพมาก)' },
+  { type:'summary', ms:5500, title:'🎬 นำเสนอ 6/6 • สรุปเกณฑ์ TH AQI ครบทั้ง 5 ระดับ' }
+];
+
+var KIOSK_THEMES = {
+  1: {
+    headBg:'linear-gradient(135deg,#0369a1 0%,#0284c7 55%,#38bdf8 100%)', border:'#0ea5e9', alertBg:'', alertText:'',
+    title:'รายงานคุณภาพอากาศวันนี้ • อากาศดีมาก',
+    guides:[
+      {i:'🏃', t:'ทำกิจกรรมกลางแจ้งได้เต็มที่', d:'อากาศบริสุทธิ์ เหมาะกับการออกกำลังกายและกิจกรรมกลางแจ้งทุกประเภท'},
+      {i:'🪟', t:'เปิดหน้าต่างรับลมธรรมชาติ', d:'ช่วยถ่ายเทอากาศภายในอาคารสำนักงานและห้องปฏิบัติการ'},
+      {i:'🌿', t:'ร่วมรักษ์โลก Green Office', d:'ปิดไฟ-ปิดแอร์เมื่อไม่ใช้งาน ลดการใช้พลังงานร่วมกัน'}
+    ]
+  },
+  2: {
+    headBg:'linear-gradient(135deg,#065f46 0%,#059669 55%,#22c55e 100%)', border:'#22c55e', alertBg:'', alertText:'',
+    title:'รายงานคุณภาพอากาศวันนี้ • อากาศดี',
+    guides:[
+      {i:'✅', t:'ทำกิจกรรมกลางแจ้งได้ตามปกติ', d:'นิสิตและบุคลากรสามารถทำกิจกรรมและออกกำลังกายกลางแจ้งได้ตามปกติ'},
+      {i:'💧', t:'ดื่มน้ำสะอาดอย่างเพียงพอ', d:'ดูแลสุขภาพร่างกายให้สดชื่นตลอดวันทำงาน'},
+      {i:'🌱', t:'ลดควันพิษในรั้วคณะ', d:'ดับเครื่องยนต์ขณะจอดรอและใช้รถพลังงานสะอาด/เดินเท้า'}
+    ]
+  },
+  3: {
+    headBg:'linear-gradient(135deg,#a16207 0%,#ca8a04 55%,#eab308 100%)', border:'#eab308', alertBg:'', alertText:'',
+    title:'รายงานคุณภาพอากาศวันนี้ • ปานกลาง',
+    guides:[
+      {i:'😷', t:'พกหน้ากากอนามัยติดตัว', d:'เตรียมหน้ากากไว้พร้อมใช้งาน โดยเฉพาะเมื่อต้องอยู่ริมถนนหรือพื้นที่โล่ง'},
+      {i:'⚠️', t:'กลุ่มเสี่ยงควรลดเวลากลางแจ้ง', d:'ผู้มีโรคทางเดินหายใจ เด็ก และผู้สูงอายุ ควรลดกิจกรรมกลางแจ้งที่ใช้แรงมาก'},
+      {i:'👀', t:'สังเกตอาการเบื้องต้น', d:'หากมีอาการไอ แสบคอ หรือระคายเคืองตา ควรพักในอาคาร'}
+    ]
+  },
+  4: {
+    headBg:'linear-gradient(135deg,#9a3412 0%,#ea580c 55%,#f97316 100%)', border:'#f97316',
+    alertBg:'#c2410c', alertText:'⚠️ แจ้งเตือนฝุ่น PM2.5 สูง (มีผลกระทบต่อสุขภาพ) — กรุณาสวมหน้ากาก N95 และลดกิจกรรมกลางแจ้ง!',
+    title:'⚠️ แจ้งเตือนคุณภาพอากาศมีผลกระทบต่อสุขภาพ',
+    guides:[
+      {i:'😷', t:'สวมหน้ากาก N95 ทุกครั้งที่ออกนอกอาคาร', d:'ควรใส่หน้ากากป้องกันฝุ่น PM2.5 (N95) ที่แนบสนิทใบหน้าทุกครั้ง'},
+      {i:'🏢', t:'งด/ลดกิจกรรมกลางแจ้งและออกกำลังกาย', d:'ย้ายกิจกรรมนิสิตและการออกกำลังกายมาไว้ในอาคาร ปิดประตูหน้าต่างให้มิดชิด'},
+      {i:'🩺', t:'กลุ่มเสี่ยงเฝ้าระวังอาการใกล้ชิด', d:'หากมีอาการไอ หายใจลำบาก แน่นหน้าอก หรือตาอักเสบ ควรรีบพบแพทย์'}
+    ]
+  },
+  5: {
+    headBg:'linear-gradient(135deg,#7f1d1d 0%,#b91c1c 55%,#ef4444 100%)', border:'#dc2626',
+    alertBg:'#991b1b', alertText:'🚨 เตือนภัยฝุ่นระดับวิกฤต (มีผลกระทบต่อสุขภาพมาก) — หลีกเลี่ยงกิจกรรมกลางแจ้งทุกคน!',
+    title:'🚨 เตือนภัยวิกฤตคุณภาพอากาศ (สีแดง)',
+    guides:[
+      {i:'🚫', t:'หลีกเลี่ยงการออกนอกอาคารโดยไม่จำเป็น', d:'งดกิจกรรมกลางแจ้งทุกชนิด ปิดประตูหน้าต่างและเปิดเครื่องฟอกอากาศภายในอาคาร'},
+      {i:'😷', t:'สวมหน้ากาก N95 + แว่นตาป้องกัน', d:'หากจำเป็นต้องออกนอกอาคาร ต้องสวมหน้ากาก N95 ที่ได้มาตรฐานตลอดเวลา'},
+      {i:'🏥', t:'มีอาการผิดปกติให้รีบพบแพทย์ทันที', d:'หากหายใจลำบาก แน่นหน้าอก เวียนศีรษะ หรือระคายเคืองรุนแรง รีบพบแพทย์ทันที'}
+    ]
+  }
+};
+
+var DEMO_SAMPLES = {
+  1: { pm25_24: 10.8, pm10_24: 28, pm25_1: 9.5, o3: 18.2, labelNote: 'ตัวอย่างจำลอง (สีฟ้า • ดีมาก)' },
+  2: { pm25_24: 18.4, pm10_24: 41, pm25_1: 16.0, o3: 24.5, labelNote: 'ตัวอย่างจำลอง (สีเขียว • ดี)' },
+  3: { pm25_24: 30.5, pm10_24: 74, pm25_1: 31.2, o3: 32.0, labelNote: 'ตัวอย่างจำลอง (สีเหลือง • ปานกลาง)' },
+  4: { pm25_24: 54.2, pm10_24: 112, pm25_1: 58.6, o3: 41.0, labelNote: 'ตัวอย่างจำลองสำหรับ Kiosk วันฝุ่นสูง (สีส้ม)' },
+  5: { pm25_24: 91.5, pm10_24: 196, pm25_1: 96.0, o3: 52.4, labelNote: 'ตัวอย่างจำลองสำหรับ Kiosk วันฝุ่นวิกฤต (สีแดง)' }
+};
+
+function updateClock(){
+  var now=new Date();
+  document.getElementById('kpTime').textContent=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+' น.';
+  document.getElementById('kpDate').textContent='วัน'+THAI_D[now.getDay()]+'ที่ '+now.getDate()+' '+THAI_M[now.getMonth()]+' '+(now.getFullYear()+543);
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+function pm25Color(v){
+  if(v<=15) return '#0ea5e9';
+  if(v<=25) return '#22c55e';
+  if(v<=37.5) return '#eab308';
+  if(v<=75) return '#f97316';
+  return '#ef4444';
+}
+
+function renderKioskChart(){
+  var series = LIVE_7D && LIVE_7D.length ? LIVE_7D : [
+    {lbl:'28 พ.ย.', val:20.7},{lbl:'29 พ.ย.', val:18.8},{lbl:'30 พ.ย.', val:20.6},
+    {lbl:'1 ธ.ค.', val:25.4},{lbl:'2 ธ.ค.', val:26.2},{lbl:'3 ธ.ค.', val:28.4},{lbl:'4 ธ.ค.', val:17.8}
+  ];
+  var vals = series.map(function(x){ return x.val; });
+  var avg = (vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1);
+  var mx = Math.max.apply(null, vals).toFixed(1);
+  var mn = Math.min.apply(null, vals).toFixed(1);
+  document.getElementById('kpChartKpis').innerHTML =
+    '<div class="kp-ckpi">เฉลี่ย 7 วัน<b>'+avg+'</b> µg/m³</div>'+
+    '<div class="kp-ckpi">สูงสุด<b>'+mx+'</b> µg/m³</div>'+
+    '<div class="kp-ckpi">ต่ำสุด<b>'+mn+'</b> µg/m³</div>';
+  if(typeof Chart==='undefined') return;
+  if(KP_CHART) KP_CHART.destroy();
+  KP_CHART = new Chart(document.getElementById('kpChart'), {
+    type:'bar',
+    data:{
+      labels:series.map(function(x){return x.lbl;}),
+      datasets:[{
+        label:'PM2.5 เฉลี่ย 24 ชม. (µg/m³)',
+        data:vals,
+        backgroundColor:vals.map(pm25Color),
+        borderRadius:12,
+        maxBarThickness:64
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{family:'Noto Sans Thai',size:14,weight:'700'}}},
+        y:{beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{font:{family:'Noto Sans Thai',size:13}}}
+      }
+    }
+  });
+}
+
+function renderKiosk(data){
+  var aqi = window.calcThaiAqi(data.pm25_24, data.pm10_24) || window.calcThaiAqi(18, 38);
+  window._KIOSK_CUR_AQI = aqi;
+  if(VOICE_ON) speakKioskAqi(aqi);
+  var th = KIOSK_THEMES[aqi.level] || KIOSK_THEMES[2];
+
+  document.getElementById('kioskPoster').style.borderColor = th.border;
+  document.getElementById('kpHead').style.background = th.headBg;
+  document.getElementById('kpMainTitle').textContent = th.title;
+  document.getElementById('kpSubTitle').textContent = data.labelNote
+    ? ('📌 ' + data.labelNote + ' • เกณฑ์มาตรฐานกรมควบคุมมลพิษ (TH AQI)')
+    : ('📡 สถานี KU TOWER • อัปเดตล่าสุด: ' + (data.updatedAt || 'วันนี้') + ' • มาตรฐาน TH AQI');
+
+  var al = document.getElementById('kpAlert');
+  if(th.alertText){ al.textContent = th.alertText; al.style.background = th.alertBg; al.classList.remove('hidden'); }
+  else { al.classList.add('hidden'); }
+
+  var hero = document.getElementById('kpHero');
+  hero.style.background = aqi.bg; hero.style.borderColor = aqi.border;
+  document.getElementById('kpMascot').src = 'aqi-' + aqi.level + '.png?v=13';
+  document.getElementById('kpAqiBox').style.background = aqi.badgeBg;
+  document.getElementById('kpAqiNum').textContent = aqi.aqi;
+  var stTitle = document.getElementById('kpStatusTitle');
+  stTitle.textContent = aqi.label; stTitle.style.color = aqi.textColor;
+  document.getElementById('kpDom').textContent = 'ตัวชี้วัดหลัก: ' + aqi.dominant;
+
+  document.getElementById('mPm25_24').textContent = data.pm25_24 != null ? data.pm25_24 : '-';
+  document.getElementById('mPm10_24').textContent = data.pm10_24 != null ? data.pm10_24 : '-';
+  document.getElementById('mPm25_1').textContent  = data.pm25_1  != null ? data.pm25_1  : '-';
+  document.getElementById('mO3').textContent      = data.o3      != null ? data.o3      : '-';
+
+  var gh = document.getElementById('kpGuideHead');
+  gh.style.color = aqi.textColor;
+  gh.textContent = aqi.level >= 4 ? '🚨 ข้อควรปฏิบัติเร่งด่วนเพื่อป้องกันสุขภาพ' : '💡 ข้อควรปฏิบัติเพื่อดูแลสุขภาพวันนี้';
+
+  document.getElementById('kpGuides').innerHTML = th.guides.map(function(g){
+    return '<div class="kp-gcard" style="border-color:'+aqi.border+';background:linear-gradient(180deg,#ffffff 0%,'+(aqi.level>=4?'#fff7ed':'#f8fafc')+' 100%)">'+
+      '<div class="gi">'+g.i+'</div>'+
+      '<div class="gt" style="color:'+aqi.textColor+'">'+g.t+'</div>'+
+      '<div class="gd">'+g.d+'</div></div>';
+  }).join('');
+
+  // สไลด์ 3: ตารางเกณฑ์ 5 ระดับ
+  document.getElementById('kpLvList').innerHTML = window.THAI_AQI_LEVELS.map(function(lv){
+    var act = (lv.level === aqi.level);
+    return '<div class="kp-lv-row" style="background:'+lv.bg+';border-color:'+(act?lv.color:lv.border)+';box-shadow:'+(act?'0 6px 18px rgba(0,0,0,.12)':'none')+'">'+
+      '<img src="aqi-'+lv.level+'.png?v=13" alt="AQI '+lv.level+'">'+
+      '<div><div style="font-size:16px;font-weight:900;color:'+lv.textColor+'">AQI '+lv.range+'</div>'+
+      '<div style="font-size:12.5px;font-weight:800;color:'+lv.textColor+'">'+lv.short+(act?' ◀ วันนี้':'')+'</div></div>'+
+      '<div style="font-size:12.5px;font-weight:700;color:#334155">PM2.5: '+lv.pm25Range+'<br>PM10: '+lv.pm10Range+'</div>'+
+      '<div style="font-size:13.5px;font-weight:600;color:'+lv.textColor+';line-height:1.4">'+lv.advice+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+function goSlide(idx){
+  CUR_SLIDE = (idx + 3) % 3;
+  PROG_ELAPSED = 0;
+  for(var i=0;i<3;i++){
+    document.getElementById('slide'+i).classList.toggle('active', i===CUR_SLIDE);
+    document.getElementById('dot'+i).classList.toggle('on', i===CUR_SLIDE);
+  }
+  if(!TOUR_ON) document.getElementById('kpSlideLbl').textContent = SLIDE_TITLES[CUR_SLIDE];
+  if(CUR_SLIDE===1) setTimeout(renderKioskChart, 60);
+}
+function applyTourStep(idx){
+  TOUR_STEP = (idx + TOUR_STEPS.length) % TOUR_STEPS.length;
+  var st = TOUR_STEPS[TOUR_STEP];
+  SLIDE_MS = st.ms;
+  PROG_ELAPSED = 0;
+  if(st.type === 'level'){
+    renderKiosk(DEMO_SAMPLES[st.lv]);
+    goSlide(0);
+    // รีเซ็ตแอนิเมชันสไลด์ให้เลื่อนเข้าใหม่ทุกฉาก
+    var s0=document.getElementById('slide0');
+    s0.classList.remove('active'); void s0.offsetWidth; s0.classList.add('active');
+  } else {
+    goSlide(2);
+  }
+  document.getElementById('kpSlideLbl').textContent = st.title;
+}
+function startAllLevelsTour(){
+  TOUR_ON = true;
+  AUTO_PLAY = true;
+  ['btnLive','btnTour','btnLv4','btnLv5'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('on'); });
+  var bt=document.getElementById('btnTour'); if(bt) bt.classList.add('on');
+  var bp=document.getElementById('btnPlay'); if(bp) bp.textContent='⏸️ หยุดเลื่อน';
+  applyTourStep(0);
+}
+function stepSlide(d){
+  if(TOUR_ON){ applyTourStep(TOUR_STEP + d); return; }
+  goSlide(CUR_SLIDE + d);
+}
+function toggleAutoPlay(){
+  AUTO_PLAY = !AUTO_PLAY;
+  var b=document.getElementById('btnPlay');
+  if(b) b.textContent = AUTO_PLAY ? '⏸️ หยุดเลื่อน' : '▶️ เล่นเลื่อนอัตโนมัติ';
+}
+setInterval(function(){
+  var bar=document.getElementById('kpProgBar');
+  if(!AUTO_PLAY){ if(bar) bar.style.width='0%'; return; }
+  PROG_ELAPSED += 100;
+  if(bar) bar.style.width = Math.min(100, (PROG_ELAPSED/SLIDE_MS)*100) + '%';
+  if(PROG_ELAPSED >= SLIDE_MS){
+    if(TOUR_ON) applyTourStep(TOUR_STEP + 1);
+    else goSlide(CUR_SLIDE + 1);
+  }
+}, 100);
+
+function setMode(m){
+  TOUR_ON = false;
+  SLIDE_MS = 10000;
+  CUR_MODE = m;
+  ['btnLive','btnTour','btnLv4','btnLv5'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.classList.remove('on');
+  });
+  var actEl = document.getElementById(m==='live' ? 'btnLive' : ('btnLv'+m));
+  if(actEl) actEl.classList.add('on');
+  if(m==='live'){
+    if(LIVE_DATA) renderKiosk(LIVE_DATA);
+    else fetchLiveKuAir();
+  } else {
+    renderKiosk(DEMO_SAMPLES[m]);
+    goSlide(0);
+  }
+}
+
+var _REC = null;
+function recordTourVideo(){
+  if(_REC && _REC.state==='recording'){ _REC.stop(); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+    return alert('เบราว์เซอร์นี้ไม่รองรับการอัดวิดีโอหน้าจอ — แนะนำเปิดใน Chrome / Edge บนคอมพิวเตอร์ครับ');
+  }
+  navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:30 }, audio:false, preferCurrentTab:true }).then(function(stream){
+    var chunks=[];
+    var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    _REC = new MediaRecorder(stream, { mimeType:mime });
+    _REC.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+    _REC.onstop = function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      document.body.classList.remove('kiosk-full');
+      var rb=document.getElementById('btnRec'); if(rb) rb.textContent='🎥 อัดไฟล์ VDO';
+      var blob=new Blob(chunks, { type:'video/webm' });
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='TH_AQI_5Levels_AgroIndustry_KU.webm';
+      a.click();
+    };
+    var rb=document.getElementById('btnRec'); if(rb) rb.textContent='⏹️ หยุดอัด VDO';
+    document.body.classList.add('kiosk-full');
+    startAllLevelsTour();
+    _REC.start();
+    // หยุดอัดอัตโนมัติเมื่อเล่นครบทั้ง 6 ฉาก (ประมาณ 32 วินาที)
+    var totalMs = TOUR_STEPS.reduce(function(s,x){ return s+x.ms; }, 0) + 400;
+    setTimeout(function(){ if(_REC && _REC.state==='recording') _REC.stop(); }, totalMs);
+  }).catch(function(){});
+}
+
+function parseGvizDate(v){
+  var t=String(v||'').trim();
+  var m=t.match(/^Date\((\d+),(\d+),(\d+)/);
+  if(m){ var y=Number(m[1]); if(y>2400) y-=543; return y+'-'+('0'+(Number(m[2])+1)).slice(-2)+'-'+('0'+m[3]).slice(-2); }
+  m=t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m){ var y2=Number(m[3]); if(y2>2400) y2-=543; return y2+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
+  m=t.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if(m){ var y3=Number(m[1]); if(y3>2400) y3-=543; return y3+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2); }
+  return '';
+}
+
+function fetchLiveKuAir(){
+  var cb='__kioskGviz_'+Date.now();
+  var sc=document.createElement('script');
+  window[cb]=function(resp){
+    try{ delete window[cb]; }catch(e){}
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(!resp || resp.status!=='ok' || !resp.table) return renderKiosk(DEMO_SAMPLES[2]);
+    var rows=(resp.table.rows||[]).map(function(r){ return (r.c||[]).map(function(c){ return c?(c.v!=null?c.v:(c.f||'')):''; }); });
+    var latest={}, byDay={};
+    for(var i=rows.length-1;i>=0;i--){
+      var tp=String(rows[i][1]||'').trim();
+      var val=parseFloat(String(rows[i][2]==null?'':rows[i][2]).replace(/,/g,''));
+      var dk=parseGvizDate(rows[i][4]);
+      if(tp && !isNaN(val)){
+        if(latest[tp]===undefined){
+          latest[tp]=val;
+          if(!latest._dt && rows[i][4]) latest._dt=String(rows[i][4])+(rows[i][5]?' '+String(rows[i][5]):'');
+        }
+        if(tp==='PM2.5_24hr' && dk){
+          if(!byDay[dk]) byDay[dk]={s:0,c:0};
+          byDay[dk].s+=val; byDay[dk].c++;
+        }
+      }
+    }
+    var dks=Object.keys(byDay).sort().slice(-7);
+    if(dks.length){
+      LIVE_7D=dks.map(function(k){
+        var p=k.split('-');
+        return { lbl:Number(p[2])+' '+SHORT_M[Number(p[1])-1], val:Number((byDay[k].s/byDay[k].c).toFixed(1)) };
+      });
+    }
+    LIVE_DATA={
+      pm25_24: latest['PM2.5_24hr']!=null ? latest['PM2.5_24hr'] : latest['PM2.5_60min'],
+      pm10_24: latest['PM10_24hr'],
+      pm25_1:  latest['PM2.5_1min'],
+      o3:      latest['O3_60min'],
+      updatedAt: latest._dt || 'ล่าสุด'
+    };
+    if(CUR_MODE==='live') renderKiosk(LIVE_DATA);
+    if(CUR_SLIDE===1) renderKioskChart();
+  };
+  sc.onerror=function(){ if(CUR_MODE==='live') renderKiosk(DEMO_SAMPLES[2]); };
+  sc.src='https://docs.google.com/spreadsheets/d/'+MASTER_SHEET_ID+'/gviz/tq?tqx=responseHandler:'+cb+'&sheet=KU_AirQuality&_ts='+Date.now();
+  document.head.appendChild(sc);
+}
+
+function toggleKioskFull(){
+  document.body.classList.toggle('kiosk-full');
+  if(document.body.classList.contains('kiosk-full')){
+    try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }catch(e){}
+  } else {
+    try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+  }
+}
+document.addEventListener('fullscreenchange', function(){
+  if(!document.fullscreenElement) document.body.classList.remove('kiosk-full');
+});
+
+function saveKioskPng(){
+  var el=document.getElementById('kioskPoster');
+  if(typeof html2canvas==='undefined') return alert('กรุณารอสักครู่หรือกด พิมพ์ / PDF แทนครับ');
+  html2canvas(el, {scale:2, useCORS:true, backgroundColor:'#ffffff'}).then(function(canvas){
+    var a=document.createElement('a');
+    a.download='Kiosk_AQI_Slide'+(CUR_SLIDE+1)+'_'+(CUR_MODE==='live'?'Today':'Level'+CUR_MODE)+'.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  }).catch(function(){
+    alert('หากเปิดไฟล์ในเครื่อง (file:///) เบราว์เซอร์จะบล็อกการเซฟ PNG — แนะนำให้อัปโหลดขึ้น GitHub แล้วกดบันทึกจากเว็บออนไลน์ครับ');
+  });
+}
+
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('kiosk')==='1') document.body.classList.add('kiosk-full');
+  if(q.get('play')==='0') toggleAutoPlay();
+  var dm=Number(q.get('demo'));
+  if(q.get('tour')==='1'){ startAllLevelsTour(); }
+  else if(dm>=1 && dm<=5){ setMode(dm); }
+  else { fetchLiveKuAir(); }
+  setInterval(function(){ if(CUR_MODE==='live') fetchLiveKuAir(); }, 300000);
+})();
+</script>
+</body>
+</html>

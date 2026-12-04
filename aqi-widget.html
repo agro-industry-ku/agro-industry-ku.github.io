@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TH AQI Widget • คณะอุตสาหกรรมเกษตร มก.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Noto Sans Thai',sans-serif;
+    min-height:100vh;
+    background:#eef2f7;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:18px;gap:14px;
+  }
+  .bar{
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:#fff;padding:8px 14px;border-radius:16px;
+    border:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(15,23,42,.06);
+  }
+  .btn{
+    font-family:inherit;font-size:13px;font-weight:700;
+    padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;
+    background:#f8fafc;color:#1e293b;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:#e2e8f0}
+  .btn.on{background:#0f172a;color:#fff;border-color:#0f172a}
+  .btn.orange.on{background:#ea580c;color:#fff;border-color:#ea580c}
+  .btn.red.on{background:#dc2626;color:#fff;border-color:#dc2626}
+  .btn.green{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border:0}
+
+  body.embed{background:transparent;padding:0;min-height:auto}
+  body.embed .bar{display:none!important}
+
+  /* การ์ด Widget สไตล์พาสเทล Green Office โมเดิร์น + กระจกฝ้า */
+  #aqiCard{
+    width:720px;max-width:100%;
+    background:#ffffff;
+    border-radius:26px;
+    overflow:hidden;
+    box-shadow:0 22px 54px rgba(15,23,42,.15);
+    border:1.5px solid rgba(255,255,255,.9);
+    display:grid;
+    grid-template-columns:238px 1fr;
+    min-height:318px;
+  }
+
+  /* แผงสีด้านซ้าย (ไล่เฉด + เมฆ + ประกาย + แสงฟุ้งหลังน้องการ์ตูน) */
+  .w-left{
+    background:linear-gradient(160deg,#10b981 0%,#059669 52%,#047857 100%);
+    color:#ffffff;
+    padding:18px 16px 18px 22px;
+    position:relative;
+    overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    transition:background .35s;
+  }
+  .w-left::before{
+    content:'';position:absolute;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 70%);
+    top:44%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
+  }
+  .w-cloud{
+    position:absolute;background:rgba(255,255,255,.26);border-radius:999px;pointer-events:none;
+    backdrop-filter:blur(2px);
+  }
+  .w-cloud.c1{width:54px;height:18px;top:96px;right:12px}
+  .w-cloud.c2{width:46px;height:15px;top:158px;left:12px}
+  .w-spark{position:absolute;color:rgba(255,255,255,.78);font-size:13px;pointer-events:none}
+  .w-spark.s1{top:68px;left:36px}
+  .w-spark.s2{top:138px;right:26px;font-size:11px}
+
+  .w-top-wx{
+    position:absolute;top:14px;left:16px;right:16px;
+    display:flex;align-items:center;justify-content:space-between;
+    z-index:2;
+  }
+  .w-top-wx .wx-ic{font-size:26px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.15))}
+  .w-top-wx .wx-t{font-size:22px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.14)}
+
+  .w-left img{
+    width:136px;height:136px;object-fit:contain;
+    margin-top:20px;position:relative;z-index:2;
+    filter:drop-shadow(0 10px 16px rgba(0,0,0,.22));
+    animation:heroFloat 3.2s ease-in-out infinite;
+  }
+  @keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .w-score{
+    font-size:58px;font-weight:900;line-height:1;margin-top:4px;letter-spacing:-1px;
+    position:relative;z-index:2;text-shadow:0 3px 10px rgba(0,0,0,.16);
+  }
+  .w-unit{font-size:13.5px;font-weight:800;opacity:.94;margin-top:2px;letter-spacing:.8px;position:relative;z-index:2}
+
+  /* แผงขวา (ไล่สีพาสเทลนุ่มๆ + ใบไม้/เมฆตกแต่งมุม + การ์ดกระจกฝ้า 3 วัน) */
+  .w-right{
+    padding:22px 24px;
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#f0fdf4 0%,#fefce8 55%,#ecfeff 100%);
+    display:flex;flex-direction:column;justify-content:center;gap:14px;
+    transition:background .35s;
+  }
+  .w-deco-tr, .w-deco-bl{display:none}
+
+  .w-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:2}
+  .w-city{font-size:23px;font-weight:900;color:#064e3b;line-height:1.18}
+  .w-sub{font-size:13.5px;font-weight:600;color:#475569;margin-top:2px}
+  .w-go-tag{
+    font-size:12px;font-weight:800;color:#ffffff;
+    background:linear-gradient(135deg,#22c55e,#059669);
+    padding:5px 14px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 4px 12px rgba(5,150,105,.28);
+  }
+
+  /* 3 การ์ดกระจกฝ้า */
+  .w-days{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:11px;position:relative;z-index:2;
+  }
+  .w-day{
+    text-align:center;padding:12px 8px;
+    background:rgba(255,255,255,.78);
+    backdrop-filter:blur(8px);
+    border:1.5px solid rgba(255,255,255,.92);
+    border-radius:18px;
+    box-shadow:0 8px 20px rgba(15,23,42,.06);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .w-day .dn{font-size:14px;font-weight:800;color:#1e293b}
+  .w-day .dpill{
+    padding:3px 13px;border-radius:999px;color:#fff;
+    font-size:13px;font-weight:900;min-width:74px;
+    box-shadow:0 3px 8px rgba(0,0,0,.12);
+  }
+  .w-day .dv{font-size:12px;font-weight:700;color:#475569;line-height:1.3}
+
+  /* แถบคำแนะนำทรงโค้งมนพอดี (ไม่บีบเวลาข้อความขึ้น 2 บรรทัด) */
+  .w-advice{
+    position:relative;z-index:2;
+    font-size:13px;font-weight:700;color:#14532d;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(6px);
+    border:1.5px solid rgba(34,197,94,.32);
+    border-radius:14px;padding:10px 14px;
+    line-height:1.48;
+    box-shadow:0 4px 12px rgba(15,23,42,.04);
+  }
+  .w-foot{
+    position:relative;z-index:2;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;color:#64748b;font-weight:600;
+  }
+
+  @media (max-width:640px){
+    #aqiCard{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button class="btn on" id="bLive" onclick="setWMode('live')">📡 ค่าจริงวันนี้</button>
+  <button class="btn" id="b1" onclick="setWMode(1)">🔵 ดีมาก</button>
+  <button class="btn" id="b2" onclick="setWMode(2)">🟢 ดี</button>
+  <button class="btn" id="b3" onclick="setWMode(3)">🟡 ปานกลาง</button>
+  <button class="btn orange" id="b4" onclick="setWMode(4)">🟠 ฝุ่นสูง (145)</button>
+  <button class="btn red" id="b5" onclick="setWMode(5)">🔴 วิกฤต (225)</button>
+  <button class="btn green" onclick="saveCardPng()">📥 บันทึกภาพการ์ด PNG</button>
+</div>
+
+<div id="aqiCard">
+  <div class="w-left" id="wLeft">
+    <div class="w-cloud c1"></div>
+    <div class="w-cloud c2"></div>
+    <span class="w-spark s1">✦</span>
+    <span class="w-spark s2">✦</span>
+    <div class="w-top-wx"><span class="wx-ic" id="wWxIc">⛅</span><span class="wx-t" id="wTopTemp">--°</span></div>
+    <img id="wImg" src="aqi-2.png" alt="AGRO-INDUSTRY.KU">
+    <div class="w-score" id="wScore">--</div>
+    <div class="w-unit">TH AQI</div>
+  </div>
+  <div class="w-right" id="wRight">
+    <!-- ใบไม้ตกแต่งมุมขวาบนและซ้ายล่าง -->
+    <svg class="w-deco-tr" viewBox="0 0 130 110" fill="none"><path d="M125 5 C95 12 78 35 72 62 C98 55 118 35 125 5 Z" fill="#4ade80"/><path d="M98 2 C80 18 76 38 78 52 C92 42 102 22 98 2 Z" fill="#16a34a" opacity=".7"/><circle cx="112" cy="86" r="24" fill="#ffffff" opacity=".7"/></svg>
+    <svg class="w-deco-bl" viewBox="0 0 110 95" fill="none"><path d="M5 90 C32 82 48 62 52 38 C28 45 10 64 5 90 Z" fill="#4ade80"/><path d="M30 92 C44 76 52 58 50 44 C36 54 28 72 30 92 Z" fill="#16a34a" opacity=".65"/></svg>
+
+    <div class="w-head-top">
+      <div>
+        <div class="w-city" id="wCity">คณะอุตสาหกรรมเกษตร</div>
+        <div class="w-sub">มหาวิทยาลัยเกษตรศาสตร์ • สถานี KU TOWER</div>
+      </div>
+      <div class="w-go-tag">🌿 Green Office</div>
+    </div>
+
+    <div class="w-days" id="wDays"></div>
+
+    <div class="w-advice" id="wAdvice">กำลังโหลดข้อมูลคุณภาพอากาศ...</div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="mascot.js?v=14"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+var MASTER_SHEET_ID = '1X_HVCEN1Whkwsh5DGHqRuo5TDAzGJONJBtSKaoUG5uY';
+var SHORT_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var SHORT_D = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+var LIVE_STATE = null, CUR_M = 'live', WX_LIVE = null;
+
+var CARD_THEMES = {
+  1: { left:'linear-gradient(160deg,#38bdf8 0%,#0284c7 58%,#0369a1 100%)', right:'linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 55%,#f0fdf4 100%)', city:'#0c4a6e', pill:'#0ea5e9', advBg:'rgba(224,242,254,.78)', advBd:'rgba(14,165,233,.35)', advTxt:'#0c4a6e' },
+  2: { left:'linear-gradient(160deg,#22c55e 0%,#059669 55%,#047857 100%)', right:'linear-gradient(135deg,#f0fdf4 0%,#fefce8 55%,#ecfeff 100%)', city:'#064e3b', pill:'#22c55e', advBg:'rgba(220,252,231,.78)', advBd:'rgba(34,197,94,.35)', advTxt:'#14532d' },
+  3: { left:'linear-gradient(160deg,#facc15 0%,#eab308 55%,#ca8a04 100%)', right:'linear-gradient(135deg,#fefce8 0%,#fef9c3 55%,#fffbeb 100%)', city:'#713f12', pill:'#eab308', advBg:'rgba(254,249,195,.85)', advBd:'rgba(234,179,8,.42)', advTxt:'#713f12' },
+  4: { left:'linear-gradient(160deg,#fb923c 0%,#ea580c 55%,#c2410c 100%)', right:'linear-gradient(135deg,#fff7ed 0%,#ffedd5 55%,#fef3c7 100%)', city:'#7c2d12', pill:'#f97316', advBg:'rgba(255,237,213,.88)', advBd:'rgba(249,115,22,.42)', advTxt:'#7c2d12' },
+  5: { left:'linear-gradient(160deg,#f87171 0%,#dc2626 55%,#991b1b 100%)', right:'linear-gradient(135deg,#fef2f2 0%,#fee2e2 55%,#fff1f2 100%)', city:'#7f1d1d', pill:'#ef4444', advBg:'rgba(254,226,226,.88)', advBd:'rgba(239,68,68,.42)', advTxt:'#7f1d1d' }
+};
+
+function wmoIcon(c, rainProb, rainMm){
+  c=Number(c);
+  if(c===0) return '☀️';
+  if(c<=3) return '⛅';
+  if(c<=48) return '🌫️';
+  // แสดงไอคอนฝนเฉพาะเมื่อโอกาสฝนตก >= 50% และปริมาณฝน >= 2 มม. (ไม่โชว์ฝนพรำ 0.1 มม.)
+  if(rainProb!==undefined && rainMm!==undefined && (rainProb<50 || rainMm<2)) return '⛅';
+  if(c<=67) return '🌧️';
+  if(c<=82) return '🌦️';
+  return '⛈️';
+}
+
+function wmoLabel(code, rainProb, rainMm){
+  code=Number(code);
+  if (code===0) return 'ท้องฟ้าแจ่มใส';
+  if (code===1 || code===2) return 'มีเมฆบางส่วน';
+  if (code===3) return 'เมฆมาก';
+  if (code<=48) return 'มีหมอกบาง';
+  if (rainProb!==undefined && rainMm!==undefined && (rainProb<50 || rainMm<2)) return 'มีเมฆบางส่วน';
+  if (code>=95) return 'ฝนฟ้าคะนอง';
+  return 'มีฝนตก';
+}
+
+function fetchOpenMeteoKU(){
+  var u='https://api.open-meteo.com/v1/forecast?latitude=13.8476&longitude=100.5696&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=Asia%2FBangkok&forecast_days=2';
+  fetch(u).then(function(r){return r.json();}).then(function(j){
+    if(!j || !j.current) return;
+    var curT=Math.round(j.current.temperature_2m);
+    var curCode=j.current.weather_code;
+    var curIc=wmoIcon(curCode);
+    WX_LIVE={
+      temp: curT,
+      ic: curIc,
+      todayIc: curIc,
+      todayLbl: wmoLabel(curCode),
+      hi: (j.daily && j.daily.temperature_2m_max && j.daily.temperature_2m_max[0]!=null) ? Math.round(j.daily.temperature_2m_max[0]) : curT+3,
+      lo: (j.daily && j.daily.temperature_2m_min && j.daily.temperature_2m_min[0]!=null) ? Math.round(j.daily.temperature_2m_min[0]) : curT-5
+    };
+    if(CUR_M==='live' && LIVE_STATE) renderCard(LIVE_STATE);
+    else if(CUR_M!=='live') renderCard(DEMOS[CUR_M]);
+  }).catch(function(){});
+}
+
+var DEMOS = {
+  1: { pm25:10.5, pm10:28, o3:18.2, time:'ตัวอย่าง (ดีมาก)' },
+  2: { pm25:17.8, pm10:39, o3:24.5, time:'ตัวอย่าง (ดี)' },
+  3: { pm25:30.2, pm10:72, o3:36.0, time:'ตัวอย่าง (ปานกลาง)' },
+  4: { pm25:54.2, pm10:115, o3:48.5, time:'ตัวอย่างวันฝุ่นสูง (สีส้ม)' },
+  5: { pm25:91.5, pm10:196, o3:62.0, time:'ตัวอย่างวันฝุ่นวิกฤต (สีแดง)' }
+};
+
+function shortLevelName(lv){
+  return ['','ดีมาก','ดี','ปานกลาง','เริ่มมีผลฯ','มีผลกระทบ'][lv] || 'ดี';
+}
+
+function renderCard(st){
+  var aq = window.calcThaiAqi(st.pm25, st.pm10) || window.calcThaiAqi(18, 38);
+  var aq25 = window.calcThaiAqi(st.pm25, null) || aq;
+  var aq10 = st.pm10 != null ? (window.calcThaiAqi(null, st.pm10) || aq) : null;
+  var th = CARD_THEMES[aq.level] || CARD_THEMES[2];
+  var th25 = CARD_THEMES[aq25.level] || th;
+  var th10 = aq10 ? (CARD_THEMES[aq10.level] || th) : CARD_THEMES[1];
+
+  document.getElementById('wLeft').style.background = th.left;
+  document.getElementById('wRight').style.background = th.right;
+  document.getElementById('wCity').style.color = th.city;
+  document.getElementById('wWxIc').textContent = WX_LIVE ? WX_LIVE.ic : '⛅';
+  document.getElementById('wTopTemp').textContent = WX_LIVE ? (WX_LIVE.temp + '°') : '32°';
+  document.getElementById('wImg').src = 'aqi-' + aq.level + '.png?v=13';
+  document.getElementById('wScore').textContent = aq.aqi;
+
+  var adv = document.getElementById('wAdvice');
+  adv.style.background = th.advBg;
+  adv.style.borderColor = th.advBd;
+  adv.style.color = th.advTxt;
+  adv.innerHTML = (aq.level>=4?'🚨 ':'💡 ') + '<b>' + aq.label + ':</b> ' + aq.advice;
+
+  var wxIc = WX_LIVE ? WX_LIVE.todayIc : '⛅';
+  var wxLbl = WX_LIVE ? WX_LIVE.todayLbl : 'มีเมฆบางส่วน';
+  var wxHi = WX_LIVE ? WX_LIVE.hi : 34;
+  var wxLo = WX_LIVE ? WX_LIVE.lo : 26;
+  var pm10Txt = st.pm10 != null ? st.pm10 : '-';
+  var o3Txt = st.o3 != null ? ('O₃: <b>' + st.o3 + '</b> ppb') : 'สถานี Air4Thai 13t';
+
+  document.getElementById('wDays').innerHTML =
+    '<div class="w-day">'+
+      '<div class="dn">PM2.5 (24 ชม.)</div>'+
+      '<div class="dpill" style="background:'+th25.pill+'">'+shortLevelName(aq25.level)+'</div>'+
+      '<div style="font-size:24px;font-weight:900;color:#0f172a;line-height:1.1;margin-top:2px">'+st.pm25+'</div>'+
+      '<div class="dv">µg/m³ • AQI <b>'+aq25.aqi+'</b></div>'+
+    '</div>'+
+    '<div class="w-day">'+
+      '<div class="dn">PM10 (24 ชม.)</div>'+
+      '<div class="dpill" style="background:'+th10.pill+'">'+(aq10?shortLevelName(aq10.level):'รอข้อมูล')+'</div>'+
+      '<div style="font-size:24px;font-weight:900;color:#0f172a;line-height:1.1;margin-top:2px">'+pm10Txt+'</div>'+
+      '<div class="dv">µg/m³ • '+o3Txt+'</div>'+
+    '</div>'+
+    '<div class="w-day">'+
+      '<div class="dn">อุณหภูมิวันนี้</div>'+
+      '<div class="dpill" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">'+wxLbl+'</div>'+
+      '<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px">'+
+        '<span style="font-size:24px;line-height:1">'+wxIc+'</span>'+
+        '<div style="font-size:15px;font-weight:900;line-height:1.15;text-align:left;color:#0f172a"><div>'+wxHi+'°</div><div style="color:#94a3b8;font-weight:700;font-size:13px">'+wxLo+'°</div></div>'+
+      '</div>'+
+      '<div class="dv">สูงสุด / ต่ำสุด</div>'+
+    '</div>';
+}
+
+function setWMode(m){
+  CUR_M = m;
+  ['bLive','b1','b2','b3','b4','b5'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('on'); });
+  var el=document.getElementById(m==='live'?'bLive':('b'+m)); if(el) el.classList.add('on');
+  if(m==='live'){
+    if(LIVE_STATE) renderCard(LIVE_STATE);
+    else fetchLive();
+  } else {
+    renderCard(DEMOS[m]);
+  }
+}
+
+function parseD(v){
+  var t=String(v||'').trim();
+  var m=t.match(/^Date\((\d+),(\d+),(\d+)/);
+  if(m){ var y=Number(m[1]); if(y>2400) y-=543; return y+'-'+('0'+(Number(m[2])+1)).slice(-2)+'-'+('0'+m[3]).slice(-2); }
+  m=t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m){ var y2=Number(m[3]); if(y2>2400) y2-=543; return y2+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
+  return '';
+}
+
+function fetchLive(){
+  var apiUrl = window.GREEN_OFFICE_API_URL || localStorage.getItem('go_api_url') || '';
+  if(!apiUrl) return fetchLiveGviz();
+  fetch(apiUrl, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'getPublicAir'})
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if(!j || !j.ok || !j.data || !j.data.days || !j.data.days.length) return fetchLiveGviz();
+    var lt = j.data.latest || {};
+    var days = j.data.days.slice(-3).map(function(d){
+      var p = d.date.split('-');
+      return { n: Number(p[2]) + ' ' + SHORT_M[Number(p[1]) - 1], p: d.pm25, m: d.pm10 };
+    });
+    var cur = days[days.length - 1];
+    LIVE_STATE = {
+      pm25: lt['PM2.5_24hr'] != null ? lt['PM2.5_24hr'] : cur.p,
+      pm10: lt['PM10_24hr'] != null ? lt['PM10_24hr'] : cur.m,
+      o3: lt['O3_60min'] != null ? lt['O3_60min'] : null,
+      time: lt._dt || 'วันนี้',
+      days: days
+    };
+    if(CUR_M==='live') renderCard(LIVE_STATE);
+  }).catch(function(){ fetchLiveGviz(); });
+}
+
+function fetchLiveGviz(){
+  var cb='__wCard_'+Date.now(), sc=document.createElement('script');
+  var done=false;
+  var timer=setTimeout(function(){
+    if(!done){ done=true; if(CUR_M==='live') document.getElementById('wAdvice').innerHTML='⚠️ ดึงค่าจริงยังไม่สำเร็จ — กรุณาวาง <b>Api.gs</b> ล่าสุดใน Apps Script แล้วกด <b>Deploy เวอร์ชันใหม่</b> ครับ'; }
+  }, 4500);
+  window[cb]=function(resp){
+    if(done) return; done=true; clearTimeout(timer);
+    try{ delete window[cb]; }catch(e){}
+    if(sc.parentNode) sc.parentNode.removeChild(sc);
+    if(!resp || resp.status!=='ok' || !resp.table){
+      if(CUR_M==='live') document.getElementById('wAdvice').innerHTML='⚠️ ดึงค่าจริงยังไม่สำเร็จ — กรุณาวาง <b>Api.gs</b> ล่าสุดใน Apps Script แล้วกด <b>Deploy เวอร์ชันใหม่</b> ครับ';
+      return;
+    }
+    var rows=(resp.table.rows||[]).map(function(r){ return (r.c||[]).map(function(c){ return c?(c.v!=null?c.v:(c.f||'')):''; }); });
+    var byDay={}, lastTime='', latestP25=null, latestP10=null;
+    for(var i=0;i<rows.length;i++){
+      var tp=String(rows[i][1]||'').trim();
+      var val=parseFloat(String(rows[i][2]==null?'':rows[i][2]).replace(/,/g,''));
+      var dk=parseD(rows[i][4]);
+      if(!dk || isNaN(val)) continue;
+      if(!byDay[dk]) byDay[dk]={p25s:0,p25c:0,p10s:0,p10c:0};
+      if(tp==='PM2.5_24hr'){ byDay[dk].p25s+=val; byDay[dk].p25c++; latestP25=val; lastTime=String(rows[i][4])+(rows[i][5]?' '+String(rows[i][5]):''); }
+      if(tp==='PM10_24hr'){ byDay[dk].p10s+=val; byDay[dk].p10c++; latestP10=val; }
+    }
+    var ks=Object.keys(byDay).filter(function(k){ return byDay[k].p25c>0; }).sort().slice(-3);
+    if(!ks.length) return;
+    var days=ks.map(function(k){
+      var p=k.split('-'), b=byDay[k];
+      return { n:Number(p[2])+' '+SHORT_M[Number(p[1])-1], p:Number((b.p25s/b.p25c).toFixed(1)), m:b.p10c?Number((b.p10s/b.p10c).toFixed(0)):null };
+    });
+    var cur=days[days.length-1];
+    LIVE_STATE={ pm25:latestP25!=null?latestP25:cur.p, pm10:latestP10!=null?latestP10:cur.m, time:lastTime||'วันนี้', days:days };
+    if(CUR_M==='live') renderCard(LIVE_STATE);
+  };
+  sc.onerror=function(){
+    if(!done){ done=true; clearTimeout(timer); if(CUR_M==='live') document.getElementById('wAdvice').innerHTML='⚠️ ดึงค่าจริงยังไม่สำเร็จ — กรุณาวาง <b>Api.gs</b> ล่าสุดใน Apps Script แล้วกด <b>Deploy เวอร์ชันใหม่</b> ครับ'; }
+  };
+  sc.src='https://docs.google.com/spreadsheets/d/'+MASTER_SHEET_ID+'/gviz/tq?tqx=responseHandler:'+cb+'&sheet=KU_AirQuality&_ts='+Date.now();
+  document.head.appendChild(sc);
+}
+
+function saveCardPng(){
+  html2canvas(document.getElementById('aqiCard'), {scale:2, useCORS:true, backgroundColor:'#ffffff'}).then(function(canvas){
+    var a=document.createElement('a');
+    a.download='KU_AQI_Widget_'+(CUR_M==='live'?'Today':'Level'+CUR_M)+'.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  }).catch(function(){
+    alert('หากเปิดผ่าน file:/// เบราว์เซอร์จะบล็อกการเซฟ PNG — แนะนำอัปโหลดขึ้น GitHub แล้วกดบันทึกจากเว็บออนไลน์ครับ');
+  });
+}
+
+(function(){
+  fetchOpenMeteoKU();
+  var q=new URLSearchParams(location.search);
+  if(q.get('embed')==='1') document.body.classList.add('embed');
+  var dm=Number(q.get('demo'));
+  if(dm>=1 && dm<=5) setWMode(dm);
+  else fetchLive();
+  setInterval(function(){ if(CUR_M==='live') fetchLive(); }, 300000);
+})();
+</script>
+</body>
+</html>

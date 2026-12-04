@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เกณฑ์ดัชนีคุณภาพอากาศ TH AQI • Green Office คณะอุตสาหกรรมเกษตร มก.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Noto Sans Thai',sans-serif;
+    background:#eef2f7;
+    color:#0f172a;
+    padding:20px 14px 40px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    background:#fff;
+    padding:10px 16px;
+    border-radius:16px;
+    box-shadow:0 4px 16px rgba(15,23,42,.08);
+    border:1px solid #e2e8f0;
+  }
+  .btn{
+    font-family:inherit;
+    font-size:14.5px;
+    font-weight:700;
+    padding:9px 18px;
+    border-radius:12px;
+    border:0;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:.18s;
+  }
+  .btn-green{background:linear-gradient(135deg,#10b981,#047857);color:#fff;box-shadow:0 4px 12px rgba(4,120,87,.25)}
+  .btn-green:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-blue{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff}
+  .btn-light{background:#f1f5f9;color:#1e293b}
+
+  /* โปสเตอร์หลัก (ขนาดสัดส่วน 16:10 / A4 แนวนอน คมชัดระดับสิ่งพิมพ์) */
+  #poster{
+    width:1180px;
+    max-width:100%;
+    background:#ffffff;
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(15,23,42,.14);
+    border:2px solid #cbd5e1;
+  }
+  .p-head{
+    background:linear-gradient(135deg,#064e3b 0%,#047857 55%,#10b981 100%);
+    color:#fff;
+    padding:24px 32px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    position:relative;
+  }
+  .p-head::after{
+    content:'';
+    position:absolute;
+    right:-40px;top:-40px;
+    width:220px;height:220px;
+    border-radius:50%;
+    background:rgba(255,255,255,.07);
+  }
+  .p-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.32);
+    padding:4px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  .p-head h1{
+    font-size:28px;
+    font-weight:900;
+    letter-spacing:-.2px;
+    line-height:1.25;
+  }
+  .p-head p{
+    font-size:14.5px;
+    opacity:.92;
+    margin-top:4px;
+  }
+  .p-brand{
+    text-align:right;
+    position:relative;
+    z-index:1;
+    flex:none;
+  }
+  .p-brand .org{font-size:17px;font-weight:800}
+  .p-brand .sub{font-size:13px;opacity:.88;margin-top:2px}
+
+  .p-body{padding:20px 26px 22px}
+  .p-caption{
+    font-size:14px;
+    font-weight:700;
+    color:#334155;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  table.aqi-tbl{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 8px;
+  }
+  table.aqi-tbl thead th{
+    background:#1e293b;
+    color:#fff;
+    font-size:14px;
+    font-weight:800;
+    padding:12px 10px;
+    text-align:center;
+    line-height:1.35;
+  }
+  table.aqi-tbl thead th:first-child{border-radius:12px 0 0 12px}
+  table.aqi-tbl thead th:last-child{border-radius:0 12px 12px 0;text-align:left;padding-left:16px}
+
+  table.aqi-tbl tbody tr{
+    border-radius:16px;
+    box-shadow:0 3px 10px rgba(15,23,42,.06);
+  }
+  table.aqi-tbl tbody td{
+    padding:10px 12px;
+    vertical-align:middle;
+    font-size:14.5px;
+  }
+  table.aqi-tbl tbody td:first-child{border-radius:16px 0 0 16px;text-align:center;width:118px}
+  table.aqi-tbl tbody td:last-child{border-radius:0 16px 16px 0;padding-left:16px;padding-right:16px;line-height:1.5;font-size:13.5px}
+
+  .mascot-wrap{
+    width:92px;
+    height:92px;
+    margin:0 auto;
+    background:rgba(255,255,255,.78);
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:4px;
+    box-shadow:0 4px 10px rgba(0,0,0,.08);
+  }
+  .mascot-wrap img{
+    width:84px;
+    height:84px;
+    object-fit:contain;
+  }
+  .aqi-num{
+    font-size:20px;
+    font-weight:900;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .val-col{
+    font-size:16px;
+    font-weight:800;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .meaning-col{
+    font-size:16px;
+    font-weight:800;
+    text-align:center;
+    line-height:1.35;
+  }
+
+  /* สี 5 ระดับตามมาตรฐานกรมควบคุมมลพิษ (TH AQI) */
+  tr.lv1 td{background:linear-gradient(90deg,#bae6fd 0%,#e0f2fe 100%);color:#0c4a6e;border-top:2px solid #38bdf8;border-bottom:2px solid #38bdf8}
+  tr.lv1 td:first-child{border-left:6px solid #0284c7}
+  tr.lv1 td:last-child{border-right:2px solid #38bdf8}
+
+  tr.lv2 td{background:linear-gradient(90deg,#bbf7d0 0%,#dcfce7 100%);color:#14532d;border-top:2px solid #4ade80;border-bottom:2px solid #4ade80}
+  tr.lv2 td:first-child{border-left:6px solid #16a34a}
+  tr.lv2 td:last-child{border-right:2px solid #4ade80}
+
+  tr.lv3 td{background:linear-gradient(90deg,#fef08a 0%,#fef9c3 100%);color:#713f12;border-top:2px solid #facc15;border-bottom:2px solid #facc15}
+  tr.lv3 td:first-child{border-left:6px solid #ca8a04}
+  tr.lv3 td:last-child{border-right:2px solid #facc15}
+
+  tr.lv4 td{background:linear-gradient(90deg,#fed7aa 0%,#ffedd5 100%);color:#7c2d12;border-top:2px solid #fb923c;border-bottom:2px solid #fb923c}
+  tr.lv4 td:first-child{border-left:6px solid #ea580c}
+  tr.lv4 td:last-child{border-right:2px solid #fb923c}
+
+  tr.lv5 td{background:linear-gradient(90deg,#fecaca 0%,#fee2e2 100%);color:#7f1d1d;border-top:2px solid #f87171;border-bottom:2px solid #f87171}
+  tr.lv5 td:first-child{border-left:6px solid #dc2626}
+  tr.lv5 td:last-child{border-right:2px solid #f87171}
+
+  .p-foot{
+    background:#f8fafc;
+    border-top:1px solid #e2e8f0;
+    padding:12px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:12.5px;
+    color:#475569;
+  }
+
+  @media print{
+    body{background:#fff;padding:0}
+    .toolbar{display:none!important}
+    #poster{box-shadow:none;border:1px solid #cbd5e1;width:100%;border-radius:12px}
+    @page{size:A4 landscape;margin:8mm}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn btn-green" onclick="savePosterPng()">📥 บันทึกเป็นรูปภาพ PNG (คมชัด)</button>
+  <button class="btn btn-blue" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF (A4 แนวนอน)</button>
+  <button class="btn btn-light" onclick="location.href='admin.html'">‹ กลับหน้าผู้ดูแลระบบ</button>
+</div>
+
+<div id="poster">
+  <div class="p-head">
+    <div>
+      <div class="p-badge">🌿 GREEN OFFICE • AGRO-INDUSTRY.KU</div>
+      <h1>ดัชนีคุณภาพอากาศของประเทศไทย (TH AQI)</h1>
+      <p>แบ่งเป็น 5 ระดับ ตั้งแต่ 0 ถึง 201 ขึ้นไป โดยใช้สีและมาสคอต AGRO-INDUSTRY.KU แสดงระดับผลกระทบต่อสุขภาพอนามัย</p>
+    </div>
+    <div class="p-brand">
+      <div class="org">คณะอุตสาหกรรมเกษตร</div>
+      <div class="sub">มหาวิทยาลัยเกษตรศาสตร์</div>
+      <div class="sub" style="margin-top:4px;font-weight:700">📡 สถานี KU TOWER • กรมควบคุมมลพิษ</div>
+    </div>
+  </div>
+
+  <div class="p-body">
+    <div class="p-caption">
+      <span>ตารางเกณฑ์ดัชนีคุณภาพอากาศตามมาตรฐานของประเทศไทย (TH AQI)</span>
+      <span style="color:#64748b;font-weight:600">อ้างอิง: กรมควบคุมมลพิษ กระทรวงทรัพยากรธรรมชาติและสิ่งแวดล้อม</span>
+    </div>
+
+    <table class="aqi-tbl">
+      <thead>
+        <tr>
+          <th style="width:118px">สัญลักษณ์</th>
+          <th style="width:100px">AQI</th>
+          <th style="width:140px">PM<sub>2.5</sub> เฉลี่ย<br>24 ชม. (µg/m³)</th>
+          <th style="width:140px">PM<sub>10</sub> เฉลี่ย<br>24 ชม. (µg/m³)</th>
+          <th style="width:190px">ความหมาย</th>
+          <th>แนวทางการป้องกัน</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="lv1">
+          <td><div class="mascot-wrap"><img src="aqi-1.png" alt="AQI 0-25"></div></td>
+          <td class="aqi-num">0–25</td>
+          <td class="val-col">0–15.0</td>
+          <td class="val-col">0–50</td>
+          <td class="meaning-col">คุณภาพอากาศ<br>ดีมาก</td>
+          <td><b>คุณภาพอากาศดีมาก</b> เหมาะสำหรับกิจกรรมกลางแจ้งและการท่องเที่ยว</td>
+        </tr>
+        <tr class="lv2">
+          <td><div class="mascot-wrap"><img src="aqi-2.png" alt="AQI 26-50"></div></td>
+          <td class="aqi-num">26–50</td>
+          <td class="val-col">15.1–25.0</td>
+          <td class="val-col">51–80</td>
+          <td class="meaning-col">คุณภาพอากาศ<br>ดี</td>
+          <td><b>คุณภาพอากาศดี</b> สามารถทำกิจกรรมกลางแจ้งและท่องเที่ยวได้ตามปกติ</td>
+        </tr>
+        <tr class="lv3">
+          <td><div class="mascot-wrap"><img src="aqi-3.png" alt="AQI 51-100"></div></td>
+          <td class="aqi-num">51–100</td>
+          <td class="val-col">25.1–37.5</td>
+          <td class="val-col">81–120</td>
+          <td class="meaning-col">คุณภาพอากาศ<br>ปานกลาง</td>
+          <td><b>[ประชาชนทั่วไป]</b> สามารถทำกิจกรรมกลางแจ้งได้ตามปกติ<br><b>[กลุ่มเสี่ยง]</b> หากมีอาการเบื้องต้น เช่น ไอ หายใจลำบาก ระคายเคืองตา ควรลดระยะเวลาการทำกิจกรรมกลางแจ้ง</td>
+        </tr>
+        <tr class="lv4">
+          <td><div class="mascot-wrap"><img src="aqi-4.png" alt="AQI 101-200"></div></td>
+          <td class="aqi-num">101–200</td>
+          <td class="val-col">37.6–75.0</td>
+          <td class="val-col">121–180</td>
+          <td class="meaning-col">มีผลกระทบ<br>ต่อสุขภาพ</td>
+          <td><b>[ประชาชนทั่วไป]</b> เฝ้าระวังสุขภาพ ลดระยะเวลากิจกรรมกลางแจ้ง หรือใช้อุปกรณ์ป้องกันตนเอง (หน้ากาก N95)<br><b>[กลุ่มเสี่ยง]</b> ควรลดระยะเวลากิจกรรมกลางแจ้งและสวมหน้ากากป้องกัน หากมีอาการทางสุขภาพควรพบแพทย์</td>
+        </tr>
+        <tr class="lv5">
+          <td><div class="mascot-wrap"><img src="aqi-5.png" alt="AQI >200"></div></td>
+          <td class="aqi-num">&gt; 200</td>
+          <td class="val-col">&gt; 75.0</td>
+          <td class="val-col">&gt; 180</td>
+          <td class="meaning-col">มีผลกระทบ<br>ต่อสุขภาพมาก</td>
+          <td><b>ประชาชนทุกคนควรหลีกเลี่ยงกิจกรรมกลางแจ้ง</b> หลีกเลี่ยงพื้นที่ที่มีมลพิษทางอากาศสูง หรือใช้อุปกรณ์ป้องกันตนเองหากมีความจำเป็น หากมีอาการทางสุขภาพควรพบแพทย์</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+function savePosterPng(){
+  var el=document.getElementById('poster');
+  if(typeof html2canvas==='undefined'){
+    alert('กำลังโหลดตัวสร้างภาพ กรุณารอสักครู่หรือกด พิมพ์ / บันทึก PDF แทนครับ');
+    return;
+  }
+  html2canvas(el, {scale:2, useCORS:true, backgroundColor:'#ffffff'}).then(function(canvas){
+    var a=document.createElement('a');
+    a.download='TH_AQI_AgroIndustry_KU.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  }).catch(function(){
+    alert('หากเปิดไฟล์ในเครื่องโดยตรง เบราว์เซอร์อาจบล็อกการบันทึก PNG จากรูปภายนอก — แนะนำให้อัปโหลดขึ้น GitHub แล้วกดปุ่มบันทึก PNG หรือกดปุ่ม 🖨️ พิมพ์ / บันทึก PDF ครับ');
+  });
+}
+</script>
+</body>
+</html>
