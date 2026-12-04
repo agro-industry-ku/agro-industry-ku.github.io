@@ -1292,7 +1292,7 @@
 
 <script src="config.js"></script>
 <script src="app-core.js"></script>
-<script src="mascot.js?v=10"></script>
+<script src="mascot.js?v=11"></script>
 <script>
 var PIN=sessionStorage.getItem('goPin')||'', A={}, DASH=null, CUR=null, CHART=null, DCHART=null, WD=null, SHOW_BLIST=false;
 var STATUS={PENDING:['ยังไม่ตรวจ','b-pending','#94a3b8'],LOCKED:['รอทวนสอบ','b-locked','#2563eb'],VERIFIED:['ทวนสอบแล้ว','b-verified','#059669'],UNLOCKED:['ปลดล็อก','b-unlocked','#d97706'],REPLACED:['ถูกแทนที่','b-replaced','#94a3b8']};
@@ -1406,10 +1406,10 @@ function login(){
     fillSet(d.settings);
     var t=new Date(), f=new Date(t.getTime()-6*864e5);
     document.getElementById('wTo').value=ymd(t); document.getElementById('wFrom').value=ymd(f);
-    loadDash(); loadWeather(true); startSosAdminPoller();
+    loadDash(); loadFire(null, true); loadWeather(true); startSosAdminPoller(); startAdminLiveSync();
   }).catch(function(e){ loading(false); PIN=''; sessionStorage.removeItem('goPin'); document.getElementById('login').classList.remove('hidden'); toast(e); });
 }
-function logout(){ stopSosAdminPoller(); PIN=''; sessionStorage.removeItem('goPin'); document.getElementById('pin').value=''; document.getElementById('login').classList.remove('hidden'); }
+function logout(){ stopSosAdminPoller(); stopAdminLiveSync(); PIN=''; sessionStorage.removeItem('goPin'); document.getElementById('pin').value=''; document.getElementById('login').classList.remove('hidden'); }
 if(PIN && getApiUrl()) login();
 function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 
@@ -1419,15 +1419,41 @@ function go(v){
   CUR_VIEW=v;
   ['dash','doc','fire','fire-report','fire-tags','sos','sub','weather','set'].forEach(function(x){ document.getElementById('v-'+x).classList.toggle('hidden',x!==v); });
   [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){ b.classList.toggle('on',b.getAttribute('data-v')===v); });
-  if(v==='doc'){ renderDocList(); }
+  if(v==='doc'){ renderDocList(); loadDash(true); }
   if(v==='fire'){ loadFire(); }
-  if(v==='fire-report'){ if(FIRE) initFireReportPage(); else loadFire(initFireReportPage); }
-  if(v==='fire-tags'){ if(FIRE) initFireTagsPage(); else loadFire(initFireTagsPage); }
+  if(v==='fire-report'){ if(FIRE) initFireReportPage(); loadFire(initFireReportPage, !!FIRE); }
+  if(v==='fire-tags'){ if(FIRE) initFireTagsPage(); loadFire(initFireTagsPage, !!FIRE); }
   if(v==='sos'){ loadSos(false); }
   if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); }
-  if(v==='dash' && DCHART) DCHART.resize();
+  if(v==='dash'){ loadDash(true); if(DCHART) DCHART.resize(); }
   window.scrollTo(0,0);
 }
+
+var LIVE_SYNC_TIMER=null, LIVE_SYNC_BUSY=false;
+function runAdminLiveSync(){
+  if(!PIN || document.hidden || LIVE_SYNC_BUSY) return;
+  LIVE_SYNC_BUSY=true;
+  setTimeout(function(){ LIVE_SYNC_BUSY=false; }, 8000);
+  if(CUR_VIEW==='dash' || CUR_VIEW==='doc'){
+    loadDash(true);
+    loadFire(null, true);
+  } else if(CUR_VIEW==='fire'){
+    loadFire(null, true);
+  } else if(CUR_VIEW==='fire-report'){
+    loadFire(initFireReportPage, true);
+  } else if(CUR_VIEW==='fire-tags'){
+    loadFire(initFireTagsPage, true);
+  }
+}
+function startAdminLiveSync(){
+  stopAdminLiveSync();
+  LIVE_SYNC_TIMER=setInterval(runAdminLiveSync, 20000);
+}
+function stopAdminLiveSync(){
+  clearInterval(LIVE_SYNC_TIMER); LIVE_SYNC_TIMER=null;
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && PIN) runAdminLiveSync(); });
+window.addEventListener('focus', function(){ if(PIN) runAdminLiveSync(); });
 
 function toggleRightBox(){
   SHOW_BLIST=!SHOW_BLIST;
@@ -1437,24 +1463,37 @@ function toggleRightBox(){
   document.getElementById('toggleFeedBtn').textContent = SHOW_BLIST ? '‹ ดูแจ้งเตือนล่าสุด' : 'ดูสถานะทั้ง 6 อาคาร ›';
 }
 
-function loadDash(){
+function loadDash(silent){
   var m=document.getElementById('dMonth').value; if(!m) return;
-  loading(true,'กำลังโหลดข้อมูล...');
+  if(!silent) loading(true,'กำลังโหลดข้อมูล...');
   callApi('getDashboard',{pin:PIN, monthKey:m}).then(function(d){
-    loading(false); DASH=d;
+    if(!silent) loading(false);
+    DASH=d;
     document.getElementById('dMonthTxt').textContent='เดือน'+d.monthText;
     var n=d.list.length, done=0, ver=0, wait=0, found=0;
     d.list.forEach(function(x){ if(x.status==='LOCKED'||x.status==='VERIFIED'){done++;} if(x.status==='VERIFIED')ver++; if(x.status==='LOCKED')wait++; found+=x.found; });
-    animCount(document.getElementById('k1'), done, ' / '+n);
-    animCount(document.getElementById('k2'), wait, '');
-    animCount(document.getElementById('k3'), found, '');
+    if(silent){
+      document.getElementById('k1').textContent=done+' / '+n;
+      document.getElementById('k2').textContent=wait;
+      document.getElementById('k3').textContent=found;
+      var pctS=n?Math.round(done*100/n):0;
+      document.getElementById('k1bar').style.width=pctS+'%';
+      document.getElementById('k1pct').textContent=pctS+'%';
+      document.getElementById('donutTxt').textContent=pctS+'%';
+    } else {
+      animCount(document.getElementById('k1'), done, ' / '+n);
+      animCount(document.getElementById('k2'), wait, '');
+      animCount(document.getElementById('k3'), found, '');
+    }
     var bell=document.getElementById('bellCnt'); bell.textContent=wait; bell.classList.toggle('hidden',!wait);
     var pct=n?Math.round(done*100/n):0;
-    document.getElementById('k1bar').style.width=pct+'%';
-    animCount(document.getElementById('k1pct'), pct, '%');
+    if(!silent){
+      document.getElementById('k1bar').style.width=pct+'%';
+      animCount(document.getElementById('k1pct'), pct, '%');
+      animCount(document.getElementById('donutTxt'), pct, '%');
+    }
     var circ=314.16;
     document.getElementById('ringArc').setAttribute('stroke-dashoffset', circ - (circ * pct / 100));
-    animCount(document.getElementById('donutTxt'), pct, '%');
     var crown=document.getElementById('k1Crown');
     if(crown){
       crown.classList.toggle('hidden', pct<100);
@@ -1490,8 +1529,9 @@ function loadDash(){
           '<div class="muted" style="font-size:12.5px">'+esc(r.submittedAt)+' &nbsp;'+badge(r.status)+'</div></div></div>';
       }).join('');
     }
+    if(CUR_VIEW==='doc') renderDocList();
     loadDashFire();
-  }).catch(fail);
+  }).catch(function(e){ if(!silent) fail(e); });
 }
 function loadDashFire(){
   if(FIRE){ renderDashFire(); return; }
@@ -1833,7 +1873,7 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
           var dt=normalizeDtStr(dRaw);
           if(timeCol>=0 && r[timeCol] && dt.length<=10) dt+=' '+String(r[timeCol]).trim();
           var tp=String(r[typeCol]||'').trim();
-          var vNum=parseFloat(String(r[valCol]||'').replace(/,/g,''));
+          var vNum=parseFloat(String(r[valCol]==null?'':r[valCol]).replace(/,/g,''));
           if(tp && colOrder.indexOf(tp)<0){ colOrder.push(tp); colLabels.push(prettyMap[tp]||tp); }
           if(!pivotMap[dt]){ pivotMap[dt]={}; orderKeys.push(dt); }
           if(!isNaN(vNum)) pivotMap[dt][tp]=vNum;
@@ -1850,7 +1890,7 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
           return r.map(function(v,i){
             if(i===dc) return dt;
             if(typeof v==='number') return v;
-            var s=String(v||'').replace(/,/g,'').trim();
+            var s=String(v==null?'':v).replace(/,/g,'').trim();
             return /^[-+]?\d+(?:\.\d+)?$/.test(s) ? Number(s) : v;
           });
         });
@@ -2817,10 +2857,11 @@ function fireBadge(st){
   if(st==='แจ้งซ่อม') return '<span class="badge" style="background:#fee2e2;color:#b91c1c">🔧 แจ้งซ่อม</span>';
   return '<span class="badge b-unlocked">⏳ รอตรวจ</span>';
 }
-function loadFire(cb){
-  loading(true,'กำลังโหลดข้อมูลถังดับเพลิง...');
+function loadFire(cb, silent){
+  if(!silent) loading(true,'กำลังโหลดข้อมูลถังดับเพลิง...');
   callApi('getFireData',{pin:PIN}).then(function(d){
-    loading(false); FIRE=d;
+    if(!silent) loading(false);
+    FIRE=d;
     var fm=document.getElementById('fDocMonth');
     if(fm && !fm.value) fm.value=d.thisMonth;
     var bOpts='<option value="">ทุกอาคาร</option>'+(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
@@ -2831,7 +2872,7 @@ function loadFire(cb){
     onFirePlanBuildChange(true);
     renderFireKpis(); renderFireTable(); renderFireAlerts(); renderFireHist(); renderFirePlan();
     if(typeof cb==='function') cb();
-  }).catch(fail);
+  }).catch(function(e){ if(!silent) fail(e); });
 }
 function openFireMenuAction(act){
   go('fire');
