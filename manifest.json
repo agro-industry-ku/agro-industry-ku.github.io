@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "Green Office • แอปตรวจเช็คไร้กระดาษ",
-  "short_name": "Green Office",
-  "description": "ระบบตรวจเช็คสำนักงานสีเขียว คณะอุตสาหกรรมเกษตร (แบบฟอร์ม 5.4 และถังดับเพลิง)",
+  "name": "AGRO SHIFT • Digital Management Platform",
+  "short_name": "AGRO SHIFT",
+  "description": "AGRO SHIFT • Digital Management Platform (Green Office & Safety) คณะอุตสาหกรรมเกษตร ม.เกษตรศาสตร์",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,8 +12,8 @@
   "lang": "th",
   "shortcuts": [
     {
-      "name": "เปิดหน้าแอดมิน (GO Admin)",
-      "short_name": "GO Admin",
+      "name": "เปิดหน้าแอดมิน (AGRO SHIFT Admin)",
+      "short_name": "AGRO Admin",
       "url": "./admin.html"
     },
     {

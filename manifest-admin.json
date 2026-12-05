@@ -1,8 +1,8 @@
 {
   "id": "./admin.html",
-  "name": "Green Office Admin • ระบบผู้ดูแล",
-  "short_name": "GO Admin",
-  "description": "ระบบบริหารจัดการสำนักงานสีเขียว คณะอุตสาหกรรมเกษตร (สำหรับผู้ดูแล)",
+  "name": "AGRO SHIFT Admin • ระบบผู้ดูแล",
+  "short_name": "AGRO SHIFT",
+  "description": "AGRO SHIFT • Digital Management Platform (Green Office & Safety) สำหรับผู้ดูแลระบบ",
   "start_url": "./admin.html",
   "scope": "./admin.html",
   "display": "standalone",

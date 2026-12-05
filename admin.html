@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#064e3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="GO Admin">
-<link rel="manifest" href="manifest-admin.json">
+<meta name="apple-mobile-web-app-title" content="AGRO SHIFT">
+<link rel="manifest" href="manifest-admin.json?v=4">
 <link rel="apple-touch-icon" href="hero-admin.png">
-<title>Green Office • ระบบบริหารจัดการสำนักงานสีเขียว</title>
+<title>AGRO SHIFT • Digital Management Platform (Green Office)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -416,8 +416,8 @@
         <img class="lg-hero-img" src="hero-admin.png?v=8" alt="AGRO-INDUSTRY.KU" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="this.src='hero-phone.png?v=8'">
       </div>
       <div class="lg-ku-pill">🌾 AGRO-INDUSTRY • KU</div>
-      <h2>Green Office Portal</h2>
-      <div class="lg-sub">คณะอุตสาหกรรมเกษตร • มหาวิทยาลัยเกษตรศาสตร์</div>
+      <h2 style="letter-spacing:.6px">AGRO <span style="color:#6ee7b7">SHIFT</span></h2>
+      <div class="lg-sub">Digital Management Platform • Green Office</div>
     </div>
     <div class="lg-body">
       <div style="font-size:13.5px;color:#475569;font-weight:600;margin-bottom:12px">🔐 กรอกรหัส PIN เพื่อเข้าสู่ระบบผู้ดูแล</div>
@@ -445,11 +445,11 @@
   <!-- ===== Left Emerald Sidebar ===== -->
   <aside class="side">
     <div class="brand">
-      <div class="leaf-orb">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      <div class="leaf-orb" style="border-radius:14px;background:#0f1f1b;border:1.5px solid rgba(52,211,153,.5);box-shadow:0 4px 14px rgba(0,0,0,.28)">
+        <svg width="28" height="24" viewBox="0 0 36 30" fill="none"><path d="M2 3H12L21 15L12 27H2L11 15L2 3Z" fill="#10b981"/><path d="M15 3H25L34 15L25 27H15L24 15L15 3Z" fill="#ffffff"/></svg>
       </div>
-      <h1>Green Office</h1>
-      <small>Paperless Portal</small>
+      <h1 style="letter-spacing:.6px">AGRO <span style="color:#34d399">SHIFT</span></h1>
+      <small>Digital Management Platform</small>
     </div>
     <div class="nav" id="nav">
       <button data-v="dash" class="on" onclick="go('dash')">
@@ -554,10 +554,12 @@
       <!-- Floating Header -->
       <div class="topbar">
         <div class="topbar-l">
-          <svg width="38" height="38" viewBox="0 0 40 40"><path d="M8 32C8 16 20 8 34 6c-2 14-10 26-26 26Z" fill="#22c55e"/><path d="M8 32c8-8 16-14 26-26" fill="none" stroke="#dcfce7" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <div style="width:42px;height:42px;border-radius:13px;background:#0f1f1b;border:2px solid #34d399;box-shadow:0 4px 12px rgba(6,78,59,.22);display:flex;align-items:center;justify-content:center;flex:none">
+            <svg width="26" height="22" viewBox="0 0 36 30" fill="none"><path d="M2 3H12L21 15L12 27H2L11 15L2 3Z" fill="#10b981"/><path d="M15 3H25L34 15L25 27H15L24 15L15 3Z" fill="#ffffff"/></svg>
+          </div>
           <div>
-            <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">ระบบ Green Office <span id="liveGreetPill" style="font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.85);color:#065f46;border:1px solid #a7f3d0;box-shadow:0 2px 8px rgba(6,78,59,.1);text-shadow:none"></span></h2>
-            <div class="q">สำนักงานสีเขียว ลดใช้ทรัพยากร รักษาสิ่งแวดล้อม • <span id="orgTxt"></span></div>
+            <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;letter-spacing:.3px">AGRO <span style="color:#059669">SHIFT</span> <span id="liveGreetPill" style="font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.85);color:#065f46;border:1px solid #a7f3d0;box-shadow:0 2px 8px rgba(6,78,59,.1);text-shadow:none;letter-spacing:0"></span></h2>
+            <div class="q">Digital Management Platform • Green Office • <span id="orgTxt"></span></div>
           </div>
         </div>
         <div class="topbar-r">

@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#047857">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Green Office">
-<link rel="manifest" href="manifest.json?v=3">
+<meta name="apple-mobile-web-app-title" content="AGRO SHIFT">
+<link rel="manifest" href="manifest.json?v=4">
 <link rel="apple-touch-icon" href="hero-phone.png?v=3">
-<title>Green Office • แอปตรวจเช็คไร้กระดาษ</title>
+<title>AGRO SHIFT • Digital Management Platform (Green Office)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -233,13 +233,13 @@
     <img class="sp-hero" src="hero-phone.png?v=3" alt="AGRO-INDUSTRY.KU" onerror="this.src='hero-phone.jpg?v=3'">
   </div>
   <div class="sp-pill">🌿 AGRO-INDUSTRY • KU</div>
-  <div class="sp-title">Green Office</div>
-  <div class="sp-sub">ระบบสำนักงานสีเขียวไร้กระดาษ • คณะอุตสาหกรรมเกษตร</div>
+  <div class="sp-title" style="letter-spacing:.5px">AGRO <span style="color:#6ee7b7">SHIFT</span></div>
+  <div class="sp-sub">Digital Management Platform • Green Office</div>
   <div class="sp-bar-wrap">
     <div class="sp-bar-track"><div class="sp-bar-fill" id="spBar"></div></div>
     <div class="sp-txt" id="spTxt">กำลังเตรียมระบบ...</div>
   </div>
-  <div class="sp-foot">Paperless • Safety • Emergency SOS</div>
+  <div class="sp-foot">SHIFT THE WAY WE WORK. • Paperless • Safety • SOS</div>
 </div>
 <div class="app-shell">
 <header class="top">
@@ -247,12 +247,12 @@
     <button class="home-ic" id="homeBtn" onclick="goHome()" title="หน้าแรก">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </button>
-    <div class="shield">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    <div class="shield" style="background:#0f1f1b;border:1px solid rgba(52,211,153,.45);box-shadow:0 3px 10px rgba(0,0,0,.2)">
+      <svg width="24" height="20" viewBox="0 0 36 30" fill="none"><path d="M2 3H12L21 15L12 27H2L11 15L2 3Z" fill="#10b981"/><path d="M15 3H25L34 15L25 27H15L24 15L15 3Z" fill="#ffffff"/></svg>
     </div>
     <div class="grow">
-      <h1 id="hdrTitle">Green Office</h1>
-      <div class="sub" id="orgName">สำนักงานสีเขียว</div>
+      <h1 id="hdrTitle" style="letter-spacing:.4px">AGRO <span style="color:#6ee7b7">SHIFT</span></h1>
+      <div class="sub" id="orgName">Digital Management Platform • Green Office</div>
     </div>
     <button type="button" id="pwaInstallBar" class="home-ic hidden" onclick="installPwaApp()" title="ติดตั้งแอปลงมือถือ" style="background:rgba(250,204,21,.22);border-color:rgba(250,204,21,.55);color:#fef08a">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -663,7 +663,7 @@ function show(id){
   document.getElementById('bar').classList.toggle('hidden', id!=='vCheck' || ST.locked);
   var nav=document.getElementById('appNav');
   if(nav) nav.classList.toggle('hidden', id!=='vHome' && id!=='vDone');
-  document.getElementById('hdrTitle').textContent = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'Green Office'));
+  document.getElementById('hdrTitle').innerHTML = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'AGRO <span style="color:#6ee7b7">SHIFT</span>'));
   if(id!=='vSos' && typeof stopSosSiren==='function') stopSosSiren();
   if(id==='vReview') setTimeout(initSig,50);
   window.scrollTo(0,0);
