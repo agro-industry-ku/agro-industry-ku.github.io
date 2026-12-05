@@ -1892,6 +1892,25 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
       var typeCol=headers.findIndex(function(h){ return /^(ประเภท|type)$/i.test(h); });
       var valCol=headers.findIndex(function(h){ return /^(ค่า|value)$/i.test(h); });
 
+      function parseGvizTime(v){
+        if(v==null || v==='') return '';
+        if(Array.isArray(v) && v.length>=2) return ('0'+v[0]).slice(-2)+':'+('0'+v[1]).slice(-2);
+        var s=String(v).trim();
+        var md=s.match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)/);
+        if(md) return ('0'+md[1]).slice(-2)+':'+('0'+md[2]).slice(-2);
+        var mt=s.match(/(\d{1,2}):(\d{2})/);
+        if(mt) return ('0'+mt[1]).slice(-2)+':'+mt[2];
+        return '';
+      }
+      function mergeGvizDt(dtStr, tmVal){
+        if(timeCol<0) return dtStr;
+        var tm=parseGvizTime(tmVal);
+        if(!tm) return dtStr;
+        if(dtStr.length<=10) return dtStr+' '+tm;
+        if(/ 00:00$/.test(dtStr)) return dtStr.substring(0,10)+' '+tm;
+        return dtStr;
+      }
+
       var rows;
       if(typeCol>=0 && valCol>=0){
         // แปลงข้อมูลแนวตั้งของ KU_AirQuality (สถานี | ประเภท | ค่า | หน่วย | วันที่ตรวจวัด | เวลา) เป็นตารางคอลัมน์
@@ -1900,8 +1919,7 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
         var colOrder=[], colLabels=[];
         grid.forEach(function(r){
           var dRaw=String(r[dc]||'').trim(); if(!dRaw) return;
-          var dt=normalizeDtStr(dRaw);
-          if(timeCol>=0 && r[timeCol] && dt.length<=10) dt+=' '+String(r[timeCol]).trim();
+          var dt=mergeGvizDt(normalizeDtStr(dRaw), r[timeCol]);
           var tp=String(r[typeCol]||'').trim();
           var vNum=parseFloat(String(r[valCol]==null?'':r[valCol]).replace(/,/g,''));
           if(tp && colOrder.indexOf(tp)<0){ colOrder.push(tp); colLabels.push(prettyMap[tp]||tp); }
@@ -1915,8 +1933,7 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
         });
       } else {
         rows=grid.filter(function(r){return String(r[dc]||'').trim()!=='';}).map(function(r){
-          var dt=normalizeDtStr(r[dc]);
-          if(timeCol>=0 && r[timeCol] && dt.length<=10) dt+=' '+String(r[timeCol]).trim();
+          var dt=mergeGvizDt(normalizeDtStr(r[dc]), r[timeCol]);
           return r.map(function(v,i){
             if(i===dc) return dt;
             if(typeof v==='number') return v;
