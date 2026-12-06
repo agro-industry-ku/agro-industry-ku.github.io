@@ -33,15 +33,27 @@
   main{max-width:660px;margin:14px auto 0;padding:0 14px 110px}
   .step{margin-bottom:14px}
 
-  /* หน้าแรกแบบโมเดิร์น */
-  .hero-home{position:relative;overflow:hidden;background:linear-gradient(135deg,#065f46 0%,#047857 52%,#0d9488 100%);color:#fff;border-radius:24px;padding:20px 20px 18px;margin-bottom:16px;box-shadow:0 12px 28px rgba(4,120,87,.22)}
-  .hero-home::after{content:'';position:absolute;right:-28px;top:-28px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1)}
-  .hero-home::before{content:'';position:absolute;right:36px;bottom:-42px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.07)}
-  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
-  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:8px}
-  .hero-home h2{font-size:22px;font-weight:700;margin:0 0 4px;line-height:1.25}
-  .hero-home p{font-size:14.5px;margin:0;color:#d1fae5;line-height:1.45}
+  /* หน้าแรกแบบโมเดิร์น — Hero Carousel 2 สไลด์ (ทักทาย + คุณภาพอากาศสด) */
+  .hero-car{position:relative;border-radius:24px;overflow:hidden;margin-bottom:16px;box-shadow:0 12px 28px rgba(4,120,87,.2);touch-action:pan-y;width:100%}
+  .hero-track{display:flex;width:100%;transition:transform .48s cubic-bezier(.22,1,.36,1);will-change:transform}
+  .hero-slide{flex:0 0 100%;width:100%;min-width:100%;max-width:100%;overflow:hidden;box-sizing:border-box}
+  .hero-home{position:relative;overflow:hidden;background:linear-gradient(135deg,#065f46 0%,#047857 52%,#0d9488 100%);color:#fff;padding:18px 16px 28px;height:100%;width:100%;box-sizing:border-box}
+  .hero-home::after{content:'';position:absolute;right:-28px;top:-28px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+  .hero-home::before{content:'';position:absolute;right:36px;bottom:-42px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+  .hero-home h2{font-size:21px;font-weight:800;margin:0 0 4px;line-height:1.25}
+  .hero-home p{font-size:14px;margin:0;color:#d1fae5;line-height:1.45}
   .hero-art{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+  .hero-aqi-slide{cursor:pointer}
+  .hero-aqi-score{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
+  .hero-aqi-num{font-size:32px;font-weight:900;line-height:1;letter-spacing:-.5px}
+  .hero-aqi-tag{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.24);backdrop-filter:blur(4px)}
+  .hero-aqi-meta{font-size:13px;font-weight:600;opacity:.95;line-height:1.45}
+  .hero-aqi-cta{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px}
+  .hero-dots{position:absolute;left:0;right:0;bottom:8px;z-index:5;display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:auto}
+  .hero-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;transition:all .25s}
+  .hero-dot.on{width:20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22)}
 
   .forms{display:grid;grid-template-columns:1fr;gap:14px}
   .fcard{background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.07);border:1.5px solid #e2e8f0;cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -278,14 +290,27 @@
   <!-- 1) หน้าแรก: การ์ดหัวข้อ -->
   <section id="vHome" class="hidden">
     <div id="offlineBar" class="hidden" style="background:#fffbeb;border:1.5px solid #fcd34d;color:#92400e;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px"></div>
-    <div class="hero-home">
-      <div class="hero-badge" id="homeDateBadge">🌿 ระบบตรวจเช็คสำนักงานสีเขียว</div>
-      <div class="hero-top">
-        <div>
-          <h2>สวัสดีครับ 👋</h2>
-          <p>เลือกรายการตรวจด้านล่าง เพื่อบันทึกผลแบบไร้กระดาษ</p>
+    <div class="hero-car" id="heroCar">
+      <div class="hero-track" id="heroTrack">
+        <div class="hero-slide">
+          <div class="hero-home">
+            <div class="hero-badge" id="homeDateBadge">🌿 ระบบตรวจเช็คสำนักงานสีเขียว</div>
+            <div class="hero-top">
+              <div>
+                <h2>สวัสดีครับ 👋</h2>
+                <p>เลือกรายการตรวจด้านล่าง เพื่อบันทึกผลแบบไร้กระดาษ</p>
+              </div>
+              <div class="hero-art" id="homeHeroArt" aria-hidden="true" style="width:118px;height:118px;flex:none;background:none;border-radius:0;overflow:visible"></div>
+            </div>
+          </div>
         </div>
-        <div class="hero-art" id="homeHeroArt" aria-hidden="true" style="width:128px;height:128px;flex:none;background:none;border-radius:0;overflow:visible"></div>
+        <div class="hero-slide hidden" id="heroAqiSlide">
+          <div class="hero-home hero-aqi-slide" id="homeAqiCard" onclick="location.href='aqi-widget.html'"></div>
+        </div>
+      </div>
+      <div class="hero-dots hidden" id="heroDots">
+        <button type="button" class="hero-dot on" onclick="setHeroSlide(0,true)" aria-label="หน้าทักทาย"></button>
+        <button type="button" class="hero-dot" onclick="setHeroSlide(1,true)" aria-label="คุณภาพอากาศวันนี้"></button>
       </div>
     </div>
     <div class="forms" id="formCards"></div>
@@ -633,6 +658,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="app-core.js"></script>
+<script src="mascot.js?v=14"></script>
 <script>
 // ภาพประกอบสัตว์พาหะแบบ Vector SVG คมชัด น่ารัก
 var PESTS = [
@@ -697,6 +723,7 @@ function saveApiAndStart(){
   if(!u) return toast('กรุณาวางลิงก์ API URL');
   setApiUrl(u);
   boot();
+  loadHomeAir();
 }
 
 function homeHeroImg(mode){
@@ -924,6 +951,102 @@ function boot(){
   }).catch(function(e){ loading(false); hideAppSplash(); toast('เชื่อมต่อไม่สำเร็จ: '+e,8000); show('vApi'); });
 }
 boot();
+loadHomeAir();
+
+var _HOME_WX = null, _HOME_AIR = null, _HERO_IDX = 0, _HERO_TM = null, _HERO_INIT_DONE = false;
+var HERO_AQI_BG = {
+  1: 'linear-gradient(135deg,#0284c7 0%,#0ea5e9 55%,#38bdf8 100%)',
+  2: 'linear-gradient(135deg,#047857 0%,#10b981 55%,#34d399 100%)',
+  3: 'linear-gradient(135deg,#ca8a04 0%,#eab308 58%,#facc15 100%)',
+  4: 'linear-gradient(135deg,#c2410c 0%,#ea580c 55%,#f97316 100%)',
+  5: 'linear-gradient(135deg,#991b1b 0%,#dc2626 55%,#ef4444 100%)'
+};
+function setHeroSlide(idx, userTriggered){
+  var sl = document.getElementById('heroAqiSlide');
+  if(idx === 1 && (!sl || sl.classList.contains('hidden'))) idx = 0;
+  _HERO_IDX = idx;
+  var tr = document.getElementById('heroTrack');
+  if(tr) tr.style.transform = 'translateX(-' + (_HERO_IDX * 100) + '%)';
+  document.querySelectorAll('#heroDots .hero-dot').forEach(function(d, i){ d.classList.toggle('on', i === _HERO_IDX); });
+  if(userTriggered) startHeroAuto(8000);
+}
+function startHeroAuto(delayMs){
+  clearInterval(_HERO_TM);
+  var sl = document.getElementById('heroAqiSlide');
+  if(!sl || sl.classList.contains('hidden')) return;
+  _HERO_TM = setInterval(function(){ setHeroSlide(_HERO_IDX === 0 ? 1 : 0, false); }, delayMs || 5500);
+}
+(function initHeroSwipe(){
+  var car = document.getElementById('heroCar'), sx = 0, sy = 0;
+  if(!car) return;
+  car.addEventListener('touchstart', function(e){ if(e.touches.length===1){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; } }, {passive:true});
+  car.addEventListener('touchend', function(e){
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){
+      setHeroSlide(dx < 0 ? 1 : 0, true);
+    }
+  }, {passive:true});
+})();
+function loadHomeAir(){
+  // 1) ดึงค่าฝุ่นจริงจาก API (KU TOWER + PM10)
+  callApi('getPublicAir', {}).then(function(d){
+    if(!d) return;
+    var lt = d.latest || {};
+    var lastDay = (d.days && d.days.length) ? d.days[d.days.length - 1] : null;
+    var pm25 = lt['PM2.5_24hr'] != null ? lt['PM2.5_24hr'] : (lastDay ? lastDay.pm25 : null);
+    var pm10 = lt['PM10_24hr'] != null ? lt['PM10_24hr'] : (lastDay ? lastDay.pm10 : null);
+    if(pm25 == null && pm10 == null) return;
+    _HOME_AIR = { pm25: pm25, pm10: pm10, o3: lt['O3_60min'] != null ? lt['O3_60min'] : null };
+    renderHomeAirCard();
+  }).catch(function(){});
+  // 2) ดึงอุณหภูมิปัจจุบัน ม.เกษตรฯ บางเขน
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=13.8476&longitude=100.5696&current=temperature_2m,weather_code&timezone=Asia%2FBangkok')
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j || !j.current) return;
+      var c = Number(j.current.weather_code);
+      var ic = c===0?'☀️':(c<=3?'⛅':(c<=48?'🌫️':(c<=82?'🌧️':'⛈️')));
+      _HOME_WX = { temp: Math.round(j.current.temperature_2m), ic: ic };
+      renderHomeAirCard();
+    }).catch(function(){});
+}
+function renderHomeAirCard(){
+  var el = document.getElementById('homeAqiCard');
+  var sl = document.getElementById('heroAqiSlide');
+  var dots = document.getElementById('heroDots');
+  if(!el || !sl || !_HOME_AIR || !window.calcThaiAqi) return;
+  var aq = window.calcThaiAqi(_HOME_AIR.pm25, _HOME_AIR.pm10);
+  if(!aq) return;
+  var shortN = ['','ดีมาก','ดี','ปานกลาง','เริ่มมีผลฯ','มีผลกระทบ'][aq.level] || aq.label;
+  var wxTxt = _HOME_WX ? (' • ' + _HOME_WX.ic + ' ' + _HOME_WX.temp + '°') : '';
+  var subParts = [];
+  if(_HOME_AIR.pm25 != null) subParts.push('PM2.5: <b>'+_HOME_AIR.pm25+'</b>');
+  if(_HOME_AIR.pm10 != null) subParts.push('PM10: <b>'+_HOME_AIR.pm10+'</b>');
+  el.style.background = HERO_AQI_BG[aq.level] || HERO_AQI_BG[2];
+  el.innerHTML =
+    '<div class="hero-badge">🍃 คุณภาพอากาศวันนี้ • KU TOWER' + wxTxt + '</div>'+
+    '<div class="hero-top">'+
+      '<div style="min-width:0;flex:1">'+
+        '<div class="hero-aqi-score">'+
+          '<span class="hero-aqi-num">AQI '+aq.aqi+'</span>'+
+          '<span class="hero-aqi-tag">'+esc(shortN)+'</span>'+
+        '</div>'+
+        '<div class="hero-aqi-meta">'+subParts.join(' • ')+' µg/m³</div>'+
+        (aq.level >= 4 ? '<div class="hero-aqi-meta" style="color:#fef08a;font-weight:800">🚨 สวมหน้ากาก N95 และลดกิจกรรมกลางแจ้ง</div>' : '')+
+        '<div class="hero-aqi-cta">ดูการ์ด AQI เต็ม ›</div>'+
+      '</div>'+
+      '<img src="aqi-'+aq.level+'.png?v=13" alt="AQI '+aq.level+'" onerror="this.style.display=\'none\'" style="width:102px;height:102px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.2))">'+
+    '</div>';
+  sl.classList.remove('hidden');
+  if(dots) dots.classList.remove('hidden');
+  if(!_HERO_INIT_DONE){
+    _HERO_INIT_DONE = true;
+    // ถ้าวันไหนฝุ่นเกินเกณฑ์ (สีส้ม/แดง) เด้งขึ้นสไลด์เตือนฝุ่นเป็นหน้าแรกทันที
+    if(aq.level >= 4) setHeroSlide(1, false);
+    startHeroAuto(5500);
+  }
+}
 
 function openF543(){ show('vCheck'); loadBuilding(); }
 function openF543Building(id){ document.getElementById('selBuild').value=id; openF543(); }
