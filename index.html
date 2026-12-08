@@ -873,73 +873,75 @@ function hideAppSplash(txt){
   var b=document.getElementById('spBar'), t=document.getElementById('spTxt'), el=document.getElementById('appSplash');
   if(b) b.style.width='100%';
   if(t) t.textContent=txt||'พร้อมใช้งานแล้ว 🌿';
-  var wait=Math.max(0, 1150-(Date.now()-_splashStart));
+  var wait=Math.max(0, 260-(Date.now()-_splashStart));
   setTimeout(function(){
     if(!el) return;
     el.classList.add('out');
-    setTimeout(function(){ el.style.display='none'; }, 500);
+    setTimeout(function(){ el.style.display='none'; }, 320);
   }, wait);
 }
 
-function boot(){
-  if(!getApiUrl()){ hideAppSplash(); return show('vApi'); }
-  refreshOfflineBar();
-  callApiCached('getAppData', null, 'go_cache_app').then(function(d){
-    APP=d; loading(false); hideAppSplash('เชื่อมต่อเรียบร้อย 🌿');
-    syncOfflineQueue(false);
-    if(d.orgName) document.getElementById('orgName').textContent=d.orgName;
-    document.getElementById('inDate').value=d.today;
-    document.getElementById('userList').innerHTML=d.users.map(function(u){return '<option value="'+esc(u)+'">';}).join('');
-    if(d.today){
-      var dt=new Date(d.today+'T00:00:00');
-      var thMonths=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-      if(!isNaN(dt.getTime())) document.getElementById('homeDateBadge').textContent='🌿 วันนี้ '+dt.getDate()+' '+thMonths[dt.getMonth()]+' '+(dt.getFullYear()+543);
-    }
-    var hHero=document.getElementById('homeHeroArt');
-    if(hHero) hHero.innerHTML=homeHeroImg('phone');
-    var activeForms=(d.forms||[]).filter(function(f){return f.status==='active';});
-    var h='';
-    activeForms.forEach(function(f){
-      if(f.id==='F543'){
-        h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px" onclick="openF543()">'+
-           '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
-             '<div class="ic" style="width:48px;height:48px;border-radius:14px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>'+
-             '<div class="grow">'+
-               '<div class="fcard-tag">แบบฟอร์ม 5.4 (3)</div>'+
-               '<h3 style="font-size:18.5px;line-height:1.25">'+esc(f.title)+'</h3>'+
-               '<div class="d" style="font-size:13.5px">บันทึกผลการตรวจสอบประจำเดือน</div>'+
-             '</div>'+
+var _BOOT_RENDERED = false;
+function applyAppData(d, isCache){
+  APP=d; loading(false); hideAppSplash(isCache ? 'พร้อมใช้งานทันที ⚡' : 'เชื่อมต่อเรียบร้อย 🌿');
+  if(!isCache) syncOfflineQueue(false);
+  if(d.orgName) document.getElementById('orgName').textContent=d.orgName;
+  if(!document.getElementById('inDate').value || !isCache) document.getElementById('inDate').value=d.today;
+  document.getElementById('userList').innerHTML=(d.users||[]).map(function(u){return '<option value="'+esc(u)+'">';}).join('');
+  if(d.today){
+    var dt=new Date(d.today+'T00:00:00');
+    var thMonths=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    if(!isNaN(dt.getTime())) document.getElementById('homeDateBadge').textContent='🌿 วันนี้ '+dt.getDate()+' '+thMonths[dt.getMonth()]+' '+(dt.getFullYear()+543);
+  }
+  var hHero=document.getElementById('homeHeroArt');
+  if(hHero && !hHero.innerHTML) hHero.innerHTML=homeHeroImg('phone');
+  var activeForms=(d.forms||[]).filter(function(f){return f.status==='active';});
+  var h='';
+  activeForms.forEach(function(f){
+    if(f.id==='F543'){
+      h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px" onclick="openF543()">'+
+         '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
+           '<div class="ic" style="width:48px;height:48px;border-radius:14px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>'+
+           '<div class="grow">'+
+             '<div class="fcard-tag">แบบฟอร์ม 5.4 (3)</div>'+
+             '<h3 style="font-size:18.5px;line-height:1.25">'+esc(f.title)+'</h3>'+
+             '<div class="d" style="font-size:13.5px">บันทึกผลการตรวจสอบประจำเดือน</div>'+
            '</div>'+
-           '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('search')+'</div>'+
-           '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
-           '</div>';
-      } else {
-        h+='<div class="fcard active" onclick="toast(\'พร้อมใช้งาน\')">'+
-           '<div class="fcard-head"><div class="ic" style="font-size:28px">'+esc(f.icon||'📋')+'</div>'+
-           '<div class="grow"><h3>'+esc(f.title)+'</h3><div class="d">'+esc(f.desc)+'</div></div></div>'+
-           '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div></div>';
-      }
-    });
-    h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#fecaca;background:linear-gradient(180deg,#fff 0%,#fef2f2 100%)" onclick="openFireMobile()">'+
-       '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
-         '<div class="ic" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#fee2e2,#fecaca);color:#b91c1c;font-size:24px">🧯</div>'+
-         '<div class="grow">'+
-           '<div class="fcard-tag" style="background:#fee2e2;color:#b91c1c">ความปลอดภัย</div>'+
-           '<h3 style="font-size:18.5px;line-height:1.25">ตรวจเช็คถังดับเพลิง</h3>'+
-           '<div class="d" style="font-size:13.5px">สแกน QR หรือเลือกถังเพื่อตรวจเช็ครายเดือน</div>'+
          '</div>'+
+         '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('search')+'</div>'+
+         '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
+         '</div>';
+    } else {
+      h+='<div class="fcard active" onclick="toast(\'พร้อมใช้งาน\')">'+
+         '<div class="fcard-head"><div class="ic" style="font-size:28px">'+esc(f.icon||'📋')+'</div>'+
+         '<div class="grow"><h3>'+esc(f.title)+'</h3><div class="d">'+esc(f.desc)+'</div></div></div>'+
+         '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div></div>';
+    }
+  });
+  h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#fecaca;background:linear-gradient(180deg,#fff 0%,#fef2f2 100%)" onclick="openFireMobile()">'+
+     '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
+       '<div class="ic" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#fee2e2,#fecaca);color:#b91c1c;font-size:24px">🧯</div>'+
+       '<div class="grow">'+
+         '<div class="fcard-tag" style="background:#fee2e2;color:#b91c1c">ความปลอดภัย</div>'+
+         '<h3 style="font-size:18.5px;line-height:1.25">ตรวจเช็คถังดับเพลิง</h3>'+
+         '<div class="d" style="font-size:13.5px">สแกน QR หรือเลือกถังเพื่อตรวจเช็ครายเดือน</div>'+
        '</div>'+
-       '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('fire')+'</div>'+
-       '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
-       '</div>';
-    document.getElementById('formCards').innerHTML=h;
-    document.getElementById('selBuild').innerHTML=d.buildings.map(function(b){
-      return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';
-    }).join('');
-    document.getElementById('buildPills').innerHTML=d.buildings.map(function(b){
-      var shortName = b.name.replace(/\s*\(.*?\)/g,'').trim();
-      return '<button type="button" class="bpill" data-bid="'+esc(b.id)+'" onclick="pickBuilding(\''+esc(b.id)+'\')">🏢 '+esc(shortName)+'</button>';
-    }).join('');
+     '</div>'+
+     '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('fire')+'</div>'+
+     '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
+     '</div>';
+  document.getElementById('formCards').innerHTML=h;
+  var prevB=document.getElementById('selBuild').value;
+  document.getElementById('selBuild').innerHTML=(d.buildings||[]).map(function(b){
+    return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';
+  }).join('');
+  if(prevB && document.querySelector('#selBuild option[value="'+prevB+'"]')) document.getElementById('selBuild').value=prevB;
+  document.getElementById('buildPills').innerHTML=(d.buildings||[]).map(function(b){
+    var shortName = b.name.replace(/\s*\(.*?\)/g,'').trim();
+    return '<button type="button" class="bpill" data-bid="'+esc(b.id)+'" onclick="pickBuilding(\''+esc(b.id)+'\')">🏢 '+esc(shortName)+'</button>';
+  }).join('');
+  if(!_BOOT_RENDERED){
+    _BOOT_RENDERED = true;
     var qp = new URLSearchParams(location.search);
     var qForm = qp.get('form'), qBuild = qp.get('building'), qExt = qp.get('ext');
     if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
@@ -948,7 +950,32 @@ function boot(){
     if(qForm==='SOS'){ openSosMobile(); }
     else if(qForm==='FIRE' || qExt){ openFireMobile(qExt); }
     else if(qForm==='F543' || qBuild){ openF543(); } else { show('vHome'); }
-  }).catch(function(e){ loading(false); hideAppSplash(); toast('เชื่อมต่อไม่สำเร็จ: '+e,8000); show('vApi'); });
+  }
+}
+
+function boot(){
+  if(!getApiUrl()){ hideAppSplash(); return show('vApi'); }
+  refreshOfflineBar();
+  // Instant Boot: โชว์หน้าแรกจากแคชทันทีใน <0.3 วิ แล้วซิงก์สดเบื้องหลัง
+  var hadCache = false;
+  try{
+    var raw = localStorage.getItem('go_cache_app');
+    if(raw){
+      var cd = JSON.parse(raw);
+      if(cd && cd.buildings && cd.buildings.length){
+        var nowD = new Date();
+        cd.today = nowD.getFullYear()+'-'+('0'+(nowD.getMonth()+1)).slice(-2)+'-'+('0'+nowD.getDate()).slice(-2);
+        applyAppData(cd, true);
+        hadCache = true;
+      }
+    }
+  }catch(e){}
+  callApiCached('getAppData', null, 'go_cache_app').then(function(d){
+    applyAppData(d, false);
+  }).catch(function(e){
+    loading(false); hideAppSplash();
+    if(!hadCache){ toast('เชื่อมต่อไม่สำเร็จ: '+e,8000); show('vApi'); }
+  });
 }
 boot();
 loadHomeAir();
