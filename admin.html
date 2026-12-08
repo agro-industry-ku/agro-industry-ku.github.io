@@ -279,7 +279,9 @@
   /* ระบบบริหารจัดการถังดับเพลิง */
   .fire-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
   .fire-main{display:grid;grid-template-columns:1.85fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
-  .fire-plan-stage{position:relative;width:100%;min-height:320px;border-radius:18px;border:2px dashed #cbd5e1;background:#f8fafc repeating-linear-gradient(0deg,transparent,transparent 31px,#e2e8f0 32px),repeating-linear-gradient(90deg,transparent,transparent 31px,#e2e8f0 32px);overflow:hidden;user-select:none}
+  .fire-plan-stage{position:relative;width:100%;min-height:320px;border-radius:18px;border:2px dashed #cbd5e1;background:#f8fafc repeating-linear-gradient(0deg,transparent,transparent 31px,#e2e8f0 32px),repeating-linear-gradient(90deg,transparent,transparent 31px,#e2e8f0 32px);overflow:hidden;user-select:none;display:flex;align-items:center;justify-content:center}
+  .fp-canvas{position:relative;display:inline-block;width:100%;max-width:100%;line-height:0}
+  .fp-canvas.has-img{width:fit-content;max-width:100%}
   .fire-plan-stage.placing{cursor:crosshair;border-color:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.12)}
   .fire-plan-img{width:100%;height:auto;max-height:78vh;object-fit:contain;display:block;pointer-events:none}
   .fire-pin{position:absolute;transform:translate(-50%,-90%);cursor:pointer;z-index:4;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
@@ -300,6 +302,7 @@
   .card.fp-full{position:fixed;inset:0;z-index:9999;border-radius:0;margin:0;display:flex;flex-direction:column;overflow:auto;background:#fff;padding:18px 22px}
   body.fp-full-open .side,body.fp-full-open .ecofoot,body.fp-full-open .mobilebar{display:none!important}
   .card.fp-full .fire-plan-stage{flex:1;min-height:calc(100vh - 190px);display:flex;align-items:center;justify-content:center}
+  .card.fp-full .fp-canvas.has-img{width:fit-content;max-width:100%}
   .card.fp-full .fire-plan-img{max-height:calc(100vh - 200px);width:auto;max-width:100%}
   .fire-pin-lbl{margin-top:3px;background:#0f172a;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
   .fire-alert-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid #f1f5f9;background:#f8fafc;margin-bottom:8px;font-size:13.5px}
@@ -3586,26 +3589,35 @@ function stripOuterWhite(img){
 }
 function startFirePatrol(pins){
   if(FIRE_PATROL_TIMER){ clearInterval(FIRE_PATROL_TIMER); FIRE_PATROL_TIMER=null; }
-  var stage=document.getElementById('firePlanStage');
+  var stage=document.getElementById('fpCanvas') || document.getElementById('firePlanStage');
   if(!stage || !FIRE_PATROL_ON || FIRE_PLACING || !pins.length) return;
+  var todoPins=pins.filter(function(e){ return e.status!=='พร้อมใช้'; });
   var walker=document.createElement('div');
   walker.className='fire-patrol';
   var heroImg='<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
   walker.innerHTML='<div class="fp-say">กำลังเดินตรวจ...</div>'+heroImg;
   stage.appendChild(walker);
+  if(!todoPins.length){
+    var p0=pins[0];
+    walker.style.left=p0.posX+'%';
+    walker.style.top=p0.posY+'%';
+    var sayOk=walker.querySelector('.fp-say');
+    if(sayOk){ sayOk.className='fp-say'; sayOk.textContent='ตรวจครบทุกถังแล้ว! ✅'; }
+    return;
+  }
   var idx=0;
   function moveNext(){
-    var e=pins[idx % pins.length]; idx++;
-    var isDue=fireDaysDiff(e.dueDate)<=14;
-    var cls=e.status==='แจ้งซ่อม'?'bad':(e.status==='พร้อมใช้'?'':'warn');
-    var msg=e.status==='แจ้งซ่อม'?(e.id+' ต้องซ่อม 🔧'):(e.status==='พร้อมใช้'?(e.id+' ปกติ ✓'+(isDue?' (ใกล้ครบกำหนด)':'')):(e.id+' รอตรวจ ⏳'));
+    var e=todoPins[idx % todoPins.length]; idx++;
+    var cls=e.status==='แจ้งซ่อม'?'bad':'warn';
+    var leftTxt=todoPins.length>1?(' (เหลือ '+todoPins.length+' ถัง)'):'';
+    var msg=e.status==='แจ้งซ่อม'?(e.id+' ต้องซ่อม 🔧'+leftTxt):(e.id+' รอตรวจ ⏳'+leftTxt);
     walker.style.left=e.posX+'%';
     walker.style.top=e.posY+'%';
     var say=walker.querySelector('.fp-say');
     if(say){ say.className='fp-say '+cls; say.textContent=msg; }
   }
   moveNext();
-  if(pins.length>1) FIRE_PATROL_TIMER=setInterval(moveNext, 3600);
+  if(todoPins.length>1) FIRE_PATROL_TIMER=setInterval(moveNext, 3600);
 }
 function renderFirePlan(){
   if(!FIRE) return;
@@ -3633,7 +3645,7 @@ function renderFirePlan(){
       '<div class="fire-pin-dot" style="background:'+col+'"><span>🧯</span></div>'+
       '<div class="fire-pin-lbl">'+esc(e.id)+'</div></div>';
   }).join('');
-  stage.innerHTML = bgHtml + pinsHtml;
+  stage.innerHTML = '<div class="fp-canvas'+(imgUrl?' has-img':'')+'" id="fpCanvas">' + bgHtml + pinsHtml + '</div>';
   startFirePatrol(placed);
   renderFireFocusCards(sel.value || (extsInFloor[0]&&extsInFloor[0].id) || (FIRE.exts[0]&&FIRE.exts[0].id) || '');
 }
@@ -3698,9 +3710,10 @@ function onFirePlanClick(ev){
   if(!FIRE_PLACING) return;
   var extId=document.getElementById('fpExtSelect').value;
   if(!extId) return toast('กรุณาเลือกถังที่ต้องการวางจุดก่อน');
-  var rect=ev.currentTarget.getBoundingClientRect();
-  var px=((ev.clientX-rect.left)/rect.width*100).toFixed(1);
-  var py=((ev.clientY-rect.top)/rect.height*100).toFixed(1);
+  var targetEl=document.getElementById('fpCanvas') || ev.currentTarget;
+  var rect=targetEl.getBoundingClientRect();
+  var px=Math.max(0,Math.min(100,((ev.clientX-rect.left)/rect.width*100))).toFixed(1);
+  var py=Math.max(0,Math.min(100,((ev.clientY-rect.top)/rect.height*100))).toFixed(1);
   loading(true,'กำลังบันทึกตำแหน่งถัง '+extId+'...');
   callApi('saveFirePin',{pin:PIN, extId:extId, posX:px, posY:py}).then(function(){
     loading(false);
