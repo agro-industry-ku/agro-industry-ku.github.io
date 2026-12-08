@@ -1989,7 +1989,8 @@ function loadWeather(silent){
       document.getElementById('wErrBox').classList.add('hidden');
       WD=d; WD.sel=WD.sel||d.numeric.slice(0,6);
       if(DASH_METRIC===null && d.numeric.length){
-        var pmCol=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0; })[0];
+        var pm24Col=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return (h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0) && h.indexOf('24')>=0; })[0];
+        var pmCol=pm24Col!==undefined ? pm24Col : d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0; })[0];
         DASH_METRIC = pmCol!==undefined ? String(pmCol) : String(d.numeric[0]);
       }
       var mSel=document.getElementById('dashWMetric');
