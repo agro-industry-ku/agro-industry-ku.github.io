@@ -989,6 +989,11 @@ function startHeroAuto(delayMs){
   }, {passive:true});
 })();
 function loadHomeAir(){
+  // โชว์ค่าฝุ่นล่าสุดจากแคชในเครื่องทันทีระหว่างรอซิงก์สด
+  try{
+    var cAir = JSON.parse(localStorage.getItem('go_cache_pub_air')||'null');
+    if(cAir && (cAir.pm25!=null || cAir.pm10!=null)){ _HOME_AIR = cAir; renderHomeAirCard(); }
+  }catch(e){}
   // 1) ดึงค่าฝุ่นจริงจาก API (KU TOWER + PM10)
   callApi('getPublicAir', {}).then(function(d){
     if(!d) return;
@@ -998,6 +1003,7 @@ function loadHomeAir(){
     var pm10 = lt['PM10_24hr'] != null ? lt['PM10_24hr'] : (lastDay ? lastDay.pm10 : null);
     if(pm25 == null && pm10 == null) return;
     _HOME_AIR = { pm25: pm25, pm10: pm10, o3: lt['O3_60min'] != null ? lt['O3_60min'] : null };
+    try{ localStorage.setItem('go_cache_pub_air', JSON.stringify(_HOME_AIR)); }catch(e){}
     renderHomeAirCard();
   }).catch(function(){});
   // 2) ดึงอุณหภูมิปัจจุบัน ม.เกษตรฯ บางเขน

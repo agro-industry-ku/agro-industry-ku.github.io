@@ -1969,59 +1969,69 @@ function fetchGvizDirect(rawUrl, rawTab, dcOneBased, from, to){
   });
 }
 
+function applyWeatherData(d, silent){
+  // หากช่วงวันที่เริ่มต้นไม่มีข้อมูล แต่ในชีตมีข้อมูลจากวันอื่น ให้ขยับช่วงวันไปยังข้อมูลล่าสุดอัตโนมัติในครั้งแรก
+  if(silent && (!d.rows || !d.rows.length) && d.allRows && d.allRows.length){
+    var lastDt=String(d.allRows[d.allRows.length-1][d.dateCol]).substring(0,10);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(lastDt)){
+      var endD=new Date(lastDt+'T00:00:00'), stD=new Date(endD.getTime()-6*864e5);
+      document.getElementById('wTo').value=ymd(endD);
+      document.getElementById('wFrom').value=ymd(stD);
+      d.rows=d.allRows.filter(function(r){ var k=String(r[d.dateCol]).substring(0,10); return k>=ymd(stD)&&k<=ymd(endD); });
+    }
+  }
+  document.getElementById('wErrBox').classList.add('hidden');
+  WD=d; WD.sel=WD.sel||d.numeric.slice(0,6);
+  if(DASH_METRIC===null && d.numeric.length){
+    var pm24Col=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return (h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0) && h.indexOf('24')>=0; })[0];
+    var pmCol=pm24Col!==undefined ? pm24Col : d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0; })[0];
+    DASH_METRIC = pmCol!==undefined ? String(pmCol) : String(d.numeric[0]);
+  }
+  var mSel=document.getElementById('dashWMetric');
+  mSel.innerHTML = d.numeric.map(function(i){ return '<option value="'+i+'"'+(String(i)===DASH_METRIC?' selected':'')+'>'+esc(d.headers[i])+'</option>'; }).join('') +
+    '<option value="all"'+(DASH_METRIC==='all'?' selected':'')+'>แสดงเปรียบเทียบทั้งหมด</option>';
+  document.getElementById('wSeries').innerHTML='<span class="muted">แสดงกราฟ:</span>'+d.numeric.map(function(i,n){
+    return '<label class="row" style="gap:4px;font-size:14px"><input type="checkbox" '+(WD.sel.indexOf(i)>=0?'checked':'')+' onchange="toggleS('+i+',this.checked)"><span style="color:'+COLORS[n%COLORS.length]+';font-weight:700">'+esc(d.headers[i])+'</span></label>';
+  }).join('');
+  drawChart(); initWeatherPageControls(d); renderWeatherReport(); renderWeatherMascot(d); renderWeatherAvgs(d); renderKuStory('done', d);
+  if(d.rows.length && d.numeric.length){
+    var srcAll=(d.allRows&&d.allRows.length)?d.allRows:d.rows;
+    function latestColVal(colIdx){
+      for(var k=srcAll.length-1;k>=0;k--){
+        var v=srcAll[k][colIdx];
+        if(v!==''&&v!==null&&v!==undefined&&v!=='-') return {val:v, dt:srcAll[k][d.dateCol]};
+      }
+      return null;
+    }
+    var fCol=(DASH_METRIC&&DASH_METRIC!=='all')?Number(DASH_METRIC):d.numeric[0];
+    var fRec=latestColVal(fCol);
+    document.getElementById('k4').textContent=fRec?fRec.val:'-';
+    document.getElementById('k4l').textContent=d.headers[fCol];
+    var pm10Col=d.numeric.filter(function(i){ return /pm\s*10/i.test(String(d.headers[i]||'')); })[0];
+    var pm10Rec=(pm10Col!==undefined && pm10Col!==fCol) ? latestColVal(pm10Col) : null;
+    var pm10Txt=pm10Rec ? (' • PM10: '+pm10Rec.val) : '';
+    var aqiTxt=(window._LAST_THAI_AQI) ? (' • AQI: '+window._LAST_THAI_AQI.aqi) : '';
+    document.getElementById('k4s').textContent=shortDate(fRec?fRec.dt:d.rows[d.rows.length-1][d.dateCol])+aqiTxt+pm10Txt;
+  }
+}
+
 function loadWeather(silent){
   renderKuStory('fetching', WD);
   var from=document.getElementById('wFrom').value, to=document.getElementById('wTo').value;
   var cfg=(A&&A.settings)||{};
-  // ล็อกใช้ฐานข้อมูลหลักไฟล์เดียว (1X_HVCEN1Whkwsh5DGHqRuo5TDAzGJONJBtSKaoUG5uY) แท็บ KU_AirQuality เท่านั้น กันดึงซ้ำจากชีตอื่น
-  var sheetRef=DEFAULT_BOT_SHEET;
-  var tabRef='KU_AirQuality';
-  fetchGvizDirect(sheetRef, tabRef, cfg.WEATHER_DATE_COL||1, from, to)
-    .catch(function(){ return callApi('getWeather',{pin:PIN, from:from, to:to}); })
+  // โชว์ข้อมูลจากแคชในเครื่องทันที (<0.1 วิ) ระหว่างรอซิงก์สดจาก Api.gs
+  if(silent && !WD){
+    try{
+      var cached=JSON.parse(localStorage.getItem('go_cache_weather_v1')||'null');
+      if(cached && cached.headers && cached.rows && cached.rows.length) applyWeatherData(cached, true);
+    }catch(e){}
+  }
+  // เรียก Api.gs โดยตรงก่อนทันที (ไม่ต้องรอ gviz timeout 6.5 วินาทีบนชีตส่วนตัว)
+  callApi('getWeather',{pin:PIN, from:from, to:to, fresh:!silent})
+    .catch(function(){ return fetchGvizDirect(DEFAULT_BOT_SHEET, 'KU_AirQuality', cfg.WEATHER_DATE_COL||1, from, to); })
     .then(function(d){
-      // หากช่วงวันที่เริ่มต้นไม่มีข้อมูล แต่ในชีตมีข้อมูลจากวันอื่น ให้ขยับช่วงวันไปยังข้อมูลล่าสุดอัตโนมัติในครั้งแรก
-      if(silent && (!d.rows || !d.rows.length) && d.allRows && d.allRows.length){
-        var lastDt=String(d.allRows[d.allRows.length-1][d.dateCol]).substring(0,10);
-        if(/^\d{4}-\d{2}-\d{2}$/.test(lastDt)){
-          var endD=new Date(lastDt+'T00:00:00'), stD=new Date(endD.getTime()-6*864e5);
-          document.getElementById('wTo').value=ymd(endD);
-          document.getElementById('wFrom').value=ymd(stD);
-          d.rows=d.allRows.filter(function(r){ var k=String(r[d.dateCol]).substring(0,10); return k>=ymd(stD)&&k<=ymd(endD); });
-        }
-      }
-      document.getElementById('wErrBox').classList.add('hidden');
-      WD=d; WD.sel=WD.sel||d.numeric.slice(0,6);
-      if(DASH_METRIC===null && d.numeric.length){
-        var pm24Col=d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return (h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0) && h.indexOf('24')>=0; })[0];
-        var pmCol=pm24Col!==undefined ? pm24Col : d.numeric.filter(function(i){ var h=String(d.headers[i]).toLowerCase(); return h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0; })[0];
-        DASH_METRIC = pmCol!==undefined ? String(pmCol) : String(d.numeric[0]);
-      }
-      var mSel=document.getElementById('dashWMetric');
-      mSel.innerHTML = d.numeric.map(function(i){ return '<option value="'+i+'"'+(String(i)===DASH_METRIC?' selected':'')+'>'+esc(d.headers[i])+'</option>'; }).join('') +
-        '<option value="all"'+(DASH_METRIC==='all'?' selected':'')+'>แสดงเปรียบเทียบทั้งหมด</option>';
-      document.getElementById('wSeries').innerHTML='<span class="muted">แสดงกราฟ:</span>'+d.numeric.map(function(i,n){
-        return '<label class="row" style="gap:4px;font-size:14px"><input type="checkbox" '+(WD.sel.indexOf(i)>=0?'checked':'')+' onchange="toggleS('+i+',this.checked)"><span style="color:'+COLORS[n%COLORS.length]+';font-weight:700">'+esc(d.headers[i])+'</span></label>';
-      }).join('');
-      drawChart(); initWeatherPageControls(d); renderWeatherReport(); renderWeatherMascot(d); renderWeatherAvgs(d); renderKuStory('done', d);
-      if(d.rows.length && d.numeric.length){
-        var srcAll=(d.allRows&&d.allRows.length)?d.allRows:d.rows;
-        function latestColVal(colIdx){
-          for(var k=srcAll.length-1;k>=0;k--){
-            var v=srcAll[k][colIdx];
-            if(v!==''&&v!==null&&v!==undefined&&v!=='-') return {val:v, dt:srcAll[k][d.dateCol]};
-          }
-          return null;
-        }
-        var fCol=(DASH_METRIC&&DASH_METRIC!=='all')?Number(DASH_METRIC):d.numeric[0];
-        var fRec=latestColVal(fCol);
-        document.getElementById('k4').textContent=fRec?fRec.val:'-';
-        document.getElementById('k4l').textContent=d.headers[fCol];
-        var pm10Col=d.numeric.filter(function(i){ return /pm\s*10/i.test(String(d.headers[i]||'')); })[0];
-        var pm10Rec=(pm10Col!==undefined && pm10Col!==fCol) ? latestColVal(pm10Col) : null;
-        var pm10Txt=pm10Rec ? (' • PM10: '+pm10Rec.val) : '';
-        var aqiTxt=(window._LAST_THAI_AQI) ? (' • AQI: '+window._LAST_THAI_AQI.aqi) : '';
-        document.getElementById('k4s').textContent=shortDate(fRec?fRec.dt:d.rows[d.rows.length-1][d.dateCol])+aqiTxt+pm10Txt;
-      }
+      try{ localStorage.setItem('go_cache_weather_v1', JSON.stringify(d)); }catch(e){}
+      applyWeatherData(d, silent);
     }).catch(function(e){
       renderWeatherMascot(null);
       renderKuStory('error', null, e);
