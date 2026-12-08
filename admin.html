@@ -736,6 +736,10 @@
                 <option value="cartoon">🦸 การ์ตูนน้องใบไม้</option>
                 <option value="radar">🎯 เรดาร์ (Radar)</option>
               </select>
+              <label class="legend-pill" style="cursor:pointer;user-select:none;border-color:#fdba74;background:#fff7ed;color:#c2410c" title="เปิด/ปิดเส้นประเกณฑ์มาตรฐานกรมควบคุมมลพิษ (TH AQI 100)">
+                <input type="checkbox" id="dashAqiLineChk" checked onchange="toggleAqiLine(this.checked)" style="accent-color:#ea580c;cursor:pointer">
+                <span>📏 เส้นเกณฑ์ AQI 100</span>
+              </label>
             </div>
             <div class="panel-body">
               <div id="wMascot" class="w-banner hidden"></div>
@@ -914,6 +918,10 @@
             <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#eab308"></span>51–100 ปานกลาง</span>
             <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f97316"></span>101–200 มีผลกระทบต่อสุขภาพ</span>
             <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span>&gt;200 มีผลกระทบมาก</span>
+            <label class="legend-pill" style="margin-left:auto;cursor:pointer;user-select:none;border-color:#fdba74;background:#fff7ed;color:#c2410c" title="เปิด/ปิดเส้นประเกณฑ์มาตรฐานกรมควบคุมมลพิษ (TH AQI 100)">
+              <input type="checkbox" id="wpAqiLineChk" checked onchange="toggleAqiLine(this.checked)" style="accent-color:#ea580c;cursor:pointer">
+              <span>📏 แสดงเส้นเกณฑ์มาตรฐาน (AQI 100)</span>
+            </label>
           </div>
           <div id="wSeries" class="hidden"></div>
           <div style="height:320px"><canvas id="wChart"></canvas></div>
@@ -2523,6 +2531,16 @@ function chartCfg(d, short, type){
       tension:.38, fill:false, spanGaps:true, order:1
     });
   }
+  if(SHOW_AQI_LINE && !isRadar && activeCols.length===1 && labels.length){
+    var lim = aqiLimitFor(d.headers[activeCols[0]]);
+    if(lim){
+      ds.push({
+        type:'line', label:lim.label, data:labels.map(function(){ return lim.val; }),
+        borderColor:'#ea580c', backgroundColor:'#ea580c', borderWidth:2, borderDash:[6,5],
+        pointRadius:0, pointHoverRadius:0, fill:false, order:0
+      });
+    }
+  }
   var cfg = {
     type:t,
     _cartoonMode:isCartoon,
@@ -2540,7 +2558,22 @@ function chartCfg(d, short, type){
   };
   return cfg;
 }
+var SHOW_AQI_LINE = (localStorage.getItem('go_show_aqi_line') !== '0');
+function aqiLimitFor(hdr){
+  var h=String(hdr||'').toLowerCase();
+  if(h.indexOf('pm10')>=0||h.indexOf('pm 10')>=0) return { val:120, label:'เกณฑ์มาตรฐาน PM10 (120 µg/m³ • AQI 100)' };
+  if(h.indexOf('o3')>=0||h.indexOf('โอโซน')>=0) return { val:70, label:'เกณฑ์มาตรฐาน O₃ (70 ppb • AQI 100)' };
+  if(h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0||h.indexOf('ฝุ่น')>=0) return { val:37.5, label:'เกณฑ์มาตรฐาน PM2.5 (37.5 µg/m³ • AQI 100)' };
+  return null;
+}
+function toggleAqiLine(on){
+  SHOW_AQI_LINE = !!on;
+  try{ localStorage.setItem('go_show_aqi_line', SHOW_AQI_LINE ? '1' : '0'); }catch(e){}
+  ['dashAqiLineChk','wpAqiLineChk'].forEach(function(id){ var el=document.getElementById(id); if(el) el.checked=SHOW_AQI_LINE; });
+  if(WD){ drawChart(); renderWeatherReport(); }
+}
 function drawChart(){
+  ['dashAqiLineChk','wpAqiLineChk'].forEach(function(id){ var el=document.getElementById(id); if(el) el.checked=SHOW_AQI_LINE; });
   if(typeof Chart==='undefined') return;
   if(DCHART) DCHART.destroy();
   var sel=document.getElementById('dashWType');
@@ -2858,24 +2891,42 @@ function renderWeatherReport(){
     var barColors = chartVals.map(function(v){ return aqiColor(v, colName); });
     var lastColor = chartVals.length ? barColors[chartVals.length-1] : '#0ea5e9';
     if(CHART) CHART.destroy();
+    var wDatasets = [{
+      label: colName + (unit?' ('+unit+')':''),
+      data: chartVals,
+      borderColor: cType==='bar' ? barColors : lastColor,
+      backgroundColor: cType==='bar' ? barColors : (lastColor+'22'),
+      pointBackgroundColor: barColors,
+      pointBorderColor: barColors,
+      borderRadius: cType==='bar' ? 8 : 0,
+      borderWidth: cType==='bar' ? 0 : 2.6,
+      maxBarThickness: 38,
+      tension: .35,
+      fill: cType==='line',
+      pointRadius: labels.length>40 ? 2 : 4.5
+    }];
+    if(SHOW_AQI_LINE && labels.length){
+      var wLim = aqiLimitFor(colName);
+      if(wLim){
+        wDatasets.push({
+          type: 'line',
+          label: wLim.label,
+          data: labels.map(function(){ return wLim.val; }),
+          borderColor: '#ea580c',
+          backgroundColor: '#ea580c',
+          borderWidth: 2,
+          borderDash: [6, 5],
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          fill: false
+        });
+      }
+    }
     CHART=new Chart(document.getElementById('wChart'), {
       type: cType,
       data: {
         labels: labels,
-        datasets: [{
-          label: colName + (unit?' ('+unit+')':''),
-          data: chartVals,
-          borderColor: cType==='bar' ? barColors : lastColor,
-          backgroundColor: cType==='bar' ? barColors : (lastColor+'22'),
-          pointBackgroundColor: barColors,
-          pointBorderColor: barColors,
-          borderRadius: cType==='bar' ? 8 : 0,
-          borderWidth: cType==='bar' ? 0 : 2.6,
-          maxBarThickness: 38,
-          tension: .35,
-          fill: cType==='line',
-          pointRadius: labels.length>40 ? 2 : 4.5
-        }]
+        datasets: wDatasets
       },
       options: {
         responsive: true, maintainAspectRatio: false,
@@ -3818,56 +3869,82 @@ function buildFireReportData(){
     if(st==='DUE') return fireDaysDiff(e.dueDate)<=14;
     if(st && e.status!==st) return false;
     return true;
+  }).sort(function(a,b){
+    var ka=(a.buildingId||'')+'|'+(a.floor||'')+'|'+(a.id||'');
+    var kb=(b.buildingId||'')+'|'+(b.floor||'')+'|'+(b.id||'');
+    return ka<kb?-1:(ka>kb?1:0);
   });
   var ok=0, wait=0, rep=0;
   rows.forEach(function(e){ if(e.status==='พร้อมใช้') ok++; else if(e.status==='แจ้งซ่อม') rep++; else wait++; });
-  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' • '+fl:'')+(st?' • สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st):'');
+  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' '+fl:'')+(st?' (สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st)+')':'');
   var set=(A&&A.settings)||{};
-  var html='<div class="paper" style="box-shadow:none;border:0;padding:8px">'+
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #065f46;padding-bottom:8px;margin-bottom:10px">'+
-      '<div>'+
-        '<div style="font-size:17px;font-weight:800;color:#064e3b">รายงานการตรวจสอบและบำรุงรักษาถังดับเพลิงประจำเดือน</div>'+
-        '<div style="font-size:13.5px;color:#334155"><b>หน่วยงาน:</b> '+esc(org)+' &nbsp;|&nbsp; <b>ประจำเดือน:</b> '+esc(mTxt)+'</div>'+
-        '<div style="font-size:13px;color:#047857"><b>ขอบเขต:</b> '+esc(scope)+'</div>'+
-      '</div>'+
-      '<div style="text-align:right;font-size:12px;font-weight:700;color:#475569">แบบบันทึก Green Office<br>รวม '+rows.length+' ถัง (พร้อมใช้ '+ok+' | รอตรวจ '+wait+' | แจ้งซ่อม '+rep+')</div>'+
+  var symChk=function(v){
+    if(!v) return '<span style="color:#94a3b8">-</span>';
+    return v==='ปกติ' ? '<span style="color:#065f46;font-weight:800">✓</span>' : '<span style="color:#dc2626;font-weight:800">✗</span>';
+  };
+  var html='<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
+    '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">แบบบันทึกสำนักงานสีเขียว (Green Office)</div>'+
+    '<div style="text-align:center;margin-bottom:10px">'+
+      '<div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.3">แบบรายงานการตรวจสอบและบำรุงรักษาถังดับเพลิงประจำเดือน</div>'+
+      '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์</div>'+
     '</div>'+
-    '<table><thead><tr>'+
-      '<th style="width:70px">รหัสถัง</th>'+
-      '<th style="min-width:190px">อาคาร / ชั้น / ตำแหน่งติดตั้ง</th>'+
-      '<th style="width:92px">ประเภท / ขนาด</th>'+
-      '<th style="width:42px">เกจ์</th>'+
-      '<th style="width:46px">สลัก</th>'+
-      '<th style="width:44px">สาย</th>'+
-      '<th style="width:46px">สภาพ</th>'+
-      '<th style="width:62px">ผลตรวจ</th>'+
-      '<th style="width:90px">ครบกำหนด / หมายเหตุ</th>'+
-    '</tr></thead><tbody>'+
-    (rows.length ? rows.map(function(e){
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1.5px solid #0f172a;border-bottom:1px solid #64748b;padding:6px 4px;margin-bottom:10px;font-size:13px">'+
+      '<div><b>ประจำเดือน:</b> '+esc(mTxt)+' &nbsp;&nbsp;|&nbsp;&nbsp; <b>ขอบเขต:</b> '+esc(scope)+'</div>'+
+      '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> ถัง (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b>)</div>'+
+    '</div>'+
+    '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
+      '<tr style="background:#f1f5f9">'+
+        '<th rowspan="2" style="width:34px;text-align:center;border:1px solid #334155;padding:5px 3px">ลำดับ</th>'+
+        '<th rowspan="2" style="width:94px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">รหัสถัง</th>'+
+        '<th rowspan="2" style="min-width:175px;text-align:center;border:1px solid #334155;padding:5px 6px">อาคาร / ชั้น / ตำแหน่งติดตั้ง</th>'+
+        '<th rowspan="2" style="width:88px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ประเภท / ขนาด</th>'+
+        '<th colspan="4" style="text-align:center;border:1px solid #334155;padding:4px">รายการตรวจสอบ</th>'+
+        '<th rowspan="2" style="width:74px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ผลตรวจ</th>'+
+        '<th rowspan="2" style="width:118px;text-align:center;border:1px solid #334155;padding:5px 4px">วันครบกำหนด / หมายเหตุ</th>'+
+      '</tr>'+
+      '<tr style="background:#f8fafc;font-size:11.5px">'+
+        '<th style="width:36px;text-align:center;border:1px solid #334155;padding:4px 2px">เกจ์</th>'+
+        '<th style="width:38px;text-align:center;border:1px solid #334155;padding:4px 2px">สลัก</th>'+
+        '<th style="width:36px;text-align:center;border:1px solid #334155;padding:4px 2px">สาย</th>'+
+        '<th style="width:38px;text-align:center;border:1px solid #334155;padding:4px 2px">สภาพ</th>'+
+      '</tr>'+
+    '</thead><tbody>'+
+    (rows.length ? rows.map(function(e, idx){
       var r=inspMap[e.id];
       var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
       var dueTxt=e.dueDate?thaiDate(e.dueDate):'-';
       var issTxt=fireIssueSummary(r);
-      var noteTxt=issTxt?(dueTxt+' • '+issTxt):dueTxt;
-      return '<tr>'+
-        '<td class="no" style="font-weight:700">'+esc(e.id)+'</td>'+
-        '<td><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+'</td>'+
-        '<td style="text-align:center;font-size:12px">'+esc(e.type)+'<br>'+esc(e.size)+'</td>'+
-        '<td class="c">'+(r?esc(r.gauge):'-')+'</td>'+
-        '<td class="c">'+(r?esc(r.pinSeal):'-')+'</td>'+
-        '<td class="c">'+(r?esc(r.hose):'-')+'</td>'+
-        '<td class="c">'+(r?esc(r.bodySign):'-')+'</td>'+
-        '<td class="c'+(resTxt==='แจ้งซ่อม'?' p':'')+'" style="font-weight:700">'+esc(resTxt)+'</td>'+
-        '<td style="font-size:11.5px">'+esc(noteTxt)+'</td>'+
+      var noteTxt=issTxt?(dueTxt+'<br><span style="color:#b91c1c;font-weight:700">• '+esc(issTxt)+'</span>'):esc(dueTxt);
+      var resCol=resTxt==='แจ้งซ่อม'?'#b91c1c':(resTxt==='พร้อมใช้'?'#065f46':'#64748b');
+      return '<tr style="'+(idx%2===1?'background:#fafafa':'')+'">'+
+        '<td style="text-align:center;border:1px solid #334155;padding:5px 3px">'+(idx+1)+'</td>'+
+        '<td style="text-align:center;font-weight:700;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.id)+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+'</td>'+
+        '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(e.size)+'</td>'+
+        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.gauge:'')+'</td>'+
+        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.pinSeal:'')+'</td>'+
+        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.hose:'')+'</td>'+
+        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.bodySign:'')+'</td>'+
+        '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+'</td>'+
+        '<td style="font-size:11.5px;line-height:1.35;border:1px solid #334155;padding:5px 5px">'+noteTxt+'</td>'+
       '</tr>';
-    }).join('') : '<tr><td colspan="9" style="text-align:center;padding:18px;color:#64748b">ไม่พบรายการถังดับเพลิงตามเงื่อนไขที่เลือก</td></tr>')+
+    }).join('') : '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;border:1px solid #334155">ไม่พบรายการถังดับเพลิงตามเงื่อนไขที่เลือก</td></tr>')+
     '</tbody></table>'+
-    '<div class="sign" style="justify-content:space-between;margin-top:20px">'+
-      '<div style="flex:1;text-align:center">ผู้ตรวจ..................................................<br>('+esc(set.REPORT_INSPECTOR_NAME||'........................................')+')'+
-        (set.REPORT_INSPECTOR_POSITION?'<br>'+esc(set.REPORT_INSPECTOR_POSITION):'')+'<br>วันที่ '+esc(thaiDate(FIRE.today))+'</div>'+
-      '<div style="flex:1;text-align:center">ทวนสอบโดย..................................................<br>('+esc(set.VERIFIER_NAME||'........................................')+')'+
-        (set.VERIFIER_POSITION?'<br>'+esc(set.VERIFIER_POSITION):'')+'<br>วันที่ ........................</div>'+
-    '</div></div>';
+    '<div style="font-size:11.5px;color:#334155;margin-top:6px"><b>หมายเหตุสัญลักษณ์:</b> &nbsp;<b>✓</b> = ปกติ &nbsp;&nbsp;|&nbsp;&nbsp; <b>✗</b> = พบปัญหา/ชำรุด &nbsp;&nbsp;|&nbsp;&nbsp; <b>-</b> = ยังไม่ได้ตรวจในเดือนนี้</div>'+
+    '<table style="width:100%;border-collapse:collapse;margin-top:24px;border:0;font-size:13.5px"><tr>'+
+      '<td style="width:50%;text-align:center;vertical-align:top;border:0;padding:4px 10px;line-height:1.75">'+
+        'ลงชื่อ.........................................................ผู้ตรวจ<br>'+
+        '('+esc(set.REPORT_INSPECTOR_NAME||'..................................................')+')<br>'+
+        (set.REPORT_INSPECTOR_POSITION?esc(set.REPORT_INSPECTOR_POSITION)+'<br>':'<span style="visibility:hidden">-</span><br>')+
+        'วันที่ '+esc(thaiDate(FIRE.today))+
+      '</td>'+
+      '<td style="width:50%;text-align:center;vertical-align:top;border:0;padding:4px 10px;line-height:1.75">'+
+        'ลงชื่อ.........................................................ผู้ทวนสอบ<br>'+
+        '('+esc(set.VERIFIER_NAME||'..................................................')+')<br>'+
+        (set.VERIFIER_POSITION?esc(set.VERIFIER_POSITION)+'<br>':'<span style="visibility:hidden">-</span><br>')+
+        'วันที่ ...........................................'+
+      '</td>'+
+    '</tr></table></div>';
   return { mk:mk, mTxt:mTxt, scope:scope, org:org, rows:rows, inspMap:inspMap, html:html };
 }
 function renderFireReportPreview(){
