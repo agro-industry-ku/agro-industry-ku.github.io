@@ -1009,6 +1009,7 @@
               <select id="fpBuild" class="input" style="width:auto;padding:7px 12px;font-size:14px" onchange="onFirePlanBuildChange()"></select>
               <select id="fpFloor" class="input" style="width:auto;padding:7px 12px;font-size:14px" onchange="renderFirePlan()"></select>
               <label class="btn sm light" style="cursor:pointer;margin:0">🖼️ อัปโหลดรูปแปลนชั้น<input type="file" accept="image/*" class="hidden" onchange="uploadFirePlanImg(this)"></label>
+              <button type="button" id="fpDelPlanBtn" class="btn sm light hidden" style="color:#dc2626;border-color:#fecaca" onclick="deleteFirePlanImg()">🗑️ ลบรูปแปลน</button>
             </div>
           </div>
           <div class="row wrap" style="gap:8px;margin-bottom:10px;background:#f8fafc;padding:10px 12px;border-radius:14px;border:1px solid #e2e8f0">
@@ -3837,6 +3838,8 @@ function renderFirePlan(){
   var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
   var key=bid+'|'+fl;
   var imgUrl=(FIRE.plans&&FIRE.plans[key])||'';
+  var delBtn=document.getElementById('fpDelPlanBtn');
+  if(delBtn) delBtn.classList.toggle('hidden', !imgUrl);
   var extsInFloor=(FIRE.exts||[]).filter(function(e){return e.buildingId===bid && e.floor===fl;});
   var sel=document.getElementById('fpExtSelect'), prev=sel.value;
   sel.innerHTML = extsInFloor.length
@@ -3952,6 +3955,7 @@ function uploadFirePlanImg(input){
       callApi('saveFirePlan',{pin:PIN, buildingId:bid, floor:fl, imageData:dataUrl}).then(function(r){
         loading(false);
         FIRE.plans=FIRE.plans||{}; FIRE.plans[r.key]=r.image;
+        try{ localStorage.setItem('go_cache_fire_v1', JSON.stringify(FIRE)); }catch(e){}
         renderFirePlan();
         toast('🖼️ บันทึกรูปแปลน '+fireBName(bid)+' '+fl+' แล้ว!');
       }).catch(fail);
@@ -3960,6 +3964,19 @@ function uploadFirePlanImg(input){
   };
   reader.readAsDataURL(file);
   input.value='';
+}
+function deleteFirePlanImg(){
+  var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
+  if(!bid || !fl) return;
+  if(!confirm('ต้องการลบรูปแปลนของ '+fireBName(bid)+' '+fl+' ใช่ไหม?\n(ลบเฉพาะรูปแปลน ข้อมูลถังดับเพลิงและประวัติตรวจจะยังอยู่ครบ)')) return;
+  loading(true,'กำลังลบรูปแปลน...');
+  callApi('saveFirePlan',{pin:PIN, buildingId:bid, floor:fl, imageData:''}).then(function(r){
+    loading(false);
+    if(FIRE && FIRE.plans) delete FIRE.plans[r.key];
+    try{ localStorage.setItem('go_cache_fire_v1', JSON.stringify(FIRE)); }catch(e){}
+    renderFirePlan();
+    toast('🗑️ ลบรูปแปลน '+fireBName(bid)+' '+fl+' เรียบร้อยแล้ว');
+  }).catch(fail);
 }
 function initFireReportPage(){
   if(!FIRE) return;
