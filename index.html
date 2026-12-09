@@ -959,19 +959,17 @@ function boot(){
   if(!getApiUrl()){ hideAppSplash(); return show('vApi'); }
   refreshOfflineBar();
   // Instant Boot: โชว์หน้าแรกจากแคชทันทีใน <0.3 วิ แล้วซิงก์สดเบื้องหลัง
-  var hadCache = false;
+  var hadCache = false, cd = null;
   try{
     var raw = localStorage.getItem('go_cache_app');
-    if(raw){
-      var cd = JSON.parse(raw);
-      if(cd && cd.buildings && cd.buildings.length){
-        var nowD = new Date();
-        cd.today = nowD.getFullYear()+'-'+('0'+(nowD.getMonth()+1)).slice(-2)+'-'+('0'+nowD.getDate()).slice(-2);
-        applyAppData(cd, true);
-        hadCache = true;
-      }
-    }
+    if(raw) cd = JSON.parse(raw);
   }catch(e){}
+  if(cd && cd.buildings && cd.buildings.length){
+    var nowD = new Date();
+    cd.today = nowD.getFullYear()+'-'+('0'+(nowD.getMonth()+1)).slice(-2)+'-'+('0'+nowD.getDate()).slice(-2);
+    applyAppData(cd, true);
+    hadCache = true;
+  }
   callApiCached('getAppData', null, 'go_cache_app').then(function(d){
     applyAppData(d, false);
   }).catch(function(e){
@@ -979,8 +977,6 @@ function boot(){
     if(!hadCache){ toast('เชื่อมต่อไม่สำเร็จ: '+e,8000); show('vApi'); }
   });
 }
-boot();
-loadHomeAir();
 
 var _HOME_WX = null, _HOME_AIR = null, _HERO_IDX = 0, _HERO_TM = null, _HERO_INIT_DONE = false;
 var HERO_AQI_BG = {
@@ -2122,6 +2118,7 @@ function toggleSosSiren(){
 }
 
 function stopSosSiren(){
+  if(typeof SOS==='undefined' || !SOS) return;
   SOS.sirenOn=false;
   clearInterval(SOS.sirenTimer);
   SOS.sirenTimer=null;
@@ -2136,6 +2133,9 @@ function shareSosLine(){
     (a.mapsUrl?'\n🗺️ พิกัด GPS: '+a.mapsUrl:'');
   window.open('https://line.me/R/msg/text/?'+encodeURIComponent(msg), '_blank');
 }
+
+boot();
+loadHomeAir();
 </script>
 </body>
 </html>
