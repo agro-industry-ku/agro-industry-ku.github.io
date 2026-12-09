@@ -913,6 +913,7 @@
           <!-- การ์ดสรุป 4 ค่า: เฉลี่ย / สูงสุด / ต่ำสุด / จำนวนวันที่มีข้อมูล -->
           <div id="wAvgPage" class="w-subcards" style="margin-bottom:10px"></div>
           <div id="wpWeekCards" class="w-subcards hidden" style="margin-bottom:10px"></div>
+          <div id="wpAqiStrip" class="hidden" style="margin-bottom:10px"></div>
           <div class="row wrap" style="gap:8px;margin-bottom:10px;font-size:12px;color:#475569">
             <b>เกณฑ์ TH AQI (กรมควบคุมมลพิษ):</b>
             <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#0ea5e9"></span>0–25 ดีมาก</span>
@@ -1212,6 +1213,37 @@
               <label class="field"><span>เกณฑ์ PM2.5 (µg/m³)</span><input class="input" id="sPM" type="number" step="0.1" style="font-size:15px;padding:10px 12px"></label>
               <label class="field"><span>เกณฑ์ลมแรง (m/s)</span><input class="input" id="sWIND" type="number" step="0.1" style="font-size:15px;padding:10px 12px"></label>
               <label class="field"><span>อายุข้อมูล (ชม.)</span><input class="input" id="sAGE" type="number" min="1" style="font-size:15px;padding:10px 12px"></label>
+            </div>
+            <div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0">
+              <div style="font-weight:800;font-size:14.5px;color:#065f46;margin-bottom:10px">🎛️ การแสดงผลและลูกเล่นกราฟคุณภาพอากาศ (เปิด/ปิดได้)</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <label class="field" style="margin:0"><span>🔢 ตัวเลขค่าจริงบนยอดแท่งกราฟ</span>
+                  <select class="input" id="sAirDataLbl" style="font-size:14.5px;padding:9px 12px">
+                    <option value="1">เปิด (แสดงตัวเลขบนยอดแท่ง)</option>
+                    <option value="0">ปิด</option>
+                  </select>
+                </label>
+                <label class="field" style="margin:0"><span>👆 คลิกแท่งกราฟเพื่อเจาะดูรายชั่วโมง</span>
+                  <select class="input" id="sAirDrill" style="font-size:14.5px;padding:9px 12px">
+                    <option value="1">เปิด (คลิกแท่งวันเพื่อดูรายชั่วโมง)</option>
+                    <option value="0">ปิด</option>
+                  </select>
+                </label>
+                <label class="field" style="margin:0"><span>🌈 แถบสรุปสัดส่วนจำนวนวันแต่ละสี AQI</span>
+                  <select class="input" id="sAirStrip" style="font-size:14.5px;padding:9px 12px">
+                    <option value="1">เปิด (แสดงแถบสีสรุปจำนวนวัน)</option>
+                    <option value="0">ปิด</option>
+                  </select>
+                </label>
+                <label class="field" style="margin:0"><span>📏 เส้นประเกณฑ์ AQI เริ่มต้นบนกราฟ</span>
+                  <select class="input" id="sAirLine" style="font-size:14.5px;padding:9px 12px">
+                    <option value="off">ปิดเส้นเกณฑ์</option>
+                    <option value="50">🟡 เกณฑ์ปานกลาง (AQI 50)</option>
+                    <option value="100">🟠 มาตรฐานไทย (AQI 100)</option>
+                    <option value="200">🔴 มีผลกระทบมาก (AQI 200)</option>
+                  </select>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -2550,11 +2582,11 @@ function chartCfg(d, short, type){
   var cfg = {
     type:t,
     _cartoonMode:isCartoon,
-    plugins:isCartoon?[cartoonEcoPlugin]:[],
+    plugins:isCartoon?[cartoonEcoPlugin]:(isRadar?[]:[airDataLabelsPlugin]),
     data:{labels:labels,datasets:ds},
     options:{
       responsive:true, maintainAspectRatio:false,
-      layout:{padding:{top:isCartoon?36:6}},
+      layout:{padding:{top:isCartoon?36:(getAirOpts().dataLbl?20:6)}},
       interaction:{mode:'index',intersect:false},
       plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{family:'Noto Sans Thai',size:13,weight:'700'}}}},
       scales:isRadar
@@ -2564,6 +2596,33 @@ function chartCfg(d, short, type){
   };
   return cfg;
 }
+function getAirOpts(){
+  return {
+    dataLbl: localStorage.getItem('go_w_datalabels') !== '0',
+    drill: localStorage.getItem('go_w_drilldown') !== '0',
+    strip: localStorage.getItem('go_w_strip') !== '0'
+  };
+}
+var airDataLabelsPlugin = {
+  id: 'airDataLabelsPlugin',
+  afterDatasetsDraw: function(chart){
+    if(!getAirOpts().dataLbl || chart.config._cartoonMode) return;
+    var ctx = chart.ctx, meta = chart.getDatasetMeta(0), ds = chart.data.datasets[0];
+    if(!meta || !meta.data || !ds || !ds.data) return;
+    if(meta.data.length > 31) return;
+    ctx.save();
+    ctx.font = '800 11px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle = '#1e293b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    meta.data.forEach(function(pt, i){
+      var v = ds.data[i];
+      if(v === null || v === undefined || v === '') return;
+      ctx.fillText(String(v), pt.x, pt.y - 5);
+    });
+    ctx.restore();
+  }
+};
 var AQI_LINE_LVL = localStorage.getItem('go_aqi_line_lvl') || '100';
 function aqiLimitFor(hdr, lvl){
   var lv = String(lvl || AQI_LINE_LVL || '100');
@@ -2816,8 +2875,51 @@ function renderWeatherReport(){
     return aq ? { aqi: aq.aqi, aqiLabel: aq.label, aqiShort: aq.short, aqiColor: aq.color, aqiText: aq.textColor } : { aqi: '-', aqiLabel: '-', aqiShort: '-', aqiColor: '#94a3b8', aqiText: '#64748b' };
   }
 
-  // ข้อมูลสำหรับกราฟและตาราง (พร้อม TH AQI ของแต่ละแถว)
-  var labels=[], chartVals=[], tableRows=[];
+  // แถบสรุปสัดส่วนจำนวนวันแต่ละระดับสี (AQI Summary Strip — เปิด/ปิดได้ในตั้งค่า)
+  var stripEl = document.getElementById('wpAqiStrip');
+  var airOpts = getAirOpts();
+  if(stripEl){
+    if(airOpts.strip && WP_MODE !== 'day' && dayOrder.length > 0){
+      var cntL = {1:0, 2:0, 3:0, 4:0, 5:0};
+      dayOrder.forEach(function(k){
+        var aqD = calcAqiForRows(d, rawByDay[k] || []);
+        var lv = aqD ? aqD.level : 2;
+        cntL[lv] = (cntL[lv] || 0) + 1;
+      });
+      var totD = dayOrder.length;
+      var metaL = [
+        {k:1, n:'ดีมาก', c:'#0ea5e9'},
+        {k:2, n:'ดี', c:'#22c55e'},
+        {k:3, n:'ปานกลาง', c:'#eab308'},
+        {k:4, n:'เริ่มมีผลฯ', c:'#f97316'},
+        {k:5, n:'มีผลกระทบ', c:'#ef4444'}
+      ];
+      var overCnt = cntL[4] + cntL[5];
+      var pillsHtml = metaL.filter(function(m){ return cntL[m.k]>0; }).map(function(m){
+        var pct = Math.round(cntL[m.k]*100/totD);
+        return '<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:'+m.c+'"></span><b>'+m.n+' '+cntL[m.k]+' วัน</b> ('+pct+'%)</span>';
+      }).join('');
+      var overBadge = '<span style="display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:'+(overCnt?'#ffedd5':'#ecfdf5')+';color:'+(overCnt?'#c2410c':'#065f46')+';font-weight:800">'+(overCnt?('⚠️ เกินมาตรฐาน '+overCnt+' วัน'):'✅ เกินมาตรฐาน 0 วัน')+'</span>';
+      var barSegs = metaL.filter(function(m){ return cntL[m.k]>0; }).map(function(m){
+        var pct = (cntL[m.k]*100/totD).toFixed(2);
+        return '<div style="width:'+pct+'%;background:'+m.c+'" title="'+m.n+' '+cntL[m.k]+' วัน"></div>';
+      }).join('');
+      stripEl.innerHTML =
+        '<div style="padding:10px 14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0">'+
+          '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:#1e293b;margin-bottom:7px">'+
+            '<span style="font-weight:800;color:#065f46">🌈 สัดส่วนคุณภาพอากาศ ('+totD+' วัน)</span>'+
+            '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">'+pillsHtml+overBadge+'</div>'+
+          '</div>'+
+          '<div style="width:100%;height:10px;border-radius:999px;overflow:hidden;display:flex;background:#e2e8f0">'+barSegs+'</div>'+
+        '</div>';
+      stripEl.classList.remove('hidden');
+    } else {
+      stripEl.classList.add('hidden');
+    }
+  }
+
+  // ข้อมูลสำหรับกราฟและตาราง (พร้อม TH AQI ของแต่ละแถว และ drillDates สำหรับคลิกเจาะรายชั่วโมง)
+  var labels=[], chartVals=[], tableRows=[], drillDates=[];
   if(WP_MODE==='day'){
     var dayAq = aqiInfo(filtered);
     filtered.forEach(function(r){
@@ -2869,12 +2971,12 @@ function renderWeatherReport(){
   } else {
     dayOrder.forEach(function(k){
       var av=Number((dayMap[k].sum/dayMap[k].cnt).toFixed(1));
-      labels.push(shortDate(k)); chartVals.push(av);
+      labels.push(shortDate(k)); chartVals.push(av); drillDates.push(k);
       tableRows.push(Object.assign({lbl:thaiDate(k), avg:av, min:dayMap[k].min.toFixed(1), max:dayMap[k].max.toFixed(1), cnt:dayMap[k].cnt+' รอบ'}, aqiInfo(rawByDay[k]||[])));
     });
   }
 
-  // วาดกราฟ (#wChart): เปลี่ยนสีแท่ง/จุดตามเกณฑ์มาตรฐาน AQI
+  // วาดกราฟ (#wChart): เปลี่ยนสีแท่ง/จุดตามเกณฑ์มาตรฐาน AQI + Data Labels + Click-to-Drilldown
   if(typeof Chart!=='undefined'){
     var isO3 = colName.toLowerCase().indexOf('o3')>=0 || colName.indexOf('โอโซน')>=0;
     var cType = WP_CHART_TYPE!=='auto' ? WP_CHART_TYPE : ((WP_MODE==='day' || isO3) ? 'line' : 'bar');
@@ -2913,15 +3015,31 @@ function renderWeatherReport(){
         });
       }
     }
+    var canDrill = airOpts.drill && drillDates.length === labels.length && drillDates.length > 0;
     CHART=new Chart(document.getElementById('wChart'), {
       type: cType,
+      plugins: [airDataLabelsPlugin],
       data: {
         labels: labels,
         datasets: wDatasets
       },
       options: {
         responsive: true, maintainAspectRatio: false,
+        layout: {padding:{top: airOpts.dataLbl ? 20 : 6}},
         interaction: {mode:'index', intersect:false},
+        onHover: function(ev, els){
+          if(ev && ev.native && ev.native.target) ev.native.target.style.cursor = (canDrill && els && els.length) ? 'pointer' : 'default';
+        },
+        onClick: function(ev, els){
+          if(!canDrill || !els || !els.length) return;
+          var idx = els[0].index;
+          var targetYmd = drillDates[idx];
+          if(!targetYmd) return;
+          var dp = document.getElementById('wpDate');
+          if(dp) dp.value = targetYmd;
+          setWpMode('day');
+          toast('📈 เจาะดูรายชั่วโมงวันที่ ' + thaiDate(targetYmd));
+        },
         plugins: {legend:{labels:{usePointStyle:true,boxWidth:18,font:{family:'Noto Sans Thai',size:13,weight:'700'}}}},
         scales: {x:{grid:{display:false},ticks:{maxTicksLimit:14}}, y:{beginAtZero:true,grid:{color:'#f1f5f9'}}}
       }
@@ -3243,6 +3361,11 @@ function fillSet(s){
   if(document.getElementById('sAdminAv')) document.getElementById('sAdminAv').value=savedAv;
   if(document.getElementById('sFireDueDays')) document.getElementById('sFireDueDays').value=getFireDueDays();
   if(document.getElementById('sFirePatrol')) document.getElementById('sFirePatrol').value=localStorage.getItem('go_fire_patrol')==='0'?'0':'1';
+  var ao=getAirOpts();
+  if(document.getElementById('sAirDataLbl')) document.getElementById('sAirDataLbl').value=ao.dataLbl?'1':'0';
+  if(document.getElementById('sAirDrill')) document.getElementById('sAirDrill').value=ao.drill?'1':'0';
+  if(document.getElementById('sAirStrip')) document.getElementById('sAirStrip').value=ao.strip?'1':'0';
+  if(document.getElementById('sAirLine')) document.getElementById('sAirLine').value=AQI_LINE_LVL;
   if(document.getElementById('sNtfyTopic')) document.getElementById('sNtfyTopic').value=s.SOS_NTFY_TOPIC||localStorage.getItem('go_sos_ntfy_topic')||'';
   if(document.getElementById('sSosL1')) document.getElementById('sSosL1').value=s.SOS_PHONE1_LABEL||'โทรดับเพลิง';
   if(document.getElementById('sSosN1')) document.getElementById('sSosN1').value=s.SOS_PHONE1_NUM||'199';
@@ -3297,6 +3420,14 @@ function saveSet(){
   localStorage.setItem('go_admin_av', aAv);
   localStorage.setItem('go_fire_due_days', String(dueD));
   localStorage.setItem('go_fire_patrol', patrolVal);
+  if(document.getElementById('sAirDataLbl')) localStorage.setItem('go_w_datalabels', document.getElementById('sAirDataLbl').value);
+  if(document.getElementById('sAirDrill')) localStorage.setItem('go_w_drilldown', document.getElementById('sAirDrill').value);
+  if(document.getElementById('sAirStrip')) localStorage.setItem('go_w_strip', document.getElementById('sAirStrip').value);
+  if(document.getElementById('sAirLine')){
+    AQI_LINE_LVL = document.getElementById('sAirLine').value || '100';
+    localStorage.setItem('go_aqi_line_lvl', AQI_LINE_LVL);
+    ['dashAqiLineSel','wpAqiLineSel'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=AQI_LINE_LVL; });
+  }
   FIRE_PATROL_ON = (patrolVal!=='0');
   var pBtn=document.getElementById('fpPatrolBtn');
   if(pBtn) pBtn.textContent=FIRE_PATROL_ON?'🦸 ฮีโร่เดินตรวจถัง: เปิด':'🦸 ฮีโร่เดินตรวจถัง: ปิด';
