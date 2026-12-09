@@ -2238,7 +2238,7 @@ window.zoomAqiMascot = function(level){
   ov.onclick=function(){ ov.remove(); };
   ov.innerHTML=
     '<div style="max-width:360px;width:100%;border-radius:26px;background:'+lv.bg+';border:3px solid '+lv.color+';box-shadow:0 24px 60px rgba(0,0,0,.32);padding:22px 20px;text-align:center;transform:scale(1);animation:popZoom .22s cubic-bezier(.34,1.56,.64,1);cursor:zoom-out">'+
-      '<img src="aqi-'+lv.level+'.png?v=12" alt="'+esc(lv.label)+'" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}" style="width:240px;height:240px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.15))">'+
+      '<img src="aqi-'+lv.level+'.png?v=13" alt="'+esc(lv.label)+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}" style="width:240px;height:240px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.15))">'+
       '<div style="display:inline-block;padding:4px 14px;border-radius:999px;background:'+lv.badgeBg+';color:'+lv.badgeColor+';font-size:14px;font-weight:800;margin-bottom:6px">TH AQI '+lv.range+' • '+esc(lv.short)+'</div>'+
       '<div style="font-size:16px;font-weight:800;color:'+lv.textColor+';margin-bottom:4px">'+esc(lv.label)+'</div>'+
       '<div style="font-size:12.5px;color:#334155;margin-bottom:8px">PM2.5 (24 ชม.): <b>'+lv.pm25Range+'</b> • PM10 (24 ชม.): <b>'+lv.pm10Range+'</b> µg/m³</div>'+
@@ -2265,7 +2265,7 @@ function renderThaiAqiBar(aqi, periodTitle){
   }
   var pills=window.THAI_AQI_LEVELS.map(function(lv){
     var act=(lv.level===aqi.level);
-    var imgTag='<img src="aqi-'+lv.level+'.png?v=12" alt="AQI '+lv.level+'" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:44px;height:44px;object-fit:contain;flex:none;transition:transform .2s">';
+    var imgTag='<img src="aqi-'+lv.level+'.png?v=13" alt="AQI '+lv.level+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:44px;height:44px;object-fit:contain;flex:none;transition:transform .2s">';
     return '<div onclick="zoomAqiMascot('+lv.level+')" title="คลิกเพื่อขยายดูน้องการ์ตูนระดับ '+lv.range+'" style="flex:1;min-width:140px;padding:8px 10px;border-radius:12px;border:'+(act?'2.5px solid '+lv.color:'1px solid #e2e8f0')+';background:'+(act?lv.bg:'#fff')+';box-shadow:'+(act?'0 4px 12px rgba(0,0,0,.09)':'none')+';display:flex;align-items:center;gap:8px;cursor:pointer;transition:.2s" onmouseover="this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.transform=\'\'">'+
       imgTag+
       '<div style="min-width:0;flex:1">'+
@@ -2278,7 +2278,7 @@ function renderThaiAqiBar(aqi, periodTitle){
       '</div>'+
     '</div>';
   }).join('');
-  var heroImg='<img src="aqi-'+aqi.level+'.png?v=12" alt="AQI '+aqi.level+'" onclick="zoomAqiMascot('+aqi.level+')" title="คลิกเพื่อขยายรูป" onload="if(window.stripOuterWhite)stripOuterWhite(this)" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+aqi.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:66px;height:66px;object-fit:contain;flex:none;cursor:zoom-in;transition:transform .2s" onmouseover="this.style.transform=\'scale(1.12)\'" onmouseout="this.style.transform=\'\'">';
+  var heroImg='<img src="aqi-'+aqi.level+'.png?v=13" alt="AQI '+aqi.level+'" onclick="zoomAqiMascot('+aqi.level+')" title="คลิกเพื่อขยายรูป" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+aqi.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:66px;height:66px;object-fit:contain;flex:none;cursor:zoom-in;transition:transform .2s" onmouseover="this.style.transform=\'scale(1.12)\'" onmouseout="this.style.transform=\'\'">';
   aqiBar.innerHTML='<div style="padding:12px 14px;border-radius:16px;background:'+aqi.bg+';border:1.5px solid '+aqi.border+'">'+
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:9px;flex-wrap:wrap">'+
       heroImg+
@@ -2684,7 +2684,7 @@ function initWeatherPageControls(d){
   var lastYmd = all.length ? String(all[all.length-1][d.dateCol]).substring(0,10) : ymd(new Date());
   if(!/^\d{4}-\d{2}-\d{2}$/.test(lastYmd)) lastYmd = ymd(new Date());
   var dp=document.getElementById('wpDate');
-  if(dp && !dp.value) dp.value = lastYmd;
+  if(dp && (!dp.value || (!dp.dataset.userPicked && lastYmd > dp.value))) dp.value = lastYmd;
 
   // เติมรายการปีจากข้อมูลจริง
   var yearsSet={};
@@ -3025,6 +3025,7 @@ function renderWeatherReport(){
       },
       options: {
         responsive: true, maintainAspectRatio: false,
+        animation: {duration: 180},
         layout: {padding:{top: airOpts.dataLbl ? 20 : 6}},
         interaction: {mode:'index', intersect:false},
         onHover: function(ev, els){
