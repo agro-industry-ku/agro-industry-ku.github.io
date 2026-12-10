@@ -437,8 +437,8 @@
         <select id="fmBuild" class="meta-in" onchange="onFireMobBuild()"></select>
       </div>
       <div class="meta-row">
-        <div class="meta-ic">🧯</div>
-        <div class="meta-lbl">รหัสถัง</div>
+        <div id="fmCodeIc" class="meta-ic">🧯</div>
+        <div id="fmCodeLbl" class="meta-lbl">รหัสถัง</div>
         <div style="display:flex;gap:6px;flex:1;min-width:0">
           <select id="fmExt" class="meta-in" onchange="onFireMobExt()"></select>
           <button type="button" class="btn sm" style="background:#0f766e;color:#fff;border-radius:12px;padding:0 12px;white-space:nowrap" onclick="openQrScanner()">📷 สแกน</button>
@@ -454,7 +454,7 @@
     <div id="fmExtCard" class="card step" style="background:linear-gradient(135deg,#fff,#fef2f2);border:1.5px solid #fecaca;border-radius:20px;padding:14px 16px"></div>
 
     <!-- คู่มือวิธีใช้ถังดับเพลิง (การ์ตูนเคลื่อนไหว AI-SMOKING HERO) -->
-    <div class="card step" style="border-radius:20px;padding:12px 14px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%)">
+    <div id="fmFireGuideCard" class="card step" style="border-radius:20px;padding:12px 14px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%)">
       <button type="button" onclick="toggleFireGuide()" style="width:100%;background:none;border:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;cursor:pointer;text-align:left">
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-size:22px">🔥</span>
@@ -494,9 +494,38 @@
     <div id="fmLockedCard" class="card step hidden" style="border-radius:20px;padding:18px;border:2px solid #86efac;background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%)"></div>
 
     <div id="fmOpenWrap">
+      <!-- 📸 AI ตรวจสภาพถังดับเพลิงผ่านกล้อง + แนบรูปหลักฐาน -->
+      <div class="card step" style="border-radius:20px;padding:14px 16px;border:1.5px solid #bae6fd;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <div>
+            <div style="font-size:15.5px;font-weight:800;color:#0369a1">🤖 ถ่ายรูปให้ AI ช่วยตรวจ &amp; แนบหลักฐาน</div>
+            <div id="fmPhotoHint" style="font-size:12.5px;color:#475569">ถ่ายเห็นเกจ์+ตัวถัง AI ช่วยติ๊กผลตรวจและเก็บรูปลงระบบอัตโนมัติ</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label class="btn sm" style="background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border-radius:12px;padding:10px 8px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:center;margin:0;display:flex;align-items:center;justify-content:center;gap:5px">
+            📷 <span id="fmCamLbl">ถ่ายรูปหน้าถัง</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="onFirePhotoSelect(this)">
+          </label>
+          <label class="btn sm light" style="border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 8px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:center;margin:0;display:flex;align-items:center;justify-content:center;gap:5px">
+            🖼️ เลือกรูปจากเครื่อง
+            <input type="file" accept="image/*" class="hidden" onchange="onFirePhotoSelect(this)">
+          </label>
+        </div>
+        <div id="fmPhotoPreview" class="hidden" style="margin-top:10px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px">
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <img id="fmPhotoImg" style="width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1;flex:none">
+            <div style="flex:1;min-width:0">
+              <div id="fmAiResult" style="font-size:13px;line-height:1.45;color:#0f172a">⏳ กำลังเตรียมรูปภาพ...</div>
+              <button type="button" onclick="clearFirePhoto()" style="margin-top:6px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer">🗑️ ลบรูป / ถ่ายใหม่</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="card step" style="border-radius:20px;padding:16px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-          <div class="title" style="font-size:17.5px;margin:0;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
+          <div id="fmListTitle" class="title" style="font-size:17.5px;margin:0;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
           <button type="button" id="fmExBtn" onclick="toggleFireEx()" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">🔍 ดูตัวอย่าง ▾</button>
         </div>
         <div id="fmExBox" class="hidden" style="margin-bottom:12px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:10px">
@@ -514,7 +543,7 @@
         </label>
       </div>
 
-      <button class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
+      <button id="fmSendBtn" class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
     </div>
   </section>
 
@@ -689,7 +718,7 @@ function show(id){
   document.getElementById('bar').classList.toggle('hidden', id!=='vCheck' || ST.locked);
   var nav=document.getElementById('appNav');
   if(nav) nav.classList.toggle('hidden', id!=='vHome' && id!=='vDone');
-  document.getElementById('hdrTitle').innerHTML = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vFire' ? 'ตรวจเช็คถังดับเพลิง' : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'AGRO <span style="color:#6ee7b7">SHIFT</span>'));
+  document.getElementById('hdrTitle').innerHTML = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vFire' ? ((typeof FM!=='undefined' && FM.kind==='FHC') ? 'ตรวจเช็คตู้ดับเพลิง (FHC)' : 'ตรวจเช็คถังดับเพลิง') : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'AGRO <span style="color:#6ee7b7">SHIFT</span>'));
   if(id!=='vSos' && typeof stopSosSiren==='function') stopSosSiren();
   if(id==='vReview') setTimeout(initSig,50);
   window.scrollTo(0,0);
@@ -920,7 +949,7 @@ function applyAppData(d, isCache){
          '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div></div>';
     }
   });
-  h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#fecaca;background:linear-gradient(180deg,#fff 0%,#fef2f2 100%)" onclick="openFireMobile()">'+
+  h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#fecaca;background:linear-gradient(180deg,#fff 0%,#fef2f2 100%)" onclick="openSafetyMobile(\'FIRE\')">'+
      '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
        '<div class="ic" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#fee2e2,#fecaca);color:#b91c1c;font-size:24px">🧯</div>'+
        '<div class="grow">'+
@@ -931,6 +960,17 @@ function applyAppData(d, isCache){
      '</div>'+
      '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('fire')+'</div>'+
      '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
+     '</div>';
+  h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#bae6fd;background:linear-gradient(180deg,#fff 0%,#f0f9ff 100%)" onclick="openSafetyMobile(\'FHC\')">'+
+     '<div class="fcard-head" style="gap:10px;margin-bottom:14px">'+
+       '<div class="ic" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0369a1;font-size:24px">🚒</div>'+
+       '<div class="grow">'+
+         '<div class="fcard-tag" style="background:#e0f2fe;color:#0369a1">ความปลอดภัย • FHC</div>'+
+         '<h3 style="font-size:18.5px;line-height:1.25">ตรวจเช็คตู้ดับเพลิง (FHC)</h3>'+
+         '<div class="d" style="font-size:13.5px">ตรวจตู้ กระจก สายส่งน้ำดับเพลิง วาล์ว และหัวฉีด</div>'+
+       '</div>'+
+     '</div>'+
+     '<div class="fcard-cta" style="color:#0369a1">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
      '</div>';
   document.getElementById('formCards').innerHTML=h;
   var prevB=document.getElementById('selBuild').value;
@@ -945,12 +985,13 @@ function applyAppData(d, isCache){
   if(!_BOOT_RENDERED){
     _BOOT_RENDERED = true;
     var qp = new URLSearchParams(location.search);
-    var qForm = qp.get('form'), qBuild = qp.get('building'), qExt = qp.get('ext');
+    var qForm = qp.get('form'), qBuild = qp.get('building'), qExt = qp.get('ext'), qFhc = qp.get('fhc');
     if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
       document.getElementById('selBuild').value = qBuild;
     }
     if(qForm==='SOS'){ openSosMobile(); }
-    else if(qForm==='FIRE' || qExt){ openFireMobile(qExt); }
+    else if(qForm==='FHC' || qFhc){ openSafetyMobile('FHC', qFhc); }
+    else if(qForm==='FIRE' || qExt){ openSafetyMobile('FIRE', qExt); }
     else if(qForm==='F543' || qBuild){ openF543(); } else { show('vHome'); }
   }
 }
@@ -1281,84 +1322,206 @@ function send(){
   });
 }
 
-/* ===================== โหมดตรวจถังดับเพลิงบนมือถือ ===================== */
-var FM={data:null, checks:{gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'}};
+/* ===================== โหมดตรวจถังดับเพลิง & ตู้ดับเพลิง (FHC) บนมือถือ ===================== */
 var FM_ITEMS=[
   {k:'gauge', t:'1. แรงดันเกจ์ (เข็มอยู่แถบสีเขียว)'},
   {k:'pinSeal', t:'2. สลักนิรภัยและสายรัดซีลอยู่ครบ'},
   {k:'hose', t:'3. สายฉีดและหัวฉีดไม่แตกหัก/อุดตัน'},
   {k:'bodySign', t:'4. สภาพถัง ป้าย และพื้นที่ไม่กีดขวาง'}
 ];
-function applyFireMobData(d, targetExtId){
+var FHC_ITEMS=[
+  {k:'cabinet', t:'1. ตู้กระจกใส บานพับ มือจับ และซีลเปิด-ปิดปกติ'},
+  {k:'hose', t:'2. สายฉีดน้ำดับเพลิงม้วนเรียบร้อย ไม่เปื่อย/รั่ว'},
+  {k:'nozzle', t:'3. วาล์วน้ำ ข้อต่อ และหัวฉีดครบ ไม่รั่วซึม'},
+  {k:'signArea', t:'4. ป้ายชี้จุดชัดเจน ไม่มีสิ่งของวางกีดขวางหน้าตู้'}
+];
+var SAFETY_CFG={
+  FIRE:{
+    kind:'FIRE', noun:'ถังดับเพลิง', shortNoun:'ถัง', icon:'🧯',
+    topTitle:'ตรวจเช็คถังดับเพลิง', pill:'🧯 ตรวจถังดับเพลิง', codeLabel:'รหัสถัง',
+    photoHint:'ถ่ายเห็นเกจ์+ตัวถัง AI ช่วยติ๊กผลตรวจและเก็บรูปลงระบบอัตโนมัติ',
+    camLabel:'ถ่ายรูปหน้าถัง', listTitle:'รายการตรวจเช็คสภาพถังดับเพลิง',
+    notePh:'เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง',
+    btnTxt:'✅ ส่งผลตรวจถังดับเพลิง', nextScanTxt:'📷 สแกนถังถัดไป',
+    certTitle:'ใบรับรองผลตรวจถังดับเพลิง', certCodeLbl:'รหัสถังดับเพลิง',
+    emptyMsg:'ยังไม่มีรายการถังดับเพลิงในอาคารนี้', noneOpt:'ไม่มีถังในอาคารนี้',
+    notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ถังดับเพลิง โปรดตรวจสอบอีกครั้ง',
+    showGuide:true, listKey:'exts', apiGet:'getFireExtPublic', apiSubmit:'submitFireInspection',
+    idParam:'extId', cacheKey:'go_cache_fire', items:FM_ITEMS
+  },
+  FHC:{
+    kind:'FHC', noun:'ตู้ดับเพลิง (FHC)', shortNoun:'ตู้', icon:'🚒',
+    topTitle:'ตรวจเช็คตู้ดับเพลิง (FHC)', pill:'🚒 ตรวจตู้ดับเพลิง', codeLabel:'รหัสตู้',
+    photoHint:'ถ่ายเห็นหน้าตู้/กระจก/สายส่งน้ำ AI ช่วยตรวจเช็คและเก็บรูปลงระบบ',
+    camLabel:'ถ่ายรูปหน้าตู้', listTitle:'รายการตรวจเช็คตู้ดับเพลิง (FHC)',
+    notePh:'เช่น กระจกตู้ร้าว / สายเปื่อย / วาล์วรั่วซึม / ของวางกีดขวางหน้าตู้',
+    btnTxt:'✅ ส่งผลตรวจตู้ดับเพลิง', nextScanTxt:'📷 สแกนตู้ถัดไป',
+    certTitle:'ใบรับรองผลตรวจตู้ดับเพลิง (FHC)', certCodeLbl:'รหัสตู้ดับเพลิง',
+    emptyMsg:'ยังไม่มีรายการตู้ดับเพลิงในอาคารนี้', noneOpt:'ไม่มีตู้ดับเพลิงในอาคารนี้',
+    notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ตู้ดับเพลิง (FHC) โปรดตรวจสอบอีกครั้ง',
+    showGuide:false, listKey:'cabs', apiGet:'getFhcPublic', apiSubmit:'submitFhcInspection',
+    idParam:'fhcId', cacheKey:'go_cache_fhc', items:FHC_ITEMS
+  }
+};
+var FM={kind:'FIRE', data:null, checks:{gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'}, photoData:'', aiNote:''};
+function curSafetyCfg(){ return SAFETY_CFG[FM.kind] || SAFETY_CFG.FIRE; }
+function resetChecksDefault(){
+  var obj={};
+  curSafetyCfg().items.forEach(function(it){ obj[it.k]='ปกติ'; });
+  FM.checks=obj;
+}
+function syncSafetyModeUi(){
+  var cfg=curSafetyCfg();
+  var setTxt=function(id,txt){ var el=document.getElementById(id); if(el) el.textContent=txt; };
+  setTxt('fmCodeIc', cfg.icon);
+  setTxt('fmCodeLbl', cfg.codeLabel);
+  setTxt('fmPhotoHint', cfg.photoHint);
+  setTxt('fmCamLbl', cfg.camLabel);
+  setTxt('fmListTitle', cfg.listTitle);
+  setTxt('fmSendBtn', cfg.btnTxt);
+  setTxt('stPill', cfg.pill);
+  var noteEl=document.getElementById('fmNote'); if(noteEl) noteEl.placeholder=cfg.notePh;
+  var gd=document.getElementById('fmFireGuideCard'); if(gd) gd.classList.toggle('hidden', !cfg.showGuide);
+  var exBox=document.getElementById('fmExBox'); if(exBox && !exBox.classList.contains('hidden')) toggleFireEx();
+  var exView=document.getElementById('fmExView'); if(exView) exView.innerHTML='';
+}
+function clearFirePhoto(){
+  FM.photoData=''; FM.aiNote='';
+  var pv=document.getElementById('fmPhotoPreview'); if(pv) pv.classList.add('hidden');
+  var im=document.getElementById('fmPhotoImg'); if(im) im.src='';
+  var rs=document.getElementById('fmAiResult'); if(rs) rs.innerHTML='';
+}
+function onFirePhotoSelect(input){
+  var file=input&&input.files&&input.files[0]; if(!file) return;
+  input.value='';
+  var cfg=curSafetyCfg();
+  var pv=document.getElementById('fmPhotoPreview'), im=document.getElementById('fmPhotoImg'), rs=document.getElementById('fmAiResult');
+  if(pv) pv.classList.remove('hidden');
+  if(rs) rs.innerHTML='<span style="color:#0369a1;font-weight:700">⏳ กำลังย่อขนาดภาพและส่งให้ AI ตรวจ...</span>';
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){
+      var maxW=900, sc=Math.min(1, maxW/img.width);
+      var c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var dataUrl=c.toDataURL('image/jpeg', 0.76);
+      FM.photoData=dataUrl;
+      FM.aiNote='';
+      if(im) im.src=dataUrl;
+      if(!navigator.onLine){
+        if(rs) rs.innerHTML='<span style="color:#047857;font-weight:700">📎 แนบรูปหลักฐานไว้ในเครื่องแล้ว (ออฟไลน์)</span>';
+        return;
+      }
+      var eid=document.getElementById('fmExt').value||'';
+      callApi('analyzeFirePhoto', {payload:{photoData:dataUrl, extId:eid, kind:cfg.kind}}).then(function(r){
+        if(r && r.hasAi){
+          cfg.items.forEach(function(it){ FM.checks[it.k]=r[it.k]||'ปกติ'; });
+          renderFireMobChecks();
+          var anyBad=cfg.items.some(function(it){return (r[it.k]||'ปกติ')!=='ปกติ';});
+          FM.aiNote='AI: '+(r.summary||'');
+          if(anyBad && r.issueNote){
+            var noteEl=document.getElementById('fmNote');
+            if(noteEl && !noteEl.value.trim()) noteEl.value=r.issueNote;
+          }
+          var notTarget = (cfg.kind==='FHC') ? (r.isCabinet===false || r.isExtinguisher===false) : (r.isExtinguisher===false);
+          if(rs){
+            rs.innerHTML='<div style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:4px;background:'+(anyBad?'#fee2e2':'#dcfce7')+';color:'+(anyBad?'#b91c1c':'#065f46')+'">🤖 AI วิเคราะห์ภาพแล้ว • '+(anyBad?'พบข้อสังเกต':'สภาพปกติ')+'</div>'+
+              '<div style="color:#1e293b;font-weight:600">'+esc(r.summary||'')+'</div>'+
+              (notTarget?'<div style="color:#dc2626;font-size:12px;margin-top:2px">'+cfg.notImgWarn+'</div>':'');
+          }
+          toast('🤖 AI ติ๊กผลตรวจจากรูปให้แล้ว ตรวจสอบและกดส่งได้เลย!');
+        } else {
+          if(rs) rs.innerHTML='<span style="color:#047857;font-weight:700">📎 แนบรูปหลักฐานพร้อมส่งตรวจแล้ว ✓</span><div class="muted" style="font-size:11.5px;margin-top:2px">'+esc((r&&r.message)||'')+'</div>';
+        }
+      }).catch(function(err){
+        if(rs) rs.innerHTML='<span style="color:#047857;font-weight:700">📎 แนบรูปหลักฐานพร้อมส่งแล้ว ✓</span><div style="color:#b45309;font-size:11.5px;margin-top:2px">AI วิเคราะห์ไม่สำเร็จ: '+esc(String(err))+'</div>';
+      });
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function applyFireMobData(d, targetId){
+  var cfg=curSafetyCfg();
   FM.data=d;
-  FM.checks={gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'};
+  resetChecksDefault();
+  clearFirePhoto();
   document.getElementById('fmNote').value='';
-  var blds = (d.buildings && d.buildings.length) ? d.buildings : (APP.buildings || []);
+  var items=(d&&d[cfg.listKey])||[];
+  var blds=(d.buildings && d.buildings.length) ? d.buildings : (APP.buildings || []);
   var bSel=document.getElementById('fmBuild');
   var prevB=bSel.value;
   bSel.innerHTML=blds.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
-  var tgt = d.target || (targetExtId ? (d.exts||[]).filter(function(x){return x.id===String(targetExtId).toUpperCase();})[0] : null);
+  var tgt=d.target || (targetId ? items.filter(function(x){return x.id===String(targetId).toUpperCase();})[0] : null);
   if(tgt){ bSel.value=tgt.buildingId; }
   else if(prevB && bSel.querySelector('option[value="'+prevB+'"]')){ bSel.value=prevB; }
-  else if(d.exts && d.exts.length){
-    var curExts = (d.exts||[]).filter(function(x){return x.buildingId===bSel.value;});
-    if(!curExts.length) bSel.value = d.exts[0].buildingId;
+  else if(items.length){
+    var curItems=items.filter(function(x){return x.buildingId===bSel.value;});
+    if(!curItems.length) bSel.value=items[0].buildingId;
   }
   onFireMobBuild(tgt ? tgt.id : '');
   renderFireMobChecks();
 }
-function openFireMobile(targetExtId){
+function openSafetyMobile(kind, targetId){
+  FM.kind=(kind==='FHC')?'FHC':'FIRE';
+  var cfg=curSafetyCfg();
   show('vFire');
-  document.getElementById('stPill').textContent='🧯 ตรวจถังดับเพลิง';
-  FM.checks={gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'};
+  syncSafetyModeUi();
+  resetChecksDefault();
   renderFireMobChecks();
   var hadCache=false;
   try{
-    var raw=localStorage.getItem('go_cache_fire');
+    var raw=localStorage.getItem(cfg.cacheKey);
     if(raw){
       var cd=JSON.parse(raw);
-      if(cd && cd.exts && cd.exts.length){
-        applyFireMobData(cd, targetExtId);
+      if(cd && cd[cfg.listKey] && cd[cfg.listKey].length){
+        applyFireMobData(cd, targetId);
         hadCache=true;
       }
     }
   }catch(e){}
   if(!hadCache){
     var card=document.getElementById('fmExtCard');
-    if(card) card.innerHTML='<div class="muted center" style="padding:10px 4px">⏳ กำลังโหลดข้อมูลถังดับเพลิงจากฐานข้อมูล...</div>';
+    if(card) card.innerHTML='<div class="muted center" style="padding:10px 4px">⏳ กำลังโหลดข้อมูล'+cfg.noun+'จากฐานข้อมูล...</div>';
     _FIRE_LOADING=true;
-    loading(true,'กำลังโหลดข้อมูลถังดับเพลิง...');
+    loading(true,'กำลังโหลดข้อมูล'+cfg.noun+'...');
   }
-  callApiCached('getFireExtPublic',{extId:targetExtId||''}, 'go_cache_fire').then(function(d){
+  var reqParam={}; reqParam[cfg.idParam]=targetId||'';
+  callApiCached(cfg.apiGet, reqParam, cfg.cacheKey).then(function(d){
     _FIRE_LOADING=false; loading(false);
-    applyFireMobData(d, targetExtId);
+    applyFireMobData(d, targetId);
   }).catch(function(e){
     _FIRE_LOADING=false; loading(false);
     if(!hadCache){
       var card=document.getElementById('fmExtCard');
-      if(card) card.innerHTML='<div style="text-align:center;padding:8px 4px"><div style="color:#b91c1c;font-weight:700;margin-bottom:6px">⚠️ โหลดข้อมูลถังดับเพลิงไม่สำเร็จ</div><div style="font-size:12.5px;color:#64748b;margin-bottom:10px;word-break:break-word">'+esc(String(e))+'</div><button type="button" class="btn sm" style="background:#b91c1c;color:#fff;border-radius:10px;padding:8px 16px" onclick="openFireMobile(\''+esc(targetExtId||'')+'\')">🔄 ลองโหลดใหม่</button></div>';
+      if(card) card.innerHTML='<div style="text-align:center;padding:8px 4px"><div style="color:#b91c1c;font-weight:700;margin-bottom:6px">⚠️ โหลดข้อมูล'+cfg.noun+'ไม่สำเร็จ</div><div style="font-size:12.5px;color:#64748b;margin-bottom:10px;word-break:break-word">'+esc(String(e))+'</div><button type="button" class="btn sm" style="background:#b91c1c;color:#fff;border-radius:10px;padding:8px 16px" onclick="openSafetyMobile(\''+cfg.kind+'\',\''+esc(targetId||'')+'\')">🔄 ลองโหลดใหม่</button></div>';
     }
-    toast('โหลดข้อมูลถังไม่สำเร็จ: '+e, 6000);
+    toast('โหลดข้อมูล'+cfg.shortNoun+'ไม่สำเร็จ: '+e, 6000);
   });
 }
-function onFireMobBuild(forceExtId){
+function openFireMobile(targetExtId){ openSafetyMobile('FIRE', targetExtId); }
+function onFireMobBuild(forceId){
   if(!FM.data) return;
+  var cfg=curSafetyCfg();
   var bid=document.getElementById('fmBuild').value;
-  var exts=(FM.data.exts||[]).filter(function(e){return e.buildingId===bid;});
+  var list=(FM.data[cfg.listKey]||[]).filter(function(e){return e.buildingId===bid;});
   var eSel=document.getElementById('fmExt');
-  eSel.innerHTML=exts.length
-    ? exts.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' ('+esc(e.floor)+')</option>';}).join('')
-    : '<option value="">ไม่มีถังในอาคารนี้</option>';
-  if(forceExtId) eSel.value=forceExtId;
+  eSel.innerHTML=list.length
+    ? list.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' ('+esc(e.floor)+')</option>';}).join('')
+    : '<option value="">'+cfg.noneOpt+'</option>';
+  if(forceId) eSel.value=forceId;
   onFireMobExt();
 }
 function onFireMobExt(){
+  var cfg=curSafetyCfg();
   var eid=document.getElementById('fmExt').value;
-  var e=(FM.data&&FM.data.exts||[]).filter(function(x){return x.id===eid;})[0];
+  var e=((FM.data&&FM.data[cfg.listKey])||[]).filter(function(x){return x.id===eid;})[0];
   var card=document.getElementById('fmExtCard');
   var lBox=document.getElementById('fmLockedCard'), oWrap=document.getElementById('fmOpenWrap');
   if(!e){
-    card.innerHTML='<div class="muted center">ยังไม่มีรายการถังดับเพลิงในอาคารนี้</div>';
+    card.innerHTML='<div class="muted center">'+cfg.emptyMsg+'</div>';
     if(lBox) lBox.classList.add('hidden');
     if(oWrap) oWrap.classList.remove('hidden');
     return;
@@ -1367,12 +1530,13 @@ function onFireMobExt(){
   var thisM=(FM.data&&FM.data.thisMonth)||String((FM.data&&FM.data.today)||'').substring(0,7);
   var mRec=(FM.data&&FM.data.monthInspMap&&FM.data.monthInspMap[e.id])||null;
   var isDone=!!mRec || (thisM && String(e.lastInspectDate||'').substring(0,7)===thisM);
+  var specTxt = (cfg.kind==='FHC' && e.hoseLen) ? ('สาย '+esc(e.hoseLen)) : ('ขนาด <b>'+esc(e.size||'-')+'</b>');
   card.innerHTML=
     '<div style="display:flex;align-items:center;gap:12px">'+
-      '<div style="width:52px;height:52px;border-radius:16px;background:'+(isDone?'#dcfce7':'#fee2e2')+';color:'+(isDone?'#047857':'#b91c1c')+';display:flex;align-items:center;justify-content:center;font-size:28px;flex:none">'+(isDone?'🔒':'🧯')+'</div>'+
+      '<div style="width:52px;height:52px;border-radius:16px;background:'+(isDone?'#dcfce7':'#fee2e2')+';color:'+(isDone?'#047857':'#b91c1c')+';display:flex;align-items:center;justify-content:center;font-size:28px;flex:none">'+(isDone?'🔒':cfg.icon)+'</div>'+
       '<div class="grow">'+
         '<div style="font-size:19px;font-weight:800;color:#0f172a">'+esc(e.id)+' • '+esc(e.type)+'</div>'+
-        '<div style="font-size:14.5px;color:#475569">ขนาด <b>'+esc(e.size)+'</b> • สถานะปัจจุบัน: <b>'+esc(e.status)+'</b></div>'+
+        '<div style="font-size:14.5px;color:#475569">'+specTxt+' • สถานะปัจจุบัน: <b>'+esc(e.status)+'</b></div>'+
         '<div style="font-size:14px;color:#065f46;margin-top:2px">📍 '+esc((bObj?bObj.name:e.buildingId)+' '+e.floor+' • '+e.location)+'</div>'+
       '</div>'+
     '</div>';
@@ -1388,14 +1552,15 @@ function onFireMobExt(){
       var ok=(val==='ปกติ');
       return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:14px"><span>'+lbl+'</span><b style="color:'+(ok?'#047857':'#dc2626')+'">'+(ok?'✓ ปกติ':'✗ '+esc(val))+'</b></div>';
     };
+    var chkHtml=mRec ? cfg.items.map(function(it){ return chkRow(it.t, mRec[it.k]); }).join('') : '';
     lBox.innerHTML=
       '<div style="text-align:center;margin-bottom:12px">'+
         '<div style="display:inline-flex;align-items:center;gap:6px;background:'+(isRep?'#fee2e2':'#dcfce7')+';color:'+(isRep?'#b91c1c':'#065f46')+';padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:800">🔒 ล็อกการตรวจซ้ำ • ตรวจรอบเดือน'+esc(mTxt)+'แล้ว</div>'+
-        '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:8px">ใบรับรองผลตรวจถังดับเพลิง</div>'+
+        '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:8px">'+cfg.certTitle+'</div>'+
       '</div>'+
       '<div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;padding:12px 14px;margin-bottom:12px">'+
         '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1.5px dashed #cbd5e1">'+
-          '<div><div style="font-size:12px;color:#64748b">รหัสถังดับเพลิง</div><b style="font-size:17px;color:#b91c1c">'+esc(e.id)+'</b></div>'+
+          '<div><div style="font-size:12px;color:#64748b">'+cfg.certCodeLbl+'</div><b style="font-size:17px;color:#b91c1c">'+esc(e.id)+'</b></div>'+
           '<span style="padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:800;background:'+(isRep?'#fee2e2':'#d1fae5')+';color:'+(isRep?'#b91c1c':'#065f46')+'">'+(isRep?'🔧 แจ้งซ่อม':'✅ พร้อมใช้')+'</span>'+
         '</div>'+
         '<div style="font-size:14px;line-height:1.6;color:#1e293b;margin-bottom:8px">'+
@@ -1404,22 +1569,24 @@ function onFireMobExt(){
           (mRec&&mRec.submittedAt?'<div><b>เวลาบันทึก:</b> '+esc(mRec.submittedAt)+'</div>':'')+
           (mRec&&mRec.inspectId?'<div style="font-size:12.5px;color:#64748b"><b>เลขที่ใบตรวจ:</b> '+esc(mRec.inspectId)+'</div>':'')+
         '</div>'+
-        (mRec?(chkRow('1. แรงดันเกจ์',mRec.gauge)+chkRow('2. สลักนิรภัย / ซีล',mRec.pinSeal)+chkRow('3. สายฉีด / หัวฉีด',mRec.hose)+chkRow('4. สภาพถัง / ป้าย',mRec.bodySign)):'')+
+        chkHtml+
+        (mRec&&mRec.photoUrl?'<div style="margin-top:10px;text-align:center"><a href="'+esc(mRec.photoUrl)+'" target="_blank"><img src="'+esc(mRec.photoUrl)+'" style="max-width:100%;max-height:200px;border-radius:12px;border:1px solid #cbd5e1;object-fit:cover" alt="ภาพหลักฐาน"></a><div style="font-size:11.5px;color:#64748b;margin-top:3px">📸 ภาพถ่ายหลักฐานประกอบการตรวจ'+(mRec.aiNote?' • '+esc(mRec.aiNote):'')+'</div></div>':'')+
         (mRec&&mRec.note?'<div style="margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13.5px;color:#92400e"><b>หมายเหตุ:</b> '+esc(mRec.note)+'</div>':'')+
       '</div>'+
       '<div style="display:flex;gap:8px">'+
-        '<button type="button" class="btn big" style="flex:1;padding:12px;font-size:15.5px;border-radius:14px" onclick="openQrScanner()">📷 สแกนถังถัดไป</button>'+
+        '<button type="button" class="btn big" style="flex:1;padding:12px;font-size:15.5px;border-radius:14px" onclick="openQrScanner()">'+cfg.nextScanTxt+'</button>'+
         '<button type="button" class="btn big light" style="flex:none;width:auto;padding:12px 16px;font-size:15px;border-radius:14px" onclick="goHome()">หน้าแรก</button>'+
       '</div>';
   } else {
     if(lBox) lBox.classList.add('hidden');
     if(oWrap) oWrap.classList.remove('hidden');
-    document.getElementById('stPill').textContent='🧯 ตรวจถังดับเพลิง';
+    document.getElementById('stPill').textContent=cfg.pill;
   }
 }
 function renderFireMobChecks(){
-  document.getElementById('fmChecks').innerHTML=FM_ITEMS.map(function(it){
-    var ok = FM.checks[it.k]==='ปกติ';
+  var items=curSafetyCfg().items;
+  document.getElementById('fmChecks').innerHTML=items.map(function(it){
+    var ok = (FM.checks[it.k]||'ปกติ')==='ปกติ';
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f1f5f9">'+
       '<div style="font-size:15px;font-weight:600;color:#1e293b;flex:1">'+esc(it.t)+'</div>'+
       '<div style="display:flex;gap:6px;flex:none">'+
@@ -1430,18 +1597,32 @@ function renderFireMobChecks(){
 }
 function setFireChk(k, val){ FM.checks[k]=val; renderFireMobChecks(); }
 var FM_EX_DATA={
-  1:{t:'1. แรงดันเกจ์', okD:'เข็มชี้ตรงกลางแถบสีเขียว', badD:'เข็มตกแถบแดงซ้าย–ขวา',
+  1:{tab:'1. เกจ์', t:'1. แรงดันเกจ์', okD:'เข็มชี้ตรงกลางแถบสีเขียว', badD:'เข็มตกแถบแดงซ้าย–ขวา',
     okS:'<svg viewBox="0 0 110 84" width="84" height="66"><circle cx="55" cy="45" r="32" fill="#fff" stroke="#334155" stroke-width="4"/><path d="M29 45 A26 26 0 0 1 44 22" fill="none" stroke="#ef4444" stroke-width="7"/><path d="M44 22 A26 26 0 0 1 66 22" fill="none" stroke="#22c55e" stroke-width="7"/><path d="M66 22 A26 26 0 0 1 81 45" fill="none" stroke="#ef4444" stroke-width="7"/><line x1="55" y1="45" x2="55" y2="20" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/><circle cx="55" cy="45" r="4.5" fill="#0f172a"/></svg>',
     badS:'<svg viewBox="0 0 110 84" width="84" height="66"><circle cx="55" cy="45" r="32" fill="#fff" stroke="#334155" stroke-width="4"/><path d="M29 45 A26 26 0 0 1 44 22" fill="none" stroke="#ef4444" stroke-width="7"/><path d="M44 22 A26 26 0 0 1 66 22" fill="none" stroke="#22c55e" stroke-width="7"/><path d="M66 22 A26 26 0 0 1 81 45" fill="none" stroke="#ef4444" stroke-width="7"/><line x1="55" y1="45" x2="32" y2="37" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/><circle cx="55" cy="45" r="4.5" fill="#dc2626"/></svg>'},
-  2:{t:'2. สลักนิรภัยและสายรัดซีล', okD:'สลักอยู่ครบ ซีลไม่ขาด', badD:'สลักหลุดหรือซีลขาดแล้ว',
+  2:{tab:'2. สลัก', t:'2. สลักนิรภัยและสายรัดซีล', okD:'สลักอยู่ครบ ซีลไม่ขาด', badD:'สลักหลุดหรือซีลขาดแล้ว',
     okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="42" y="40" width="26" height="34" rx="6" fill="#dc2626"/><rect x="47" y="26" width="16" height="15" fill="#334155"/><path d="M35 26 L75 20" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="none" stroke="#64748b" stroke-width="3"/><line x1="40" y1="32" x2="54" y2="32" stroke="#64748b" stroke-width="3"/><path d="M48 22 Q42 34 50 40" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/></svg>',
     badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="42" y="40" width="26" height="34" rx="6" fill="#dc2626"/><rect x="47" y="26" width="16" height="15" fill="#334155"/><path d="M35 26 L75 20" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="42" r="7" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="4 3"/><path d="M24 20 L38 34 M38 20 L24 34" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/></svg>'},
-  3:{t:'3. สายฉีดและหัวฉีด', okD:'สายไม่กรอบ ปลายหัวฉีดโล่ง', badD:'สายแตกร้าวหรือมีสิ่งอุดตัน',
+  3:{tab:'3. สาย', t:'3. สายฉีดและหัวฉีด', okD:'สายไม่กรอบ ปลายหัวฉีดโล่ง', badD:'สายแตกร้าวหรือมีสิ่งอุดตัน',
     okS:'<svg viewBox="0 0 110 84" width="84" height="66"><path d="M25 20 Q20 64 58 60 L76 54" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><polygon points="74,47 93,42 93,65 74,59" fill="#0f172a"/><path d="M62 22 L70 30 L84 16" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     badS:'<svg viewBox="0 0 110 84" width="84" height="66"><path d="M25 20 Q20 64 58 60 L76 54" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><path d="M40 48 L48 56 L44 64" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="74,47 93,42 93,65 74,59" fill="#0f172a"/><circle cx="93" cy="54" r="6.5" fill="#ef4444"/></svg>'},
-  4:{t:'4. สภาพถัง ป้าย และพื้นที่', okD:'ถังไม่บุบไม่สนิม ไม่มีของขวาง', badD:'ถังบุบ/สนิม หรือมีของวางบัง',
+  4:{tab:'4. สภาพ', t:'4. สภาพถัง ป้าย และพื้นที่', okD:'ถังไม่บุบไม่สนิม ไม่มีของขวาง', badD:'ถังบุบ/สนิม หรือมีของวางบัง',
     okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="40" y="18" width="30" height="54" rx="9" fill="#dc2626"/><rect x="45" y="32" width="20" height="16" rx="3" fill="#fff"/><rect x="49" y="10" width="12" height="9" fill="#334155"/><path d="M22 73 H88" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/></svg>',
     badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="30" y="18" width="30" height="54" rx="9" fill="#b91c1c"/><circle cx="42" cy="54" r="6.5" fill="#78350f" opacity=".75"/><rect x="52" y="38" width="34" height="34" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2.5"/><text x="69" y="59" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">ขวาง</text></svg>'}
+};
+var FHC_EX_DATA={
+  1:{tab:'1. ตู้/กระจก', t:'1. ตัวตู้และกระจก', okD:'ตู้แข็งแรง กระจกใสไม่ร้าว เปิด-ปิดได้', badD:'กระจกแตก บานพับหลุด หรือสนิมผุ',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="28" y="10" width="54" height="64" rx="6" fill="#dc2626" stroke="#991b1b" stroke-width="3"/><rect x="35" y="17" width="40" height="38" rx="4" fill="#e0f2fe" stroke="#fff" stroke-width="2"/><path d="M62 22 L70 30 L84 16" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="28" y="10" width="54" height="64" rx="6" fill="#b91c1c" stroke="#7f1d1d" stroke-width="3"/><rect x="35" y="17" width="40" height="38" rx="4" fill="#fee2e2" stroke="#fff" stroke-width="2"/><path d="M40 20 L58 38 L50 50 M62 22 L52 34" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/></svg>'},
+  2:{tab:'2. สายส่งน้ำ', t:'2. สายฉีดน้ำในตู้', okD:'สายม้วนเรียบร้อย ไม่เปื่อยไม่ฉีกขาด', badD:'สายพับหัก เปื่อย หรือมีรอยรั่ว',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><circle cx="55" cy="42" r="26" fill="#fef2f2" stroke="#dc2626" stroke-width="8"/><circle cx="55" cy="42" r="14" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M62 22 L70 30 L84 16" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><circle cx="55" cy="42" r="26" fill="#fef2f2" stroke="#991b1b" stroke-width="8" stroke-dasharray="14 6"/><path d="M40 28 L70 56 M70 28 L40 56" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>'},
+  3:{tab:'3. วาล์ว/หัว', t:'3. วาล์วและหัวฉีด', okD:'วาล์วหมุนคล่อง ไม่รั่ว หัวฉีดพร้อมใช้', badD:'น้ำหยด/รั่วซึม วาล์วค้าง หรือหัวฉีดหาย',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="46" y="34" width="18" height="34" rx="4" fill="#b91c1c"/><circle cx="55" cy="24" r="13" fill="none" stroke="#dc2626" stroke-width="5"/><line x1="42" y1="24" x2="68" y2="24" stroke="#dc2626" stroke-width="4"/><path d="M68 48 L88 48" stroke="#475569" stroke-width="6" stroke-linecap="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="46" y="34" width="18" height="34" rx="4" fill="#991b1b"/><circle cx="55" cy="24" r="13" fill="none" stroke="#64748b" stroke-width="5"/><path d="M72 56 Q76 66 72 72 Q68 66 72 56 Z" fill="#0284c7"/></svg>'},
+  4:{tab:'4. ป้าย/พื้นที่', t:'4. ป้ายและพื้นที่หน้าตู้', okD:'เห็นป้ายชัด หน้าตู้โล่งเปิดใช้ได้ทันที', badD:'มีของวางบังหน้าตู้หรือป้ายชำรุด',
+    okS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="34" y="14" width="42" height="52" rx="5" fill="#dc2626"/><rect x="42" y="22" width="26" height="14" rx="2" fill="#fff"/><path d="M20 71 H90" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/></svg>',
+    badS:'<svg viewBox="0 0 110 84" width="84" height="66"><rect x="26" y="14" width="38" height="52" rx="5" fill="#b91c1c"/><rect x="50" y="36" width="36" height="34" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2.5"/><text x="68" y="57" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">ขวาง</text></svg>'}
 };
 function toggleFireEx(){
   var box=document.getElementById('fmExBox'), btn=document.getElementById('fmExBtn');
@@ -1449,10 +1630,18 @@ function toggleFireEx(){
   box.classList.toggle('hidden');
   var open=!box.classList.contains('hidden');
   if(btn) btn.textContent=open?'ซ่อนตัวอย่าง ▴':'🔍 ดูตัวอย่าง ▾';
-  if(open && !document.getElementById('fmExView').innerHTML) pickFireEx(1);
+  if(open){
+    var exMap=(FM.kind==='FHC')?FHC_EX_DATA:FM_EX_DATA;
+    document.querySelectorAll('#fmExTabs button').forEach(function(b){
+      var idx=Number(b.getAttribute('data-e'));
+      if(exMap[idx]) b.textContent=exMap[idx].tab;
+    });
+    if(!document.getElementById('fmExView').innerHTML) pickFireEx(1);
+  }
 }
 function pickFireEx(n){
-  var it=FM_EX_DATA[n]; if(!it) return;
+  var exMap=(FM.kind==='FHC')?FHC_EX_DATA:FM_EX_DATA;
+  var it=exMap[n]; if(!it) return;
   document.querySelectorAll('#fmExTabs button').forEach(function(b){
     var on=Number(b.getAttribute('data-e'))===n;
     b.style.background=on?'#047857':'#fff';
@@ -1472,35 +1661,44 @@ function pickFireEx(n){
     '</div>';
 }
 function sendFireMob(){
+  var cfg=curSafetyCfg();
   var eid=document.getElementById('fmExt').value;
   var name=document.getElementById('fmInspector').value.trim();
-  if(!eid) return toast('กรุณาเลือกถังดับเพลิง');
+  if(!eid) return toast('กรุณาเลือก'+cfg.noun);
   if(!name) return toast('กรุณาเลือกหรือพิมพ์ชื่อผู้ตรวจ');
-  var hasIssue=Object.keys(FM.checks).some(function(k){return FM.checks[k]!=='ปกติ';});
+  var hasIssue=cfg.items.some(function(it){return (FM.checks[it.k]||'ปกติ')!=='ปกติ';});
   var result = hasIssue ? 'แจ้งซ่อม' : 'พร้อมใช้';
   loading(true,'กำลังบันทึกผลตรวจ...');
   var fPayload={
-    extId:eid, inspector:name, inspectDate:(FM.data&&FM.data.today)||'',
-    gauge:FM.checks.gauge, pinSeal:FM.checks.pinSeal, hose:FM.checks.hose, bodySign:FM.checks.bodySign,
-    result:result, note:document.getElementById('fmNote').value.trim()
+    inspector:name, inspectDate:(FM.data&&FM.data.today)||'',
+    result:result, note:document.getElementById('fmNote').value.trim(),
+    photoData:FM.photoData||'', aiNote:FM.aiNote||''
   };
+  fPayload[cfg.idParam]=eid;
+  cfg.items.forEach(function(it){ fPayload[it.k]=FM.checks[it.k]||'ปกติ'; });
   var onFireOffSaved=function(){
     loading(false);
-    queueOfflineSubmit('submitFireInspection', fPayload, 'ถัง '+eid);
+    queueOfflineSubmit(cfg.apiSubmit, fPayload, cfg.shortNoun+' '+eid);
+    clearFirePhoto();
     document.getElementById('stPill').textContent='📡 รอซิงก์ (ออฟไลน์)';
-    document.getElementById('doneInfo').innerHTML='<b>ถังดับเพลิง '+esc(eid)+'</b><br>ผลการตรวจ: <b>'+esc(result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted" style="color:#b45309">📡 บันทึกไว้ในเครื่องแล้ว (โหมดออฟไลน์)<br>ระบบจะส่งขึ้น Google Sheets อัตโนมัติเมื่อมีสัญญาณ</span>';
+    document.getElementById('doneInfo').innerHTML='<b>'+cfg.noun+' '+esc(eid)+'</b><br>ผลการตรวจ: <b>'+esc(result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted" style="color:#b45309">📡 บันทึกไว้ในเครื่องแล้ว (โหมดออฟไลน์)<br>ระบบจะส่งขึ้น Google Sheets อัตโนมัติเมื่อมีสัญญาณ</span>';
     show('vDone');
   };
   if(!navigator.onLine) return onFireOffSaved();
-  callApi('submitFireInspection',{payload:fPayload}).then(function(r){
+  callApi(cfg.apiSubmit,{payload:fPayload}).then(function(r){
     loading(false);
+    clearFirePhoto();
+    var savedId=r[cfg.idParam]||eid;
     if(FM.data){
       FM.data.monthInspMap=FM.data.monthInspMap||{};
-      FM.data.monthInspMap[eid]={inspectId:r.inspectId,extId:eid,inspectDate:fPayload.inspectDate,inspector:name,gauge:fPayload.gauge,pinSeal:fPayload.pinSeal,hose:fPayload.hose,bodySign:fPayload.bodySign,result:r.result,note:fPayload.note,submittedAt:r.submittedAt};
-      (FM.data.exts||[]).forEach(function(x){ if(x.id===eid){ x.status=r.result; x.lastInspectDate=fPayload.inspectDate; x.lastInspector=name; } });
+      var mObj={inspectId:r.inspectId,inspectDate:fPayload.inspectDate,inspector:name,result:r.result,note:fPayload.note,submittedAt:r.submittedAt,photoUrl:r.photoUrl||'',aiNote:r.aiNote||''};
+      mObj[cfg.idParam]=eid;
+      cfg.items.forEach(function(it){ mObj[it.k]=fPayload[it.k]; });
+      FM.data.monthInspMap[eid]=mObj;
+      (FM.data[cfg.listKey]||[]).forEach(function(x){ if(x.id===eid){ x.status=r.result; x.lastInspectDate=fPayload.inspectDate; x.lastInspector=name; } });
     }
     document.getElementById('stPill').textContent='✅ บันทึกแล้ว';
-    document.getElementById('doneInfo').innerHTML='<b>ถังดับเพลิง '+esc(r.extId)+'</b><br>ผลการตรวจ: <b>'+esc(r.result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><br><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'</span>';
+    document.getElementById('doneInfo').innerHTML='<b>'+cfg.noun+' '+esc(savedId)+'</b><br>ผลการตรวจ: <b>'+esc(r.result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b>'+(r.photoUrl?'<br><span class="badge b-verified">📸 บันทึกรูปหลักฐานแล้ว</span>':'')+'<br><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'</span>';
     show('vDone');
   }).catch(function(e){
     if(!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(String(e))) return onFireOffSaved();
@@ -1552,31 +1750,31 @@ function closeQrScanner(){
   }
 }
 function handleScannedQr(txt){
-  var extId='', bldId='', isF543=false, s=String(txt||'').trim();
+  var extId='', fhcId='', bldId='', formKind='', s=String(txt||'').trim();
   try{
     var mf=s.match(/[?&]form=([^&]+)/i);
-    if(mf && decodeURIComponent(mf[1]).toUpperCase()==='F543') isF543=true;
+    if(mf) formKind=decodeURIComponent(mf[1]).toUpperCase();
     var mb=s.match(/[?&]building=([^&]+)/i);
     if(mb) bldId=decodeURIComponent(mb[1]).toUpperCase();
+    var mfhc=s.match(/[?&]fhc=([^&]+)/i);
+    if(mfhc) fhcId=decodeURIComponent(mfhc[1]).toUpperCase();
     var m=s.match(/[?&]ext=([^&]+)/i);
     if(m) extId=decodeURIComponent(m[1]).toUpperCase();
-    else if(!bldId && !isF543) extId=s.toUpperCase();
+    else if(!bldId && !formKind && !fhcId){
+      var up=s.toUpperCase();
+      if(up.indexOf('FHC')===0) fhcId=up;
+      else extId=up;
+    }
   }catch(e){ extId=s.toUpperCase(); }
   if(bldId && document.querySelector('#selBuild option[value="'+bldId+'"]')){
     return openF543Building(bldId);
   }
-  if(isF543 && !extId) return openF543();
-  if(!extId) return toast('ไม่พบรหัสถังใน QR Code');
-  var found=(FM&&FM.data&&FM.data.exts||[]).filter(function(x){return x.id===extId;})[0];
-  if(found){
-    show('vFire');
-    document.getElementById('fmBuild').value=found.buildingId;
-    onFireMobBuild(found.id);
-    window.scrollTo(0,0);
-    toast('✅ สแกนพบถัง '+found.id+' แล้ว!');
-  } else {
-    openFireMobile(extId);
+  if(formKind==='F543' && !extId && !fhcId) return openF543();
+  if(formKind==='FHC' || fhcId){
+    return openSafetyMobile('FHC', fhcId);
   }
+  if(!extId) return toast('ไม่พบรหัสถังใน QR Code');
+  openSafetyMobile('FIRE', extId);
 }
 
 /* ตัวเล่นวิดีโอแอนิเมชัน 3D AI-SMOKING HERO สอนใช้ถังดับเพลิง 4 ขั้นตอน */

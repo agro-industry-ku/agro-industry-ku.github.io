@@ -475,17 +475,21 @@
       </button>
 
       <div class="nav-cat">ความปลอดภัย &amp; ฉุกเฉิน</div>
-      <button data-v="fire" onclick="go('fire')">
+      <button data-v="fire" data-fk="FIRE" onclick="goFireKind('FIRE')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 1 1-8 0c0-2 1-4 2-5.5C10 6 11 7 12 7c0-2-.5-3.5 0-5z"/><path d="M8 14h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-7z"/></svg>
         ถังดับเพลิง
       </button>
+      <button data-v="fire-fhc" data-fk="FHC" onclick="goFireKind('FHC')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="6" width="10" height="8" rx="1"/><circle cx="12" cy="17" r="1.5"/></svg>
+        ตู้ดับเพลิง (FHC)
+      </button>
       <button data-v="fire-report" class="sub" onclick="go('fire-report')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
-        รายงานถังดับเพลิง
+        รายงานถัง / ตู้ดับเพลิง
       </button>
       <button data-v="fire-tags" class="sub" onclick="go('fire-tags')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-        ใบติดถัง (รายปี)
+        ป้ายตรวจ QR (รายปี)
       </button>
       <button data-v="sos" onclick="go('sos')" style="color:#fecaca">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -567,6 +571,7 @@
         </div>
         <div class="topbar-r">
           <input type="month" id="dMonth" class="pill-in" onchange="loadDash()">
+          <button type="button" class="btn sm" onclick="openAiExecModal()" title="ให้ AI สรุปรายงานผู้บริหารประจำเดือนใน 1 คลิก" style="background:linear-gradient(135deg,#0284c7,#0d9488);border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(2,132,199,.25)">🤖 AI สรุปผู้บริหาร</button>
           <button type="button" class="bell" title="สลับกลับหน้าตรวจเช็ค (แอปมือถือ)" onclick="location.href='index.html'" style="background:#ecfdf5;border-color:#86efac;color:#065f46;font-size:17px">
             📱
           </button>
@@ -782,8 +787,11 @@
 
             <div class="card" style="padding:14px 16px">
               <div class="sec-title" style="margin-bottom:10px">
-                <h3>🧯 สรุปถังดับเพลิง</h3>
-                <button class="btn sm light" onclick="go('fire')">ดูทั้งหมด ›</button>
+                <h3>🧯 สรุปอุปกรณ์ดับเพลิง</h3>
+                <div style="display:flex;gap:4px">
+                  <button class="btn sm light" onclick="goFireKind('FIRE')">ถัง ›</button>
+                  <button class="btn sm light" onclick="goFireKind('FHC')">ตู้ FHC ›</button>
+                </div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
                 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:10px 6px">
@@ -798,6 +806,10 @@
                   <div style="font-size:11.5px;font-weight:700;color:#b91c1c">ใกล้ครบกำหนด</div>
                   <div id="dfDue" style="font-size:20px;font-weight:800;color:#991b1b;margin-top:2px">-</div>
                 </div>
+              </div>
+              <div onclick="goFireKind('FHC')" style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;cursor:pointer">
+                <span>🚒 <b>ตู้ดับเพลิง (FHC):</b> <span id="dfFhcSummary">กำลังโหลด...</span></span>
+                <span style="color:#b91c1c;font-weight:700">จัดการ ›</span>
               </div>
             </div>
           </div>
@@ -935,13 +947,17 @@
         <div class="card print-area" id="wTableBox"><div class="scroll" id="wTable"></div></div>
       </section>
 
-      <!-- ===================== ถังดับเพลิง ===================== -->
+      <!-- ===================== ถังดับเพลิง & ตู้ดับเพลิง (FHC) ===================== -->
       <section id="v-fire" class="hidden">
+        <div class="row wrap" style="gap:8px;margin-bottom:12px">
+          <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
+          <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
+        </div>
         <div class="fire-kpis">
           <div class="kpi k-blue">
             <div class="kpi-row">
-              <div class="kpi-orb" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🧯</div>
-              <div><div class="l">ถังทั้งหมด</div><div class="v" id="fkAll">0</div><div class="sub" style="color:#b91c1c">ในระบบทะเบียน</div></div>
+              <div id="fkOrbIcon" class="kpi-orb" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🧯</div>
+              <div><div class="l" id="fkAllLbl">ถังทั้งหมด</div><div class="v" id="fkAll">0</div><div class="sub" style="color:#b91c1c">ในระบบทะเบียน</div></div>
             </div>
           </div>
           <div class="kpi k-green">
@@ -965,17 +981,17 @@
         </div>
 
         <div class="fire-main">
-          <!-- ซ้าย: ทะเบียนถังดับเพลิง -->
+          <!-- ซ้าย: ทะเบียนอุปกรณ์ดับเพลิง -->
           <div class="card">
             <div class="sec-title">
-              <h3>🧯 ทะเบียนถังดับเพลิง</h3>
+              <h3 id="fRegTitle">🧯 ทะเบียนถังดับเพลิง</h3>
               <div class="row wrap" style="gap:6px">
                 <button class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / ส่งออกไฟล์</button>
-                <button class="btn sm" onclick="openFireForm()">+ เพิ่มถังดับเพลิง</button>
+                <button id="fAddBtn" class="btn sm" onclick="openFireForm()">+ เพิ่มถังดับเพลิง</button>
               </div>
             </div>
             <div class="row wrap" style="gap:8px;margin-bottom:12px">
-              <input id="fSearch" class="input" placeholder="ค้นหารหัสถัง / ตำแหน่ง..." style="flex:1;min-width:150px;padding:8px 12px;font-size:14px" oninput="renderFireTable()">
+              <input id="fSearch" class="input" placeholder="ค้นหารหัส / ตำแหน่ง..." style="flex:1;min-width:150px;padding:8px 12px;font-size:14px" oninput="renderFireTable()">
               <select id="fFilterB" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="onFireTableBuildChange()"><option value="">ทุกอาคาร</option></select>
               <select id="fFilterFl" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="renderFireTable()"><option value="">ทุกชั้น</option></select>
               <select id="fFilterSt" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="renderFireTable()">
@@ -998,12 +1014,12 @@
           </div>
         </div>
 
-        <!-- ด้านล่าง: แผนผังตำแหน่งถังดับเพลิง (วางจุดด้วยตนเอง) -->
+        <!-- ด้านล่าง: แผนผังตำแหน่ง (วางจุดด้วยตนเอง) -->
         <div class="card" id="firePlanCard">
           <div class="sec-title">
             <div>
-              <h3>📍 แผนผังตำแหน่งถังดับเพลิง (คลิกวางจุดด้วยตนเอง)</h3>
-              <div class="muted" style="font-size:13px">เลือกอาคารและชั้น (ดึงจากฐานข้อมูลจริง) อัปโหลดรูปแปลนชั้น แล้วเลือกถังเพื่อคลิกวางจุดบนแผนผังได้เลย</div>
+              <h3 id="fpCardTitle">📍 แผนผังตำแหน่งถังดับเพลิง (คลิกวางจุดด้วยตนเอง)</h3>
+              <div class="muted" style="font-size:13px">เลือกอาคารและชั้น (ใช้รูปแปลนชุดเดียวกันทั้งระบบ) แล้วเลือกจุดเพื่อคลิกวางบนแผนผังได้เลย</div>
             </div>
             <div class="row wrap" style="gap:8px">
               <select id="fpBuild" class="input" style="width:auto;padding:7px 12px;font-size:14px" onchange="onFirePlanBuildChange()"></select>
@@ -1013,10 +1029,10 @@
             </div>
           </div>
           <div class="row wrap" style="gap:8px;margin-bottom:10px;background:#f8fafc;padding:10px 12px;border-radius:14px;border:1px solid #e2e8f0">
-            <span style="font-size:13.5px;font-weight:700;color:#0f172a">เลือกถังที่จะวางจุด:</span>
+            <span id="fpPickLbl" style="font-size:13.5px;font-weight:700;color:#0f172a">เลือกถังที่จะวางจุด:</span>
             <select id="fpExtSelect" class="input" style="width:auto;min-width:200px;padding:6px 12px;font-size:14px" onchange="renderFireFocusCards(this.value)"></select>
             <button id="fpPlaceBtn" class="btn sm" onclick="toggleFirePlaceMode()">📍 คลิกวางจุดบนผัง</button>
-            <span id="fpPlaceHint" class="muted" style="font-size:13px">คลิกที่หมุดถังเพื่อดูข้อมูล / QR Code</span>
+            <span id="fpPlaceHint" class="muted" style="font-size:13px">คลิกที่หมุดเพื่อดูข้อมูล / QR Code</span>
           </div>
           <div class="fire-legend">
             <div class="row wrap" style="gap:8px">
@@ -1026,17 +1042,17 @@
               <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#dc2626"></span>! แจ้งซ่อม / ใกล้ครบกำหนด</span>
             </div>
             <div class="row wrap" style="gap:6px">
-              <button id="fpPatrolBtn" class="btn sm light" onclick="toggleFirePatrol()">🦸 ฮีโร่เดินตรวจถัง: เปิด</button>
+              <button id="fpPatrolBtn" class="btn sm light" onclick="toggleFirePatrol()">🦸 ฮีโร่เดินตรวจ: เปิด</button>
               <button id="fpFullBtn" class="btn sm blue" onclick="toggleFirePlanFull()">⛶ ขยายเต็มจอ</button>
             </div>
           </div>
           <div id="firePlanStage" class="fire-plan-stage" onclick="onFirePlanClick(event)"></div>
         </div>
 
-        <!-- 4 การ์ดล่าง: ข้อมูลถังที่เลือก + QR Code + สถานะล่าสุด + เมนูด่วน -->
+        <!-- 4 การ์ดล่าง -->
         <div class="fire-bottom-grid">
           <div class="f-subcard">
-            <div class="f-card-hdr">🧯 ข้อมูลถังที่เลือก</div>
+            <div id="fSelHdr" class="f-card-hdr">🧯 ข้อมูลถังที่เลือก</div>
             <div class="f-subcard-body" id="fireSelCard"></div>
           </div>
           <div class="f-subcard">
@@ -1061,12 +1077,16 @@
         </div>
       </section>
 
-      <!-- ===================== รายงานถังดับเพลิง (เต็มหน้า) ===================== -->
+      <!-- ===================== รายงานถัง / ตู้ดับเพลิง (เต็มหน้า) ===================== -->
       <section id="v-fire-report" class="hidden">
         <div class="card" style="margin-bottom:16px">
+          <div class="row wrap" style="gap:8px;margin-bottom:10px">
+            <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
+            <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
+          </div>
           <div class="sec-title">
-            <h3>📊 รายงานการตรวจสอบถังดับเพลิง</h3>
-            <button class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
+            <h3 id="frTitle">📊 รายงานการตรวจสอบถังดับเพลิง</h3>
+            <button id="frBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
           </div>
           <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:12px">
             <label style="font-size:13.5px;font-weight:700">เดือน: <input type="month" id="frMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"></label>
@@ -1086,22 +1106,26 @@
         <div class="card" id="frPreviewBox" style="overflow-x:auto"></div>
       </section>
 
-      <!-- ===================== ใบติดถังดับเพลิง (เต็มหน้า) ===================== -->
+      <!-- ===================== ป้ายตรวจเช็ค QR รายปี (เต็มหน้า) ===================== -->
       <section id="v-fire-tags" class="hidden">
         <div class="card" style="margin-bottom:16px">
+          <div class="row wrap" style="gap:8px;margin-bottom:10px">
+            <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
+            <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
+          </div>
           <div class="sec-title">
             <div>
-              <h3>🏷️ ใบตรวจเช็คติดถังดับเพลิง (ดูแบบแยกถัง / พิมพ์ชุด)</h3>
+              <h3 id="ftTitle">🏷️ ใบตรวจเช็คติดถังดับเพลิง (ดูแบบแยกจุด / พิมพ์ชุด)</h3>
               <div class="muted" style="font-size:13px">ดูตัวอย่างป้ายขนาดมาตรฐานบนหน้าเว็บได้ทันที โดยยังไม่ต้องสั่งพิมพ์</div>
             </div>
-            <button class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
+            <button id="ftBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
           </div>
           <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0">
             <label style="font-size:13.5px;font-weight:700">ปี พ.ศ.: <select id="ftYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"></select></label>
             <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="ftBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFtBuildChange()"><option value="">ทุกอาคาร</option></select></label>
             <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="ftFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">ทุกชั้น</option></select></label>
-            <label style="font-size:13.5px;font-weight:700">เลือกดูถัง: <select id="ftExt" class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">แสดงทุกถังที่กรอง</option></select></label>
-            <button class="btn sm blue" style="margin-left:auto" onclick="printFireTagsBatch()">🖨️ สั่งพิมพ์ใบติดถังที่แสดงทั้งหมด</button>
+            <label style="font-size:13.5px;font-weight:700"><span id="ftItemLbl">เลือกดูถัง:</span> <select id="ftExt" class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">แสดงทุกรายการที่กรอง</option></select></label>
+            <button class="btn sm blue" style="margin-left:auto" onclick="printFireTagsBatch()">🖨️ สั่งพิมพ์ป้ายตรวจที่แสดงทั้งหมด</button>
           </div>
         </div>
         <div id="ftTagsPreview" class="ftag-grid"></div>
@@ -1249,10 +1273,30 @@
           </div>
 
           <div id="st-api" class="st-pane hidden">
-            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🔗 การเชื่อมต่อ API &amp; ความปลอดภัย</h3>
+            <h3 style="color:var(--em9);margin-bottom:14px;font-size:17px">🔗 การเชื่อมต่อ API, AI &amp; ความปลอดภัย</h3>
             <label class="field"><span>ลิงก์ Google Sheets API (Web App URL)</span><input class="input" id="sApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:14px;padding:10px 14px"></label>
             <label class="field"><span>PIN ใหม่ผู้ดูแล (ตัวเลข 4–8 หลัก, เว้นว่าง = ไม่เปลี่ยน)</span><input class="input" id="sPIN" inputmode="numeric" maxlength="8" style="font-size:15px;padding:10px 14px"></label>
-            <div style="margin-top:10px;font-size:14px" class="muted">แก้รายชื่ออาคาร / ห้อง / แม่บ้าน ได้ที่ Google Sheets: <a id="sheetLink" target="_blank" style="color:var(--em7);font-weight:700">เปิด Google Sheets ฐานข้อมูล</a></div>
+
+            <div style="margin-top:14px;padding:14px 16px;border-radius:16px;border:1.5px solid #bae6fd;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%)">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <div style="font-weight:800;color:#0369a1;font-size:15.5px">🤖 ตั้งค่า Gemini AI (สรุปผู้บริหาร &amp; AI อ่านรูปถังดับเพลิง)</div>
+                <span id="sGeminiBadge" class="badge b-pending">ยังไม่ได้ใส่ Key</span>
+              </div>
+              <label class="field" style="margin:0"><span>Gemini API Key (เก็บปลอดภัยใน Google Sheets เท่านั้น ไม่เปิดเผยหน้าเว็บ)</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+                  <input class="input" id="sGeminiKey" type="password" autocomplete="off" placeholder="วาง AIzaSy... (เว้นว่าง = คงค่าเดิม)" style="flex:1;min-width:200px;font-size:14px;padding:9px 12px">
+                  <button type="button" class="btn sm light" onclick="var i=document.getElementById('sGeminiKey');i.type=(i.type==='password'?'text':'password')">👁️ แสดง</button>
+                  <button type="button" class="btn sm blue" onclick="testGeminiNow()">🧪 ทดสอบ AI</button>
+                  <button type="button" id="sGeminiClrBtn" class="btn sm light hidden" style="color:#dc2626;border-color:#fecaca" onclick="clearGeminiKeyNow()">🗑️ ล้าง Key</button>
+                </div>
+              </label>
+              <div style="font-size:12.5px;color:#475569;margin-top:8px;line-height:1.55">
+                • ขอคีย์ฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#0284c7;font-weight:700">Google AI Studio (aistudio.google.com/apikey)</a> แล้วนำมาวางแล้วกด <b>💾 บันทึกการตั้งค่าทั้งหมด</b><br>
+                • ถ้ายังไม่มี Key: ปุ่ม <b>🤖 AI สรุปผู้บริหาร</b> ยังสรุปอัตโนมัติได้ทันที และหน้าตรวจถังยังแนบรูปหลักฐานได้ปกติครับ
+              </div>
+            </div>
+
+            <div style="margin-top:12px;font-size:14px" class="muted">แก้รายชื่ออาคาร / ห้อง / แม่บ้าน ได้ที่ Google Sheets: <a id="sheetLink" target="_blank" style="color:var(--em7);font-weight:700">เปิด Google Sheets ฐานข้อมูล</a></div>
           </div>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
@@ -1483,16 +1527,47 @@ function logout(){ stopSosAdminPoller(); stopAdminLiveSync(); PIN=''; sessionSto
 if(PIN && getApiUrl()) login();
 function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 
-var PREV_VIEW='dash', CUR_VIEW='dash';
+var PREV_VIEW='dash', CUR_VIEW='dash', FIRE_KIND='FIRE';
+function goFireKind(kind){
+  FIRE_KIND = (kind==='FHC') ? 'FHC' : 'FIRE';
+  go('fire');
+}
+function setFireKind(kind){
+  var next=(kind==='FHC')?'FHC':'FIRE';
+  if(FIRE_KIND===next && FIRE){ syncFireModeUi(); return; }
+  FIRE_KIND=next;
+  if(FIRE_PLACING) toggleFirePlaceMode();
+  FIRE = FIRE_STORE[FIRE_KIND] || null;
+  syncFireModeUi();
+  if(CUR_VIEW==='fire'){
+    if(FIRE) applyFireData(FIRE);
+    loadFire(null, !!FIRE);
+  } else if(CUR_VIEW==='fire-report'){
+    if(FIRE) initFireReportPage();
+    loadFire(initFireReportPage, !!FIRE);
+  } else if(CUR_VIEW==='fire-tags'){
+    if(FIRE) initFireTagsPage();
+    loadFire(initFireTagsPage, !!FIRE);
+  }
+  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){
+    var dv=b.getAttribute('data-v');
+    var on=(CUR_VIEW==='fire') ? (dv===(FIRE_KIND==='FHC'?'fire-fhc':'fire')) : (dv===CUR_VIEW);
+    b.classList.toggle('on', on);
+  });
+}
 function go(v){
   if(v!=='sub') PREV_VIEW=v;
   CUR_VIEW=v;
   ['dash','doc','fire','fire-report','fire-tags','sos','sub','weather','set'].forEach(function(x){ document.getElementById('v-'+x).classList.toggle('hidden',x!==v); });
-  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){ b.classList.toggle('on',b.getAttribute('data-v')===v); });
+  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){
+    var dv=b.getAttribute('data-v');
+    var on=(v==='fire') ? (dv===(FIRE_KIND==='FHC'?'fire-fhc':'fire')) : (dv===v);
+    b.classList.toggle('on', on);
+  });
   if(v==='doc'){ renderDocList(); loadDash(true); }
-  if(v==='fire'){ loadFire(); }
-  if(v==='fire-report'){ if(FIRE) initFireReportPage(); loadFire(initFireReportPage, !!FIRE); }
-  if(v==='fire-tags'){ if(FIRE) initFireTagsPage(); loadFire(initFireTagsPage, !!FIRE); }
+  if(v==='fire'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) applyFireData(FIRE); loadFire(null, !!FIRE); }
+  if(v==='fire-report'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) initFireReportPage(); loadFire(initFireReportPage, !!FIRE); }
+  if(v==='fire-tags'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) initFireTagsPage(); loadFire(initFireTagsPage, !!FIRE); }
   if(v==='sos'){ loadSos(false); }
   if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); loadWeather(true); }
   if(v==='dash'){ loadDash(true); if(DCHART) DCHART.resize(); }
@@ -1618,19 +1693,29 @@ function loadDash(silent){
   }).catch(function(e){ if(!silent && !usedCache) fail(e); });
 }
 function loadDashFire(){
-  if(FIRE){ renderDashFire(); return; }
-  try{
-    var cf=JSON.parse(localStorage.getItem('go_cache_fire_v1')||'null');
-    if(cf && cf.exts){ FIRE=cf; renderDashFire(); }
-  }catch(e){}
-  callApi('getFireData',{pin:PIN}).then(function(d){
-    FIRE=d;
-    try{ localStorage.setItem('go_cache_fire_v1', JSON.stringify(d)); }catch(e){}
-    renderDashFire();
-  }).catch(function(){});
+  ['FIRE','FHC'].forEach(function(k){
+    var cfg=FIRE_CFG[k];
+    if(!FIRE_STORE[k]){
+      try{
+        var cf=JSON.parse(localStorage.getItem(cfg.cacheKey)||'null');
+        if(cf && (cf[cfg.listKey] || cf.exts || cf.cabs)){
+          FIRE_STORE[k]=cf;
+          if(k===FIRE_KIND && !FIRE) FIRE=cf;
+        }
+      }catch(e){}
+    }
+    callApi(cfg.apiGet,{pin:PIN}).then(function(d){
+      FIRE_STORE[k]=d;
+      if(k===FIRE_KIND) FIRE=d;
+      try{ localStorage.setItem(cfg.cacheKey, JSON.stringify(d)); }catch(e){}
+      renderDashFire();
+    }).catch(function(){});
+  });
+  renderDashFire();
 }
 function renderDashFire(){
-  var exts=(FIRE&&FIRE.exts)||[], ok=0, wait=0, due=0, dLim=getFireDueDays();
+  var fd=FIRE_STORE.FIRE || ((FIRE_KIND==='FIRE')?FIRE:null);
+  var exts=(fd&&(fd.exts||fd.cabs))||[], ok=0, wait=0, due=0, dLim=getFireDueDays();
   exts.forEach(function(e){
     if(e.status==='พร้อมใช้') ok++; else wait++;
     if(fireDaysDiff(e.dueDate)<=dLim) due++;
@@ -1639,6 +1724,17 @@ function renderDashFire(){
   if(eOk) eOk.textContent=ok+' / '+exts.length;
   if(eWait) eWait.textContent=wait;
   if(eDue) eDue.textContent=due;
+
+  var fhcEl=document.getElementById('dfFhcSummary');
+  if(fhcEl){
+    var cd=FIRE_STORE.FHC;
+    if(!cd){ fhcEl.textContent='กำลังโหลด...'; }
+    else{
+      var cabs=(cd.cabs||cd.exts)||[], cOk=0, cWait=0;
+      cabs.forEach(function(c){ if(c.status==='พร้อมใช้') cOk++; else cWait++; });
+      fhcEl.innerHTML='พร้อมใช้ <b style="color:#065f46">'+cOk+' / '+cabs.length+'</b>'+(cWait?' • <span style="color:#c2410c;font-weight:700">รอตรวจ/ซ่อม '+cWait+'</span>':'');
+    }
+  }
 }
 
 function openFirstPending(){
@@ -3412,6 +3508,32 @@ function fillSet(s){
   if(document.getElementById('sSosL3')) document.getElementById('sSosL3').value=s.SOS_PHONE3_LABEL||'รปภ. / ศูนย์ควบคุมคณะ';
   if(document.getElementById('sSosN3')) document.getElementById('sSosN3').value=s.SOS_PHONE3_NUM||'';
   if(document.getElementById('sApiUrl')) document.getElementById('sApiUrl').value=getApiUrl();
+  var gKeyEl=document.getElementById('sGeminiKey'), gBadge=document.getElementById('sGeminiBadge'), gClr=document.getElementById('sGeminiClrBtn');
+  if(gKeyEl){
+    gKeyEl.value='';
+    gKeyEl.placeholder = s.HAS_GEMINI_KEY ? ('ตั้งค่าแล้ว ('+(s.GEMINI_KEY_HINT||'••••')+') — พิมพ์ใหม่เพื่อเปลี่ยน') : 'วาง AIzaSy... จาก Google AI Studio';
+  }
+  if(gBadge){
+    gBadge.textContent = s.HAS_GEMINI_KEY ? '✅ เชื่อมต่อ Gemini AI แล้ว' : '⚪ ยังไม่ได้ใส่ Key';
+    gBadge.className = 'badge ' + (s.HAS_GEMINI_KEY ? 'b-verified' : 'b-pending');
+  }
+  if(gClr) gClr.classList.toggle('hidden', !s.HAS_GEMINI_KEY);
+}
+function testGeminiNow(){
+  var raw=(document.getElementById('sGeminiKey')&&document.getElementById('sGeminiKey').value.trim())||'';
+  if(!raw && !(A&&A.settings&&A.settings.HAS_GEMINI_KEY)) return toast('กรุณาวาง Gemini API Key ก่อนทดสอบครับ');
+  loading(true,'กำลังทดสอบเชื่อมต่อ Gemini AI...');
+  callApi('testGeminiAi',{pin:PIN, apiKey:raw}).then(function(r){
+    loading(false);
+    toast('🤖 '+((r&&r.reply)||'เชื่อมต่อ Gemini AI สำเร็จ!'), 5000);
+  }).catch(fail);
+}
+function clearGeminiKeyNow(){
+  if(!confirm('ต้องการล้าง Gemini API Key ออกจากระบบใช่ไหม?')) return;
+  loading(true,'กำลังล้าง Key...');
+  callApi('saveSettings',{pin:PIN, settings:{CLEAR_GEMINI_KEY:'1'}}).then(function(s){
+    loading(false); A.settings=s; fillSet(s); toast('ล้าง Gemini API Key แล้ว');
+  }).catch(fail);
 }
 function genNtfyTopic(){
   var el=document.getElementById('sNtfyTopic'); if(!el) return;
@@ -3473,6 +3595,7 @@ function saveSet(){
 
   var ntfyVal=(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'';
   try{ if(ntfyVal) localStorage.setItem('go_sos_ntfy_topic', ntfyVal); else localStorage.removeItem('go_sos_ntfy_topic'); }catch(e){}
+  var gKeyVal=(document.getElementById('sGeminiKey')&&document.getElementById('sGeminiKey').value.trim())||'';
   var o={ORG_NAME:sORG.value,REPORT_INSPECTOR_NAME:sRIN.value,REPORT_INSPECTOR_POSITION:sRIP.value,VERIFIER_NAME:sVN.value,
          VERIFIER_POSITION:sVP.value,WEATHER_SHEET_ID:sWID.value,WEATHER_TAB:sWTAB.value,WEATHER_DATE_COL:sWDC.value,
          PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,
@@ -3483,6 +3606,7 @@ function saveSet(){
          SOS_PHONE2_NUM:(document.getElementById('sSosN2')&&document.getElementById('sSosN2').value.trim())||'1669',
          SOS_PHONE3_LABEL:(document.getElementById('sSosL3')&&document.getElementById('sSosL3').value.trim())||'รปภ. / ศูนย์ควบคุมคณะ',
          SOS_PHONE3_NUM:(document.getElementById('sSosN3')&&document.getElementById('sSosN3').value.trim())||'',
+         GEMINI_API_KEY:gKeyVal,
          NEW_PIN:sPIN.value.trim()};
   loading(true,'กำลังบันทึก...');
   callApi('saveSettings',{pin:PIN, settings:o}).then(function(s){
@@ -3492,8 +3616,78 @@ function saveSet(){
   }).catch(fail);
 }
 
-/* ===================== ระบบบริหารจัดการถังดับเพลิง ===================== */
+/* ===================== ระบบบริหารจัดการถังดับเพลิง & ตู้ดับเพลิง (FHC) ===================== */
+var FIRE_CFG={
+  FIRE:{
+    kind:'FIRE', noun:'ถังดับเพลิง', shortNoun:'ถัง', icon:'🧯', listKey:'exts',
+    apiGet:'getFireData', apiSave:'saveFireExtinguisher', apiDel:'deleteFireExtinguisher',
+    apiUnlock:'unlockFireInspection', apiPin:'saveFirePin',
+    idParam:'extId', cacheKey:'go_cache_fire_v1', idPrefix:'FE', qrParam:'form=FIRE&ext=',
+    allLbl:'ถังทั้งหมด', regTitle:'🧯 ทะเบียนถังดับเพลิง', addBtn:'+ เพิ่มถังดับเพลิง',
+    searchPh:'ค้นหารหัสถัง / ตำแหน่ง...', codeLbl:'รหัสถัง',
+    planTitle:'📍 แผนผังตำแหน่งถังดับเพลิง (คลิกวางจุดด้วยตนเอง)', pickLbl:'เลือกถังที่จะวางจุด:',
+    selHdr:'🧯 ข้อมูลถังที่เลือก', reportTitle:'📊 รายงานการตรวจสอบถังดับเพลิง',
+    reportHeading:'แบบรายงานการตรวจสอบและบำรุงรักษาถังดับเพลิงประจำเดือน', reportFile:'Fire_Report_',
+    tagPageTitle:'🏷️ ใบตรวจเช็คติดถังดับเพลิง (ดูแบบแยกถัง / พิมพ์ชุด)', tagLbl:'เลือกดูถัง:',
+    tagEn:'Fire Extinguisher Inspection Tag', tagTh:'ป้ายตรวจเช็คถังดับเพลิง',
+    backTxt:'‹ กลับหน้าถังดับเพลิง',
+    cols:['gauge','pinSeal','hose','bodySign'],
+    colShort:['เกจ์','สลัก','สาย','สภาพ'],
+    colLong:['แรงดันเกจ์','สลัก/ซีล','สายฉีด/หัวฉีด','สภาพถัง/ป้าย'],
+    types:['ผงเคมีแห้ง','CO2','โฟม','น้ำยาเหลวระเหย (Halotron)'],
+    sizeLbl:'ขนาด', defSize:'10 ปอนด์', sizePh:'เช่น 10 ปอนด์ / 15 ปอนด์'
+  },
+  FHC:{
+    kind:'FHC', noun:'ตู้ดับเพลิง (FHC)', shortNoun:'ตู้', icon:'🚒', listKey:'cabs',
+    apiGet:'getFhcData', apiSave:'saveFhcCabinet', apiDel:'deleteFhcCabinet',
+    apiUnlock:'unlockFhcInspection', apiPin:'saveFhcPin',
+    idParam:'fhcId', cacheKey:'go_cache_fhc_v1', idPrefix:'FHC', qrParam:'form=FHC&fhc=',
+    allLbl:'ตู้ FHC ทั้งหมด', regTitle:'🚒 ทะเบียนตู้ดับเพลิง (FHC)', addBtn:'+ เพิ่มตู้ดับเพลิง',
+    searchPh:'ค้นหารหัสตู้ / ตำแหน่ง...', codeLbl:'รหัสตู้',
+    planTitle:'📍 แผนผังตำแหน่งตู้ดับเพลิง (FHC)', pickLbl:'เลือกตู้ที่จะวางจุด:',
+    selHdr:'🚒 ข้อมูลตู้ดับเพลิงที่เลือก', reportTitle:'📊 รายงานการตรวจสอบตู้ดับเพลิง (FHC)',
+    reportHeading:'แบบรายงานการตรวจสอบและบำรุงรักษาตู้ดับเพลิง (FHC) ประจำเดือน', reportFile:'FHC_Report_',
+    tagPageTitle:'🏷️ ใบตรวจเช็คติดตู้ดับเพลิง (FHC) (ดูแบบแยกตู้ / พิมพ์ชุด)', tagLbl:'เลือกดูตู้:',
+    tagEn:'Fire Hose Cabinet Inspection Tag', tagTh:'ป้ายตรวจเช็คตู้ดับเพลิง (FHC)',
+    backTxt:'‹ กลับหน้าตู้ดับเพลิง',
+    cols:['cabinet','hose','nozzle','signArea'],
+    colShort:['ตู้/กระจก','สาย','วาล์ว/หัว','ป้าย/จุด'],
+    colLong:['ตัวตู้/กระจก','สายส่งน้ำ/ข้อต่อ','วาล์ว/หัวฉีด','ป้าย/พื้นที่หน้าตู้'],
+    types:['ตู้สายฉีดน้ำดับเพลิง (FHC)','ตู้สายฉีด + ถังดับเพลิง','ตู้สายฉีดอัตโนมัติ (Hose Reel)','หัวรับน้ำดับเพลิง (Fire Hydrant)'],
+    sizeLbl:'ขนาดสาย/ความยาว', defSize:'1.5 นิ้ว × 30 เมตร', sizePh:'เช่น 1.5 นิ้ว × 30 เมตร'
+  }
+};
+var FIRE_STORE={FIRE:null, FHC:null};
 var FIRE=null, FIRE_PLACING=false;
+function curFireCfg(){ return FIRE_CFG[FIRE_KIND] || FIRE_CFG.FIRE; }
+function fireList(d){
+  var src = d || FIRE; if(!src) return [];
+  return src[curFireCfg().listKey] || src.exts || src.cabs || [];
+}
+function fireItemSize(e){ return (e && (e.hoseLen || e.size)) || ''; }
+function fireInspItemId(r){ return r ? (r[curFireCfg().idParam] || r.extId || r.fhcId || '') : ''; }
+function syncFireModeUi(){
+  var cfg=curFireCfg();
+  [].forEach.call(document.querySelectorAll('[data-fkind]'), function(b){
+    var on = b.getAttribute('data-fkind')===cfg.kind;
+    b.classList.toggle('light', !on);
+  });
+  var setTxt=function(id,t){ var el=document.getElementById(id); if(el) el.textContent=t; };
+  setTxt('fkOrbIcon', cfg.icon);
+  setTxt('fkAllLbl', cfg.allLbl);
+  setTxt('fRegTitle', cfg.regTitle);
+  setTxt('fAddBtn', cfg.addBtn);
+  var fSrch=document.getElementById('fSearch'); if(fSrch) fSrch.placeholder=cfg.searchPh;
+  setTxt('fpCardTitle', cfg.planTitle);
+  setTxt('fpPickLbl', cfg.pickLbl);
+  setTxt('fSelHdr', cfg.selHdr);
+  setTxt('frTitle', cfg.reportTitle);
+  setTxt('frBackBtn', cfg.backTxt);
+  setTxt('ftTitle', cfg.tagPageTitle);
+  setTxt('ftItemLbl', cfg.tagLbl);
+  setTxt('ftBackBtn', cfg.backTxt);
+  setTxt('fpPatrolBtn', FIRE_PATROL_ON ? ('🦸 ฮีโร่เดินตรวจ'+cfg.shortNoun+': เปิด') : ('🦸 ฮีโร่เดินตรวจ'+cfg.shortNoun+': ปิด'));
+}
 function fireBName(bid){
   var b=(FIRE&&FIRE.buildings||[]).filter(function(x){return x.id===bid;})[0];
   return b?b.name:bid;
@@ -3510,7 +3704,8 @@ function fireBadge(st){
   return '<span class="badge b-unlocked">⏳ รอตรวจ</span>';
 }
 function applyFireData(d, cb){
-  FIRE=d;
+  FIRE=d; FIRE_STORE[FIRE_KIND]=d;
+  syncFireModeUi();
   var fm=document.getElementById('fDocMonth');
   if(fm && !fm.value) fm.value=d.thisMonth;
   var bOpts='<option value="">ทุกอาคาร</option>'+(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
@@ -3523,28 +3718,37 @@ function applyFireData(d, cb){
   if(typeof cb==='function') cb();
 }
 function loadFire(cb, silent){
-  var usedCache=false;
-  if(!FIRE){
+  var cfg=curFireCfg(), targetKind=cfg.kind, usedCache=false;
+  if(!FIRE_STORE[targetKind]){
     try{
-      var cf=JSON.parse(localStorage.getItem('go_cache_fire_v1')||'null');
-      if(cf && cf.exts){ applyFireData(cf, cb); usedCache=true; }
+      var cf=JSON.parse(localStorage.getItem(cfg.cacheKey)||'null');
+      if(cf && (cf[cfg.listKey] || cf.exts || cf.cabs)){
+        FIRE_STORE[targetKind]=cf;
+        if(FIRE_KIND===targetKind) applyFireData(cf, cb);
+        usedCache=true;
+      }
     }catch(e){}
+  } else if(FIRE_KIND===targetKind && FIRE!==FIRE_STORE[targetKind]){
+    applyFireData(FIRE_STORE[targetKind], cb);
+    usedCache=true;
   }
-  if(!silent && !usedCache) loading(true,'กำลังโหลดข้อมูลถังดับเพลิง...');
-  callApi('getFireData',{pin:PIN}).then(function(d){
+  if(!silent && !usedCache) loading(true,'กำลังโหลดข้อมูล'+cfg.noun+'...');
+  callApi(cfg.apiGet,{pin:PIN}).then(function(d){
     if(!silent && !usedCache) loading(false);
-    try{ localStorage.setItem('go_cache_fire_v1', JSON.stringify(d)); }catch(e){}
-    applyFireData(d, usedCache ? null : cb);
+    FIRE_STORE[targetKind]=d;
+    try{ localStorage.setItem(cfg.cacheKey, JSON.stringify(d)); }catch(e){}
+    if(FIRE_KIND===targetKind) applyFireData(d, usedCache ? null : cb);
+    else renderDashFire();
   }).catch(function(e){ if(!silent && !usedCache) fail(e); });
 }
 function openFireMenuAction(act){
   go('fire');
-  var run=function(){ if(act==='report') openFireReportModal(); if(act==='tags') openFireTagsModal(); };
+  var run=function(){ if(act==='report') go('fire-report'); if(act==='tags') go('fire-tags'); };
   if(FIRE) run(); else loadFire(run);
 }
 function renderFireKpis(){
-  var exts=(FIRE&&FIRE.exts)||[], all=exts.length, ok=0, wait=0, due=0;
-  exts.forEach(function(e){
+  var items=fireList(), all=items.length, ok=0, wait=0, due=0;
+  items.forEach(function(e){
     if(e.status==='พร้อมใช้') ok++; else wait++;
     var diff=fireDaysDiff(e.dueDate);
     if(diff<=getFireDueDays()) due++;
@@ -3567,11 +3771,12 @@ function onFireTableBuildChange(){
 }
 function renderFireTable(){
   if(!FIRE) return;
+  var cfg=curFireCfg();
   var q=(document.getElementById('fSearch').value||'').trim().toLowerCase();
   var fb=document.getElementById('fFilterB').value;
   var ffl=(document.getElementById('fFilterFl')&&document.getElementById('fFilterFl').value)||'';
   var fst=document.getElementById('fFilterSt').value;
-  var rows=(FIRE.exts||[]).filter(function(e){
+  var rows=fireList().filter(function(e){
     if(fb && e.buildingId!==fb) return false;
     if(ffl && e.floor!==ffl) return false;
     if(fst && e.status!==fst) return false;
@@ -3579,10 +3784,10 @@ function renderFireTable(){
     return true;
   });
   var box=document.getElementById('fireTableBox');
-  if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:20px">ไม่พบข้อมูลถังดับเพลิง</div>'; return; }
+  if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:20px">ไม่พบข้อมูล'+cfg.noun+'</div>'; return; }
   box.innerHTML='<div style="overflow-x:auto"><table class="tb" style="min-width:760px"><tr>'+
-    '<th style="white-space:nowrap;width:120px">รหัสถัง</th>'+
-    '<th style="white-space:nowrap;width:120px">ประเภท / ขนาด</th>'+
+    '<th style="white-space:nowrap;width:120px">'+cfg.codeLbl+'</th>'+
+    '<th style="white-space:nowrap;width:120px">ประเภท / '+cfg.sizeLbl+'</th>'+
     '<th style="min-width:210px">อาคาร / ชั้น / ตำแหน่ง</th>'+
     '<th style="white-space:nowrap;width:130px">ครบกำหนด</th>'+
     '<th style="white-space:nowrap;width:105px;text-align:center">สถานะ</th>'+
@@ -3592,12 +3797,12 @@ function renderFireTable(){
       var dueTag=e.dueDate?(diff<=14?'<span style="color:#dc2626;font-weight:700">'+esc(thaiDate(e.dueDate))+'</span>':esc(thaiDate(e.dueDate))):'-';
       return '<tr>'+
         '<td style="white-space:nowrap;vertical-align:middle"><span style="display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:8px">'+esc(e.id)+'</span></td>'+
-        '<td style="white-space:nowrap;vertical-align:middle"><div style="font-weight:700;color:#0f172a">'+esc(e.type)+'</div><div class="muted" style="font-size:12px">'+esc(e.size)+'</div></td>'+
+        '<td style="white-space:nowrap;vertical-align:middle"><div style="font-weight:700;color:#0f172a">'+esc(e.type)+'</div><div class="muted" style="font-size:12px">'+esc(fireItemSize(e))+'</div></td>'+
         '<td style="vertical-align:middle"><div style="font-weight:700;color:#0f172a;white-space:nowrap">'+esc(fireBName(e.buildingId))+' <span style="color:#10b981">•</span> '+esc(e.floor)+'</div><div class="muted" style="font-size:12.5px;margin-top:1px">'+esc(e.location)+'</div></td>'+
         '<td style="white-space:nowrap;vertical-align:middle;font-size:13.5px">'+dueTag+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;text-align:center">'+fireBadge(e.status)+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;text-align:right"><div style="display:inline-flex;gap:5px;align-items:center">'+
-          '<button class="btn sm" style="background:#0284c7;border:0;padding:5px 10px;font-size:12px" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ใบตรวจติดถัง">🏷️ ใบติดถัง</button>'+
+          '<button class="btn sm" style="background:#0284c7;border:0;padding:5px 10px;font-size:12px" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ป้ายตรวจ">🏷️ ป้ายตรวจ</button>'+
           '<button class="btn sm" style="background:#059669;border:0;padding:5px 10px;font-size:12px" onclick="openFireQr(\''+esc(e.id)+'\')" title="QR Code">📱 QR</button>'+
           '<button class="btn sm light" style="padding:5px 8px;font-size:12px" onclick="openFireForm(\''+esc(e.id)+'\')" title="แก้ไข">✏️</button>'+
           '<button class="btn sm" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:5px 8px;font-size:12px" onclick="delFireExt(\''+esc(e.id)+'\')" title="ลบ">🗑️</button>'+
@@ -3606,37 +3811,36 @@ function renderFireTable(){
 }
 function fireIssueSummary(r){
   if(!r) return '';
-  var bad=[];
-  if(r.gauge && r.gauge!=='ปกติ') bad.push('แรงดันเกจ์');
-  if(r.pinSeal && r.pinSeal!=='ปกติ') bad.push('สลัก/ซีล');
-  if(r.hose && r.hose!=='ปกติ') bad.push('สายฉีด/หัวฉีด');
-  if(r.bodySign && r.bodySign!=='ปกติ') bad.push('สภาพถัง/ป้าย');
+  var cfg=curFireCfg(), bad=[];
+  cfg.cols.forEach(function(k, idx){
+    if(r[k] && r[k]!=='ปกติ') bad.push(cfg.colLong[idx]);
+  });
   var txt=bad.length?('พบปัญหา: '+bad.join(', ')):'';
   if(r.note) txt+=(txt?' • ':'')+r.note;
   return txt;
 }
-function fireLatestIssue(extId){
-  var r=(FIRE&&FIRE.inspections||[]).filter(function(x){return x.extId===extId;})[0];
+function fireLatestIssue(itemId){
+  var r=(FIRE&&FIRE.inspections||[]).filter(function(x){return fireInspItemId(x)===itemId;})[0];
   return fireIssueSummary(r);
 }
 function renderFireAlerts(){
-  var box=document.getElementById('fireAlerts');
-  if(!FIRE||!FIRE.exts.length){ box.innerHTML='<div class="muted center">ไม่มีแจ้งเตือน</div>'; return; }
+  var box=document.getElementById('fireAlerts'), cfg=curFireCfg(), list=fireList();
+  if(!FIRE||!list.length){ box.innerHTML='<div class="muted center">ไม่มีแจ้งเตือน</div>'; return; }
   var items=[];
-  FIRE.exts.forEach(function(e){
+  list.forEach(function(e){
     var diff=fireDaysDiff(e.dueDate);
     if(e.status==='แจ้งซ่อม'){
       var iss=fireLatestIssue(e.id);
-      items.push({cls:'urg', t:'🔧 ถัง '+e.id+' แจ้งซ่อม'+(iss?' — '+iss:''), s:fireBName(e.buildingId)+' '+e.floor+(e.location?' • '+e.location:''), d:e.lastInspectDate||'-', id:e.id});
+      items.push({cls:'urg', t:'🔧 '+cfg.shortNoun+' '+e.id+' แจ้งซ่อม'+(iss?' — '+iss:''), s:fireBName(e.buildingId)+' '+e.floor+(e.location?' • '+e.location:''), d:e.lastInspectDate||'-', id:e.id});
     }
-    if(diff<=getFireDueDays()) items.push({cls:'urg', t:'⏰ ถัง '+e.id+' ใกล้ครบกำหนดบริการ ('+(diff<=0?'เกินกำหนดแล้ว':'อีก '+diff+' วัน')+')', s:fireBName(e.buildingId)+' '+e.floor, d:e.dueDate, id:e.id});
-    else if(e.status==='รอตรวจ') items.push({cls:'warn', t:'⏳ ถัง '+e.id+' รอตรวจสอบประจำเดือน', s:fireBName(e.buildingId)+' '+e.floor, d:e.updatedAt.substring(0,10), id:e.id});
+    if(diff<=getFireDueDays()) items.push({cls:'urg', t:'⏰ '+cfg.shortNoun+' '+e.id+' ใกล้ครบกำหนดบริการ ('+(diff<=0?'เกินกำหนดแล้ว':'อีก '+diff+' วัน')+')', s:fireBName(e.buildingId)+' '+e.floor, d:e.dueDate, id:e.id});
+    else if(e.status==='รอตรวจ') items.push({cls:'warn', t:'⏳ '+cfg.shortNoun+' '+e.id+' รอตรวจสอบประจำเดือน', s:fireBName(e.buildingId)+' '+e.floor, d:(e.updatedAt||'').substring(0,10), id:e.id});
   });
   box.innerHTML=items.length ? items.map(function(x){
     return '<div class="fire-alert-item '+x.cls+'" style="cursor:pointer" onclick="openFireQr(\''+esc(x.id)+'\')">'+
       '<div><b>'+esc(x.t)+'</b><div class="muted" style="font-size:12px">'+esc(x.s)+'</div></div>'+
       '<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(x.d)+'</span></div>';
-  }).join('') : '<div class="muted center" style="padding:14px">✅ ถังดับเพลิงทุกใบอยู่ในสภาพปกติ</div>';
+  }).join('') : '<div class="muted center" style="padding:14px">✅ '+cfg.noun+'ทุกจุดอยู่ในสภาพปกติ</div>';
 }
 function renderFireHist(){
   var box=document.getElementById('fireHist');
@@ -3644,7 +3848,7 @@ function renderFireHist(){
   if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:14px">ยังไม่มีประวัติการตรวจเช็ค</div>'; return; }
   box.innerHTML=rows.slice(0,12).map(function(r){
     return '<div class="fire-alert-item">'+
-      '<div><b>'+esc(r.extId)+'</b> • '+fireBadge(r.result)+'<div class="muted" style="font-size:12px">ตรวจโดย '+esc(r.inspector)+(r.note?' • '+esc(r.note):'')+'</div></div>'+
+      '<div style="flex:1;min-width:0"><b>'+esc(fireInspItemId(r))+'</b> • '+fireBadge(r.result)+(r.photoUrl?' <a href="'+esc(r.photoUrl)+'" target="_blank" title="ดูภาพหลักฐาน" style="font-size:12px;text-decoration:none">📸 รูปแนบ</a>':'')+'<div class="muted" style="font-size:12px">ตรวจโดย '+esc(r.inspector)+(r.note?' • '+esc(r.note):'')+'</div>'+(r.aiNote?'<div style="font-size:11.5px;color:#0369a1">'+esc(r.aiNote)+'</div>':'')+'</div>'+
       '<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(r.inspectDate)+'</span></div>';
   }).join('');
 }
@@ -3653,11 +3857,12 @@ function fireFloorOptions(bid, curFloor){
   return fls.map(function(fl){ return '<option value="'+esc(fl)+'"'+(fl===curFloor?' selected':'')+'>'+esc(fl)+'</option>'; }).join('');
 }
 function suggestFireId(bid, floor){
+  var cfg=curFireCfg();
   var m=String(floor||'').match(/\d+/);
   var fCode = m ? ('F'+m[0]) : (String(floor).indexOf('ล่าง')>=0 ? 'FG' : 'F0');
-  var prefix = 'FE-'+String(bid||'B1').toUpperCase()+'-'+fCode+'-';
+  var prefix = cfg.idPrefix+'-'+String(bid||'B1').toUpperCase()+'-'+fCode+'-';
   var maxN=0;
-  (FIRE&&FIRE.exts||[]).forEach(function(x){
+  fireList().forEach(function(x){
     var id=String(x.id||'').toUpperCase();
     if(id.indexOf(prefix)===0){
       var n=parseInt(id.slice(prefix.length),10);
@@ -3673,25 +3878,27 @@ function onFireFormLocChange(isBuildChange){
     idIn.value=suggestFireId(bSel.value, fSel.value);
   }
 }
-function openFireForm(extId){
-  if(!FIRE) FIRE={buildings:(A&&A.buildings)||[], floorsMap:{}, exts:[], today:ymd(new Date())};
-  var e = extId ? (FIRE.exts||[]).filter(function(x){return x.id===extId;})[0] : null;
+function openFireForm(itemId){
+  var cfg=curFireCfg();
+  if(!FIRE) FIRE={buildings:(A&&A.buildings)||[], floorsMap:{}, exts:[], cabs:[], today:ymd(new Date())};
+  var list=fireList();
+  var e = itemId ? list.filter(function(x){return x.id===itemId;})[0] : null;
   var defB = e ? e.buildingId : ((FIRE.buildings&&FIRE.buildings[0])?FIRE.buildings[0].id:'B1');
   var fls = (FIRE&&FIRE.floorsMap&&FIRE.floorsMap[defB])||['ชั้น 1','ชั้น 2','ชั้น 3'];
   var defF = e ? e.floor : fls[0];
   var defId = e ? e.id : suggestFireId(defB, defF);
   var nextYr = (function(){ var d=new Date(); d.setFullYear(d.getFullYear()+1); return ymd(d); })();
-  var h = '<h2 style="color:var(--em9);margin-bottom:12px">'+(e?'✏️ แก้ไขข้อมูลถัง '+esc(e.id):'🧯 เพิ่มถังดับเพลิงใหม่')+'</h2>'+
+  var h = '<h2 style="color:var(--em9);margin-bottom:12px">'+(e?'✏️ แก้ไขข้อมูล'+cfg.shortNoun+' '+esc(e.id):(cfg.icon+' เพิ่ม'+cfg.noun+'ใหม่'))+'</h2>'+
     '<div class="grid2" style="gap:10px">'+
-      '<label class="field"><span>รหัสถัง * (ออกอัตโนมัติ/พิมพ์แก้เองได้)</span>'+
+      '<label class="field"><span>'+cfg.codeLbl+' * (ออกอัตโนมัติ/พิมพ์แก้เองได้)</span>'+
         '<div style="display:flex;gap:6px">'+
-          '<input id="feId" class="input" value="'+esc(defId)+'" '+(e?'readonly style="background:#f1f5f9"':'placeholder="เช่น FE-B1-F1-01" oninput="this.dataset.manual=\'1\'"')+'>'+
+          '<input id="feId" class="input" value="'+esc(defId)+'" '+(e?'readonly style="background:#f1f5f9"':'placeholder="เช่น '+cfg.idPrefix+'-B1-F1-01" oninput="this.dataset.manual=\'1\'"')+'>'+
           (e?'':'<button type="button" class="btn sm light" title="สร้างรหัสอัตโนมัติตามอาคาร/ชั้น" onclick="var i=document.getElementById(\'feId\');i.dataset.manual=\'0\';onFireFormLocChange(false)">✨</button>')+
         '</div></label>'+
       '<label class="field"><span>ประเภท</span><select id="feType" class="input">'+
-        ['ผงเคมีแห้ง','CO2','โฟม','น้ำยาเหลวระเหย (Halotron)'].map(function(t){return '<option'+(e&&e.type===t?' selected':'')+'>'+t+'</option>';}).join('')+
+        cfg.types.map(function(t){return '<option'+(e&&e.type===t?' selected':'')+'>'+t+'</option>';}).join('')+
       '</select></label>'+
-      '<label class="field"><span>ขนาด</span><input id="feSize" class="input" value="'+esc(e?e.size:'10 ปอนด์')+'" placeholder="เช่น 10 ปอนด์ / 15 ปอนด์"></label>'+
+      '<label class="field"><span>'+cfg.sizeLbl+'</span><input id="feSize" class="input" value="'+esc(e?fireItemSize(e):cfg.defSize)+'" placeholder="'+cfg.sizePh+'"></label>'+
       '<label class="field"><span>สถานะ</span><select id="feStatus" class="input">'+
         ['พร้อมใช้','รอตรวจ','แจ้งซ่อม'].map(function(s){return '<option'+(e&&e.status===s?' selected':'')+'>'+s+'</option>';}).join('')+
       '</select></label>'+
@@ -3704,68 +3911,76 @@ function openFireForm(extId){
     '<label class="field"><span>วันครบกำหนดบริการ</span><input id="feDue" type="date" class="input" value="'+esc(e?e.dueDate:nextYr)+'"></label>'+
     '<div class="row wrap" style="margin-top:14px;justify-content:flex-end">'+
       '<button class="btn light" onclick="closeM()">ยกเลิก</button>'+
-      '<button class="btn" onclick="saveFireExt()">💾 บันทึกข้อมูลถัง</button>'+
+      '<button class="btn" onclick="saveFireExt()">💾 บันทึกข้อมูล'+cfg.shortNoun+'</button>'+
     '</div>';
   document.getElementById('mBody').innerHTML=h;
   document.getElementById('mBg').classList.remove('hidden');
 }
 function saveFireExt(){
+  var cfg=curFireCfg();
+  var sz=document.getElementById('feSize').value.trim();
   var obj={
     id:document.getElementById('feId').value.trim(),
     type:document.getElementById('feType').value,
-    size:document.getElementById('feSize').value.trim(),
+    size:sz, hoseLen:sz,
     status:document.getElementById('feStatus').value,
     buildingId:document.getElementById('feBuild').value,
     floor:document.getElementById('feFloor').value,
     location:document.getElementById('feLoc').value.trim(),
     dueDate:document.getElementById('feDue').value
   };
-  if(!obj.id) return toast('กรุณาระบุรหัสถัง');
+  if(!obj.id) return toast('กรุณาระบุ'+cfg.codeLbl);
   loading(true,'กำลังบันทึก...');
-  callApi('saveFireExtinguisher',{pin:PIN, ext:obj}).then(function(){
-    loading(false); closeM(); toast('บันทึกถัง '+obj.id+' เรียบร้อย ✓'); loadFire();
+  callApi(cfg.apiSave,{pin:PIN, ext:obj, cab:obj, fhc:obj}).then(function(){
+    loading(false); closeM(); toast('บันทึก'+cfg.shortNoun+' '+obj.id+' เรียบร้อย ✓'); loadFire();
   }).catch(fail);
 }
 function delFireExt(id){
-  if(!confirm('ยืนยันลบถังดับเพลิง '+id+' และประวัติการตรวจของถังนี้ออกจากฐานข้อมูลทั้งหมด?')) return;
+  var cfg=curFireCfg();
+  if(!confirm('ยืนยันลบ'+cfg.noun+' '+id+' และประวัติการตรวจของรายการนี้ออกจากฐานข้อมูลทั้งหมด?')) return;
   loading(true,'กำลังลบ...');
-  callApi('deleteFireExtinguisher',{pin:PIN, extId:id}).then(function(){
+  callApi(cfg.apiDel,{pin:PIN, extId:id, fhcId:id, id:id}).then(function(){
     loading(false); toast('ลบ '+id+' และประวัติตรวจออกจากฐานข้อมูลแล้ว'); loadFire();
   }).catch(fail);
 }
 function unlockFireExt(id){
-  var reason=prompt('ระบุเหตุผลในการปลดล็อกให้ตรวจถัง '+id+' ใหม่ในเดือนนี้ (เว้นว่างได้):','แก้ไขผลตรวจ');
+  var cfg=curFireCfg();
+  var reason=prompt('ระบุเหตุผลในการปลดล็อกให้ตรวจ'+cfg.shortNoun+' '+id+' ใหม่ในเดือนนี้ (เว้นว่างได้):','แก้ไขผลตรวจ');
   if(reason===null) return;
-  loading(true,'กำลังปลดล็อกถัง '+id+'...');
-  callApi('unlockFireInspection',{pin:PIN, extId:id, reason:reason}).then(function(){
-    loading(false); closeM(); toast('🔓 ปลดล็อกถัง '+id+' แล้ว! สามารถสแกนตรวจใหม่ได้ทันที'); loadFire();
+  loading(true,'กำลังปลดล็อก '+id+'...');
+  callApi(cfg.apiUnlock,{pin:PIN, extId:id, fhcId:id, id:id, reason:reason}).then(function(){
+    loading(false); closeM(); toast('🔓 ปลดล็อก '+id+' แล้ว! สามารถสแกนตรวจใหม่ได้ทันที'); loadFire();
   }).catch(fail);
 }
 function openFireQr(id){
-  var e=(FIRE.exts||[]).filter(function(x){return x.id===id;})[0];
+  var cfg=curFireCfg();
+  var e=fireList().filter(function(x){return x.id===id;})[0];
   if(!e) return;
   var baseUrl = inspectorBaseUrl();
-  var inspectUrl = baseUrl + '?form=FIRE&ext=' + encodeURIComponent(e.id);
+  var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id);
   var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(inspectUrl);
+  var lastInsp=(FIRE.inspections||[]).filter(function(r){return fireInspItemId(r)===e.id;})[0];
   var h='<div class="row wrap" style="gap:18px;align-items:center">'+
     '<div style="flex:1;min-width:220px">'+
-      '<h2 style="color:var(--em9);margin:0 0 6px">🧯 '+esc(e.id)+' • '+esc(e.type)+'</h2>'+
+      '<h2 style="color:var(--em9);margin:0 0 6px">'+cfg.icon+' '+esc(e.id)+' • '+esc(e.type)+'</h2>'+
       '<div style="margin-bottom:10px">'+fireBadge(e.status)+'</div>'+
       '<div class="evid" style="grid-template-columns:1fr;gap:8px;margin:0 0 12px">'+
         '<div><b>ตำแหน่งติดตั้ง</b>'+esc(fireBName(e.buildingId))+' • '+esc(e.floor)+' • '+esc(e.location)+'</div>'+
-        '<div><b>ขนาด / วันครบกำหนด</b>'+esc(e.size)+' • '+esc(thaiDate(e.dueDate))+'</div>'+
+        '<div><b>'+cfg.sizeLbl+' / วันครบกำหนด</b>'+esc(fireItemSize(e))+' • '+esc(thaiDate(e.dueDate))+'</div>'+
         '<div><b>ตรวจล่าสุด</b>'+(e.lastInspectDate?esc(thaiDate(e.lastInspectDate))+' โดย '+esc(e.lastInspector):'ยังไม่มีประวัติ')+'</div>'+
         (e.status==='แจ้งซ่อม' && fireLatestIssue(e.id) ? '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:10px"><b>⚠️ อาการ / ปัญหาที่แจ้งซ่อม:</b> '+esc(fireLatestIssue(e.id))+'</div>' : '')+
+        (lastInsp&&lastInsp.aiNote ? '<div style="background:#f0f9ff;border:1px solid #bae6fd;color:#0369a1;padding:8px 10px;border-radius:10px"><b>🤖 ผลวิเคราะห์ AI:</b> '+esc(lastInsp.aiNote.replace(/^AI:\s*/,''))+'</div>' : '')+
+        (lastInsp&&lastInsp.photoUrl ? '<div><b>📸 ภาพหลักฐานการตรวจล่าสุด</b><br><a href="'+esc(lastInsp.photoUrl)+'" target="_blank"><img src="'+esc(lastInsp.photoUrl)+'" style="max-width:100%;max-height:170px;border-radius:12px;border:1px solid #cbd5e1;margin-top:4px;object-fit:cover"></a></div>' : '')+
       '</div>'+
       '<div class="row wrap" style="gap:8px">'+
-        '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ พิมพ์ใบติดถัง (ขนาดมาตรฐาน)</button>'+
-        '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คถังนี้</a>'+
+        '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ พิมพ์ป้ายตรวจ (ขนาดมาตรฐาน)</button>'+
+        '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คจุดนี้</a>'+
         (FIRE&&FIRE.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===FIRE.thisMonth ? '<button class="btn sm orange" onclick="unlockFireExt(\''+esc(e.id)+'\')">🔓 ปลดล็อกให้ตรวจซ้ำ</button>' : '')+
         '<button class="btn sm light" onclick="closeM();openFireForm(\''+esc(e.id)+'\')">✏️ แก้ไขข้อมูล</button>'+
       '</div>'+
     '</div>'+
     '<div style="text-align:center;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px">'+
-      '<div style="font-weight:700;font-size:13.5px;color:#065f46;margin-bottom:6px">QR Code ติดหน้าถัง</div>'+
+      '<div style="font-weight:700;font-size:13.5px;color:#065f46;margin-bottom:6px">QR Code ติดหน้า'+cfg.shortNoun+'</div>'+
       '<img src="'+qrUrl+'" style="width:180px;height:180px;border-radius:12px;background:#fff">'+
       '<div class="muted" style="font-size:12px;margin-top:6px">สแกนเพื่อตรวจเช็ครายเดือน</div>'+
     '</div>'+
@@ -3781,12 +3996,13 @@ function onFirePlanBuildChange(noRender){
   if(!noRender) renderFirePlan();
 }
 function toggleFirePlaceMode(){
+  var cfg=curFireCfg();
   FIRE_PLACING=!FIRE_PLACING;
   var stage=document.getElementById('firePlanStage'), btn=document.getElementById('fpPlaceBtn'), hint=document.getElementById('fpPlaceHint');
   stage.classList.toggle('placing', FIRE_PLACING);
   btn.textContent = FIRE_PLACING ? '✅ กำลังเลือกจุด (คลิกบนผัง)' : '📍 คลิกวางจุดบนผัง';
   btn.style.background = FIRE_PLACING ? '#dc2626' : '';
-  hint.textContent = FIRE_PLACING ? 'แตะตรงตำแหน่งที่ต้องการวางถังบนแผนผังด้านล่างได้เลย' : 'คลิกที่หมุดถังเพื่อดูข้อมูล / QR Code';
+  hint.textContent = FIRE_PLACING ? ('แตะตรงตำแหน่งที่ต้องการวาง'+cfg.shortNoun+'บนแผนผังด้านล่างได้เลย') : ('คลิกที่หมุด'+cfg.shortNoun+'เพื่อดูข้อมูล / QR Code');
 }
 var FIRE_PATROL_ON=(localStorage.getItem('go_fire_patrol')!=='0'), FIRE_PATROL_TIMER=null, FIRE_FULL=false;
 function toggleFirePlanFull(){
@@ -3804,8 +4020,8 @@ function toggleFirePlanFull(){
 document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && FIRE_FULL) toggleFirePlanFull(); });
 function toggleFirePatrol(){
   FIRE_PATROL_ON=!FIRE_PATROL_ON;
-  var btn=document.getElementById('fpPatrolBtn');
-  if(btn) btn.textContent=FIRE_PATROL_ON?'🦸 ฮีโร่เดินตรวจถัง: เปิด':'🦸 ฮีโร่เดินตรวจถัง: ปิด';
+  var cfg=curFireCfg(), btn=document.getElementById('fpPatrolBtn');
+  if(btn) btn.textContent=FIRE_PATROL_ON?('🦸 ฮีโร่เดินตรวจ'+cfg.shortNoun+': เปิด'):('🦸 ฮีโร่เดินตรวจ'+cfg.shortNoun+': ปิด');
   renderFirePlan();
 }
 function stripOuterWhite(img){
@@ -3839,6 +4055,7 @@ function stripOuterWhite(img){
 }
 function startFirePatrol(pins){
   if(FIRE_PATROL_TIMER){ clearInterval(FIRE_PATROL_TIMER); FIRE_PATROL_TIMER=null; }
+  var cfg=curFireCfg();
   var stage=document.getElementById('fpCanvas') || document.getElementById('firePlanStage');
   if(!stage || !FIRE_PATROL_ON || FIRE_PLACING || !pins.length) return;
   var todoPins=pins.filter(function(e){ return e.status!=='พร้อมใช้'; });
@@ -3852,14 +4069,14 @@ function startFirePatrol(pins){
     walker.style.left=p0.posX+'%';
     walker.style.top=p0.posY+'%';
     var sayOk=walker.querySelector('.fp-say');
-    if(sayOk){ sayOk.className='fp-say'; sayOk.textContent='ตรวจครบทุกถังแล้ว! ✅'; }
+    if(sayOk){ sayOk.className='fp-say'; sayOk.textContent='ตรวจครบทุก'+cfg.shortNoun+'แล้ว! ✅'; }
     return;
   }
   var idx=0;
   function moveNext(){
     var e=todoPins[idx % todoPins.length]; idx++;
     var cls=e.status==='แจ้งซ่อม'?'bad':'warn';
-    var leftTxt=todoPins.length>1?(' (เหลือ '+todoPins.length+' ถัง)'):'';
+    var leftTxt=todoPins.length>1?(' (เหลือ '+todoPins.length+' '+cfg.shortNoun+')'):'';
     var msg=e.status==='แจ้งซ่อม'?(e.id+' ต้องซ่อม 🔧'+leftTxt):(e.id+' รอตรวจ ⏳'+leftTxt);
     walker.style.left=e.posX+'%';
     walker.style.top=e.posY+'%';
@@ -3871,35 +4088,36 @@ function startFirePatrol(pins){
 }
 function renderFirePlan(){
   if(!FIRE) return;
+  var cfg=curFireCfg(), list=fireList();
   var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
   var key=bid+'|'+fl;
   var imgUrl=(FIRE.plans&&FIRE.plans[key])||'';
   var delBtn=document.getElementById('fpDelPlanBtn');
   if(delBtn) delBtn.classList.toggle('hidden', !imgUrl);
-  var extsInFloor=(FIRE.exts||[]).filter(function(e){return e.buildingId===bid && e.floor===fl;});
+  var itemsInFloor=list.filter(function(e){return e.buildingId===bid && e.floor===fl;});
   var sel=document.getElementById('fpExtSelect'), prev=sel.value;
-  sel.innerHTML = extsInFloor.length
-    ? extsInFloor.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('')
-    : '<option value="">(ยังไม่มีถังในชั้นนี้ — กด + เพิ่มถังก่อน)</option>';
-  if(prev && extsInFloor.some(function(e){return e.id===prev;})) sel.value=prev;
+  sel.innerHTML = itemsInFloor.length
+    ? itemsInFloor.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('')
+    : '<option value="">(ยังไม่มี'+cfg.shortNoun+'ในชั้นนี้ — กด '+cfg.addBtn+' ก่อน)</option>';
+  if(prev && itemsInFloor.some(function(e){return e.id===prev;})) sel.value=prev;
 
   var stage=document.getElementById('firePlanStage');
   var bgHtml = imgUrl
     ? '<img src="'+imgUrl+'" class="fire-plan-img" alt="แปลนชั้น">'
     : '<div class="center muted" style="padding:110px 20px;font-size:15px">📐 ยังไม่มีรูปแปลนของ <b>'+esc(fireBName(bid))+' '+esc(fl)+'</b><br><span style="font-size:13px">กดปุ่ม “🖼️ อัปโหลดรูปแปลนชั้น” ด้านบน หรือกด “📍 คลิกวางจุดบนผัง” เพื่อปักหมุดบนตารางกริดได้เลย</span></div>';
-  var placed=extsInFloor.filter(function(e){return e.posX!=='' && e.posY!=='';});
+  var placed=itemsInFloor.filter(function(e){return e.posX!=='' && e.posY!=='';});
   var pinsHtml = placed.map(function(e){
     var stCls=e.status==='แจ้งซ่อม'?'bad':(e.status==='พร้อมใช้'?'ok':'wait');
     var col=stCls==='ok'?'#16a34a':(stCls==='bad'?'#dc2626':'#f59e0b');
     var sym=stCls==='ok'?'✓':(stCls==='bad'?'!':'⏳');
     return '<div class="fire-pin '+stCls+'" style="left:'+esc(e.posX)+'%;top:'+esc(e.posY)+'%" onclick="event.stopPropagation();selectFirePin(\''+esc(e.id)+'\')" title="'+esc(e.id+' : '+e.location+' ('+e.status+')')+'">'+
       '<div class="fp-st-badge">'+sym+'</div>'+
-      '<div class="fire-pin-dot" style="background:'+col+'"><span>🧯</span></div>'+
+      '<div class="fire-pin-dot" style="background:'+col+'"><span>'+cfg.icon+'</span></div>'+
       '<div class="fire-pin-lbl">'+esc(e.id)+'</div></div>';
   }).join('');
   stage.innerHTML = '<div class="fp-canvas'+(imgUrl?' has-img':'')+'" id="fpCanvas">' + bgHtml + pinsHtml + '</div>';
   startFirePatrol(placed);
-  renderFireFocusCards(sel.value || (extsInFloor[0]&&extsInFloor[0].id) || (FIRE.exts[0]&&FIRE.exts[0].id) || '');
+  renderFireFocusCards(sel.value || (itemsInFloor[0]&&itemsInFloor[0].id) || (list[0]&&list[0].id) || '');
 }
 function selectFirePin(id){
   var sel=document.getElementById('fpExtSelect');
@@ -3907,51 +4125,58 @@ function selectFirePin(id){
   renderFireFocusCards(id);
 }
 function renderFireFocusCards(id){
-  var e=(FIRE&&FIRE.exts||[]).filter(function(x){return x.id===id;})[0] || (FIRE&&FIRE.exts&&FIRE.exts[0]);
+  var cfg=curFireCfg(), list=fireList();
+  var e=list.filter(function(x){return x.id===id;})[0] || list[0];
   var selBox=document.getElementById('fireSelCard'), qrBox=document.getElementById('fireQrCard'), evBox=document.getElementById('fireEvidCard');
   if(!e){
-    selBox.innerHTML='<div class="muted center">ยังไม่มีข้อมูลถัง</div>';
+    selBox.innerHTML='<div class="muted center">ยังไม่มีข้อมูล'+cfg.noun+'</div>';
     qrBox.innerHTML='<div class="muted center">-</div>';
     evBox.innerHTML='<div class="muted center">-</div>';
     return;
   }
   window._curFireId=e.id;
   var baseUrl=inspectorBaseUrl();
-  var inspectUrl=baseUrl+'?form=FIRE&ext='+encodeURIComponent(e.id);
+  var inspectUrl=baseUrl+'?'+cfg.qrParam+encodeURIComponent(e.id);
   var qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data='+encodeURIComponent(inspectUrl);
-  var extSvg='<svg width="56" height="96" viewBox="0 0 64 110" style="flex:none"><rect x="26" y="14" width="12" height="10" rx="2" fill="#334155"/><path d="M18 12h24M32 14v-6l12-2" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 28 Q10 42 12 84" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="18" y="26" width="28" height="68" rx="10" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><rect x="22" y="42" width="20" height="24" rx="4" fill="#fff"/><path d="M32 47c3 4 5 7 5 10a5 5 0 1 1-10 0c0-3 2-6 5-10z" fill="#dc2626"/><rect x="18" y="92" width="28" height="7" rx="2" fill="#1e293b"/></svg>';
+  var itemSvg = (cfg.kind==='FHC')
+    ? '<svg width="64" height="86" viewBox="0 0 80 100" style="flex:none"><rect x="10" y="8" width="60" height="82" rx="8" fill="#dc2626" stroke="#991b1b" stroke-width="3"/><rect x="18" y="16" width="44" height="44" rx="5" fill="#e0f2fe" stroke="#fff" stroke-width="2.5"/><circle cx="40" cy="38" r="14" fill="none" stroke="#dc2626" stroke-width="5"/><circle cx="40" cy="38" r="6" fill="#334155"/><rect x="26" y="68" width="28" height="12" rx="3" fill="#fff"/><text x="40" y="77" text-anchor="middle" font-size="9" font-weight="800" fill="#b91c1c">FHC</text></svg>'
+    : '<svg width="56" height="96" viewBox="0 0 64 110" style="flex:none"><rect x="26" y="14" width="12" height="10" rx="2" fill="#334155"/><path d="M18 12h24M32 14v-6l12-2" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 28 Q10 42 12 84" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="18" y="26" width="28" height="68" rx="10" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><rect x="22" y="42" width="20" height="24" rx="4" fill="#fff"/><path d="M32 47c3 4 5 7 5 10a5 5 0 1 1-10 0c0-3 2-6 5-10z" fill="#dc2626"/><rect x="18" y="92" width="28" height="7" rx="2" fill="#1e293b"/></svg>';
 
-  selBox.innerHTML='<div style="display:flex;align-items:center;gap:12px">'+extSvg+
+  selBox.innerHTML='<div style="display:flex;align-items:center;gap:12px">'+itemSvg+
     '<div style="font-size:13.5px;line-height:1.55">'+
-      '<div>รหัสถัง : <b style="font-size:16px;color:#b91c1c">'+esc(e.id)+'</b></div>'+
+      '<div>'+cfg.codeLbl+' : <b style="font-size:16px;color:#b91c1c">'+esc(e.id)+'</b></div>'+
       '<div>ประเภท : <b>'+esc(e.type)+'</b></div>'+
-      '<div>ขนาด : <b>'+esc(e.size)+'</b></div>'+
+      '<div>'+cfg.sizeLbl+' : <b>'+esc(fireItemSize(e))+'</b></div>'+
       '<div>ตำแหน่ง : <b>'+esc(fireBName(e.buildingId)+' '+e.floor)+'</b></div>'+
       '<div class="muted" style="font-size:12.5px">'+esc(e.location)+'</div>'+
     '</div></div>'+
     '<div class="row wrap" style="gap:6px;margin-top:10px">'+
       '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\')">🔍 ดูรายละเอียด</button>'+
-      '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ ใบติดถัง</button>'+
+      '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ ป้ายตรวจ</button>'+
       (FIRE&&FIRE.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===FIRE.thisMonth ? '<button class="btn sm orange" style="width:100%" onclick="unlockFireExt(\''+esc(e.id)+'\')">🔓 ปลดล็อกให้ตรวจซ้ำเดือนนี้</button>' : '')+
     '</div>';
 
   qrBox.innerHTML='<img src="'+qrUrl+'" style="width:128px;height:128px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">'+
-    '<a class="btn sm blue" style="width:100%;margin-top:8px" target="_blank" href="'+inspectUrl+'">📱 เปิดข้อมูลถัง</a>';
+    '<a class="btn sm blue" style="width:100%;margin-top:8px" target="_blank" href="'+inspectUrl+'">📱 เปิดหน้าตรวจ'+cfg.shortNoun+'</a>';
 
-  var lastInsp=(FIRE.inspections||[]).filter(function(r){return r.extId===e.id;})[0];
+  var lastInsp=(FIRE.inspections||[]).filter(function(r){return fireInspItemId(r)===e.id;})[0];
   var issTxt=e.status==='แจ้งซ่อม'?fireIssueSummary(lastInsp):'';
   evBox.innerHTML='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">'+
-    '<div style="font-size:28px">'+(e.status==='พร้อมใช้'?'✅':(e.status==='แจ้งซ่อม'?'🔧':'⏳'))+'</div>'+
+    (lastInsp&&lastInsp.photoUrl
+      ? '<a href="'+esc(lastInsp.photoUrl)+'" target="_blank" title="คลิกเพื่อเปิดดูรูปหลักฐานขนาดเต็ม"><img src="'+esc(lastInsp.photoUrl)+'" style="width:100%;max-height:125px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1"></a>'
+      : '<div style="font-size:28px">'+(e.status==='พร้อมใช้'?'✅':(e.status==='แจ้งซ่อม'?'🔧':'⏳'))+'</div>')+
     '<div>'+fireBadge(e.status)+'</div>'+
     (issTxt?'<div style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px">⚠️ '+esc(issTxt)+'</div>':'')+
+    (lastInsp&&lastInsp.aiNote?'<div style="background:#f0f9ff;border:1px solid #bae6fd;color:#0369a1;font-size:11.5px;padding:4px 8px;border-radius:8px">🤖 '+esc(lastInsp.aiNote.replace(/^AI:\s*/,''))+'</div>':'')+
     '<div style="font-size:13px;font-weight:700;color:#0f172a">'+(e.lastInspectDate?'ตรวจล่าสุด '+esc(thaiDate(e.lastInspectDate)):'ยังไม่มีประวัติตรวจ')+'</div>'+
     (lastInsp?'<div class="muted" style="font-size:12px">โดย '+esc(lastInsp.inspector)+(lastInsp.note&&!issTxt?' • '+esc(lastInsp.note):'')+'</div>':'<div class="muted" style="font-size:12px">สแกน QR เพื่อบันทึกผลตรวจแรก</div>')+
   '</div>';
 }
 function openFireCheckLink(){
-  var id=window._curFireId||(FIRE&&FIRE.exts&&FIRE.exts[0]&&FIRE.exts[0].id)||'';
+  var cfg=curFireCfg(), list=fireList();
+  var id=window._curFireId||(list[0]&&list[0].id)||'';
   var baseUrl=inspectorBaseUrl();
-  window.open(baseUrl+'?form=FIRE'+(id?'&ext='+encodeURIComponent(id):''), '_blank');
+  window.open(baseUrl+'?'+cfg.qrParam+encodeURIComponent(id), '_blank');
 }
 function filterFireRepair(){
   document.getElementById('fFilterSt').value='แจ้งซ่อม';
@@ -3960,19 +4185,20 @@ function filterFireRepair(){
 }
 function onFirePlanClick(ev){
   if(!FIRE_PLACING) return;
-  var extId=document.getElementById('fpExtSelect').value;
-  if(!extId) return toast('กรุณาเลือกถังที่ต้องการวางจุดก่อน');
+  var cfg=curFireCfg();
+  var itemId=document.getElementById('fpExtSelect').value;
+  if(!itemId) return toast('กรุณาเลือก'+cfg.shortNoun+'ที่ต้องการวางจุดก่อน');
   var targetEl=document.getElementById('fpCanvas') || ev.currentTarget;
   var rect=targetEl.getBoundingClientRect();
   var px=Math.max(0,Math.min(100,((ev.clientX-rect.left)/rect.width*100))).toFixed(1);
   var py=Math.max(0,Math.min(100,((ev.clientY-rect.top)/rect.height*100))).toFixed(1);
-  loading(true,'กำลังบันทึกตำแหน่งถัง '+extId+'...');
-  callApi('saveFirePin',{pin:PIN, extId:extId, posX:px, posY:py}).then(function(){
+  loading(true,'กำลังบันทึกตำแหน่ง '+itemId+'...');
+  callApi(cfg.apiPin,{pin:PIN, extId:itemId, fhcId:itemId, id:itemId, posX:px, posY:py}).then(function(){
     loading(false);
-    (FIRE.exts||[]).forEach(function(e){ if(e.id===extId){ e.posX=px; e.posY=py; } });
+    fireList().forEach(function(e){ if(e.id===itemId){ e.posX=px; e.posY=py; } });
     toggleFirePlaceMode();
     renderFirePlan();
-    toast('📍 วางจุดถัง '+extId+' เรียบร้อย!');
+    toast('📍 วางจุด '+itemId+' เรียบร้อย!');
   }).catch(fail);
 }
 function uploadFirePlanImg(input){
@@ -3990,8 +4216,14 @@ function uploadFirePlanImg(input){
       loading(true,'กำลังบันทึกรูปแปลน...');
       callApi('saveFirePlan',{pin:PIN, buildingId:bid, floor:fl, imageData:dataUrl}).then(function(r){
         loading(false);
+        ['FIRE','FHC'].forEach(function(k){
+          if(FIRE_STORE[k]){
+            FIRE_STORE[k].plans=FIRE_STORE[k].plans||{};
+            FIRE_STORE[k].plans[r.key]=r.image;
+            try{ localStorage.setItem(FIRE_CFG[k].cacheKey, JSON.stringify(FIRE_STORE[k])); }catch(e){}
+          }
+        });
         FIRE.plans=FIRE.plans||{}; FIRE.plans[r.key]=r.image;
-        try{ localStorage.setItem('go_cache_fire_v1', JSON.stringify(FIRE)); }catch(e){}
         renderFirePlan();
         toast('🖼️ บันทึกรูปแปลน '+fireBName(bid)+' '+fl+' แล้ว!');
       }).catch(fail);
@@ -4004,18 +4236,24 @@ function uploadFirePlanImg(input){
 function deleteFirePlanImg(){
   var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
   if(!bid || !fl) return;
-  if(!confirm('ต้องการลบรูปแปลนของ '+fireBName(bid)+' '+fl+' ใช่ไหม?\n(ลบเฉพาะรูปแปลน ข้อมูลถังดับเพลิงและประวัติตรวจจะยังอยู่ครบ)')) return;
+  if(!confirm('ต้องการลบรูปแปลนของ '+fireBName(bid)+' '+fl+' ใช่ไหม?\n(ลบเฉพาะรูปแปลน ข้อมูลถัง/ตู้ดับเพลิงและประวัติตรวจจะยังอยู่ครบ)')) return;
   loading(true,'กำลังลบรูปแปลน...');
   callApi('saveFirePlan',{pin:PIN, buildingId:bid, floor:fl, imageData:''}).then(function(r){
     loading(false);
+    ['FIRE','FHC'].forEach(function(k){
+      if(FIRE_STORE[k] && FIRE_STORE[k].plans){
+        delete FIRE_STORE[k].plans[r.key];
+        try{ localStorage.setItem(FIRE_CFG[k].cacheKey, JSON.stringify(FIRE_STORE[k])); }catch(e){}
+      }
+    });
     if(FIRE && FIRE.plans) delete FIRE.plans[r.key];
-    try{ localStorage.setItem('go_cache_fire_v1', JSON.stringify(FIRE)); }catch(e){}
     renderFirePlan();
     toast('🗑️ ลบรูปแปลน '+fireBName(bid)+' '+fl+' เรียบร้อยแล้ว');
   }).catch(fail);
 }
 function initFireReportPage(){
   if(!FIRE) return;
+  syncFireModeUi();
   var frM=document.getElementById('frMonth'); if(frM && !frM.value) frM.value=FIRE.thisMonth;
   var frB=document.getElementById('frBuild'), curB=frB.value;
   frB.innerHTML='<option value="">ทุกอาคาร</option>'+(FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
@@ -4030,6 +4268,7 @@ function onFrBuildChange(noPreview){
   if(!noPreview) renderFireReportPreview();
 }
 function buildFireReportData(){
+  var cfg=curFireCfg();
   var mk=(document.getElementById('frMonth')&&document.getElementById('frMonth').value)||FIRE.thisMonth;
   var bid=(document.getElementById('frBuild')&&document.getElementById('frBuild').value)||'';
   var fl=(document.getElementById('frFloor')&&document.getElementById('frFloor').value)||'';
@@ -4038,8 +4277,11 @@ function buildFireReportData(){
   var mTxt=(p.length===2)?(THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543)):mk;
   var org=(A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
   var inspMap={};
-  (FIRE.inspections||[]).forEach(function(r){ if(r.monthKey===mk && !inspMap[r.extId]) inspMap[r.extId]=r; });
-  var rows=(FIRE.exts||[]).filter(function(e){
+  (FIRE.inspections||[]).forEach(function(r){
+    var iid=fireInspItemId(r);
+    if(r.monthKey===mk && iid && !inspMap[iid]) inspMap[iid]=r;
+  });
+  var rows=fireList().filter(function(e){
     if(bid && e.buildingId!==bid) return false;
     if(fl && e.floor!==fl) return false;
     if(st==='DUE') return fireDaysDiff(e.dueDate)<=14;
@@ -4061,28 +4303,25 @@ function buildFireReportData(){
   var html='<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
     '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">แบบบันทึกสำนักงานสีเขียว (Green Office)</div>'+
     '<div style="text-align:center;margin-bottom:10px">'+
-      '<div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.3">แบบรายงานการตรวจสอบและบำรุงรักษาถังดับเพลิงประจำเดือน</div>'+
+      '<div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.3">'+cfg.reportHeading+'</div>'+
       '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์</div>'+
     '</div>'+
     '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1.5px solid #0f172a;border-bottom:1px solid #64748b;padding:6px 4px;margin-bottom:10px;font-size:13px">'+
       '<div><b>ประจำเดือน:</b> '+esc(mTxt)+' &nbsp;&nbsp;|&nbsp;&nbsp; <b>ขอบเขต:</b> '+esc(scope)+'</div>'+
-      '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> ถัง (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b>)</div>'+
+      '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> '+cfg.shortNoun+' (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b>)</div>'+
     '</div>'+
     '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
       '<tr style="background:#f1f5f9">'+
         '<th rowspan="2" style="width:34px;text-align:center;border:1px solid #334155;padding:5px 3px">ลำดับ</th>'+
-        '<th rowspan="2" style="width:94px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">รหัสถัง</th>'+
+        '<th rowspan="2" style="width:94px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">'+cfg.codeLbl+'</th>'+
         '<th rowspan="2" style="min-width:175px;text-align:center;border:1px solid #334155;padding:5px 6px">อาคาร / ชั้น / ตำแหน่งติดตั้ง</th>'+
-        '<th rowspan="2" style="width:88px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ประเภท / ขนาด</th>'+
+        '<th rowspan="2" style="width:88px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ประเภท / '+cfg.sizeLbl+'</th>'+
         '<th colspan="4" style="text-align:center;border:1px solid #334155;padding:4px">รายการตรวจสอบ</th>'+
         '<th rowspan="2" style="width:74px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ผลตรวจ</th>'+
         '<th rowspan="2" style="width:118px;text-align:center;border:1px solid #334155;padding:5px 4px">วันครบกำหนด / หมายเหตุ</th>'+
       '</tr>'+
       '<tr style="background:#f8fafc;font-size:11.5px">'+
-        '<th style="width:36px;text-align:center;border:1px solid #334155;padding:4px 2px">เกจ์</th>'+
-        '<th style="width:38px;text-align:center;border:1px solid #334155;padding:4px 2px">สลัก</th>'+
-        '<th style="width:36px;text-align:center;border:1px solid #334155;padding:4px 2px">สาย</th>'+
-        '<th style="width:38px;text-align:center;border:1px solid #334155;padding:4px 2px">สภาพ</th>'+
+        cfg.colShort.map(function(cs){ return '<th style="width:42px;text-align:center;border:1px solid #334155;padding:4px 2px">'+esc(cs)+'</th>'; }).join('')+
       '</tr>'+
     '</thead><tbody>'+
     (rows.length ? rows.map(function(e, idx){
@@ -4096,15 +4335,12 @@ function buildFireReportData(){
         '<td style="text-align:center;border:1px solid #334155;padding:5px 3px">'+(idx+1)+'</td>'+
         '<td style="text-align:center;font-weight:700;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.id)+'</td>'+
         '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+'</td>'+
-        '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(e.size)+'</td>'+
-        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.gauge:'')+'</td>'+
-        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.pinSeal:'')+'</td>'+
-        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.hose:'')+'</td>'+
-        '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r.bodySign:'')+'</td>'+
+        '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(fireItemSize(e))+'</td>'+
+        cfg.cols.map(function(ck){ return '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r[ck]:'')+'</td>'; }).join('')+
         '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+'</td>'+
         '<td style="font-size:11.5px;line-height:1.35;border:1px solid #334155;padding:5px 5px">'+noteTxt+'</td>'+
       '</tr>';
-    }).join('') : '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;border:1px solid #334155">ไม่พบรายการถังดับเพลิงตามเงื่อนไขที่เลือก</td></tr>')+
+    }).join('') : '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;border:1px solid #334155">ไม่พบรายการ'+cfg.noun+'ตามเงื่อนไขที่เลือก</td></tr>')+
     '</tbody></table>'+
     '<div style="font-size:11.5px;color:#334155;margin-top:6px"><b>หมายเหตุสัญลักษณ์:</b> &nbsp;<b>✓</b> = ปกติ &nbsp;&nbsp;|&nbsp;&nbsp; <b>✗</b> = พบปัญหา/ชำรุด &nbsp;&nbsp;|&nbsp;&nbsp; <b>-</b> = ยังไม่ได้ตรวจในเดือนนี้</div>'+
     '<table style="width:100%;border-collapse:collapse;margin-top:24px;border:0;font-size:13.5px"><tr>'+
@@ -4121,7 +4357,7 @@ function buildFireReportData(){
         'วันที่ ...........................................'+
       '</td>'+
     '</tr></table></div>';
-  return { mk:mk, mTxt:mTxt, scope:scope, org:org, rows:rows, inspMap:inspMap, html:html };
+  return { mk:mk, mTxt:mTxt, scope:scope, org:org, rows:rows, inspMap:inspMap, html:html, cfg:cfg };
 }
 function renderFireReportPreview(){
   var box=document.getElementById('frPreviewBox');
@@ -4130,37 +4366,40 @@ function renderFireReportPreview(){
 function exportFirePdf(){
   var d=buildFireReportData();
   if(!d.rows.length) return toast('ไม่มีข้อมูลให้พิมพ์ตามเงื่อนไขที่เลือก');
-  openCleanPrint('รายงานถังดับเพลิง '+d.mTxt, d.html);
+  openCleanPrint('รายงาน'+d.cfg.noun+' '+d.mTxt, d.html);
 }
 function exportFireExcel(){
   var d=buildFireReportData();
   if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
   var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse}th,td{border:1px solid #334155;padding:5px}</style></head><body>'+d.html+'</body></html>';
-  downloadBlob('Fire_Report_'+d.mk+'.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
+  downloadBlob(d.cfg.reportFile+d.mk+'.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
 }
 function exportFireWord(){
   var d=buildFireReportData();
   if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
   var doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Sarabun,sans-serif}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:4px 6px;font-size:13px}th{background:#f1f5f9}</style></head><body>'+d.html+'</body></html>';
-  downloadBlob('Fire_Report_'+d.mk+'.doc', 'application/msword;charset=utf-8;', doc);
+  downloadBlob(d.cfg.reportFile+d.mk+'.doc', 'application/msword;charset=utf-8;', doc);
 }
 function exportFireCsv(){
-  var d=buildFireReportData();
+  var d=buildFireReportData(), cfg=d.cfg;
   if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
   var lines=[
-    ['รายงานการตรวจสอบถังดับเพลิง', d.org, d.mTxt, d.scope].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','),
-    ['รหัสถัง','อาคาร','ชั้น','ตำแหน่งติดตั้ง','ประเภท','ขนาด','เกจ์','สลัก/ซีล','สายฉีด','สภาพถัง','ผลตรวจ','วันครบกำหนด','หมายเหตุ'].join(',')
+    [cfg.reportHeading, d.org, d.mTxt, d.scope].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','),
+    [cfg.codeLbl,'อาคาร','ชั้น','ตำแหน่งติดตั้ง','ประเภท',cfg.sizeLbl].concat(cfg.colLong).concat(['ผลตรวจ','วันครบกำหนด','หมายเหตุ']).join(',')
   ];
   d.rows.forEach(function(e){
     var r=d.inspMap[e.id];
     var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
-    var row=[e.id, fireBName(e.buildingId), e.floor, e.location, e.type, e.size, r?r.gauge:'-', r?r.pinSeal:'-', r?r.hose:'-', r?r.bodySign:'-', resTxt, e.dueDate||'', fireIssueSummary(r)];
+    var row=[e.id, fireBName(e.buildingId), e.floor, e.location, e.type, fireItemSize(e)]
+      .concat(cfg.cols.map(function(ck){ return r?(r[ck]||'-'):'-'; }))
+      .concat([resTxt, e.dueDate||'', fireIssueSummary(r)]);
     lines.push(row.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(','));
   });
-  downloadBlob('Fire_Report_'+d.mk+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
+  downloadBlob(cfg.reportFile+d.mk+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
 }
 function initFireTagsPage(){
   if(!FIRE) return;
+  syncFireModeUi();
   var curYr = Number((FIRE.thisMonth||'2026-01').substring(0,4));
   var yrs = {}; yrs[curYr]=1; yrs[curYr+1]=1;
   (FIRE.inspections||[]).forEach(function(r){
@@ -4182,18 +4421,19 @@ function initFireTagsPage(){
   renderFireTagsPage();
 }
 function onFtBuildChange(noRender){
+  var cfg=curFireCfg();
   var bid=document.getElementById('ftBuild').value;
   var fls=bid && FIRE && FIRE.floorsMap && FIRE.floorsMap[bid] ? FIRE.floorsMap[bid] : [];
   document.getElementById('ftFloor').innerHTML='<option value="">ทุกชั้น</option>'+fls.map(function(fl){return '<option value="'+esc(fl)+'">'+esc(fl)+'</option>';}).join('');
-  var exts=(FIRE&&FIRE.exts||[]).filter(function(e){return !bid || e.buildingId===bid;});
-  document.getElementById('ftExt').innerHTML='<option value="">แสดงทุกถังที่กรอง ('+exts.length+' ใบ)</option>'+exts.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('');
+  var items=fireList().filter(function(e){return !bid || e.buildingId===bid;});
+  document.getElementById('ftExt').innerHTML='<option value="">แสดงทุก'+cfg.shortNoun+'ที่กรอง ('+items.length+' ใบ)</option>'+items.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('');
   if(!noRender) renderFireTagsPage();
 }
 function getFilteredFireTags(){
   var bid=(document.getElementById('ftBuild')&&document.getElementById('ftBuild').value)||'';
   var fl=(document.getElementById('ftFloor')&&document.getElementById('ftFloor').value)||'';
   var eid=(document.getElementById('ftExt')&&document.getElementById('ftExt').value)||'';
-  return (FIRE&&FIRE.exts||[]).filter(function(e){
+  return fireList().filter(function(e){
     if(eid) return e.id===eid;
     if(bid && e.buildingId!==bid) return false;
     if(fl && e.floor!==fl) return false;
@@ -4206,23 +4446,24 @@ function getSelectedTagYear(){
   return Number(((FIRE&&FIRE.thisMonth)||'2026-01').substring(0,4));
 }
 function renderFireTagsPage(){
-  var rows=getFilteredFireTags();
+  var cfg=curFireCfg(), rows=getFilteredFireTags();
   var box=document.getElementById('ftTagsPreview');
   if(!box) return;
   var yr=getSelectedTagYear();
-  box.innerHTML=rows.length ? rows.map(function(e){ return buildFireTagHtml(e, 'ftag-card', 'ftag-in', yr); }).join('') : '<div class="card center muted" style="width:100%">ไม่พบถังดับเพลิงตามเงื่อนไขที่เลือก</div>';
+  box.innerHTML=rows.length ? rows.map(function(e){ return buildFireTagHtml(e, 'ftag-card', 'ftag-in', yr); }).join('') : '<div class="card center muted" style="width:100%">ไม่พบ'+cfg.noun+'ตามเงื่อนไขที่เลือก</div>';
 }
 function buildFireTagHtml(e, outerCls, innerCls, yr){
+  var cfg=curFireCfg();
   outerCls = outerCls || 'tag';
   innerCls = innerCls || 'tag-in';
   var yrNow = yr || getSelectedTagYear(), yrTh = yrNow + 543;
   var org = (A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
   var baseUrl = inspectorBaseUrl();
-  var inspectUrl = baseUrl + '?form=FIRE&ext=' + encodeURIComponent(e.id);
+  var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id);
   var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(inspectUrl);
   var inspByM={};
   (FIRE.inspections||[]).forEach(function(r){
-    if(r.extId===e.id && String(r.monthKey).indexOf(yrNow+'-')===0){
+    if(fireInspItemId(r)===e.id && String(r.monthKey).indexOf(yrNow+'-')===0){
       var mIdx=Number(r.monthKey.split('-')[1])-1;
       if(!inspByM[mIdx]) inspByM[mIdx]=r;
     }
@@ -4230,28 +4471,30 @@ function buildFireTagHtml(e, outerCls, innerCls, yr){
   var rowsHtml='';
   for(var m=0;m<12;m++){
     var r=inspByM[m], sym=function(v){return v==='ปกติ'?'✓':(v?'✗':'');};
-    rowsHtml+='<tr><td class="m">'+SHORT_M[m]+'</td><td>'+(r?sym(r.gauge):'')+'</td><td>'+(r?sym(r.pinSeal):'')+'</td><td>'+(r?sym(r.hose):'')+'</td><td>'+(r?sym(r.bodySign):'')+'</td><td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.5px">'+(r?esc(r.inspector):'')+'</td></tr>';
+    rowsHtml+='<tr><td class="m">'+SHORT_M[m]+'</td>'+
+      cfg.cols.map(function(ck){ return '<td>'+(r?sym(r[ck]):'')+'</td>'; }).join('')+
+      '<td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.5px">'+(r?esc(r.inspector):'')+'</td></tr>';
   }
   return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
     '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
-      '<div class="hdr-en">Fire Extinguisher Inspection Tag</div>'+
-      '<div class="hdr-th">ป้ายตรวจเช็คถังดับเพลิง ประจำปี '+yrTh+'</div>'+
+      '<div class="hdr-en">'+cfg.tagEn+'</div>'+
+      '<div class="hdr-th">'+cfg.tagTh+' ประจำปี '+yrTh+'</div>'+
       '<div class="hdr-org">'+esc(org)+' • Green Office</div></div>'+
     '<div class="info"><div style="flex:1;min-width:0"><div class="id-pill">รหัส: '+esc(e.id)+'</div>'+
-      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(e.size)+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div><div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
+      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div><div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
       '<div class="qr-box"><img src="'+qrUrl+'" alt="QR"><span>สแกนตรวจเช็ค</span></div></div>'+
-    '<table><thead><tr><th>เดือน</th><th>เกจ์</th><th>สลัก</th><th>สาย</th><th>สภาพ</th><th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
+    '<table><thead><tr><th>เดือน</th>'+cfg.colShort.map(function(cs){return '<th>'+esc(cs)+'</th>';}).join('')+'<th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
     '<div class="foot"><span>✓ = ปกติ &nbsp;&nbsp; ✗ = ชำรุด/แจ้งซ่อม</span><span>ตรวจเช็คเป็นประจำทุกเดือน</span></div>'+
   '</div></div>';
 }
 function printFireTagsBatch(){
-  var rows=getFilteredFireTags(), yr=getSelectedTagYear();
-  if(!rows.length) return toast('ไม่มีรายการถังดับเพลิง');
-  openFireTagPrintWindow('พิมพ์ใบติดถัง ปี '+(yr+543)+' ('+rows.length+' ใบ)', rows.map(function(e){return buildFireTagHtml(e,'','',yr);}).join(''));
+  var cfg=curFireCfg(), rows=getFilteredFireTags(), yr=getSelectedTagYear();
+  if(!rows.length) return toast('ไม่มีรายการ'+cfg.noun);
+  openFireTagPrintWindow('พิมพ์ป้ายตรวจ'+cfg.shortNoun+' ปี '+(yr+543)+' ('+rows.length+' ใบ)', rows.map(function(e){return buildFireTagHtml(e,'','',yr);}).join(''));
 }
 function openFireTagPrintWindow(title, tagsHtml){
   var w=window.open('','_blank','width=860,height=820');
-  if(!w) return toast('กรุณาอนุญาตให้เบราว์เซอร์เปิด Pop-up เพื่อพิมพ์ใบติดถัง');
+  if(!w) return toast('กรุณาอนุญาตให้เบราว์เซอร์เปิด Pop-up เพื่อพิมพ์ป้ายตรวจ');
   w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
     '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">'+
     '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;margin:6mm;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
@@ -4273,10 +4516,10 @@ function openFireTagPrintWindow(title, tagsHtml){
   setTimeout(function(){ try{ w.focus(); w.print(); }catch(err){} }, 1200);
 }
 function printFireTag(id){
-  var e=(FIRE&&FIRE.exts||[]).filter(function(x){return x.id===id;})[0];
-  if(!e) return toast('ไม่พบข้อมูลถัง');
+  var cfg=curFireCfg(), e=fireList().filter(function(x){return x.id===id;})[0];
+  if(!e) return toast('ไม่พบข้อมูล'+cfg.shortNoun);
   var yr=getSelectedTagYear();
-  openFireTagPrintWindow('ใบตรวจติดถัง '+e.id+' ปี '+(yr+543), buildFireTagHtml(e,'','',yr));
+  openFireTagPrintWindow('ป้ายตรวจ'+cfg.shortNoun+' '+e.id+' ปี '+(yr+543), buildFireTagHtml(e,'','',yr));
 }
 
 /* ==================== ศูนย์รับแจ้งเหตุฉุกเฉิน SOS (Admin) ==================== */
@@ -4677,6 +4920,62 @@ function applyDynamicSky(){
 }
 applyDynamicSky();
 setInterval(applyDynamicSky, 30000);
+
+/* ==================== AI สรุปรายงานผู้บริหาร 1 คลิก ==================== */
+function openAiExecModal(){
+  var mk=(document.getElementById('dMonth')&&document.getElementById('dMonth').value)||'';
+  loading(true,'🤖 กำลังรวบรวมข้อมูลและให้ AI สรุปรายงานผู้บริหาร...');
+  callApi('generateAiExecSummary',{pin:PIN, monthKey:mk}).then(function(r){
+    loading(false);
+    var st=r.stats||{}, f=st.f543||{}, fe=st.fire||{}, ar=st.air||{};
+    var modeBadge = r.usedAi
+      ? '<span class="badge b-verified">✨ สรุปโดย Gemini AI</span>'
+      : '<span class="badge b-locked">📊 สรุปอัตโนมัติ (พร้อมใช้ทันที)</span>';
+    var warnNote = r.aiError
+      ? '<div style="margin-bottom:10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px">⚠️ เชื่อมต่อ Gemini ไม่สำเร็จ จึงใช้สรุปอัตโนมัติแทน ('+esc(r.aiError)+')</div>'
+      : (!r.hasKey ? '<div style="margin-bottom:10px;padding:8px 12px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;color:#0369a1;font-size:12.5px">💡 อยากให้ Gemini AI เรียบเรียงสำนวนให้สละสลวยขึ้น? ไปใส่คีย์ฟรีที่ <a href="javascript:void(0)" onclick="closeM();go(\'set\');setTab(\'api\')" style="font-weight:800;color:#0284c7">⚙️ ตั้งค่า → API &amp; AI</a></div>' : '');
+    var kpiStrip =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">'+
+        '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:11.5px;color:#15803d;font-weight:700">🛡️ ตรวจ 5.4(3)</div><div style="font-size:18px;font-weight:800;color:#065f46">'+(f.done||0)+' / '+(f.total||0)+' อาคาร</div></div>'+
+        '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:11.5px;color:#b91c1c;font-weight:700">🧯 ถังพร้อมใช้</div><div style="font-size:18px;font-weight:800;color:#991b1b">'+(fe.ok||0)+' / '+(fe.total||0)+' ถัง</div></div>'+
+        '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:11.5px;color:#c2410c;font-weight:700">🍃 ฝุ่นเกินเกณฑ์</div><div style="font-size:18px;font-weight:800;color:#9a3412">'+(ar.overDays||0)+' วัน</div></div>'+
+      '</div>';
+    var h=
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-right:28px">'+
+        '<div><h2 style="margin:0;color:var(--em9);font-size:19px">🤖 สรุปรายงานผู้บริหาร • เดือน'+esc(r.monthText)+'</h2>'+
+        '<div class="muted" style="font-size:13px">'+esc(st.org||'')+' (แก้ข้อความก่อนคัดลอกส่งได้)</div></div>'+
+        modeBadge+
+      '</div>'+
+      warnNote + kpiStrip +
+      '<textarea id="aiExecTxt" class="input" rows="13" style="width:100%;font-size:14px;line-height:1.65;padding:12px 14px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px">'+esc(r.summary||'')+'</textarea>'+
+      '<div class="row wrap" style="margin-top:12px;gap:8px;justify-content:space-between">'+
+        '<button type="button" class="btn sm light" onclick="openAiExecModal()">🔄 เขียนสรุปใหม่</button>'+
+        '<div class="row wrap" style="gap:8px">'+
+          '<button type="button" class="btn sm blue" onclick="printAiExec()">🖨️ พิมพ์ / PDF</button>'+
+          '<button type="button" class="btn sm" style="background:#06c755" onclick="shareAiExecLine()">💬 ส่งเข้า LINE</button>'+
+          '<button type="button" class="btn sm" onclick="copyAiExec()">📋 คัดลอกข้อความ</button>'+
+        '</div>'+
+      '</div>';
+    document.getElementById('mBody').innerHTML=h;
+    document.getElementById('mBg').classList.remove('hidden');
+  }).catch(fail);
+}
+function copyAiExec(){
+  var ta=document.getElementById('aiExecTxt'); if(!ta) return;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(ta.value).then(function(){ toast('📋 คัดลอกสรุปรายงานผู้บริหารแล้ว!'); });
+  } else { ta.select(); document.execCommand('copy'); toast('📋 คัดลอกแล้ว!'); }
+}
+function shareAiExecLine(){
+  var ta=document.getElementById('aiExecTxt'); if(!ta) return;
+  window.open('https://line.me/R/msg/text/?'+encodeURIComponent(ta.value), '_blank');
+}
+function printAiExec(){
+  var ta=document.getElementById('aiExecTxt'); if(!ta) return;
+  var mk=(document.getElementById('dMonth')&&document.getElementById('dMonth').value)||'';
+  var html='<div style="font-family:Sarabun,sans-serif;padding:24px;line-height:1.8;font-size:15px;white-space:pre-wrap">'+esc(ta.value)+'</div>';
+  openCleanPrint('สรุปรายงานผู้บริหาร '+mk, html);
+}
 </script>
 </body>
 </html>
