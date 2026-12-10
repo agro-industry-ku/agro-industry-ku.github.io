@@ -2256,7 +2256,7 @@ window.zoomAqiMascot = function(level){
   document.addEventListener('keydown', onEsc);
 };
 
-function renderThaiAqiBar(aqi, periodTitle){
+function renderThaiAqiBar(aqi, periodTitle, meta){
   var aqiBar=document.getElementById('wThaiAqiBar');
   if(!aqiBar) return;
   if(!aqi || !window.THAI_AQI_LEVELS){
@@ -2264,6 +2264,8 @@ function renderThaiAqiBar(aqi, periodTitle){
     aqiBar.classList.remove('hidden');
     return;
   }
+  var isLatest = !!(meta && meta.isLatest);
+  var timeTag = (isLatest && meta.time) ? (' • เวลา '+esc(meta.time)+' น.') : '';
   var pills=window.THAI_AQI_LEVELS.map(function(lv){
     var act=(lv.level===aqi.level);
     var imgTag='<img src="aqi-'+lv.level+'.png?v=13" alt="AQI '+lv.level+'" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+lv.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:44px;height:44px;object-fit:contain;flex:none;transition:transform .2s">';
@@ -2272,7 +2274,7 @@ function renderThaiAqiBar(aqi, periodTitle){
       '<div style="min-width:0;flex:1">'+
         '<div style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:'+lv.textColor+'">'+
           '<span style="width:9px;height:9px;border-radius:50%;background:'+lv.color+';flex:none"></span>'+
-          '<span>AQI '+lv.range+'</span>'+(act?' <span style="margin-left:auto;font-size:10px;background:'+lv.color+';color:#fff;padding:1px 6px;border-radius:999px">ช่วงนี้</span>':'')+
+          '<span>AQI '+lv.range+'</span>'+(act?' <span style="margin-left:auto;font-size:10px;background:'+lv.color+';color:#fff;padding:1px 6px;border-radius:999px">'+(isLatest?'ตอนนี้':'ช่วงนี้')+'</span>':'')+
         '</div>'+
         '<div style="font-size:11.5px;font-weight:700;color:#1e293b;margin-top:1px">'+esc(lv.short)+'</div>'+
         '<div style="font-size:10px;color:#64748b">PM2.5: '+lv.pm25Range+' • PM10: '+lv.pm10Range+'</div>'+
@@ -2280,6 +2282,10 @@ function renderThaiAqiBar(aqi, periodTitle){
     '</div>';
   }).join('');
   var heroImg='<img src="aqi-'+aqi.level+'.png?v=13" alt="AQI '+aqi.level+'" onclick="zoomAqiMascot('+aqi.level+')" title="คลิกเพื่อขยายรูป" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'aqi-'+aqi.level+'.jpg?v=12\';}else{this.style.display=\'none\';}" style="width:66px;height:66px;object-fit:contain;flex:none;cursor:zoom-in;transition:transform .2s" onmouseover="this.style.transform=\'scale(1.12)\'" onmouseout="this.style.transform=\'\'">';
+  var modeChip = isLatest
+    ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:#0f766e;color:#fff">⚡ ค่าล่าสุดตอนนี้'+timeTag+'</span>'
+    : '<span style="font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155">📊 ค่าเฉลี่ยทั้งช่วง</span>';
+  var calcPrefix = isLatest ? 'ค่าล่าสุดจาก PM2.5 (24 ชม.):' : 'คำนวณจากค่าเฉลี่ยช่วงที่เลือก • PM2.5 (24 ชม.):';
   aqiBar.innerHTML='<div style="padding:12px 14px;border-radius:16px;background:'+aqi.bg+';border:1.5px solid '+aqi.border+'">'+
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:9px;flex-wrap:wrap">'+
       heroImg+
@@ -2288,8 +2294,9 @@ function renderThaiAqiBar(aqi, periodTitle){
           '<span style="padding:4px 12px;border-radius:999px;background:'+aqi.badgeBg+';color:'+aqi.badgeColor+';font-size:14px;font-weight:800">TH AQI '+aqi.aqi+'</span>'+
           '<b style="font-size:15.5px;color:'+aqi.textColor+'">'+esc(aqi.label)+'</b>'+
           (periodTitle?'<span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.75);color:#334155">📅 '+esc(periodTitle)+'</span>':'')+
+          modeChip+
         '</div>'+
-        '<div style="font-size:12.5px;color:#334155;margin-bottom:3px">คำนวณจาก PM2.5 เฉลี่ย 24 ชม.: <b>'+(aqi.pm25_24!=null?aqi.pm25_24:'-')+' µg/m³</b> • PM10 เฉลี่ย 24 ชม.: <b>'+(aqi.pm10_24!=null?aqi.pm10_24:'-')+' µg/m³</b> (ตัวชี้วัดหลัก: '+esc(aqi.dominant)+')</div>'+
+        '<div style="font-size:12.5px;color:#334155;margin-bottom:3px">'+calcPrefix+' <b>'+(aqi.pm25_24!=null?aqi.pm25_24:'-')+' µg/m³</b> • PM10 (24 ชม.): <b>'+(aqi.pm10_24!=null?aqi.pm10_24:'-')+' µg/m³</b> (ตัวชี้วัดหลัก: '+esc(aqi.dominant)+')</div>'+
         '<div style="font-size:13px;color:'+aqi.textColor+'">💡 <b>แนวทางการป้องกัน:</b> '+esc(aqi.advice)+'</div>'+
       '</div>'+
     '</div>'+
@@ -2298,9 +2305,8 @@ function renderThaiAqiBar(aqi, periodTitle){
   aqiBar.classList.remove('hidden');
 }
 
-function calcAqiForRows(d, rows){
-  if(!d || !rows || !rows.length || !window.calcThaiAqi) return null;
-  var hdr=(d.headers||[]).map(function(h){ return String(h||'').toLowerCase(); });
+function findAqiCols_(d){
+  var hdr=(d&&d.headers||[]).map(function(h){ return String(h||'').toLowerCase(); });
   var pm25Col=-1, pm25Any=-1, pm10Col=-1;
   hdr.forEach(function(h,i){
     if((h.indexOf('pm2.5')>=0||h.indexOf('pm25')>=0)){
@@ -2310,13 +2316,36 @@ function calcAqiForRows(d, rows){
     if((h.indexOf('pm10')>=0||h.indexOf('pm 10')>=0) && pm10Col<0) pm10Col=i;
   });
   if(pm25Col<0) pm25Col=pm25Any;
+  return { pm25Col: pm25Col, pm10Col: pm10Col };
+}
+function calcAqiForRows(d, rows){
+  if(!d || !rows || !rows.length || !window.calcThaiAqi) return null;
+  var cols=findAqiCols_(d);
   function avgCol(ci){
     if(ci<0) return NaN;
     var s=0, c=0;
     rows.forEach(function(r){ var v=parseFloat(r[ci]); if(!isNaN(v)){ s+=v; c++; } });
     return c ? Number((s/c).toFixed(1)) : NaN;
   }
-  return window.calcThaiAqi(avgCol(pm25Col), avgCol(pm10Col));
+  return window.calcThaiAqi(avgCol(cols.pm25Col), avgCol(cols.pm10Col));
+}
+function calcLatestAqiForRows(d, rows){
+  if(!d || !rows || !rows.length || !window.calcThaiAqi) return { aqi: null, time: '' };
+  var cols=findAqiCols_(d), dc=d.dateCol||0, latestDt='';
+  function lastCol(ci){
+    if(ci<0) return NaN;
+    for(var i=rows.length-1; i>=0; i--){
+      var v=parseFloat(rows[i][ci]);
+      if(!isNaN(v)){
+        if(!latestDt) latestDt=String(rows[i][dc]||'');
+        return v;
+      }
+    }
+    return NaN;
+  }
+  var aq=window.calcThaiAqi(lastCol(cols.pm25Col), lastCol(cols.pm10Col));
+  var m=latestDt.match(/(\d{2}:\d{2})/);
+  return { aqi: aq, time: m ? m[1] : '' };
 }
 
 function pickDashHistDate(ymdVal){
@@ -2781,9 +2810,16 @@ function renderWeatherReport(){
     return (!from || k>=from) && (!to || k<=to);
   });
 
-  // อัปเดตแถบสถานะ + น้องการ์ตูน TH AQI ให้เปลี่ยนตามช่วงเวลาย้อนหลังที่เลือกจริง
-  var periodAqi = calcAqiForRows(d, filtered);
-  renderThaiAqiBar(periodAqi, rangeTitle);
+  // อัปเดตแถบสถานะ + น้องการ์ตูน TH AQI: ถ้าเป็น "วันนี้/วันล่าสุด" ใช้ค่าล่าสุดให้ตรงกับหน้าแดชบอร์ด; วันย้อนหลัง/รายช่วงใช้ค่าเฉลี่ยของช่วงนั้น
+  var latestAllYmd = all.length ? String(all[all.length-1][dc]).substring(0,10) : '';
+  var isLatestDay = (WP_MODE==='day' && from && from===latestAllYmd);
+  var periodAqi = null, aqiMeta = { isLatest: false, time: '' };
+  if(isLatestDay){
+    var ltRes = calcLatestAqiForRows(d, filtered);
+    if(ltRes.aqi){ periodAqi = ltRes.aqi; aqiMeta = { isLatest: true, time: ltRes.time }; }
+  }
+  if(!periodAqi) periodAqi = calcAqiForRows(d, filtered);
+  renderThaiAqiBar(periodAqi, rangeTitle, aqiMeta);
 
   // 1) จัดกลุ่มค่าเฉลี่ยรายวันจากวันที่มีข้อมูลจริง (ไม่นับวันที่ไม่มีข้อมูลเป็น 0)
   var dayMap={}, dayOrder=[];
