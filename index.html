@@ -759,7 +759,7 @@ function homeHeroImg(mode){
   if(mode==='phone'){
     return '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" style="width:100%;height:100%;object-fit:contain;animation:fgBob 2.2s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.style.borderRadius=\'20px\';}else{this.parentNode.innerHTML=homeHeroSvg(\'phone\');}">';
   }
-  var map={search:'hero-search.jpg',fire:'hero-fire.jpg',fhc:'hero-fhc.jpg'};
+  var map={search:'hero-search.jpg',fire:'hero-fire.jpg',fhc:'hero-fhc.jpg?v=9'};
   var st='width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:fgBob 2.4s ease-in-out infinite';
   var fhcLocal='file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/hero_fhc_1796956810051.jpg';
   return '<img src="'+map[mode]+'" alt="AGRO-INDUSTRY.KU" style="'+st+'" onerror="if(location.protocol===\'file:\' && \''+mode+'\'===\'fhc\' && !this.dataset.fb){this.dataset.fb=1;this.src=\''+fhcLocal+'\';}else{this.parentNode.innerHTML=homeHeroSvg(\''+mode+'\');}">';
@@ -1373,7 +1373,7 @@ var SAFETY_CFG={
     notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ตู้ดับเพลิง (FHC) โปรดตรวจสอบอีกครั้ง',
     showGuide:true, guideIc:'🚒', guideTitle:'วิธีใช้ & ตรวจตู้ดับเพลิง (ตรวจ • คลี่ • เปิด • ฉีด)',
     guideSub:'การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน',
-    guideImg:'fhc-guide-3d.jpg', guideTabs:['1. ตรวจตู้','2. คลี่สาย','3. เปิดวาล์ว','4. ฉีดไฟ'],
+    guideImg:'fhc-guide-3d.jpg?v=9', guideTabs:['1. ตรวจตู้','2. คลี่สาย','3. เปิดวาล์ว','4. ฉีดไฟ'],
     listKey:'cabs', apiGet:'getFhcPublic', apiSubmit:'submitFhcInspection',
     idParam:'fhcId', cacheKey:'go_cache_fhc', items:FHC_ITEMS
   }
