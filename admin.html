@@ -294,6 +294,8 @@
   .fire-pin.wait .fp-st-badge{background:#f59e0b;color:#fff}
   .fire-pin.bad .fp-st-badge{background:#dc2626;color:#fff}
   .fire-pin.bad .fire-pin-dot{animation:firePinPulse 1.8s infinite}
+  .fire-pin.sel .fire-pin-dot{box-shadow:0 0 0 4px #facc15,0 6px 16px rgba(15,23,42,.35)}
+  .fire-pin.fhc .fire-pin-lbl{background:#1e3a8a}
   @keyframes firePinPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 12px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
   .fire-legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12.5px;color:#334155}
   .fire-patrol{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-105%);transition:left 2.4s ease-in-out,top 2.4s ease-in-out;display:flex;flex-direction:column;align-items:center}
@@ -1019,8 +1021,8 @@
         <div class="card" id="firePlanCard">
           <div class="sec-title">
             <div>
-              <h3 id="fpCardTitle">📍 แผนผังตำแหน่งถังดับเพลิง (คลิกวางจุดด้วยตนเอง)</h3>
-              <div class="muted" style="font-size:13px">เลือกอาคารและชั้น (ใช้รูปแปลนชุดเดียวกันทั้งระบบ) แล้วเลือกจุดเพื่อคลิกวางบนแผนผังได้เลย</div>
+              <h3 id="fpCardTitle">📍 แผนผังตำแหน่งถัง &amp; ตู้ดับเพลิง (คลิกวางจุดด้วยตนเอง)</h3>
+              <div class="muted" style="font-size:13px">แสดงหมุดถัง (🧯) และตู้ (🚒) บนแผนผังเดียวกัน — คลิกที่หมุดใดก็ได้เพื่อดูข้อมูล / QR Code ทันที</div>
             </div>
             <div class="row wrap" style="gap:8px">
               <select id="fpBuild" class="input" style="width:auto;padding:7px 12px;font-size:14px" onchange="onFirePlanBuildChange()"></select>
@@ -1030,17 +1032,21 @@
             </div>
           </div>
           <div class="row wrap" style="gap:8px;margin-bottom:10px;background:#f8fafc;padding:10px 12px;border-radius:14px;border:1px solid #e2e8f0">
-            <span id="fpPickLbl" style="font-size:13.5px;font-weight:700;color:#0f172a">เลือกถังที่จะวางจุด:</span>
-            <select id="fpExtSelect" class="input" style="width:auto;min-width:200px;padding:6px 12px;font-size:14px" onchange="renderFireFocusCards(this.value)"></select>
+            <span id="fpPickLbl" style="font-size:13.5px;font-weight:700;color:#0f172a">เลือกจุดที่จะวาง/ดู:</span>
+            <select id="fpExtSelect" class="input" style="width:auto;min-width:210px;padding:6px 12px;font-size:14px" onchange="renderFireFocusCards(this.value)"></select>
             <button id="fpPlaceBtn" class="btn sm" onclick="toggleFirePlaceMode()">📍 คลิกวางจุดบนผัง</button>
             <span id="fpPlaceHint" class="muted" style="font-size:13px">คลิกที่หมุดเพื่อดูข้อมูล / QR Code</span>
           </div>
           <div class="fire-legend">
             <div class="row wrap" style="gap:8px">
-              <b>สัญลักษณ์มาตรฐาน:</b>
-              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#16a34a"></span>✓ พร้อมใช้งาน</span>
-              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span>⏳ รอตรวจประจำเดือน</span>
-              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#dc2626"></span>! แจ้งซ่อม / ใกล้ครบกำหนด</span>
+              <div id="fpLayerTabs" class="row wrap" style="gap:5px">
+                <button type="button" class="btn sm" data-fpf="ALL" onclick="setFirePlanFilter('ALL')">ทั้งหมด (🧯+🚒)</button>
+                <button type="button" class="btn sm light" data-fpf="FIRE" onclick="setFirePlanFilter('FIRE')">🧯 เฉพาะถัง</button>
+                <button type="button" class="btn sm light" data-fpf="FHC" onclick="setFirePlanFilter('FHC')">🚒 เฉพาะตู้</button>
+              </div>
+              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#16a34a"></span>✓ พร้อมใช้</span>
+              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span>⏳ รอตรวจ</span>
+              <span class="legend-pill"><span style="width:10px;height:10px;border-radius:50%;background:#dc2626"></span>! แจ้งซ่อม</span>
             </div>
             <div class="row wrap" style="gap:6px">
               <button id="fpPatrolBtn" class="btn sm light" onclick="toggleFirePatrol()">🦸 ฮีโร่เดินตรวจ: เปิด</button>
@@ -3660,19 +3666,51 @@ var FIRE_CFG={
   }
 };
 var FIRE_STORE={FIRE:null, FHC:null};
-var FIRE=null, FIRE_PLACING=false;
+var FIRE=null, FIRE_PLACING=false, FP_FILTER='ALL';
 function curFireCfg(){ return FIRE_CFG[FIRE_KIND] || FIRE_CFG.FIRE; }
 function fireList(d){
   var src = d || FIRE; if(!src) return [];
   return src[curFireCfg().listKey] || src.exts || src.cabs || [];
 }
+function fireListFor(kind, d){
+  var cfg = FIRE_CFG[kind] || FIRE_CFG.FIRE;
+  var src = d || FIRE_STORE[kind];
+  if(!src) return [];
+  return src[cfg.listKey] || src.exts || src.cabs || [];
+}
+function findFireItem(id, optKind){
+  if(!id) return null;
+  var order = optKind ? [optKind] : [FIRE_KIND, FIRE_KIND==='FIRE'?'FHC':'FIRE'];
+  for(var i=0; i<order.length; i++){
+    var k=order[i], store=FIRE_STORE[k] || ((k===FIRE_KIND)?FIRE:null);
+    if(!store) continue;
+    var cfg=FIRE_CFG[k];
+    var list=store[cfg.listKey] || store.exts || store.cabs || [];
+    var hit=list.filter(function(x){return x.id===id;})[0];
+    if(hit) return { e:hit, kind:k, cfg:cfg, store:store };
+  }
+  return null;
+}
 function fireItemSize(e){ return (e && (e.hoseLen || e.size)) || ''; }
-function fireInspItemId(r){ return r ? (r[curFireCfg().idParam] || r.extId || r.fhcId || '') : ''; }
+function fireInspItemId(r, cfg){
+  var c = cfg || curFireCfg();
+  return r ? (r[c.idParam] || r.extId || r.fhcId || '') : '';
+}
+function setFirePlanFilter(f){
+  FP_FILTER = (f==='FIRE'||f==='FHC') ? f : 'ALL';
+  [].forEach.call(document.querySelectorAll('#fpLayerTabs button[data-fpf]'), function(b){
+    b.classList.toggle('light', b.getAttribute('data-fpf')!==FP_FILTER);
+  });
+  renderFirePlan();
+}
 function syncFireModeUi(){
   var cfg=curFireCfg();
   [].forEach.call(document.querySelectorAll('[data-fkind]'), function(b){
     var on = b.getAttribute('data-fkind')===cfg.kind;
     b.classList.toggle('light', !on);
+  });
+  [].forEach.call(document.querySelectorAll('#fpLayerTabs button[data-fpf]'), function(b){
+    b.classList.toggle('light', b.getAttribute('data-fpf')!==FP_FILTER);
   });
   var setTxt=function(id,t){ var el=document.getElementById(id); if(el) el.textContent=t; };
   setTxt('fkOrbIcon', cfg.icon);
@@ -3680,15 +3718,15 @@ function syncFireModeUi(){
   setTxt('fRegTitle', cfg.regTitle);
   setTxt('fAddBtn', cfg.addBtn);
   var fSrch=document.getElementById('fSearch'); if(fSrch) fSrch.placeholder=cfg.searchPh;
-  setTxt('fpCardTitle', cfg.planTitle);
-  setTxt('fpPickLbl', cfg.pickLbl);
+  setTxt('fpCardTitle', '📍 แผนผังตำแหน่งถัง & ตู้ดับเพลิง (คลิกวางจุดด้วยตนเอง)');
+  setTxt('fpPickLbl', 'เลือกจุดที่จะวาง/ดู:');
   setTxt('fSelHdr', cfg.selHdr);
   setTxt('frTitle', cfg.reportTitle);
   setTxt('frBackBtn', cfg.backTxt);
   setTxt('ftTitle', cfg.tagPageTitle);
   setTxt('ftItemLbl', cfg.tagLbl);
   setTxt('ftBackBtn', cfg.backTxt);
-  setTxt('fpPatrolBtn', FIRE_PATROL_ON ? ('🦸 ฮีโร่เดินตรวจ'+cfg.shortNoun+': เปิด') : ('🦸 ฮีโร่เดินตรวจ'+cfg.shortNoun+': ปิด'));
+  setTxt('fpPatrolBtn', FIRE_PATROL_ON ? '🦸 ฮีโร่เดินตรวจ: เปิด' : '🦸 ฮีโร่เดินตรวจ: ปิด');
 }
 function fireBName(bid){
   var b=(FIRE&&FIRE.buildings||[]).filter(function(x){return x.id===bid;})[0];
@@ -3720,7 +3758,7 @@ function applyFireData(d, cb){
   if(typeof cb==='function') cb();
 }
 function loadFire(cb, silent){
-  var cfg=curFireCfg(), targetKind=cfg.kind, usedCache=false;
+  var cfg=curFireCfg(), targetKind=cfg.kind, otherKind=(targetKind==='FIRE'?'FHC':'FIRE'), usedCache=false;
   if(!FIRE_STORE[targetKind]){
     try{
       var cf=JSON.parse(localStorage.getItem(cfg.cacheKey)||'null');
@@ -3733,6 +3771,19 @@ function loadFire(cb, silent){
   } else if(FIRE_KIND===targetKind && FIRE!==FIRE_STORE[targetKind]){
     applyFireData(FIRE_STORE[targetKind], cb);
     usedCache=true;
+  }
+  if(!FIRE_STORE[otherKind]){
+    var oCfg=FIRE_CFG[otherKind];
+    try{
+      var ocf=JSON.parse(localStorage.getItem(oCfg.cacheKey)||'null');
+      if(ocf && (ocf[oCfg.listKey] || ocf.exts || ocf.cabs)) FIRE_STORE[otherKind]=ocf;
+    }catch(e){}
+    callApi(oCfg.apiGet,{pin:PIN}).then(function(od){
+      FIRE_STORE[otherKind]=od;
+      try{ localStorage.setItem(oCfg.cacheKey, JSON.stringify(od)); }catch(e){}
+      renderDashFire();
+      if(CUR_VIEW==='fire') renderFirePlan();
+    }).catch(function(){});
   }
   if(!silent && !usedCache) loading(true,'กำลังโหลดข้อมูล'+cfg.noun+'...');
   callApi(cfg.apiGet,{pin:PIN}).then(function(d){
@@ -3811,9 +3862,9 @@ function renderFireTable(){
         '</div></td></tr>';
     }).join('')+'</table></div>';
 }
-function fireIssueSummary(r){
+function fireIssueSummary(r, optCfg){
   if(!r) return '';
-  var cfg=curFireCfg(), bad=[];
+  var cfg=optCfg||curFireCfg(), bad=[];
   cfg.cols.forEach(function(k, idx){
     if(r[k] && r[k]!=='ปกติ') bad.push(cfg.colLong[idx]);
   });
@@ -3821,9 +3872,11 @@ function fireIssueSummary(r){
   if(r.note) txt+=(txt?' • ':'')+r.note;
   return txt;
 }
-function fireLatestIssue(itemId){
-  var r=(FIRE&&FIRE.inspections||[]).filter(function(x){return fireInspItemId(x)===itemId;})[0];
-  return fireIssueSummary(r);
+function fireLatestIssue(itemId, optKind){
+  var hit=findFireItem(itemId, optKind);
+  var cfg=(hit&&hit.cfg)||curFireCfg(), store=(hit&&hit.store)||FIRE;
+  var r=((store&&store.inspections)||[]).filter(function(x){return fireInspItemId(x, cfg)===itemId;})[0];
+  return fireIssueSummary(r, cfg);
 }
 function renderFireAlerts(){
   var box=document.getElementById('fireAlerts'), cfg=curFireCfg(), list=fireList();
@@ -3880,13 +3933,15 @@ function onFireFormLocChange(isBuildChange){
     idIn.value=suggestFireId(bSel.value, fSel.value);
   }
 }
-function openFireForm(itemId){
-  var cfg=curFireCfg();
-  if(!FIRE) FIRE={buildings:(A&&A.buildings)||[], floorsMap:{}, exts:[], cabs:[], today:ymd(new Date())};
-  var list=fireList();
-  var e = itemId ? list.filter(function(x){return x.id===itemId;})[0] : null;
-  var defB = e ? e.buildingId : ((FIRE.buildings&&FIRE.buildings[0])?FIRE.buildings[0].id:'B1');
-  var fls = (FIRE&&FIRE.floorsMap&&FIRE.floorsMap[defB])||['ชั้น 1','ชั้น 2','ชั้น 3'];
+function openFireForm(itemId, optKind){
+  var hit = itemId ? findFireItem(itemId, optKind) : null;
+  var editKind = (hit && hit.kind) || optKind || FIRE_KIND;
+  window._editFireKind = editKind;
+  var cfg = FIRE_CFG[editKind] || curFireCfg();
+  var store = FIRE_STORE[editKind] || FIRE || {buildings:(A&&A.buildings)||[], floorsMap:{}, exts:[], cabs:[], today:ymd(new Date())};
+  var e = hit ? hit.e : null;
+  var defB = e ? e.buildingId : ((store.buildings&&store.buildings[0])?store.buildings[0].id:'B1');
+  var fls = (store&&store.floorsMap&&store.floorsMap[defB])||['ชั้น 1','ชั้น 2','ชั้น 3'];
   var defF = e ? e.floor : fls[0];
   var defId = e ? e.id : suggestFireId(defB, defF);
   var nextYr = (function(){ var d=new Date(); d.setFullYear(d.getFullYear()+1); return ymd(d); })();
@@ -3905,7 +3960,7 @@ function openFireForm(itemId){
         ['พร้อมใช้','รอตรวจ','แจ้งซ่อม'].map(function(s){return '<option'+(e&&e.status===s?' selected':'')+'>'+s+'</option>';}).join('')+
       '</select></label>'+
       '<label class="field"><span>อาคาร (ดึงจากฐานข้อมูล)</span><select id="feBuild" class="input" onchange="onFireFormLocChange(true)">'+
-        (FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===defB?' selected':'')+'>'+esc(b.name)+'</option>';}).join('')+
+        (store.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'"'+(b.id===defB?' selected':'')+'>'+esc(b.name)+'</option>';}).join('')+
       '</select></label>'+
       '<label class="field"><span>ชั้น (ดึงตามอาคาร)</span><select id="feFloor" class="input" onchange="onFireFormLocChange(false)">'+fireFloorOptions(defB, defF)+'</select></label>'+
     '</div>'+
@@ -3919,7 +3974,8 @@ function openFireForm(itemId){
   document.getElementById('mBg').classList.remove('hidden');
 }
 function saveFireExt(){
-  var cfg=curFireCfg();
+  var editKind = window._editFireKind || FIRE_KIND;
+  var cfg = FIRE_CFG[editKind] || curFireCfg();
   var sz=document.getElementById('feSize').value.trim();
   var obj={
     id:document.getElementById('feId').value.trim(),
@@ -3934,7 +3990,16 @@ function saveFireExt(){
   if(!obj.id) return toast('กรุณาระบุ'+cfg.codeLbl);
   loading(true,'กำลังบันทึก...');
   callApi(cfg.apiSave,{pin:PIN, ext:obj, cab:obj, fhc:obj}).then(function(){
-    loading(false); closeM(); toast('บันทึก'+cfg.shortNoun+' '+obj.id+' เรียบร้อย ✓'); loadFire();
+    loading(false); closeM(); toast('บันทึก'+cfg.shortNoun+' '+obj.id+' เรียบร้อย ✓');
+    if(editKind!==FIRE_KIND){
+      callApi(cfg.apiGet,{pin:PIN}).then(function(d){
+        FIRE_STORE[editKind]=d;
+        try{ localStorage.setItem(cfg.cacheKey, JSON.stringify(d)); }catch(e){}
+        renderDashFire(); renderFirePlan();
+      }).catch(function(){});
+    } else {
+      loadFire();
+    }
   }).catch(fail);
 }
 function delFireExt(id){
@@ -3945,23 +4010,34 @@ function delFireExt(id){
     loading(false); toast('ลบ '+id+' และประวัติตรวจออกจากฐานข้อมูลแล้ว'); loadFire();
   }).catch(fail);
 }
-function unlockFireExt(id){
-  var cfg=curFireCfg();
+function unlockFireExt(id, optKind){
+  var hit=findFireItem(id, optKind);
+  var k=(hit&&hit.kind)||optKind||FIRE_KIND, cfg=FIRE_CFG[k]||curFireCfg();
   var reason=prompt('ระบุเหตุผลในการปลดล็อกให้ตรวจ'+cfg.shortNoun+' '+id+' ใหม่ในเดือนนี้ (เว้นว่างได้):','แก้ไขผลตรวจ');
   if(reason===null) return;
   loading(true,'กำลังปลดล็อก '+id+'...');
   callApi(cfg.apiUnlock,{pin:PIN, extId:id, fhcId:id, id:id, reason:reason}).then(function(){
-    loading(false); closeM(); toast('🔓 ปลดล็อก '+id+' แล้ว! สามารถสแกนตรวจใหม่ได้ทันที'); loadFire();
+    loading(false); closeM(); toast('🔓 ปลดล็อก '+id+' แล้ว! สามารถสแกนตรวจใหม่ได้ทันที');
+    if(k!==FIRE_KIND){
+      callApi(cfg.apiGet,{pin:PIN}).then(function(d){
+        FIRE_STORE[k]=d;
+        try{ localStorage.setItem(cfg.cacheKey, JSON.stringify(d)); }catch(e){}
+        renderDashFire(); renderFirePlan();
+      }).catch(function(){});
+    } else {
+      loadFire();
+    }
   }).catch(fail);
 }
-function openFireQr(id){
-  var cfg=curFireCfg();
-  var e=fireList().filter(function(x){return x.id===id;})[0];
-  if(!e) return;
+function openFireQr(id, optKind){
+  var hit=findFireItem(id, optKind);
+  if(!hit) return;
+  var e=hit.e, k=hit.kind, cfg=hit.cfg, store=hit.store;
   var baseUrl = inspectorBaseUrl();
   var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id);
   var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(inspectUrl);
-  var lastInsp=(FIRE.inspections||[]).filter(function(r){return fireInspItemId(r)===e.id;})[0];
+  var lastInsp=((store&&store.inspections)||[]).filter(function(r){return fireInspItemId(r, cfg)===e.id;})[0];
+  var issLatest=fireLatestIssue(e.id, k);
   var h='<div class="row wrap" style="gap:18px;align-items:center">'+
     '<div style="flex:1;min-width:220px">'+
       '<h2 style="color:var(--em9);margin:0 0 6px">'+cfg.icon+' '+esc(e.id)+' • '+esc(e.type)+'</h2>'+
@@ -3970,15 +4046,15 @@ function openFireQr(id){
         '<div><b>ตำแหน่งติดตั้ง</b>'+esc(fireBName(e.buildingId))+' • '+esc(e.floor)+' • '+esc(e.location)+'</div>'+
         '<div><b>'+cfg.sizeLbl+' / วันครบกำหนด</b>'+esc(fireItemSize(e))+' • '+esc(thaiDate(e.dueDate))+'</div>'+
         '<div><b>ตรวจล่าสุด</b>'+(e.lastInspectDate?esc(thaiDate(e.lastInspectDate))+' โดย '+esc(e.lastInspector):'ยังไม่มีประวัติ')+'</div>'+
-        (e.status==='แจ้งซ่อม' && fireLatestIssue(e.id) ? '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:10px"><b>⚠️ อาการ / ปัญหาที่แจ้งซ่อม:</b> '+esc(fireLatestIssue(e.id))+'</div>' : '')+
+        (e.status==='แจ้งซ่อม' && issLatest ? '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:10px"><b>⚠️ อาการ / ปัญหาที่แจ้งซ่อม:</b> '+esc(issLatest)+'</div>' : '')+
         (lastInsp&&lastInsp.aiNote ? '<div style="background:#f0f9ff;border:1px solid #bae6fd;color:#0369a1;padding:8px 10px;border-radius:10px"><b>🤖 ผลวิเคราะห์ AI:</b> '+esc(lastInsp.aiNote.replace(/^AI:\s*/,''))+'</div>' : '')+
         (lastInsp&&lastInsp.photoUrl ? '<div><b>📸 ภาพหลักฐานการตรวจล่าสุด</b><br><a href="'+esc(lastInsp.photoUrl)+'" target="_blank"><img src="'+esc(lastInsp.photoUrl)+'" style="max-width:100%;max-height:170px;border-radius:12px;border:1px solid #cbd5e1;margin-top:4px;object-fit:cover"></a></div>' : '')+
       '</div>'+
       '<div class="row wrap" style="gap:8px">'+
-        '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ พิมพ์ป้ายตรวจ (ขนาดมาตรฐาน)</button>'+
+        '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\',\''+k+'\')">🏷️ พิมพ์ป้ายตรวจ (ขนาดมาตรฐาน)</button>'+
         '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คจุดนี้</a>'+
-        (FIRE&&FIRE.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===FIRE.thisMonth ? '<button class="btn sm orange" onclick="unlockFireExt(\''+esc(e.id)+'\')">🔓 ปลดล็อกให้ตรวจซ้ำ</button>' : '')+
-        '<button class="btn sm light" onclick="closeM();openFireForm(\''+esc(e.id)+'\')">✏️ แก้ไขข้อมูล</button>'+
+        (store&&store.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===store.thisMonth ? '<button class="btn sm orange" onclick="unlockFireExt(\''+esc(e.id)+'\',\''+k+'\')">🔓 ปลดล็อกให้ตรวจซ้ำ</button>' : '')+
+        '<button class="btn sm light" onclick="closeM();openFireForm(\''+esc(e.id)+'\',\''+k+'\')">✏️ แก้ไขข้อมูล</button>'+
       '</div>'+
     '</div>'+
     '<div style="text-align:center;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px">'+
@@ -4057,30 +4133,30 @@ function stripOuterWhite(img){
 }
 function startFirePatrol(pins){
   if(FIRE_PATROL_TIMER){ clearInterval(FIRE_PATROL_TIMER); FIRE_PATROL_TIMER=null; }
-  var cfg=curFireCfg();
   var stage=document.getElementById('fpCanvas') || document.getElementById('firePlanStage');
   if(!stage || !FIRE_PATROL_ON || FIRE_PLACING || !pins.length) return;
-  var todoPins=pins.filter(function(e){ return e.status!=='พร้อมใช้'; });
+  var todoPins=pins.filter(function(p){ return p.e.status!=='พร้อมใช้'; });
   var walker=document.createElement('div');
   walker.className='fire-patrol';
-  var heroImg = (cfg.kind==='FHC')
-    ? '<img src="hero-fhc.jpg" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.png\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">'
+  var hasFhc=(todoPins.length ? todoPins[0].kind==='FHC' : (FIRE_KIND==='FHC'));
+  var heroImg = hasFhc
+    ? '<img src="hero-fhc.jpg?v=9" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.png\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">'
     : '<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
   walker.innerHTML='<div class="fp-say">กำลังเดินตรวจ...</div>'+heroImg;
   stage.appendChild(walker);
   if(!todoPins.length){
-    var p0=pins[0];
+    var p0=pins[0].e;
     walker.style.left=p0.posX+'%';
     walker.style.top=p0.posY+'%';
     var sayOk=walker.querySelector('.fp-say');
-    if(sayOk){ sayOk.className='fp-say'; sayOk.textContent='ตรวจครบทุก'+cfg.shortNoun+'แล้ว! ✅'; }
+    if(sayOk){ sayOk.className='fp-say'; sayOk.textContent='ตรวจครบทุกจุดแล้ว! ✅'; }
     return;
   }
   var idx=0;
   function moveNext(){
-    var e=todoPins[idx % todoPins.length]; idx++;
+    var p=todoPins[idx % todoPins.length], e=p.e; idx++;
     var cls=e.status==='แจ้งซ่อม'?'bad':'warn';
-    var leftTxt=todoPins.length>1?(' (เหลือ '+todoPins.length+' '+cfg.shortNoun+')'):'';
+    var leftTxt=todoPins.length>1?(' (เหลือ '+todoPins.length+' จุด)'):'';
     var msg=e.status==='แจ้งซ่อม'?(e.id+' ต้องซ่อม 🔧'+leftTxt):(e.id+' รอตรวจ ⏳'+leftTxt);
     walker.style.left=e.posX+'%';
     walker.style.top=e.posY+'%';
@@ -4092,57 +4168,95 @@ function startFirePatrol(pins){
 }
 function renderFirePlan(){
   if(!FIRE) return;
-  var cfg=curFireCfg(), list=fireList();
+  var cfg=curFireCfg();
   var bid=document.getElementById('fpBuild').value, fl=document.getElementById('fpFloor').value;
   var key=bid+'|'+fl;
-  var imgUrl=(FIRE.plans&&FIRE.plans[key])||'';
+  var plans=(FIRE&&FIRE.plans) || (FIRE_STORE.FIRE&&FIRE_STORE.FIRE.plans) || (FIRE_STORE.FHC&&FIRE_STORE.FHC.plans) || {};
+  var imgUrl=plans[key]||'';
   var delBtn=document.getElementById('fpDelPlanBtn');
   if(delBtn) delBtn.classList.toggle('hidden', !imgUrl);
-  var itemsInFloor=list.filter(function(e){return e.buildingId===bid && e.floor===fl;});
+
+  var fireInFloor=fireListFor('FIRE').filter(function(e){return e.buildingId===bid && e.floor===fl;});
+  var fhcInFloor=fireListFor('FHC').filter(function(e){return e.buildingId===bid && e.floor===fl;});
+  var optGroups=[];
+  var mkOpts=function(arr){ return arr.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join(''); };
+  if(FIRE_KIND==='FIRE'){
+    if(fireInFloor.length) optGroups.push('<optgroup label="🧯 ถังดับเพลิง ('+fireInFloor.length+')">'+mkOpts(fireInFloor)+'</optgroup>');
+    if(fhcInFloor.length) optGroups.push('<optgroup label="🚒 ตู้ดับเพลิง FHC ('+fhcInFloor.length+')">'+mkOpts(fhcInFloor)+'</optgroup>');
+  } else {
+    if(fhcInFloor.length) optGroups.push('<optgroup label="🚒 ตู้ดับเพลิง FHC ('+fhcInFloor.length+')">'+mkOpts(fhcInFloor)+'</optgroup>');
+    if(fireInFloor.length) optGroups.push('<optgroup label="🧯 ถังดับเพลิง ('+fireInFloor.length+')">'+mkOpts(fireInFloor)+'</optgroup>');
+  }
   var sel=document.getElementById('fpExtSelect'), prev=sel.value;
-  sel.innerHTML = itemsInFloor.length
-    ? itemsInFloor.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('')
-    : '<option value="">(ยังไม่มี'+cfg.shortNoun+'ในชั้นนี้ — กด '+cfg.addBtn+' ก่อน)</option>';
-  if(prev && itemsInFloor.some(function(e){return e.id===prev;})) sel.value=prev;
+  sel.innerHTML = optGroups.length ? optGroups.join('') : '<option value="">(ยังไม่มีถัง/ตู้ในชั้นนี้ — กด + เพิ่มก่อน)</option>';
+  var allInFloor = fireInFloor.concat(fhcInFloor);
+  if(prev && allInFloor.some(function(e){return e.id===prev;})) sel.value=prev;
 
   var stage=document.getElementById('firePlanStage');
   var bgHtml = imgUrl
     ? '<img src="'+imgUrl+'" class="fire-plan-img" alt="แปลนชั้น">'
     : '<div class="center muted" style="padding:110px 20px;font-size:15px">📐 ยังไม่มีรูปแปลนของ <b>'+esc(fireBName(bid))+' '+esc(fl)+'</b><br><span style="font-size:13px">กดปุ่ม “🖼️ อัปโหลดรูปแปลนชั้น” ด้านบน หรือกด “📍 คลิกวางจุดบนผัง” เพื่อปักหมุดบนตารางกริดได้เลย</span></div>';
-  var placed=itemsInFloor.filter(function(e){return e.posX!=='' && e.posY!=='';});
-  var pinsHtml = placed.map(function(e){
+  var visiblePins=[];
+  if(FP_FILTER==='ALL' || FP_FILTER==='FIRE'){
+    fireInFloor.filter(function(e){return e.posX!=='' && e.posY!=='';}).forEach(function(e){ visiblePins.push({e:e, kind:'FIRE', icon:'🧯'}); });
+  }
+  if(FP_FILTER==='ALL' || FP_FILTER==='FHC'){
+    fhcInFloor.filter(function(e){return e.posX!=='' && e.posY!=='';}).forEach(function(e){ visiblePins.push({e:e, kind:'FHC', icon:'🚒'}); });
+  }
+  var pinsHtml = visiblePins.map(function(p){
+    var e=p.e;
     var stCls=e.status==='แจ้งซ่อม'?'bad':(e.status==='พร้อมใช้'?'ok':'wait');
     var col=stCls==='ok'?'#16a34a':(stCls==='bad'?'#dc2626':'#f59e0b');
     var sym=stCls==='ok'?'✓':(stCls==='bad'?'!':'⏳');
-    return '<div class="fire-pin '+stCls+'" style="left:'+esc(e.posX)+'%;top:'+esc(e.posY)+'%" onclick="event.stopPropagation();selectFirePin(\''+esc(e.id)+'\')" title="'+esc(e.id+' : '+e.location+' ('+e.status+')')+'">'+
+    var selCls=(window._curFireId===e.id)?' sel':'';
+    var kCls=(p.kind==='FHC')?' fhc':'';
+    return '<div class="fire-pin '+stCls+kCls+selCls+'" style="left:'+esc(e.posX)+'%;top:'+esc(e.posY)+'%" onclick="event.stopPropagation();selectFirePin(\''+esc(e.id)+'\',\''+p.kind+'\')" title="'+esc((p.kind==='FHC'?'[ตู้ FHC] ':'[ถัง] ')+e.id+' : '+e.location+' ('+e.status+')')+'">'+
       '<div class="fp-st-badge">'+sym+'</div>'+
-      '<div class="fire-pin-dot" style="background:'+col+'"><span>'+cfg.icon+'</span></div>'+
+      '<div class="fire-pin-dot" style="background:'+col+'"><span>'+p.icon+'</span></div>'+
       '<div class="fire-pin-lbl">'+esc(e.id)+'</div></div>';
   }).join('');
   stage.innerHTML = '<div class="fp-canvas'+(imgUrl?' has-img':'')+'" id="fpCanvas">' + bgHtml + pinsHtml + '</div>';
-  startFirePatrol(placed);
-  renderFireFocusCards(sel.value || (itemsInFloor[0]&&itemsInFloor[0].id) || (list[0]&&list[0].id) || '');
+  startFirePatrol(visiblePins);
+  var activeList = fireList();
+  var defHit = findFireItem(window._curFireId, window._curFireKind);
+  var focusId = (sel.value && allInFloor.some(function(x){return x.id===sel.value;}))
+    ? sel.value
+    : ((defHit && defHit.e.buildingId===bid && defHit.e.floor===fl) ? defHit.e.id : ((visiblePins[0]&&visiblePins[0].e.id) || (allInFloor[0]&&allInFloor[0].id) || (activeList[0]&&activeList[0].id) || ''));
+  renderFireFocusCards(focusId);
 }
-function selectFirePin(id){
+function selectFirePin(id, kind){
   var sel=document.getElementById('fpExtSelect');
   if(sel && Array.prototype.some.call(sel.options, function(o){return o.value===id;})) sel.value=id;
-  renderFireFocusCards(id);
+  renderFireFocusCards(id, kind);
+  [].forEach.call(document.querySelectorAll('#fpCanvas .fire-pin'), function(el){
+    var lbl=el.querySelector('.fire-pin-lbl');
+    el.classList.toggle('sel', lbl && lbl.textContent===id);
+  });
 }
-function renderFireFocusCards(id){
-  var cfg=curFireCfg(), list=fireList();
-  var e=list.filter(function(x){return x.id===id;})[0] || list[0];
+function renderFireFocusCards(id, optKind){
+  var hit=findFireItem(id, optKind);
+  if(!hit){
+    var activeList=fireList();
+    if(activeList.length) hit=findFireItem(activeList[0].id, FIRE_KIND);
+  }
   var selBox=document.getElementById('fireSelCard'), qrBox=document.getElementById('fireQrCard'), evBox=document.getElementById('fireEvidCard');
-  if(!e){
-    selBox.innerHTML='<div class="muted center">ยังไม่มีข้อมูล'+cfg.noun+'</div>';
+  var selHdr=document.getElementById('fSelHdr');
+  if(!hit){
+    var dCfg=curFireCfg();
+    if(selHdr) selHdr.textContent=dCfg.selHdr;
+    selBox.innerHTML='<div class="muted center">ยังไม่มีข้อมูล'+dCfg.noun+'</div>';
     qrBox.innerHTML='<div class="muted center">-</div>';
     evBox.innerHTML='<div class="muted center">-</div>';
     return;
   }
+  var e=hit.e, k=hit.kind, cfg=hit.cfg, store=hit.store;
   window._curFireId=e.id;
+  window._curFireKind=k;
+  if(selHdr) selHdr.textContent=cfg.selHdr;
   var baseUrl=inspectorBaseUrl();
   var inspectUrl=baseUrl+'?'+cfg.qrParam+encodeURIComponent(e.id);
   var qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data='+encodeURIComponent(inspectUrl);
-  var itemSvg = (cfg.kind==='FHC')
+  var itemSvg = (k==='FHC')
     ? '<svg width="64" height="86" viewBox="0 0 80 100" style="flex:none"><rect x="10" y="8" width="60" height="82" rx="8" fill="#dc2626" stroke="#991b1b" stroke-width="3"/><rect x="18" y="16" width="44" height="44" rx="5" fill="#e0f2fe" stroke="#fff" stroke-width="2.5"/><circle cx="40" cy="38" r="14" fill="none" stroke="#dc2626" stroke-width="5"/><circle cx="40" cy="38" r="6" fill="#334155"/><rect x="26" y="68" width="28" height="12" rx="3" fill="#fff"/><text x="40" y="77" text-anchor="middle" font-size="9" font-weight="800" fill="#b91c1c">FHC</text></svg>'
     : '<svg width="56" height="96" viewBox="0 0 64 110" style="flex:none"><rect x="26" y="14" width="12" height="10" rx="2" fill="#334155"/><path d="M18 12h24M32 14v-6l12-2" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 28 Q10 42 12 84" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="18" y="26" width="28" height="68" rx="10" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><rect x="22" y="42" width="20" height="24" rx="4" fill="#fff"/><path d="M32 47c3 4 5 7 5 10a5 5 0 1 1-10 0c0-3 2-6 5-10z" fill="#dc2626"/><rect x="18" y="92" width="28" height="7" rx="2" fill="#1e293b"/></svg>';
 
@@ -4155,16 +4269,16 @@ function renderFireFocusCards(id){
       '<div class="muted" style="font-size:12.5px">'+esc(e.location)+'</div>'+
     '</div></div>'+
     '<div class="row wrap" style="gap:6px;margin-top:10px">'+
-      '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\')">🔍 ดูรายละเอียด</button>'+
-      '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\')">🏷️ ป้ายตรวจ</button>'+
-      (FIRE&&FIRE.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===FIRE.thisMonth ? '<button class="btn sm orange" style="width:100%" onclick="unlockFireExt(\''+esc(e.id)+'\')">🔓 ปลดล็อกให้ตรวจซ้ำเดือนนี้</button>' : '')+
+      '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\',\''+k+'\')">🔍 ดูรายละเอียด</button>'+
+      '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\',\''+k+'\')">🏷️ ป้ายตรวจ</button>'+
+      (store&&store.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===store.thisMonth ? '<button class="btn sm orange" style="width:100%" onclick="unlockFireExt(\''+esc(e.id)+'\',\''+k+'\')">🔓 ปลดล็อกให้ตรวจซ้ำเดือนนี้</button>' : '')+
     '</div>';
 
   qrBox.innerHTML='<img src="'+qrUrl+'" style="width:128px;height:128px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">'+
     '<a class="btn sm blue" style="width:100%;margin-top:8px" target="_blank" href="'+inspectUrl+'">📱 เปิดหน้าตรวจ'+cfg.shortNoun+'</a>';
 
-  var lastInsp=(FIRE.inspections||[]).filter(function(r){return fireInspItemId(r)===e.id;})[0];
-  var issTxt=e.status==='แจ้งซ่อม'?fireIssueSummary(lastInsp):'';
+  var lastInsp=((store&&store.inspections)||[]).filter(function(r){return fireInspItemId(r, cfg)===e.id;})[0];
+  var issTxt=e.status==='แจ้งซ่อม'?fireIssueSummary(lastInsp, cfg):'';
   evBox.innerHTML='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">'+
     (lastInsp&&lastInsp.photoUrl
       ? '<a href="'+esc(lastInsp.photoUrl)+'" target="_blank" title="คลิกเพื่อเปิดดูรูปหลักฐานขนาดเต็ม"><img src="'+esc(lastInsp.photoUrl)+'" style="width:100%;max-height:125px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1"></a>'
@@ -4177,8 +4291,9 @@ function renderFireFocusCards(id){
   '</div>';
 }
 function openFireCheckLink(){
-  var cfg=curFireCfg(), list=fireList();
-  var id=window._curFireId||(list[0]&&list[0].id)||'';
+  var hit=findFireItem(window._curFireId, window._curFireKind);
+  var cfg=(hit&&hit.cfg)||curFireCfg(), list=fireList();
+  var id=(hit&&hit.e&&hit.e.id)||(list[0]&&list[0].id)||'';
   var baseUrl=inspectorBaseUrl();
   window.open(baseUrl+'?'+cfg.qrParam+encodeURIComponent(id), '_blank');
 }
@@ -4189,9 +4304,10 @@ function filterFireRepair(){
 }
 function onFirePlanClick(ev){
   if(!FIRE_PLACING) return;
-  var cfg=curFireCfg();
   var itemId=document.getElementById('fpExtSelect').value;
-  if(!itemId) return toast('กรุณาเลือก'+cfg.shortNoun+'ที่ต้องการวางจุดก่อน');
+  var hit=findFireItem(itemId);
+  var cfg=(hit&&hit.cfg)||curFireCfg(), k=(hit&&hit.kind)||FIRE_KIND;
+  if(!itemId || !hit) return toast('กรุณาเลือกจุดที่ต้องการวางบนแผนผังก่อน');
   var targetEl=document.getElementById('fpCanvas') || ev.currentTarget;
   var rect=targetEl.getBoundingClientRect();
   var px=Math.max(0,Math.min(100,((ev.clientX-rect.left)/rect.width*100))).toFixed(1);
@@ -4199,7 +4315,8 @@ function onFirePlanClick(ev){
   loading(true,'กำลังบันทึกตำแหน่ง '+itemId+'...');
   callApi(cfg.apiPin,{pin:PIN, extId:itemId, fhcId:itemId, id:itemId, posX:px, posY:py}).then(function(){
     loading(false);
-    fireList().forEach(function(e){ if(e.id===itemId){ e.posX=px; e.posY=py; } });
+    hit.e.posX=px; hit.e.posY=py;
+    try{ localStorage.setItem(cfg.cacheKey, JSON.stringify(hit.store)); }catch(err){}
     toggleFirePlaceMode();
     renderFirePlan();
     toast('📍 วางจุด '+itemId+' เรียบร้อย!');
@@ -4456,8 +4573,10 @@ function renderFireTagsPage(){
   var yr=getSelectedTagYear();
   box.innerHTML=rows.length ? rows.map(function(e){ return buildFireTagHtml(e, 'ftag-card', 'ftag-in', yr); }).join('') : '<div class="card center muted" style="width:100%">ไม่พบ'+cfg.noun+'ตามเงื่อนไขที่เลือก</div>';
 }
-function buildFireTagHtml(e, outerCls, innerCls, yr){
-  var cfg=curFireCfg();
+function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
+  var k = optKind || FIRE_KIND;
+  var cfg = FIRE_CFG[k] || curFireCfg();
+  var store = FIRE_STORE[k] || FIRE;
   outerCls = outerCls || 'tag';
   innerCls = innerCls || 'tag-in';
   var yrNow = yr || getSelectedTagYear(), yrTh = yrNow + 543;
@@ -4466,8 +4585,8 @@ function buildFireTagHtml(e, outerCls, innerCls, yr){
   var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id);
   var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(inspectUrl);
   var inspByM={};
-  (FIRE.inspections||[]).forEach(function(r){
-    if(fireInspItemId(r)===e.id && String(r.monthKey).indexOf(yrNow+'-')===0){
+  ((store&&store.inspections)||[]).forEach(function(r){
+    if(fireInspItemId(r, cfg)===e.id && String(r.monthKey).indexOf(yrNow+'-')===0){
       var mIdx=Number(r.monthKey.split('-')[1])-1;
       if(!inspByM[mIdx]) inspByM[mIdx]=r;
     }
@@ -4519,11 +4638,11 @@ function openFireTagPrintWindow(title, tagsHtml){
   w.document.close();
   setTimeout(function(){ try{ w.focus(); w.print(); }catch(err){} }, 1200);
 }
-function printFireTag(id){
-  var cfg=curFireCfg(), e=fireList().filter(function(x){return x.id===id;})[0];
-  if(!e) return toast('ไม่พบข้อมูล'+cfg.shortNoun);
+function printFireTag(id, optKind){
+  var hit=findFireItem(id, optKind);
+  if(!hit) return toast('ไม่พบข้อมูลอุปกรณ์ดับเพลิง');
   var yr=getSelectedTagYear();
-  openFireTagPrintWindow('ป้ายตรวจ'+cfg.shortNoun+' '+e.id+' ปี '+(yr+543), buildFireTagHtml(e,'','',yr));
+  openFireTagPrintWindow('ป้ายตรวจ'+hit.cfg.shortNoun+' '+hit.e.id+' ปี '+(yr+543), buildFireTagHtml(hit.e,'','',yr,hit.kind));
 }
 
 /* ==================== ศูนย์รับแจ้งเหตุฉุกเฉิน SOS (Admin) ==================== */
