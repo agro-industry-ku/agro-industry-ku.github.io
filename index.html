@@ -457,10 +457,10 @@
     <div id="fmFireGuideCard" class="card step" style="border-radius:20px;padding:12px 14px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%)">
       <button type="button" onclick="toggleFireGuide()" style="width:100%;background:none;border:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;cursor:pointer;text-align:left">
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:22px">🔥</span>
+          <span id="fmGuideIc" style="font-size:22px">🔥</span>
           <div>
-            <div style="font-size:15.5px;font-weight:800;color:#991b1b">วิธีใช้ถังดับเพลิง (ดึง • ปลด • กด • ส่าย)</div>
-            <div style="font-size:12.5px;color:#b45309">การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน</div>
+            <div id="fmGuideTitle" style="font-size:15.5px;font-weight:800;color:#991b1b">วิธีใช้ถังดับเพลิง (ดึง • ปลด • กด • ส่าย)</div>
+            <div id="fmGuideSub" style="font-size:12.5px;color:#b45309">การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน</div>
           </div>
         </div>
         <span id="fmGuideArr" style="font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 10px;border-radius:99px;white-space:nowrap">ดูวิธีใช้ ▾</span>
@@ -759,7 +759,7 @@ function homeHeroImg(mode){
   if(mode==='phone'){
     return '<img src="hero-phone.png" alt="AGRO-INDUSTRY.KU" style="width:100%;height:100%;object-fit:contain;animation:fgBob 2.2s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';this.style.borderRadius=\'20px\';}else{this.parentNode.innerHTML=homeHeroSvg(\'phone\');}">';
   }
-  var map={search:'hero-search.jpg',fire:'hero-fire.jpg'};
+  var map={search:'hero-search.jpg',fire:'hero-fire.jpg',fhc:'hero-fhc.jpg'};
   var st='width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:fgBob 2.4s ease-in-out infinite';
   return '<img src="'+map[mode]+'" alt="AGRO-INDUSTRY.KU" style="'+st+'" onerror="this.parentNode.innerHTML=homeHeroSvg(\''+mode+'\')">';
 }
@@ -782,6 +782,13 @@ function homeHeroSvg(mode){
       '<circle cx="14" cy="14" r="12" fill="#fff" stroke="#dc2626" stroke-width="2.5"/>'+
       '<line x1="6" y1="6" x2="22" y2="22" stroke="#dc2626" stroke-width="2.5"/>'+
       '</g>';
+  } else if(mode==='fhc'){
+    prop='<g transform="translate(4,82)">'+
+      '<rect x="0" y="10" width="32" height="44" rx="5" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>'+
+      '<rect x="5" y="16" width="22" height="24" rx="3" fill="#e0f2fe" stroke="#fff" stroke-width="1.5"/>'+
+      '<circle cx="16" cy="28" r="8" fill="none" stroke="#dc2626" stroke-width="3.5"/>'+
+      '<path d="M24 36 Q38 40 44 26" stroke="#b91c1c" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+      '</g><circle cx="46" cy="112" r="7" fill="#fff" stroke="#0f172a" stroke-width="2"/>';
   } else {
     prop='<g transform="translate(10,80) rotate(-12)">'+
       '<rect x="4" y="16" width="26" height="50" rx="8" fill="#dc2626" stroke="#0f172a" stroke-width="2.2"/>'+
@@ -962,7 +969,7 @@ function applyAppData(d, isCache){
      '<div class="fcard-cta">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
      '</div>';
   h+='<div class="fcard active" style="position:relative;overflow:hidden;padding:16px;border-color:#bae6fd;background:linear-gradient(180deg,#fff 0%,#f0f9ff 100%)" onclick="openSafetyMobile(\'FHC\')">'+
-     '<div class="fcard-head" style="gap:10px;margin-bottom:14px">'+
+     '<div class="fcard-head" style="gap:10px;padding-right:104px;min-height:94px;margin-bottom:14px">'+
        '<div class="ic" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0369a1;font-size:24px">🚒</div>'+
        '<div class="grow">'+
          '<div class="fcard-tag" style="background:#e0f2fe;color:#0369a1">ความปลอดภัย • FHC</div>'+
@@ -970,6 +977,7 @@ function applyAppData(d, isCache){
          '<div class="d" style="font-size:13.5px">ตรวจตู้ กระจก สายส่งน้ำดับเพลิง วาล์ว และหัวฉีด</div>'+
        '</div>'+
      '</div>'+
+     '<div style="position:absolute;right:2px;top:2px;width:124px;height:124px;pointer-events:none">'+homeHeroImg('fhc')+'</div>'+
      '<div class="fcard-cta" style="color:#0369a1">แตะเพื่อเริ่มตรวจเช็ค ➜</div>'+
      '</div>';
   document.getElementById('formCards').innerHTML=h;
@@ -1346,7 +1354,10 @@ var SAFETY_CFG={
     certTitle:'ใบรับรองผลตรวจถังดับเพลิง', certCodeLbl:'รหัสถังดับเพลิง',
     emptyMsg:'ยังไม่มีรายการถังดับเพลิงในอาคารนี้', noneOpt:'ไม่มีถังในอาคารนี้',
     notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ถังดับเพลิง โปรดตรวจสอบอีกครั้ง',
-    showGuide:true, listKey:'exts', apiGet:'getFireExtPublic', apiSubmit:'submitFireInspection',
+    showGuide:true, guideIc:'🔥', guideTitle:'วิธีใช้ถังดับเพลิง (ดึง • ปลด • กด • ส่าย)',
+    guideSub:'การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน',
+    guideImg:'fire-guide-3d.jpg', guideTabs:['1. ดึง','2. ปลด','3. กด','4. ส่าย'],
+    listKey:'exts', apiGet:'getFireExtPublic', apiSubmit:'submitFireInspection',
     idParam:'extId', cacheKey:'go_cache_fire', items:FM_ITEMS
   },
   FHC:{
@@ -1359,7 +1370,10 @@ var SAFETY_CFG={
     certTitle:'ใบรับรองผลตรวจตู้ดับเพลิง (FHC)', certCodeLbl:'รหัสตู้ดับเพลิง',
     emptyMsg:'ยังไม่มีรายการตู้ดับเพลิงในอาคารนี้', noneOpt:'ไม่มีตู้ดับเพลิงในอาคารนี้',
     notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ตู้ดับเพลิง (FHC) โปรดตรวจสอบอีกครั้ง',
-    showGuide:false, listKey:'cabs', apiGet:'getFhcPublic', apiSubmit:'submitFhcInspection',
+    showGuide:true, guideIc:'🚒', guideTitle:'วิธีใช้ & ตรวจตู้ดับเพลิง (ตรวจ • คลี่ • เปิด • ฉีด)',
+    guideSub:'การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน',
+    guideImg:'fhc-guide-3d.jpg', guideTabs:['1. ตรวจตู้','2. คลี่สาย','3. เปิดวาล์ว','4. ฉีดไฟ'],
+    listKey:'cabs', apiGet:'getFhcPublic', apiSubmit:'submitFhcInspection',
     idParam:'fhcId', cacheKey:'go_cache_fhc', items:FHC_ITEMS
   }
 };
@@ -1380,6 +1394,21 @@ function syncSafetyModeUi(){
   setTxt('fmListTitle', cfg.listTitle);
   setTxt('fmSendBtn', cfg.btnTxt);
   setTxt('stPill', cfg.pill);
+  setTxt('fmGuideIc', cfg.guideIc || '🔥');
+  setTxt('fmGuideTitle', cfg.guideTitle || '');
+  setTxt('fmGuideSub', cfg.guideSub || '');
+  document.querySelectorAll('#fmFireGuideCard .fg-tab').forEach(function(b, idx){
+    if(cfg.guideTabs && cfg.guideTabs[idx]) b.textContent = cfg.guideTabs[idx];
+  });
+  var sp=document.getElementById('vdoSprite'), fb=document.getElementById('vdoFallbackSvg');
+  if(sp && cfg.guideImg){
+    FG.useSvg=false;
+    sp.dataset.triedLocal='';
+    sp.src=cfg.guideImg;
+    sp.style.display='';
+    if(fb) fb.style.display='none';
+  }
+  if(typeof setFireGuideStep==='function') setFireGuideStep(1, true);
   var noteEl=document.getElementById('fmNote'); if(noteEl) noteEl.placeholder=cfg.notePh;
   var gd=document.getElementById('fmFireGuideCard'); if(gd) gd.classList.toggle('hidden', !cfg.showGuide);
   var exBox=document.getElementById('fmExBox'); if(exBox && !exBox.classList.contains('hidden')) toggleFireEx();
@@ -1920,7 +1949,9 @@ var _speakTmr=null, _speakFbTmr=null;
 function speakFireStep(s){
   if(!FG.voice) return;
   clearTimeout(_speakTmr); clearTimeout(_speakFbTmr);
-  var lines=['','ขั้นตอนที่ 1 ดึง ดึงสลักนิรภัยออกจากหัวถัง','ขั้นตอนที่ 2 ปลด ปลดสายฉีดเล็งไปที่ฐานไฟ','ขั้นตอนที่ 3 กด กดคันบีบด้านบนให้สุด','ขั้นตอนที่ 4 ส่าย ส่ายปลายสายไปมาจนไฟดับสนิท'];
+  var lines = (FM && FM.kind==='FHC')
+    ? ['','ขั้นตอนที่ 1 ตรวจตู้ ตรวจสภาพกระจก มือจับ และให้หน้าตู้โล่ง','ขั้นตอนที่ 2 คลี่สาย เปิดตู้แล้วดึงสายส่งน้ำคลี่ออกไม่ให้พับงอ','ขั้นตอนที่ 3 เปิดวาล์ว จับหัวฉีดให้แน่น แล้วหมุนเปิดวาล์วน้ำให้สุด','ขั้นตอนที่ 4 ฉีดไฟ เล็งหัวฉีดที่ฐานไฟจนไฟมอดสนิท']
+    : ['','ขั้นตอนที่ 1 ดึง ดึงสลักนิรภัยออกจากหัวถัง','ขั้นตอนที่ 2 ปลด ปลดสายฉีดเล็งไปที่ฐานไฟ','ขั้นตอนที่ 3 กด กดคันบีบด้านบนให้สุด','ขั้นตอนที่ 4 ส่าย ส่ายปลายสายไปมาจนไฟดับสนิท'];
   var txt=lines[s]||'';
   var fallbackLocal=function(){
     if(!FG.voice) return;
@@ -1997,13 +2028,20 @@ function setFireGuideStep(s, fromClick){
   document.querySelectorAll('.fg-tab').forEach(function(el){
     el.classList.toggle('on', Number(el.getAttribute('data-s'))===s);
   });
-  var info=[
+  var infoMap = (FM && FM.kind==='FHC') ? [
+    null,
+    {tag:'STEP 1/4 • ตรวจตู้', t:'ขั้นตอนที่ 1 : ตรวจตู้ & หน้าตู้', d:'ตรวจกระจก มือจับ และดูให้พื้นที่หน้าตู้โล่งไม่มีของขวาง', lx:'0%', ty:'0%'},
+    {tag:'STEP 2/4 • คลี่สาย', t:'ขั้นตอนที่ 2 : คลี่สายส่งน้ำ', d:'เปิดประตูตู้แล้วคลี่สายฉีดน้ำออกมาไม่ให้พับงอหรือบิด', lx:'-100%', ty:'0%'},
+    {tag:'STEP 3/4 • เปิดวาล์ว', t:'ขั้นตอนที่ 3 : เปิดวาล์ว & จับหัวฉีด', d:'จับหัวฉีดให้มั่นคง แล้วหมุนเปิดวาล์วน้ำทวนเข็มนาฬิกาให้สุด', lx:'0%', ty:'-100%'},
+    {tag:'STEP 4/4 • ฉีดไฟ', t:'ขั้นตอนที่ 4 : ฉีดน้ำดับไฟ', d:'บังคับหัวฉีดไปที่ฐานของกองไฟอย่างระมัดระวังจนไฟดับสนิท', lx:'-100%', ty:'-100%'}
+  ] : [
     null,
     {tag:'STEP 1/4 • ดึง', t:'ขั้นตอนที่ 1 : ดึง (PULL)', d:'ดึงสลักนิรภัยสีเงินออกจากหัวถังดับเพลิง', lx:'0%', ty:'0%'},
     {tag:'STEP 2/4 • ปลด', t:'ขั้นตอนที่ 2 : ปลด (AIM)', d:'ปลดสายฉีดออกมา แล้วเล็งหัวฉีดชี้ไปที่ฐานของกองไฟ', lx:'-100%', ty:'0%'},
     {tag:'STEP 3/4 • กด', t:'ขั้นตอนที่ 3 : กด (SQUEEZE)', d:'จับคันบีบด้านบนแล้วกดลงให้สุดเพื่อปล่อยสารดับเพลิง', lx:'0%', ty:'-100%'},
     {tag:'STEP 4/4 • ส่าย', t:'ขั้นตอนที่ 4 : ส่าย (SWEEP)', d:'ส่ายปลายสายฉีดไปมาซ้าย–ขวาที่ฐานไฟจนไฟมอดสนิท', lx:'-100%', ty:'-100%'}
-  ][s];
+  ];
+  var info=infoMap[s];
   var sp=document.getElementById('vdoSprite');
   if(sp && !FG.useSvg){ sp.style.left=info.lx; sp.style.top=info.ty; }
   if(FG.useSvg) renderVdoFallbackSvg(s);

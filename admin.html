@@ -1177,6 +1177,7 @@
                 <option value="air-rain.png">☔ ฮีโร่เสื้อกันฝนเหลือง (ตรา KU)</option>
                 <option value="hero-search.jpg">🔍 ฮีโร่ถือแว่นขยาย</option>
                 <option value="hero-fire.jpg">🧯 ฮีโร่ถังดับเพลิง</option>
+                <option value="hero-fhc.jpg">🚒 ฮีโร่ตู้ดับเพลิง (FHC)</option>
               </select>
             </label>
             <div style="margin-top:12px">
@@ -4061,7 +4062,9 @@ function startFirePatrol(pins){
   var todoPins=pins.filter(function(e){ return e.status!=='พร้อมใช้'; });
   var walker=document.createElement('div');
   walker.className='fire-patrol';
-  var heroImg='<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
+  var heroImg = (cfg.kind==='FHC')
+    ? '<img src="hero-fhc.jpg" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.png\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">'
+    : '<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
   walker.innerHTML='<div class="fp-say">กำลังเดินตรวจ...</div>'+heroImg;
   stage.appendChild(walker);
   if(!todoPins.length){
