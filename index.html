@@ -1870,19 +1870,24 @@ function playStepChime(s){
     });
   }catch(e){}
 }
-var _fgTts=null, _fgVoiceCache={}, _fgVoiceLoading=false;
+var _fgTts=null, _fgVoiceCache={FIRE:{}, FHC:{}}, _fgVoiceLoading={FIRE:false, FHC:false};
 function loadFireVoiceCache(){
-  if(_fgVoiceLoading || Object.keys(_fgVoiceCache).length>=4) return;
-  _fgVoiceLoading=true;
+  var k=(typeof FM!=='undefined' && FM.kind==='FHC')?'FHC':'FIRE';
+  var c=_fgVoiceCache[k]||{};
+  if(_fgVoiceLoading[k] || Object.keys(c).length>=4) return;
+  _fgVoiceLoading[k]=true;
   try{
-    callApi('getFireVoices').then(function(res){
-      _fgVoiceLoading=false;
+    callApi('getFireVoices',{kind:k}).then(function(res){
+      _fgVoiceLoading[k]=false;
       if(res && typeof res==='object'){
-        _fgVoiceCache=res;
-        if(FG.voice && !_fgTtsPlaying){ speakFireStep(FG.step); }
+        if(k==='FHC' && res._kind!=='FHC') return;
+        _fgVoiceCache[k]=res;
+        if(FG.voice && !_fgTtsPlaying && ((typeof FM!=='undefined'&&FM.kind==='FHC')?'FHC':'FIRE')===k){
+          speakFireStep(FG.step);
+        }
       }
-    }).catch(function(){ _fgVoiceLoading=false; });
-  }catch(e){ _fgVoiceLoading=false; }
+    }).catch(function(){ _fgVoiceLoading[k]=false; });
+  }catch(e){ _fgVoiceLoading[k]=false; }
 }
 var _fgTtsPlaying=false;
 function getFgAudio(){
@@ -1995,7 +2000,9 @@ function speakFireStep(s){
     var fellBack=false;
     var doFb=function(){ if(!fellBack){ fellBack=true; fallbackLocal(); } };
     a.onerror=doFb;
-    a.src=_fgVoiceCache[String(s)] || ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(txt));
+    var k=(typeof FM!=='undefined' && FM.kind==='FHC')?'FHC':'FIRE';
+    var cachedUrl=_fgVoiceCache[k] && _fgVoiceCache[k][String(s)];
+    a.src=cachedUrl || ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(txt));
     a.preservesPitch=false; a.mozPreservesPitch=false; a.webkitPreservesPitch=false;
     a.playbackRate=1.24;
     var p=a.play();
