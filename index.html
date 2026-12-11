@@ -526,7 +526,7 @@
       <div class="card step" style="border-radius:20px;padding:16px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
           <div id="fmListTitle" class="title" style="font-size:17.5px;margin:0;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
-          <button type="button" id="fmExBtn" onclick="toggleFireEx()" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">🔍 ดูตัวอย่าง ▾</button>
+          <button type="button" id="fmExBtn" onclick="toggleFireEx()" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">🔍 วิธีตรวจ / ตัวอย่าง ▾</button>
         </div>
         <div id="fmExBox" class="hidden" style="margin-bottom:12px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:10px">
           <div id="fmExTabs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px">
@@ -1371,9 +1371,9 @@ var SAFETY_CFG={
     certTitle:'ใบรับรองผลตรวจตู้ดับเพลิง (FHC)', certCodeLbl:'รหัสตู้ดับเพลิง',
     emptyMsg:'ยังไม่มีรายการตู้ดับเพลิงในอาคารนี้', noneOpt:'ไม่มีตู้ดับเพลิงในอาคารนี้',
     notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ตู้ดับเพลิง (FHC) โปรดตรวจสอบอีกครั้ง',
-    showGuide:true, guideIc:'🚒', guideTitle:'วิธีใช้ & ตรวจตู้ดับเพลิง (ตรวจ • คลี่ • เปิด • ฉีด)',
-    guideSub:'การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิต 4 ขั้นตอน',
-    guideImg:'fhc-guide-3d.jpg?v=9', guideTabs:['1. ตรวจตู้','2. คลี่สาย','3. เปิดวาล์ว','4. ฉีดไฟ'],
+    showGuide:true, guideIc:'🚒', guideTitle:'วิธีใช้ตู้ดับเพลิง (เปิด • คลี่ • เปิดวาล์ว • ฉีด)',
+    guideSub:'การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU สาธิตวิธีใช้งาน 4 ขั้นตอน',
+    guideImg:'fhc-guide-3d.jpg?v=9', guideTabs:['1. เปิดตู้','2. คลี่สาย','3. เปิดวาล์ว','4. ฉีดไฟ'],
     listKey:'cabs', apiGet:'getFhcPublic', apiSubmit:'submitFhcInspection',
     idParam:'fhcId', cacheKey:'go_cache_fhc', items:FHC_ITEMS
   }
@@ -1409,7 +1409,16 @@ function syncSafetyModeUi(){
     sp.style.display='';
     if(fb) fb.style.display='none';
   }
+  if(typeof stopFireAudio==='function') stopFireAudio();
+  if(typeof FG!=='undefined'){
+    FG.voice=false; clearInterval(FG.timer); FG.timer=null;
+    var vb=document.getElementById('vdoVoiceBtn'); if(vb) vb.textContent='🔇';
+    var gb=document.getElementById('fmGuideBody'), ga=document.getElementById('fmGuideArr');
+    if(gb) gb.classList.add('hidden');
+    if(ga) ga.textContent='ดูวิธีใช้ ▾';
+  }
   if(typeof setFireGuideStep==='function') setFireGuideStep(1, true);
+  if(typeof loadFireVoiceCache==='function') loadFireVoiceCache();
   var noteEl=document.getElementById('fmNote'); if(noteEl) noteEl.placeholder=cfg.notePh;
   var gd=document.getElementById('fmFireGuideCard'); if(gd) gd.classList.toggle('hidden', !cfg.showGuide);
   var exBox=document.getElementById('fmExBox'); if(exBox && !exBox.classList.contains('hidden')) toggleFireEx();
@@ -1659,7 +1668,7 @@ function toggleFireEx(){
   if(!box) return;
   box.classList.toggle('hidden');
   var open=!box.classList.contains('hidden');
-  if(btn) btn.textContent=open?'ซ่อนตัวอย่าง ▴':'🔍 ดูตัวอย่าง ▾';
+  if(btn) btn.textContent=open?'ซ่อนวิธีตรวจ ▴':'🔍 วิธีตรวจ / ตัวอย่าง ▾';
   if(open){
     var exMap=(FM.kind==='FHC')?FHC_EX_DATA:FM_EX_DATA;
     document.querySelectorAll('#fmExTabs button').forEach(function(b){
@@ -1870,7 +1879,7 @@ function playStepChime(s){
     });
   }catch(e){}
 }
-var _fgTts=null, _fgVoiceCache={FIRE:{}, FHC:{}}, _fgVoiceLoading={FIRE:false, FHC:false};
+var _fgTts=null, _fgVoiceCache={FIRE:{}, FHC:{}}, _fgVoiceLoading={FIRE:false, FHC:false}, _speakGen=0;
 function loadFireVoiceCache(){
   var k=(typeof FM!=='undefined' && FM.kind==='FHC')?'FHC':'FIRE';
   var c=_fgVoiceCache[k]||{};
@@ -1882,9 +1891,6 @@ function loadFireVoiceCache(){
       if(res && typeof res==='object'){
         if(k==='FHC' && res._kind!=='FHC') return;
         _fgVoiceCache[k]=res;
-        if(FG.voice && !_fgTtsPlaying && ((typeof FM!=='undefined'&&FM.kind==='FHC')?'FHC':'FIRE')===k){
-          speakFireStep(FG.step);
-        }
       }
     }).catch(function(){ _fgVoiceLoading[k]=false; });
   }catch(e){ _fgVoiceLoading[k]=false; }
@@ -1902,8 +1908,15 @@ function getFgAudio(){
   return _fgTts;
 }
 function stopFireAudio(){
+  _speakGen++;
   _fgTtsPlaying=false;
-  try{ if(_fgTts){ _fgTts.pause(); } }catch(e){}
+  clearTimeout(_speakTmr); clearTimeout(_speakFbTmr);
+  try{
+    if(_fgTts){
+      _fgTts.onerror=null;
+      _fgTts.pause();
+    }
+  }catch(e){}
   try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
 }
 function toggleFireGuide(){
@@ -1962,13 +1975,14 @@ function playCartoonChatter(s){
 var _speakTmr=null, _speakFbTmr=null;
 function speakFireStep(s){
   if(!FG.voice) return;
-  clearTimeout(_speakTmr); clearTimeout(_speakFbTmr);
+  stopFireAudio();
+  var myGen=_speakGen;
   var lines = (FM && FM.kind==='FHC')
-    ? ['','ขั้นตอนที่ 1 ตรวจตู้ ตรวจสภาพกระจก มือจับ และให้หน้าตู้โล่ง','ขั้นตอนที่ 2 คลี่สาย เปิดตู้แล้วดึงสายส่งน้ำคลี่ออกไม่ให้พับงอ','ขั้นตอนที่ 3 เปิดวาล์ว จับหัวฉีดให้แน่น แล้วหมุนเปิดวาล์วน้ำให้สุด','ขั้นตอนที่ 4 ฉีดไฟ เล็งหัวฉีดที่ฐานไฟจนไฟมอดสนิท']
+    ? ['','ขั้นตอนที่ 1 เปิดตู้ เปิดประตูตู้ดับเพลิงออกให้กว้าง','ขั้นตอนที่ 2 คลี่สาย ดึงสายส่งน้ำออกมาคลี่ให้ตรงไม่ให้พับงอ','ขั้นตอนที่ 3 เปิดวาล์ว จับหัวฉีดให้แน่น แล้วหมุนเปิดวาล์วน้ำให้สุด','ขั้นตอนที่ 4 ฉีดไฟ เล็งหัวฉีดที่ฐานไฟจนไฟมอดสนิท']
     : ['','ขั้นตอนที่ 1 ดึง ดึงสลักนิรภัยออกจากหัวถัง','ขั้นตอนที่ 2 ปลด ปลดสายฉีดเล็งไปที่ฐานไฟ','ขั้นตอนที่ 3 กด กดคันบีบด้านบนให้สุด','ขั้นตอนที่ 4 ส่าย ส่ายปลายสายไปมาจนไฟดับสนิท'];
   var txt=lines[s]||'';
   var fallbackLocal=function(){
-    if(!FG.voice) return;
+    if(!FG.voice || myGen!==_speakGen) return;
     if(!window.speechSynthesis || typeof SpeechSynthesisUtterance==='undefined'){
       playCartoonChatter(s); return;
     }
@@ -1978,27 +1992,26 @@ function speakFireStep(s){
       if(needDelay) ss.cancel();
       if(ss.paused) ss.resume();
       var runSpeak=function(){
-        if(!FG.voice) return;
+        if(!FG.voice || myGen!==_speakGen) return;
         var u=new SpeechSynthesisUtterance(txt);
         var voices=_fgVoices.length?_fgVoices:(ss.getVoices()||[]);
         var th=voices.filter(function(v){return (v.lang||'').toLowerCase().indexOf('th')===0;})[0];
         if(th) u.voice=th;
         u.lang='th-TH'; u.pitch=1.65; u.rate=1.06; u.volume=1.0;
         var started=false;
-        u.onstart=function(){ started=true; clearTimeout(_speakFbTmr); };
-        u.onerror=function(){ clearTimeout(_speakFbTmr); playCartoonChatter(s); };
-        _speakFbTmr=setTimeout(function(){ if(!started && FG.voice) playCartoonChatter(s); }, 450);
+        u.onstart=function(){ if(myGen!==_speakGen){ ss.cancel(); return; } started=true; clearTimeout(_speakFbTmr); };
+        u.onerror=function(){ clearTimeout(_speakFbTmr); if(myGen===_speakGen) playCartoonChatter(s); };
+        _speakFbTmr=setTimeout(function(){ if(!started && FG.voice && myGen===_speakGen) playCartoonChatter(s); }, 450);
         ss.speak(u);
       };
       if(needDelay) _speakTmr=setTimeout(runSpeak, 70);
       else runSpeak();
-    }catch(e){ playCartoonChatter(s); }
+    }catch(e){ if(myGen===_speakGen) playCartoonChatter(s); }
   };
   try{
     var a=getFgAudio();
-    a.pause();
     var fellBack=false;
-    var doFb=function(){ if(!fellBack){ fellBack=true; fallbackLocal(); } };
+    var doFb=function(){ if(!fellBack && myGen===_speakGen){ fellBack=true; fallbackLocal(); } };
     a.onerror=doFb;
     var k=(typeof FM!=='undefined' && FM.kind==='FHC')?'FHC':'FIRE';
     var cachedUrl=_fgVoiceCache[k] && _fgVoiceCache[k][String(s)];
@@ -2046,10 +2059,10 @@ function setFireGuideStep(s, fromClick){
   });
   var infoMap = (FM && FM.kind==='FHC') ? [
     null,
-    {tag:'STEP 1/4 • ตรวจตู้', t:'ขั้นตอนที่ 1 : ตรวจตู้ & หน้าตู้', d:'ตรวจกระจก มือจับ และดูให้พื้นที่หน้าตู้โล่งไม่มีของขวาง', lx:'0%', ty:'0%'},
-    {tag:'STEP 2/4 • คลี่สาย', t:'ขั้นตอนที่ 2 : คลี่สายส่งน้ำ', d:'เปิดประตูตู้แล้วคลี่สายฉีดน้ำออกมาไม่ให้พับงอหรือบิด', lx:'-100%', ty:'0%'},
-    {tag:'STEP 3/4 • เปิดวาล์ว', t:'ขั้นตอนที่ 3 : เปิดวาล์ว & จับหัวฉีด', d:'จับหัวฉีดให้มั่นคง แล้วหมุนเปิดวาล์วน้ำทวนเข็มนาฬิกาให้สุด', lx:'0%', ty:'-100%'},
-    {tag:'STEP 4/4 • ฉีดไฟ', t:'ขั้นตอนที่ 4 : ฉีดน้ำดับไฟ', d:'บังคับหัวฉีดไปที่ฐานของกองไฟอย่างระมัดระวังจนไฟดับสนิท', lx:'-100%', ty:'-100%'}
+    {tag:'STEP 1/4 • เปิดตู้', t:'ขั้นตอนที่ 1 : เปิดตู้ (OPEN)', d:'เปิดประตูกระจกตู้ดับเพลิงออกให้กว้างเพื่อเตรียมหยิบสายส่งน้ำ', lx:'0%', ty:'0%'},
+    {tag:'STEP 2/4 • คลี่สาย', t:'ขั้นตอนที่ 2 : คลี่สาย (UNROLL)', d:'ดึงสายส่งน้ำออกมาคลี่ให้ตรง ไม่ให้สายพับหรืองอ', lx:'-100%', ty:'0%'},
+    {tag:'STEP 3/4 • เปิดวาล์ว', t:'ขั้นตอนที่ 3 : จับหัวฉีด & เปิดวาล์ว', d:'จับหัวฉีดให้มั่นคง แล้วหมุนเปิดวาล์วน้ำทวนเข็มนาฬิกาให้สุด', lx:'0%', ty:'-100%'},
+    {tag:'STEP 4/4 • ฉีดไฟ', t:'ขั้นตอนที่ 4 : ฉีดน้ำดับไฟ (SPRAY)', d:'เล็งปลายหัวฉีดไปที่ฐานของกองไฟอย่างระมัดระวังจนไฟมอดสนิท', lx:'-100%', ty:'-100%'}
   ] : [
     null,
     {tag:'STEP 1/4 • ดึง', t:'ขั้นตอนที่ 1 : ดึง (PULL)', d:'ดึงสลักนิรภัยสีเงินออกจากหัวถังดับเพลิง', lx:'0%', ty:'0%'},
