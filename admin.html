@@ -91,7 +91,8 @@
   /* ===== Main 2-Column Cartoon Grid ===== */
   .dash-main{display:grid;grid-template-columns:1.88fr 1fr;gap:16px;align-items:start}
   .right-stack{display:flex;flex-direction:column;gap:16px}
-  .panel,.card{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border:2.5px solid #ffffff;border-radius:24px;box-shadow:var(--sh);padding:18px}
+  .panel,.card{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border:2.5px solid #ffffff;border-radius:24px;box-shadow:var(--sh);padding:18px;min-width:0;max-width:100%}
+  .dash-main > *,.fire-main > *,.grid2 > *,.right-stack > *{min-width:0}
   .panel{padding:0;overflow:hidden}
   .panel-head{padding:15px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .panel-head h3{font-size:18px;font-weight:800;color:#064e3b;margin:0;display:flex;align-items:center;gap:8px}
@@ -200,7 +201,7 @@
   table.tb{width:100%;border-collapse:collapse;font-size:14px}
   table.tb th,table.tb td{padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:left}
   table.tb th{background:#f8fafc;color:var(--mute);font-weight:700;font-size:12.5px;position:sticky;top:0}
-  .scroll{max-height:420px;overflow:auto}
+  .scroll{max-height:420px;width:100%;max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
   .edit-tb{border:1px solid #cbd5e1;border-radius:12px;overflow:hidden}
   .edit-tb th{background:#0f766e!important;color:#fff!important;font-size:14px!important;text-align:center!important;padding:11px 10px!important}
   .edit-tb th:first-child,.edit-tb th:last-child{text-align:left!important}
@@ -321,27 +322,38 @@
   @media (max-width:1100px){.fire-kpis,.fire-bottom-grid{grid-template-columns:repeat(2,1fr)}.fire-main{grid-template-columns:1fr}}
   @media (max-width:640px){.fire-bottom-grid{grid-template-columns:1fr}}
   /* ป้ายติดถังแสดงบนหน้าเว็บ (ไม่ต้องเด้งป๊อปอัป) */
-  .ftag-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:8px 0}
-  .ftag-card{width:340px;border:2px dashed #94a3b8;border-radius:14px;padding:10px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.08)}
-  .ftag-in{border:2.5px solid #991b1b;border-radius:10px;overflow:hidden;background:#fff}
+  .ftag-grid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:8px 0}
+  .ftag-pair{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
+  .ftag-card{width:375px;max-width:100%;border:2px dashed #94a3b8;border-radius:14px;padding:10px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.08);display:flex;flex-direction:column}
+  .ftag-side-lbl{font-size:11px;font-weight:800;color:#475569;text-align:center;margin-bottom:5px;letter-spacing:.3px}
+  .ftag-in{border:2.5px solid #991b1b;border-radius:10px;overflow:hidden;background:#fff;flex:1;display:flex;flex-direction:column;justify-content:space-between}
   .ftag-in .hole-wrap{background:linear-gradient(135deg,#dc2626,#991b1b);padding:10px 12px;text-align:center;color:#fff}
   .ftag-in .hole{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #fecaca;margin:0 auto 5px}
   .ftag-in .hdr-en{font-size:10px;letter-spacing:1px;font-weight:700;opacity:.88;text-transform:uppercase}
-  .ftag-in .hdr-th{font-size:16px;font-weight:800;line-height:1.25}
-  .ftag-in .hdr-org{font-size:11.5px;font-weight:600;color:#fee2e2}
+  .ftag-in .hdr-th{font-size:17px;font-weight:800;line-height:1.25}
+  .ftag-in .hdr-org{font-size:12px;font-weight:600;color:#fee2e2}
   .ftag-in .info{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#fef2f2;border-bottom:1.5px solid #fecaca}
-  .ftag-in .id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:13.5px;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:4px}
-  .ftag-in .meta{font-size:12px;line-height:1.45;color:#1e293b}
+  .ftag-in .id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:14px;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:4px}
+  .ftag-in .meta{font-size:12.5px;line-height:1.45;color:#1e293b}
   .ftag-in .qr-box{flex:none;text-align:center;background:#fff;padding:5px;border:1px solid #cbd5e1;border-radius:8px}
-  .ftag-in .qr-box img{width:68px;height:68px;display:block}
-  .ftag-in .qr-box span{display:block;font-size:9.5px;font-weight:700;margin-top:2px}
-  .ftag-in table{width:100%;border-collapse:collapse;font-size:11.5px}
-  .ftag-in th,.ftag-in td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:4px 3px;text-align:center}
+  .ftag-in .qr-box img{width:74px;height:74px;display:block}
+  .ftag-in .qr-box span{display:block;font-size:10px;font-weight:700;margin-top:2px}
+  .ftag-in table{width:100%;border-collapse:collapse;font-size:12px}
+  .ftag-in th,.ftag-in td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:4.5px 3px;text-align:center}
   .ftag-in th:last-child,.ftag-in td:last-child{border-right:0}
-  .ftag-in th{background:#1e293b;color:#fff;font-weight:700;font-size:11px}
+  .ftag-in th{background:#1e293b;color:#fff;font-weight:700;font-size:11.5px}
   .ftag-in tbody tr:nth-child(even){background:#f8fafc}
-  .ftag-in td.m{font-weight:800;background:#f1f5f9;width:38px}
-  .ftag-in .foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:6px 10px;font-size:11px;color:#334155;display:flex;justify-content:space-between;font-weight:600}
+  .ftag-in td.m{font-weight:800;background:#f1f5f9;width:40px}
+  .ftag-in .foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:7px 10px;font-size:11.5px;color:#334155;display:flex;justify-content:space-between;font-weight:600}
+  .ftag-back .hole-wrap{background:linear-gradient(135deg,#0f766e,#065f46)}
+  .ftag-back .hole{border-color:#a7f3d0}
+  .ftag-back{border-color:#065f46}
+  .ftag-back-body{padding:10px 12px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:#fff}
+  .ftag-step{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc}
+  .ftag-step-num{width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .ftag-step-t{font-size:13.5px;font-weight:800;color:#0f172a;line-height:1.2}
+  .ftag-step-d{font-size:12px;color:#475569;line-height:1.35;margin-top:2px}
+  .ftag-sos-bar{background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:6px 10px;text-align:center;font-size:12px;font-weight:800;color:#991b1b}
 
   /* ===== Mobile Admin App Responsive ===== */
   .mobilebar{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1.5px solid #bbf7d0;box-shadow:0 -8px 24px rgba(6,78,59,.1)}
@@ -1132,6 +1144,11 @@
             <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="ftBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFtBuildChange()"><option value="">ทุกอาคาร</option></select></label>
             <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="ftFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">ทุกชั้น</option></select></label>
             <label style="font-size:13.5px;font-weight:700"><span id="ftItemLbl">เลือกดูถัง:</span> <select id="ftExt" class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">แสดงทุกรายการที่กรอง</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">รูปแบบ: <select id="ftPrintMode" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()">
+              <option value="duplex">📄 หน้า + หลัง (วิธีใช้งานด้านหลัง)</option>
+              <option value="front">เฉพาะด้านหน้า (ตารางตรวจ)</option>
+              <option value="back">เฉพาะด้านหลัง (วิธีใช้งาน)</option>
+            </select></label>
             <button class="btn sm blue" style="margin-left:auto" onclick="printFireTagsBatch()">🖨️ สั่งพิมพ์ป้ายตรวจที่แสดงทั้งหมด</button>
           </div>
         </div>
@@ -3838,7 +3855,7 @@ function renderFireTable(){
   });
   var box=document.getElementById('fireTableBox');
   if(!rows.length){ box.innerHTML='<div class="muted center" style="padding:20px">ไม่พบข้อมูล'+cfg.noun+'</div>'; return; }
-  box.innerHTML='<div style="overflow-x:auto"><table class="tb" style="min-width:760px"><tr>'+
+  box.innerHTML='<table class="tb" style="min-width:740px"><tr>'+
     '<th style="white-space:nowrap;width:120px">'+cfg.codeLbl+'</th>'+
     '<th style="white-space:nowrap;width:120px">ประเภท / '+cfg.sizeLbl+'</th>'+
     '<th style="min-width:210px">อาคาร / ชั้น / ตำแหน่ง</th>'+
@@ -3860,7 +3877,7 @@ function renderFireTable(){
           '<button class="btn sm light" style="padding:5px 8px;font-size:12px" onclick="openFireForm(\''+esc(e.id)+'\')" title="แก้ไข">✏️</button>'+
           '<button class="btn sm" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:5px 8px;font-size:12px" onclick="delFireExt(\''+esc(e.id)+'\')" title="ลบ">🗑️</button>'+
         '</div></td></tr>';
-    }).join('')+'</table></div>';
+    }).join('')+'</table>';
 }
 function fireIssueSummary(r, optCfg){
   if(!r) return '';
@@ -4138,10 +4155,7 @@ function startFirePatrol(pins){
   var todoPins=pins.filter(function(p){ return p.e.status!=='พร้อมใช้'; });
   var walker=document.createElement('div');
   walker.className='fire-patrol';
-  var hasFhc=(todoPins.length ? todoPins[0].kind==='FHC' : (FIRE_KIND==='FHC'));
-  var heroImg = hasFhc
-    ? '<img src="hero-fhc.jpg?v=9" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.png\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">'
-    : '<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
+  var heroImg='<img src="hero-phone.png" alt="AI-GREEN HERO" onload="if(window.stripOuterWhite)stripOuterWhite(this)" style="width:66px;height:66px;object-fit:contain;animation:floatSoft 1.6s ease-in-out infinite" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'hero-phone.jpg\';}else{this.outerHTML=\'<svg width=40 height=42 viewBox=\\\'0 0 80 84\\\'><circle cx=40 cy=42 r=22 fill=\\\'#22c55e\\\'/></svg>\';}">';
   walker.innerHTML='<div class="fp-say">กำลังเดินตรวจ...</div>'+heroImg;
   stage.appendChild(walker);
   if(!todoPins.length){
@@ -4566,12 +4580,82 @@ function getSelectedTagYear(){
   if(el && el.value) return Number(el.value);
   return Number(((FIRE&&FIRE.thisMonth)||'2026-01').substring(0,4));
 }
+function getFireTagPrintMode(){
+  var el=document.getElementById('ftPrintMode');
+  return (el&&el.value)||'duplex';
+}
+function fireTagBackStepSvg(kind, idx){
+  if(kind==='FHC'){
+    var svgs=[
+      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><rect x="6" y="4" width="24" height="28" rx="3" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><rect x="9" y="8" width="14" height="20" rx="1.5" fill="#fff" stroke="#ef4444" stroke-width="1.5"/><circle cx="16" cy="18" r="4.5" fill="none" stroke="#dc2626" stroke-width="1.8"/><path d="M25 14l4 4-4 4" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M6 26c4 0 5-14 10-14s6 14 11 14h4" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><polygon points="29,22 35,26 29,30" fill="#0f766e"/></svg>',
+      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><circle cx="18" cy="18" r="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.2"/><line x1="18" y1="8" x2="18" y2="28" stroke="#b91c1c" stroke-width="2"/><line x1="8" y1="18" x2="28" y2="18" stroke="#b91c1c" stroke-width="2"/><path d="M10 10a12 12 0 0 1 14-2" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><polygon points="22,5 27,8 22,11" fill="#0f766e"/></svg>',
+      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M4 20h10l4-3v6l-4-3" fill="#0f766e"/><path d="M19 18l8-4M19 20h10M19 22l8 4" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/><path d="M29 14c3 3 4 7 1 11-2-2-2-4-1-6-2 2-3 4-1 7" fill="#f97316"/></svg>'
+    ];
+    return svgs[idx]||'';
+  }
+  var svgsFire=[
+    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><rect x="13" y="13" width="12" height="19" rx="4" fill="#dc2626"/><path d="M15 13v-3h8l4-3" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="11" r="3.5" fill="none" stroke="#f59e0b" stroke-width="2.2"/><path d="M4 11h3" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M7 10c0 10 4 14 11 14h5" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/><polygon points="22,21 26,24 22,27" fill="#1e293b"/><path d="M29 18c3 3 4 7 1 11-2-2-2-4-1-6" fill="#f97316"/></svg>',
+    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><rect x="11" y="14" width="14" height="18" rx="4" fill="#dc2626"/><path d="M14 14v-3h9" fill="none" stroke="#1e293b" stroke-width="2.4"/><path d="M15 7l9 3" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/><path d="M18 3v3" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/><polygon points="15,5 21,5 18,9" fill="#0f766e"/></svg>',
+    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M5 17h8l4-3v6l-4-3" fill="#1e293b"/><path d="M18 17h12" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="round"/><path d="M19 25h12" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><polygon points="17,25 21,23 21,27" fill="#0f766e"/><polygon points="33,25 29,23 29,27" fill="#0f766e"/></svg>'
+  ];
+  return svgsFire[idx]||'';
+}
+function buildFireTagBackHtml(e, outerCls, innerCls, optKind){
+  var k = optKind || FIRE_KIND;
+  var cfg = FIRE_CFG[k] || curFireCfg();
+  outerCls = outerCls || 'tag';
+  innerCls = (innerCls || 'tag-in') + ' ftag-back';
+  var org = (A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
+  var isFhc = (k==='FHC');
+  var steps = isFhc ? [
+    ['1. เปิดตู้ (OPEN)', 'เปิดประตูตู้ดับเพลิง (กรณีฉุกเฉินทุบกระจกนิรภัย)'],
+    ['2. คลี่สาย (UNROLL)', 'ดึงหัวฉีดและคลี่สายส่งน้ำออกให้สุด ห้ามสายพับงอ'],
+    ['3. เปิดวาล์ว (VALVE)', 'หมุนวาล์วน้ำทวนเข็มนาฬิกาให้สุดเพื่อปล่อยน้ำ'],
+    ['4. ฉีดไฟ (SPRAY)', 'จับหัวฉีดให้มั่น เล็งฐานไฟ (ห้ามฉีดไฟฟ้าที่มีไฟอยู่)']
+  ] : [
+    ['1. ดึง (PULL)', 'ดึงสลักนิรภัยที่คันบีบออกจนขาด (บิดแล้วดึง)'],
+    ['2. ปลด (AIM)', 'ปลดสายฉีด จับปลายสายเล็งที่ฐานไฟ ห่าง 2–3 ม.'],
+    ['3. กด (SQUEEZE)', 'กดคันบีบด้านบนให้สุดเพื่อปล่อยสารดับเพลิง'],
+    ['4. ส่าย (SWEEP)', 'ส่ายหัวฉีดซ้าย–ขวาที่ฐานไฟจนเพลิงสงบสนิท']
+  ];
+  var stepsHtml = steps.map(function(st, i){
+    return '<div class="ftag-step">'+fireTagBackStepSvg(k, i)+
+      '<div style="flex:1;min-width:0"><div class="ftag-step-t">'+st[0]+'</div><div class="ftag-step-d">'+st[1]+'</div></div></div>';
+  }).join('');
+  return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
+    '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
+      '<div class="hdr-en">HOW TO USE IN EMERGENCY</div>'+
+      '<div class="hdr-th">'+(isFhc?'วิธีใช้งานตู้ดับเพลิง (FHC)':'วิธีใช้งานถังดับเพลิง')+'</div>'+
+      '<div class="hdr-org">'+esc(org)+' • Green Office</div></div>'+
+    '<div class="info" style="background:#ecfdf5;border-bottom-color:#a7f3d0;padding:1.6mm 2.5mm;justify-content:space-between">'+
+      '<div class="id-pill" style="background:#065f46;margin:0">รหัส: '+esc(e.id)+'</div>'+
+      '<div class="meta" style="text-align:right"><b>'+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</b> • '+esc(e.type)+'</div></div>'+
+    '<div class="ftag-back-body">'+stepsHtml+
+      '<div class="ftag-sos-bar">🚨 เหตุฉุกเฉินแจ้ง SOS ในแอป หรือโทร 199 / 1669</div></div>'+
+    '<div class="foot"><span>ตั้งสติ • ประเมินไฟ • ปลอดภัยไว้ก่อน</span><span>ด้านหลัง (วิธีใช้งาน)</span></div>'+
+  '</div></div>';
+}
 function renderFireTagsPage(){
   var cfg=curFireCfg(), rows=getFilteredFireTags();
   var box=document.getElementById('ftTagsPreview');
   if(!box) return;
-  var yr=getSelectedTagYear();
-  box.innerHTML=rows.length ? rows.map(function(e){ return buildFireTagHtml(e, 'ftag-card', 'ftag-in', yr); }).join('') : '<div class="card center muted" style="width:100%">ไม่พบ'+cfg.noun+'ตามเงื่อนไขที่เลือก</div>';
+  var yr=getSelectedTagYear(), mode=getFireTagPrintMode();
+  if(!rows.length){
+    box.innerHTML='<div class="card center muted" style="width:100%">ไม่พบ'+cfg.noun+'ตามเงื่อนไขที่เลือก</div>';
+    return;
+  }
+  box.innerHTML=rows.map(function(e){
+    var fHtml=buildFireTagHtml(e, 'ftag-card', 'ftag-in', yr);
+    var bHtml=buildFireTagBackHtml(e, 'ftag-card', 'ftag-in');
+    if(mode==='front') return fHtml;
+    if(mode==='back') return bHtml;
+    return '<div class="ftag-pair">'+
+      '<div><div class="ftag-side-lbl">📄 ด้านหน้า — บันทึกตรวจประจำเดือน ('+esc(e.id)+')</div>'+fHtml+'</div>'+
+      '<div><div class="ftag-side-lbl">📖 ด้านหลัง — วิธีใช้งานฉุกเฉิน ('+esc(e.id)+')</div>'+bHtml+'</div>'+
+    '</div>';
+  }).join('');
 }
 function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
   var k = optKind || FIRE_KIND;
@@ -4596,7 +4680,7 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
     var r=inspByM[m], sym=function(v){return v==='ปกติ'?'✓':(v?'✗':'');};
     rowsHtml+='<tr><td class="m">'+SHORT_M[m]+'</td>'+
       cfg.cols.map(function(ck){ return '<td>'+(r?sym(r[ck]):'')+'</td>'; }).join('')+
-      '<td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.5px">'+(r?esc(r.inspector):'')+'</td></tr>';
+      '<td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.8px">'+(r?esc(r.inspector):'')+'</td></tr>';
   }
   return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
     '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
@@ -4611,30 +4695,57 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
   '</div></div>';
 }
 function printFireTagsBatch(){
-  var cfg=curFireCfg(), rows=getFilteredFireTags(), yr=getSelectedTagYear();
+  var cfg=curFireCfg(), rows=getFilteredFireTags(), yr=getSelectedTagYear(), mode=getFireTagPrintMode();
   if(!rows.length) return toast('ไม่มีรายการ'+cfg.noun);
-  openFireTagPrintWindow('พิมพ์ป้ายตรวจ'+cfg.shortNoun+' ปี '+(yr+543)+' ('+rows.length+' ใบ)', rows.map(function(e){return buildFireTagHtml(e,'','',yr);}).join(''));
+  openFireTagPrintWindow('พิมพ์ป้ายตรวจ'+cfg.shortNoun+' ปี '+(yr+543)+' ('+rows.length+' ใบ)', rows, yr, FIRE_KIND, mode);
 }
-function openFireTagPrintWindow(title, tagsHtml){
-  var w=window.open('','_blank','width=860,height=820');
+function openFireTagPrintWindow(title, items, yr, optKind, mode){
+  var k = optKind || FIRE_KIND;
+  mode = mode || getFireTagPrintMode();
+  var pagesHtml = '';
+  for(var i=0;i<items.length;i+=4){
+    var g = items.slice(i, i+4);
+    if(mode==='front' || mode==='back'){
+      var onePage = g.map(function(e){
+        return mode==='front' ? buildFireTagHtml(e,'','',yr,k) : buildFireTagBackHtml(e,'','',k);
+      }).join('');
+      pagesHtml += '<div class="print-page">'+onePage+'</div>';
+    }else{
+      var frontPage = g.map(function(e){ return buildFireTagHtml(e,'','',yr,k); }).join('');
+      var slots = [g[1]||null, g[0]||null, g[3]||null, g[2]||null];
+      var backPage = slots.map(function(e){
+        return e ? buildFireTagBackHtml(e,'','',k) : '<div class="tag empty"></div>';
+      }).join('');
+      pagesHtml += '<div class="print-page">'+frontPage+'</div><div class="print-page">'+backPage+'</div>';
+    }
+  }
+  var w=window.open('','_blank','width=900,height=840');
   if(!w) return toast('กรุณาอนุญาตให้เบราว์เซอร์เปิด Pop-up เพื่อพิมพ์ป้ายตรวจ');
   w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
     '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">'+
-    '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;margin:6mm;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
-    '.grid{display:flex;flex-wrap:wrap;gap:4mm;justify-content:center}'+
-    '.tag{width:95mm;border:1.5px dashed #64748b;border-radius:8px;padding:2.5mm;background:#fff;page-break-inside:avoid;break-inside:avoid}'+
-    '.tag-in{border:2px solid #991b1b;border-radius:6px;overflow:hidden;background:#fff}'+
-    '.hole-wrap{background:linear-gradient(135deg,#dc2626,#991b1b);padding:2.2mm 3mm;text-align:center;color:#fff}'+
-    '.hole{width:5mm;height:5mm;border-radius:50%;background:#fff;border:1.5px solid #fecaca;margin:0 auto 1.2mm}'+
-    '.hdr-en{font-size:7px;letter-spacing:.8px;font-weight:700;opacity:.88;text-transform:uppercase}.hdr-th{font-size:13px;font-weight:800;line-height:1.2}.hdr-org{font-size:8.5px;font-weight:600;color:#fee2e2}'+
-    '.info{display:flex;gap:2mm;align-items:center;padding:2mm 2.5mm;background:#fef2f2;border-bottom:1.5px solid #fecaca}'+
-    '.id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:11.5px;font-weight:800;padding:.5mm 2.2mm;border-radius:99px;margin-bottom:.8mm}'+
-    '.meta{font-size:8.5px;line-height:1.35;color:#1e293b}'+
-    '.qr-box{flex:none;text-align:center;background:#fff;padding:1mm;border:1px solid #cbd5e1;border-radius:5px}.qr-box img{width:17mm;height:17mm;display:block}.qr-box span{display:block;font-size:6.8px;font-weight:700}'+
-    'table{width:100%;border-collapse:collapse;font-size:8.2px}th,td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:.8mm;text-align:center;height:4.7mm}th:last-child,td:last-child{border-right:0}'+
-    'th{background:#1e293b;color:#fff;font-weight:700;font-size:7.8px}tbody tr:nth-child(even){background:#f8fafc}td.m{font-weight:800;background:#f1f5f9;width:10mm}'+
-    '.foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:1.4mm 2.5mm;font-size:7.8px;color:#334155;display:flex;justify-content:space-between;font-weight:600}'+
-    '@media print{@page{size:A4 portrait;margin:6mm}body{margin:0}}</style></head><body><div class="grid">'+tagsHtml+'</div></body></html>');
+    '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;margin:5mm;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.print-page{display:grid;grid-template-columns:repeat(2,98mm);gap:3mm;justify-content:center;align-content:start;page-break-after:always;break-after:page;margin-bottom:6mm}'+
+    '.print-page:last-child{page-break-after:auto;break-after:auto;margin-bottom:0}'+
+    '.tag{width:98mm;height:138mm;border:1.5px dashed #64748b;border-radius:8px;padding:2.5mm;background:#fff;display:flex;flex-direction:column;page-break-inside:avoid;break-inside:avoid}'+
+    '.tag.empty{visibility:hidden;border-color:transparent}'+
+    '.tag-in{flex:1;border:2px solid #991b1b;border-radius:6px;overflow:hidden;background:#fff;display:flex;flex-direction:column;justify-content:space-between}'+
+    '.hole-wrap{background:linear-gradient(135deg,#dc2626,#991b1b);padding:2.4mm 3mm;text-align:center;color:#fff}'+
+    '.hole{width:5.2mm;height:5.2mm;border-radius:50%;background:#fff;border:1.5px solid #fecaca;margin:0 auto 1.2mm}'+
+    '.hdr-en{font-size:7.5px;letter-spacing:.8px;font-weight:700;opacity:.9;text-transform:uppercase}.hdr-th{font-size:14.5px;font-weight:800;line-height:1.2}.hdr-org{font-size:9px;font-weight:600;color:#fee2e2}'+
+    '.info{display:flex;gap:2.2mm;align-items:center;padding:2.2mm 2.8mm;background:#fef2f2;border-bottom:1.5px solid #fecaca}'+
+    '.id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:12.5px;font-weight:800;padding:.6mm 2.5mm;border-radius:99px;margin-bottom:1mm}'+
+    '.meta{font-size:9.2px;line-height:1.38;color:#1e293b}'+
+    '.qr-box{flex:none;text-align:center;background:#fff;padding:1.2mm;border:1px solid #cbd5e1;border-radius:5px}.qr-box img{width:19mm;height:19mm;display:block}.qr-box span{display:block;font-size:7.2px;font-weight:700;margin-top:.5mm}'+
+    'table{width:100%;border-collapse:collapse;font-size:8.8px;flex:1}th,td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:.8mm;text-align:center}th:last-child,td:last-child{border-right:0}'+
+    'th{background:#1e293b;color:#fff;font-weight:700;font-size:8.2px;height:6mm}tbody tr:nth-child(even){background:#f8fafc}td.m{font-weight:800;background:#f1f5f9;width:11mm}'+
+    '.foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:1.6mm 2.8mm;font-size:8.2px;color:#334155;display:flex;justify-content:space-between;font-weight:600}'+
+    '.ftag-back{border-color:#065f46}.ftag-back .hole-wrap{background:linear-gradient(135deg,#0f766e,#065f46)}.ftag-back .hole{border-color:#a7f3d0}'+
+    '.ftag-back-body{padding:2.5mm 3mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:2mm;background:#fff}'+
+    '.ftag-step{display:flex;align-items:center;gap:2.4mm;padding:1.8mm 2.4mm;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc}'+
+    '.ftag-step-t{font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.2}'+
+    '.ftag-step-d{font-size:8.8px;color:#334155;line-height:1.3;margin-top:.5mm}'+
+    '.ftag-sos-bar{background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:1.5mm 2.4mm;text-align:center;font-size:9px;font-weight:800;color:#991b1b}'+
+    '@media print{@page{size:A4 portrait;margin:5mm}body{margin:0}}</style></head><body>'+pagesHtml+'</body></html>');
   w.document.close();
   setTimeout(function(){ try{ w.focus(); w.print(); }catch(err){} }, 1200);
 }
@@ -4642,7 +4753,7 @@ function printFireTag(id, optKind){
   var hit=findFireItem(id, optKind);
   if(!hit) return toast('ไม่พบข้อมูลอุปกรณ์ดับเพลิง');
   var yr=getSelectedTagYear();
-  openFireTagPrintWindow('ป้ายตรวจ'+hit.cfg.shortNoun+' '+hit.e.id+' ปี '+(yr+543), buildFireTagHtml(hit.e,'','',yr,hit.kind));
+  openFireTagPrintWindow('ป้ายตรวจ'+hit.cfg.shortNoun+' '+hit.e.id+' ปี '+(yr+543), [hit.e], yr, hit.kind, 'duplex');
 }
 
 /* ==================== ศูนย์รับแจ้งเหตุฉุกเฉิน SOS (Admin) ==================== */
