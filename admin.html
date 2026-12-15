@@ -345,15 +345,29 @@
   .ftag-in tbody tr:nth-child(even){background:#f8fafc}
   .ftag-in td.m{font-weight:800;background:#f1f5f9;width:40px}
   .ftag-in .foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:7px 10px;font-size:11.5px;color:#334155;display:flex;justify-content:space-between;font-weight:600}
-  .ftag-back .hole-wrap{background:linear-gradient(135deg,#0f766e,#065f46)}
-  .ftag-back .hole{border-color:#a7f3d0}
-  .ftag-back{border-color:#065f46}
-  .ftag-back-body{padding:10px 12px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:#fff}
-  .ftag-step{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc}
-  .ftag-step-num{width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
-  .ftag-step-t{font-size:13.5px;font-weight:800;color:#0f172a;line-height:1.2}
-  .ftag-step-d{font-size:12px;color:#475569;line-height:1.35;margin-top:2px}
-  .ftag-sos-bar{background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:6px 10px;text-align:center;font-size:12px;font-weight:800;color:#991b1b}
+  .ftag-in.ftag-back{border-color:#dc2626;background:linear-gradient(180deg,#ef4444 0%,#dc2626 100%);padding:0 8px 8px}
+  .ftag-back .hole-wrap{background:transparent;padding:8px 8px 7px;position:relative}
+  .ftag-back .hole{border-color:#fca5a5;margin-bottom:4px}
+  .ftag-back .hdr-th{font-size:21px;font-weight:800;letter-spacing:-.2px;text-shadow:0 1px 2px rgba(127,29,29,.28)}
+  .ftag-back-pill{display:inline-block;background:#facc15;color:#7f1d1d;font-size:13px;font-weight:800;padding:2px 16px;border-radius:999px;margin-top:3px;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+  .ftag-back-id{font-size:10.5px;font-weight:700;color:#fee2e2;margin-top:3px;opacity:.95}
+  .ftag-back-sheet{background:#fff;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;justify-content:space-between;flex:1;box-shadow:0 2px 8px rgba(127,29,29,.18)}
+  .ftag-srow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #cbd5e1;flex:1}
+  .ftag-srow:last-child{border-bottom:0}
+  .ftag-sleft{display:flex;align-items:flex-start;gap:7px;flex:1;min-width:0}
+  .ftag-snum{width:24px;height:24px;border-radius:50%;background:#dc2626;color:#fff;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .ftag-stitle{font-size:16px;font-weight:800;color:#dc2626;line-height:1.1}
+  .ftag-sdesc{font-size:11.5px;font-weight:600;color:#1e293b;line-height:1.28;margin-top:2px}
+  .ftag-sart{width:124px;height:54px;flex:none;display:flex;align-items:center;justify-content:center}
+  .ftag-sart svg{width:100%;height:100%;display:block}
+  .ftag-back-foot{display:flex;gap:6px;margin-top:7px;align-items:stretch}
+  .ftag-warn-box{flex:1.48;background:#fef08a;border-radius:10px;padding:6px 8px;color:#78350f}
+  .ftag-warn-hdr{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:#b91c1c;margin-bottom:2px}
+  .ftag-warn-list{margin:0;padding-left:13px;font-size:9.8px;font-weight:700;line-height:1.32;color:#713f12}
+  .ftag-sos-card{flex:1;background:#b91c1c;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:6px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ftag-sos-lbl{font-size:10.5px;font-weight:700;opacity:.95}
+  .ftag-sos-num{display:flex;align-items:center;justify-content:center;gap:4px;font-size:26px;font-weight:800;line-height:1;margin-top:1px}
+  .ftag-sos-sub{font-size:8.5px;font-weight:600;color:#fee2e2;margin-top:2px}
 
   /* ===== Mobile Admin App Responsive ===== */
   .mobilebar{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1.5px solid #bbf7d0;box-shadow:0 -8px 24px rgba(6,78,59,.1)}
@@ -4587,54 +4601,156 @@ function getFireTagPrintMode(){
 function fireTagBackStepSvg(kind, idx){
   if(kind==='FHC'){
     var svgs=[
-      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><rect x="6" y="4" width="24" height="28" rx="3" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><rect x="9" y="8" width="14" height="20" rx="1.5" fill="#fff" stroke="#ef4444" stroke-width="1.5"/><circle cx="16" cy="18" r="4.5" fill="none" stroke="#dc2626" stroke-width="1.8"/><path d="M25 14l4 4-4 4" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M6 26c4 0 5-14 10-14s6 14 11 14h4" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><polygon points="29,22 35,26 29,30" fill="#0f766e"/></svg>',
-      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><circle cx="18" cy="18" r="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.2"/><line x1="18" y1="8" x2="18" y2="28" stroke="#b91c1c" stroke-width="2"/><line x1="8" y1="18" x2="28" y2="18" stroke="#b91c1c" stroke-width="2"/><path d="M10 10a12 12 0 0 1 14-2" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><polygon points="22,5 27,8 22,11" fill="#0f766e"/></svg>',
-      '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M4 20h10l4-3v6l-4-3" fill="#0f766e"/><path d="M19 18l8-4M19 20h10M19 22l8 4" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/><path d="M29 14c3 3 4 7 1 11-2-2-2-4-1-6-2 2-3 4-1 7" fill="#f97316"/></svg>'
+      // 1. เปิดตู้ (Open cabinet + arrow)
+      '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+      +'<rect x="64" y="6" width="52" height="44" rx="3" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.8"/>'
+      +'<rect x="70" y="10" width="40" height="36" rx="2" fill="#fee2e2"/>'
+      +'<circle cx="90" cy="28" r="12" fill="#fff" stroke="#dc2626" stroke-width="4.5"/>'
+      +'<circle cx="90" cy="28" r="5" fill="#94a3b8"/>'
+      +'<polygon points="64,6 32,2 32,54 64,50" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6"/>'
+      +'<polygon points="58,12 38,9 38,47 58,44" fill="#dbeafe" opacity=".75"/>'
+      +'<rect x="35" y="25" width="3" height="8" rx="1" fill="#1e293b"/>'
+      +'<path d="M8 29 C16 26,24 27,34 29 L32 34 C22 33,14 34,8 37 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+      +'<path d="M58 24 C48 16,38 14,24 14" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>'
+      +'<polygon points="27,9 17,14 27,19" fill="#dc2626"/>'
+      +'</svg>',
+      // 2. คลี่สาย (Unroll hose)
+      '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+      +'<circle cx="106" cy="28" r="17" fill="#fff" stroke="#dc2626" stroke-width="5"/>'
+      +'<circle cx="106" cy="28" r="9" fill="none" stroke="#b91c1c" stroke-width="3"/>'
+      +'<circle cx="106" cy="28" r="3.5" fill="#64748b"/>'
+      +'<path d="M102 44 C82 44,58 34,30 34" fill="none" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round"/>'
+      +'<path d="M102 44 C82 44,58 34,30 34" fill="none" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      +'<rect x="18" y="30" width="14" height="8" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>'
+      +'<polygon points="18,31 11,33 11,35 18,37" fill="#334155"/>'
+      +'<path d="M44 26 C38 22,28 24,25 31 L36 33 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+      +'<line x1="78" y1="14" x2="36" y2="14" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>'
+      +'<polygon points="39,9 29,14 39,19" fill="#dc2626"/>'
+      +'</svg>',
+      // 3. เปิดวาล์ว (Turn valve wheel CCW)
+      '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+      +'<rect x="80" y="34" width="16" height="18" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>'
+      +'<rect x="64" y="38" width="48" height="9" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.4"/>'
+      +'<circle cx="88" cy="27" r="15" fill="none" stroke="#dc2626" stroke-width="4.5"/>'
+      +'<line x1="73" y1="27" x2="103" y2="27" stroke="#dc2626" stroke-width="3"/>'
+      +'<line x1="88" y1="12" x2="88" y2="42" stroke="#dc2626" stroke-width="3"/>'
+      +'<circle cx="88" cy="27" r="4" fill="#1e293b"/>'
+      +'<path d="M18 17 C36 16,56 14,72 15 L74 22 C58 24,38 24,18 27 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+      +'<path d="M62 11 A22 22 0 0 0 56 36" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>'
+      +'<polygon points="51,32 58,41 61,30" fill="#dc2626"/>'
+      +'</svg>',
+      // 4. ฉีดไฟ (Spray water onto flame base)
+      '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+      +'<path d="M2 30 Q18 28 34 29" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>'
+      +'<rect x="33" y="24" width="16" height="10" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>'
+      +'<polygon points="49,25 57,26 57,32 49,33" fill="#334155"/>'
+      +'<path d="M16 20 C24 19,32 22,36 27 L22 30 C16 29,12 26,16 20 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+      +'<path d="M58 29 L96 19 L96 45 Z" fill="#bae6fd" opacity=".75"/>'
+      +'<path d="M58 29 L94 27 M58 30 L94 34 M58 31 L92 40" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>'
+      +'<path d="M108 50 C92 50,86 38,94 26 C97 31,99 30,101 20 C106 27,108 22,110 10 C119 20,127 29,124 41 C122 47,116 50,108 50 Z" fill="#f97316"/>'
+      +'<path d="M108 50 C99 50,96 42,102 33 C106 37,108 32,110 23 C116 31,119 37,117 44 C115 48,112 50,108 50 Z" fill="#facc15"/>'
+      +'</svg>'
     ];
     return svgs[idx]||'';
   }
   var svgsFire=[
-    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><rect x="13" y="13" width="12" height="19" rx="4" fill="#dc2626"/><path d="M15 13v-3h8l4-3" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="11" r="3.5" fill="none" stroke="#f59e0b" stroke-width="2.2"/><path d="M4 11h3" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M7 10c0 10 4 14 11 14h5" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/><polygon points="22,21 26,24 22,27" fill="#1e293b"/><path d="M29 18c3 3 4 7 1 11-2-2-2-4-1-6" fill="#f97316"/></svg>',
-    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><rect x="11" y="14" width="14" height="18" rx="4" fill="#dc2626"/><path d="M14 14v-3h9" fill="none" stroke="#1e293b" stroke-width="2.4"/><path d="M15 7l9 3" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/><path d="M18 3v3" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/><polygon points="15,5 21,5 18,9" fill="#0f766e"/></svg>',
-    '<svg viewBox="0 0 36 36" width="32" height="32" style="flex:none"><path d="M5 17h8l4-3v6l-4-3" fill="#1e293b"/><path d="M18 17h12" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="3 2" stroke-linecap="round"/><path d="M19 25h12" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><polygon points="17,25 21,23 21,27" fill="#0f766e"/><polygon points="33,25 29,23 29,27" fill="#0f766e"/></svg>'
+    // 1. ดึง (Pull safety pin + arrow left)
+    '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="86" y="28" width="38" height="27" rx="12" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.6"/>'
+    +'<ellipse cx="98" cy="36" rx="6" ry="9" fill="#ef4444" opacity=".5"/>'
+    +'<rect x="98" y="20" width="14" height="9" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>'
+    +'<path d="M88 18 L120 10 L122 15 L92 21 Z" fill="#b91c1c" stroke="#1e293b" stroke-width="1.2"/>'
+    +'<path d="M95 22 L123 26 L121 30 L95 25 Z" fill="#b91c1c" stroke="#1e293b" stroke-width="1.2"/>'
+    +'<circle cx="88" cy="24" r="5.5" fill="#fff" stroke="#334155" stroke-width="1.4"/><path d="M88 24 L91 21" stroke="#16a34a" stroke-width="1.6"/>'
+    +'<line x1="76" y1="20" x2="96" y2="20" stroke="#475569" stroke-width="2.2"/>'
+    +'<circle cx="71" cy="20" r="5" fill="none" stroke="#eab308" stroke-width="2.4"/>'
+    +'<path d="M12 29 C26 24,44 19,64 19 L68 24 C54 27,40 31,20 39 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+    +'<line x1="79" y1="9" x2="55" y2="9" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>'
+    +'<polygon points="58,4 48,9 58,14" fill="#dc2626"/>'
+    +'</svg>',
+    // 2. ปลด (Release nozzle/hose from tank)
+    '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="90" y="25" width="36" height="30" rx="11" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.6"/>'
+    +'<path d="M92 12 L122 6 L124 11 L94 17 Z" fill="#b91c1c" stroke="#1e293b" stroke-width="1.2"/>'
+    +'<circle cx="90" cy="21" r="5" fill="#fff" stroke="#334155" stroke-width="1.4"/>'
+    +'<path d="M90 22 C66 20,44 31,14 49" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round"/>'
+    +'<path d="M12 26 C26 23,44 21,58 24 L56 32 C42 32,26 34,12 37 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+    +'<line x1="74" y1="12" x2="54" y2="12" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>'
+    +'<polygon points="56,8 48,12 56,16" fill="#dc2626"/>'
+    +'<line x1="48" y1="47" x2="66" y2="39" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>'
+    +'<polygon points="64,35 72,36 67,43" fill="#dc2626"/>'
+    +'</svg>',
+    // 3. กด (Squeeze handle + spray cone)
+    '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="66" y="34" width="30" height="21" rx="9" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>'
+    +'<path d="M68 25 L98 20 L100 25 L70 29 Z" fill="#b91c1c" stroke="#1e293b" stroke-width="1.2"/>'
+    +'<path d="M68 27 L46 31 L46 37 L68 33 Z" fill="#1e293b"/>'
+    +'<polygon points="46,29 36,27 36,41 46,39" fill="#334155"/>'
+    +'<circle cx="66" cy="31" r="4.5" fill="#fff" stroke="#334155" stroke-width="1.3"/>'
+    +'<polygon points="36,34 3,22 3,47" fill="#bae6fd" opacity=".82"/>'
+    +'<path d="M35 34 L6 28 M35 34 L5 35 M35 35 L7 42" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>'
+    +'<path d="M126 22 C110 20,92 17,76 20 L74 26 C88 29,108 32,126 32 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+    +'<line x1="78" y1="2" x2="78" y2="14" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>'
+    +'<polygon points="73,12 78,20 83,12" fill="#dc2626"/>'
+    +'</svg>',
+    // 4. ส่าย (Sweep nozzle at base of fire)
+    '<svg viewBox="0 0 132 56" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="4" y="28" width="22" height="27" rx="8" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>'
+    +'<path d="M18 26 C28 24,38 25,48 29" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>'
+    +'<polygon points="46,26 56,28 55,34 45,33" fill="#334155"/>'
+    +'<path d="M14 14 C22 14,34 17,40 24 L26 26 C18 24,14 20,14 14 Z" fill="#fed7aa" stroke="#78350f" stroke-width="1.4"/>'
+    +'<polygon points="56,31 98,38 92,50" fill="#bae6fd" opacity=".85"/>'
+    +'<path d="M56 31 L96 42 M56 32 L92 46" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round"/>'
+    +'<path d="M110 51 C94 51,88 39,96 27 C99 32,101 31,103 21 C108 28,110 22,112 9 C121 20,128 30,125 42 C123 48,117 51,110 51 Z" fill="#f97316"/>'
+    +'<path d="M110 51 C101 51,98 43,104 34 C108 38,110 33,112 24 C118 32,120 38,118 45 C116 49,113 51,110 51 Z" fill="#facc15"/>'
+    +'<path d="M62 49 Q78 54 92 49" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>'
+    +'<polygon points="65,46 58,49 64,53" fill="#dc2626"/>'
+    +'<polygon points="89,46 96,49 90,53" fill="#dc2626"/>'
+    +'</svg>'
   ];
   return svgsFire[idx]||'';
 }
 function buildFireTagBackHtml(e, outerCls, innerCls, optKind){
   var k = optKind || FIRE_KIND;
-  var cfg = FIRE_CFG[k] || curFireCfg();
   outerCls = outerCls || 'tag';
   innerCls = (innerCls || 'tag-in') + ' ftag-back';
-  var org = (A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
   var isFhc = (k==='FHC');
   var steps = isFhc ? [
-    ['1. เปิดตู้ (OPEN)', 'เปิดประตูตู้ดับเพลิง (กรณีฉุกเฉินทุบกระจกนิรภัย)'],
-    ['2. คลี่สาย (UNROLL)', 'ดึงหัวฉีดและคลี่สายส่งน้ำออกให้สุด ห้ามสายพับงอ'],
-    ['3. เปิดวาล์ว (VALVE)', 'หมุนวาล์วน้ำทวนเข็มนาฬิกาให้สุดเพื่อปล่อยน้ำ'],
-    ['4. ฉีดไฟ (SPRAY)', 'จับหัวฉีดให้มั่น เล็งฐานไฟ (ห้ามฉีดไฟฟ้าที่มีไฟอยู่)']
+    ['เปิดตู้', 'เปิดประตูตู้ดับเพลิง หรือทุบกระจกเมื่อฉุกเฉิน'],
+    ['คลี่สาย', 'ดึงหัวฉีดและคลี่สายส่งน้ำออกให้สุด'],
+    ['เปิดวาล์ว', 'หมุนวาล์วทวนเข็มนาฬิกาให้น้ำไหลเต็มที่'],
+    ['ฉีดไฟ', 'จับหัวฉีดให้มั่น เล็งไปยังฐานของไฟ']
   ] : [
-    ['1. ดึง (PULL)', 'ดึงสลักนิรภัยที่คันบีบออกจนขาด (บิดแล้วดึง)'],
-    ['2. ปลด (AIM)', 'ปลดสายฉีด จับปลายสายเล็งที่ฐานไฟ ห่าง 2–3 ม.'],
-    ['3. กด (SQUEEZE)', 'กดคันบีบด้านบนให้สุดเพื่อปล่อยสารดับเพลิง'],
-    ['4. ส่าย (SWEEP)', 'ส่ายหัวฉีดซ้าย–ขวาที่ฐานไฟจนเพลิงสงบสนิท']
+    ['ดึง', 'ดึงสลักนิรภัยออก'],
+    ['ปลด', 'ปลดสายฉีดออกจากถัง'],
+    ['กด', 'กดคันบีบให้น้ำยาออก'],
+    ['ส่าย', 'ส่ายหัวฉีดไปยังฐานของไฟ']
+  ];
+  var warns = isFhc ? [
+    'จับสายและหัวฉีดให้มั่นคงก่อนเปิดวาล์ว',
+    'ห้ามฉีดน้ำใส่อุปกรณ์ไฟฟ้าที่มีไฟอยู่',
+    'หากไฟไม่ดับ ให้รีบอพยพและแจ้งเหตุ'
+  ] : [
+    'ตรวจสอบแรงดันและสภาพถังเป็นประจำ',
+    'ใช้กับไฟที่ลุกไหม้ในระยะใกล้เท่านั้น',
+    'หากไฟไม่ดับ ให้รีบอพยพและแจ้งเหตุ'
   ];
   var stepsHtml = steps.map(function(st, i){
-    return '<div class="ftag-step">'+fireTagBackStepSvg(k, i)+
-      '<div style="flex:1;min-width:0"><div class="ftag-step-t">'+st[0]+'</div><div class="ftag-step-d">'+st[1]+'</div></div></div>';
+    return '<div class="ftag-srow">'+
+      '<div class="ftag-sleft"><div class="ftag-snum">'+(i+1)+'</div><div><div class="ftag-stitle">'+st[0]+'</div><div class="ftag-sdesc">'+st[1]+'</div></div></div>'+
+      '<div class="ftag-sart">'+fireTagBackStepSvg(k, i)+'</div></div>';
   }).join('');
+  var warnHtml = warns.map(function(w){ return '<li>'+w+'</li>'; }).join('');
   return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
     '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
-      '<div class="hdr-en">HOW TO USE IN EMERGENCY</div>'+
-      '<div class="hdr-th">'+(isFhc?'วิธีใช้งานตู้ดับเพลิง (FHC)':'วิธีใช้งานถังดับเพลิง')+'</div>'+
-      '<div class="hdr-org">'+esc(org)+' • Green Office</div></div>'+
-    '<div class="info" style="background:#ecfdf5;border-bottom-color:#a7f3d0;padding:1.6mm 2.5mm;justify-content:space-between">'+
-      '<div class="id-pill" style="background:#065f46;margin:0">รหัส: '+esc(e.id)+'</div>'+
-      '<div class="meta" style="text-align:right"><b>'+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</b> • '+esc(e.type)+'</div></div>'+
-    '<div class="ftag-back-body">'+stepsHtml+
-      '<div class="ftag-sos-bar">🚨 เหตุฉุกเฉินแจ้ง SOS ในแอป หรือโทร 199 / 1669</div></div>'+
-    '<div class="foot"><span>ตั้งสติ • ประเมินไฟ • ปลอดภัยไว้ก่อน</span><span>ด้านหลัง (วิธีใช้งาน)</span></div>'+
+      '<div class="hdr-th">'+(isFhc?'วิธีใช้ตู้ดับเพลิง (FHC)':'วิธีใช้ถังดับเพลิง')+'</div>'+
+      '<div class="ftag-back-pill">4 ขั้นตอน ง่าย ๆ</div>'+
+      '<div class="ftag-back-id">รหัส: '+esc(e.id)+' • '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div></div>'+
+    '<div class="ftag-back-sheet">'+stepsHtml+'</div>'+
+    '<div class="ftag-back-foot">'+
+      '<div class="ftag-warn-box"><div class="ftag-warn-hdr"><span>⚠️</span><span>ข้อควรระวัง</span></div><ul class="ftag-warn-list">'+warnHtml+'</ul></div>'+
+      '<div class="ftag-sos-card"><div class="ftag-sos-lbl">แจ้งเหตุฉุกเฉิน</div><div class="ftag-sos-num"><span>📞</span><span>199</span></div><div class="ftag-sos-sub">หรือแจ้ง SOS ในแอป</div></div>'+
+    '</div>'+
   '</div></div>';
 }
 function renderFireTagsPage(){
@@ -4739,12 +4855,29 @@ function openFireTagPrintWindow(title, items, yr, optKind, mode){
     'table{width:100%;border-collapse:collapse;font-size:8.8px;flex:1}th,td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:.8mm;text-align:center}th:last-child,td:last-child{border-right:0}'+
     'th{background:#1e293b;color:#fff;font-weight:700;font-size:8.2px;height:6mm}tbody tr:nth-child(even){background:#f8fafc}td.m{font-weight:800;background:#f1f5f9;width:11mm}'+
     '.foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:1.6mm 2.8mm;font-size:8.2px;color:#334155;display:flex;justify-content:space-between;font-weight:600}'+
-    '.ftag-back{border-color:#065f46}.ftag-back .hole-wrap{background:linear-gradient(135deg,#0f766e,#065f46)}.ftag-back .hole{border-color:#a7f3d0}'+
-    '.ftag-back-body{padding:2.5mm 3mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:2mm;background:#fff}'+
-    '.ftag-step{display:flex;align-items:center;gap:2.4mm;padding:1.8mm 2.4mm;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc}'+
-    '.ftag-step-t{font-size:10.5px;font-weight:800;color:#0f172a;line-height:1.2}'+
-    '.ftag-step-d{font-size:8.8px;color:#334155;line-height:1.3;margin-top:.5mm}'+
-    '.ftag-sos-bar{background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:1.5mm 2.4mm;text-align:center;font-size:9px;font-weight:800;color:#991b1b}'+
+    '.tag-in.ftag-back{border-color:#dc2626;background:linear-gradient(180deg,#ef4444 0%,#dc2626 100%);padding:0 2.2mm 2.2mm}'+
+    '.ftag-back .hole-wrap{background:transparent;padding:2.2mm 2mm 1.8mm}'+
+    '.ftag-back .hole{border-color:#fca5a5;margin-bottom:1mm}'+
+    '.ftag-back .hdr-th{font-size:17.5px;font-weight:800;line-height:1.15}'+
+    '.ftag-back-pill{display:inline-block;background:#facc15;color:#7f1d1d;font-size:10.5px;font-weight:800;padding:.5mm 4mm;border-radius:99px;margin-top:.8mm}'+
+    '.ftag-back-id{font-size:8.2px;font-weight:700;color:#fee2e2;margin-top:.7mm}'+
+    '.ftag-back-sheet{background:#fff;border-radius:8px;padding:1.6mm 2.4mm;display:flex;flex-direction:column;justify-content:space-between;flex:1}'+
+    '.ftag-srow{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding:1mm 0;border-bottom:1px dashed #cbd5e1;flex:1}'+
+    '.ftag-srow:last-child{border-bottom:0}'+
+    '.ftag-sleft{display:flex;align-items:flex-start;gap:1.8mm;flex:1;min-width:0}'+
+    '.ftag-snum{width:5.8mm;height:5.8mm;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;margin-top:.3mm}'+
+    '.ftag-stitle{font-size:13px;font-weight:800;color:#dc2626;line-height:1.08}'+
+    '.ftag-sdesc{font-size:9px;font-weight:600;color:#1e293b;line-height:1.22;margin-top:.4mm}'+
+    '.ftag-sart{width:31mm;height:13.2mm;flex:none;display:flex;align-items:center;justify-content:center}'+
+    '.ftag-sart svg{width:100%;height:100%;display:block}'+
+    '.ftag-back-foot{display:flex;gap:1.8mm;margin-top:1.8mm;align-items:stretch}'+
+    '.ftag-warn-box{flex:1.48;background:#fef08a;border-radius:6px;padding:1.5mm 2mm;color:#78350f}'+
+    '.ftag-warn-hdr{display:flex;align-items:center;gap:1mm;font-size:10px;font-weight:800;color:#b91c1c;margin-bottom:.4mm}'+
+    '.ftag-warn-list{margin:0;padding-left:3.2mm;font-size:7.6px;font-weight:700;line-height:1.28;color:#713f12}'+
+    '.ftag-sos-card{flex:1;background:#b91c1c;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1.4mm;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}'+
+    '.ftag-sos-lbl{font-size:8.4px;font-weight:700;opacity:.95}'+
+    '.ftag-sos-num{display:flex;align-items:center;justify-content:center;gap:1mm;font-size:21px;font-weight:800;line-height:1;margin-top:.3mm}'+
+    '.ftag-sos-sub{font-size:6.8px;font-weight:600;color:#fee2e2;margin-top:.4mm}'+
     '@media print{@page{size:A4 portrait;margin:5mm}body{margin:0}}</style></head><body>'+pagesHtml+'</body></html>');
   w.document.close();
   setTimeout(function(){ try{ w.focus(); w.print(); }catch(err){} }, 1200);
