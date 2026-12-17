@@ -1,4 +1,4 @@
-const CACHE_NAME = 'green-office-pwa-v20';
+const CACHE_NAME = 'green-office-pwa-v21';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,8 @@ const APP_ASSETS = [
   './air-pm25.png',
   './air-rain.png',
   './fire-guide-3d.jpg',
-  './fhc-guide-3d.jpg'
+  './fhc-guide-3d.jpg',
+  './hero-exit.jpg'
 ];
 
 self.addEventListener('install', function (event) {
