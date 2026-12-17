@@ -1,25 +1,26 @@
 {
-  "id": "./admin.html?v=6",
+  "id": "./admin.html?v=7",
   "name": "AGRO SHIFT Admin • ระบบผู้ดูแล",
-  "short_name": "AGRO SHIFT",
+  "short_name": "AGRO Admin",
   "description": "AGRO SHIFT • Digital Management Platform (Green Office & Safety) สำหรับผู้ดูแลระบบ",
-  "start_url": "./admin.html",
-  "scope": "./admin.html",
+  "start_url": "./admin.html?v=7",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ecfdf5",
   "theme_color": "#064e3b",
   "lang": "th",
   "icons": [
     {
-      "src": "hero-admin.png",
+      "src": "hero-admin.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "hero-admin.jpg",
+      "src": "hero-admin.jpg?v=3",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
