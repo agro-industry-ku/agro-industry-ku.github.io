@@ -1414,8 +1414,8 @@ var SAFETY_CFG={
     emptyMsg:'ยังไม่มีรายการป้ายทางออกฉุกเฉินในอาคารนี้', noneOpt:'ไม่มีป้ายทางออกในอาคารนี้',
     notImgWarn:'⚠️ ภาพนี้อาจไม่ใช่ป้ายไฟทางออกฉุกเฉิน โปรดตรวจสอบอีกครั้ง',
     showGuide:true, guideIc:'🚪', guideTitle:'วิธีอพยพเมื่อฉุกเฉิน (สังเกตป้าย • ตามลูกศร • ห้ามลิฟต์ • รวมพล)',
-    guideSub:'การ์ตูนเคลื่อนไหว AGRO-INDUSTRY.KU แนะนำการใช้ทางออกฉุกเฉิน',
-    guideImg:'', forceSvgGuide:true, guideTabs:['1. สังเกตป้าย','2. ตามลูกศร','3. ห้ามใช้ลิฟต์','4. รวมพล'],
+    guideSub:'การ์ตูน 3D AGRO-INDUSTRY.KU สาธิตการใช้ออกทางฉุกเฉิน 4 ขั้นตอน',
+    guideImg:'exit-guide-3d.jpg?v=1', guideTabs:['1. สังเกตป้าย','2. ตามลูกศร','3. ห้ามใช้ลิฟต์','4. รวมพล'],
     listKey:'exits', apiGet:'getExitPublic', apiSubmit:'submitExitInspection',
     idParam:'exitId', cacheKey:'go_cache_exit', items:EXIT_ITEMS
   }
@@ -1998,9 +1998,12 @@ function onVdoImgErr(){
   if(!sp) return;
   if(location.protocol==='file:' && !sp.dataset.triedLocal){
     sp.dataset.triedLocal='1';
-    sp.src = (typeof FM!=='undefined' && FM.kind==='FHC')
+    var kNow = (typeof FM!=='undefined') ? FM.kind : 'FIRE';
+    sp.src = kNow==='FHC'
       ? 'file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/fhc_guide_3d_1796956764790.jpg'
-      : 'file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/fire_guide_3d_v2_1796095444391.jpg';
+      : (kNow==='EXIT'
+        ? 'file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/evacuation_guide_3d_1797506933328.jpg'
+        : 'file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/fire_guide_3d_v2_1796095444391.jpg');
     return;
   }
   FG.useSvg=true;
@@ -2076,23 +2079,35 @@ function loadFireVoiceCache(){
     }).catch(function(){ _fgVoiceLoading[k]=false; });
   }catch(e){ _fgVoiceLoading[k]=false; }
 }
-var _fgTtsPlaying=false, _fgSpeaking=false, _fgSpeakDoneAt=0;
+var _fgTtsPlaying=false, _fgSpeaking=false, _fgSpeakDoneAt=0, _speakLoadTmr=null;
 function getFgAudio(){
   if(!_fgTts){
     _fgTts=document.createElement('audio');
     _fgTts.setAttribute('playsinline','');
     _fgTts.setAttribute('referrerpolicy','no-referrer');
-    _fgTts.onplay=function(){ _fgTtsPlaying=true; _fgSpeaking=true; };
+    _fgTts.onplay=function(){ _fgTtsPlaying=true; _fgSpeaking=true; clearTimeout(_speakLoadTmr); };
+    _fgTts.onplaying=function(){ _fgTtsPlaying=true; _fgSpeaking=true; clearTimeout(_speakLoadTmr); };
     _fgTts.onpause=function(){ _fgTtsPlaying=false; };
   }
   return _fgTts;
+}
+function isVoiceStillPlaying(){
+  if(_fgSpeaking) return true;
+  try{
+    if(_fgTts && _fgTts.src && !_fgTts.paused && !_fgTts.ended) return true;
+  }catch(e){}
+  try{
+    if(window.speechSynthesis && window.speechSynthesis.speaking) return true;
+  }catch(e){}
+  return false;
 }
 function stopFireAudio(){
   _speakGen++;
   _fgTtsPlaying=false;
   _fgSpeaking=false;
   _fgSpeakDoneAt=0;
-  clearTimeout(_speakTmr); clearTimeout(_speakFbTmr);
+  clearTimeout(_speakTmr); clearTimeout(_speakFbTmr); clearTimeout(_speakLoadTmr);
+  window._fgCurUtt=null;
   try{
     if(_fgTts){
       _fgTts.onended=null;
@@ -2185,27 +2200,31 @@ function speakFireStep(s){
       var runSpeak=function(){
         if(!FG.voice || myGen!==_speakGen) return;
         var u=new SpeechSynthesisUtterance(txt);
+        window._fgCurUtt=u;
         var voices=_fgVoices.length?_fgVoices:(ss.getVoices()||[]);
         var th=voices.filter(function(v){return (v.lang||'').toLowerCase().indexOf('th')===0;})[0];
         if(th) u.voice=th;
-        u.lang='th-TH'; u.pitch=1.65; u.rate=1.06; u.volume=1.0;
+        u.lang='th-TH'; u.pitch=1.45; u.rate=1.0; u.volume=1.0;
         var started=false;
         u.onstart=function(){ if(myGen!==_speakGen){ ss.cancel(); return; } started=true; _fgSpeaking=true; clearTimeout(_speakFbTmr); };
-        u.onend=function(){ if(myGen===_speakGen){ _fgSpeaking=false; _fgSpeakDoneAt=Date.now(); } };
-        u.onerror=function(){ clearTimeout(_speakFbTmr); if(myGen===_speakGen) playCartoonChatter(s, myGen); };
-        _speakFbTmr=setTimeout(function(){ if(!started && FG.voice && myGen===_speakGen) playCartoonChatter(s, myGen); }, 450);
+        u.onend=function(){ if(myGen===_speakGen){ _fgSpeaking=false; _fgSpeakDoneAt=Date.now(); window._fgCurUtt=null; } };
+        u.onerror=function(){ clearTimeout(_speakFbTmr); window._fgCurUtt=null; if(myGen===_speakGen) playCartoonChatter(s, myGen); };
+        _speakFbTmr=setTimeout(function(){
+          if(!started && !(ss.speaking||ss.pending) && FG.voice && myGen===_speakGen) playCartoonChatter(s, myGen);
+        }, 1600);
         ss.speak(u);
       };
-      if(needDelay) _speakTmr=setTimeout(runSpeak, 70);
+      if(needDelay) _speakTmr=setTimeout(runSpeak, 90);
       else runSpeak();
     }catch(e){ if(myGen===_speakGen) playCartoonChatter(s, myGen); }
   };
   try{
     var a=getFgAudio();
     var fellBack=false;
-    var doFb=function(){ if(!fellBack && myGen===_speakGen){ fellBack=true; fallbackLocal(); } };
+    var doFb=function(){ clearTimeout(_speakLoadTmr); if(!fellBack && myGen===_speakGen){ fellBack=true; fallbackLocal(); } };
     a.onerror=doFb;
     a.onended=function(){
+      clearTimeout(_speakLoadTmr);
       if(myGen===_speakGen){
         _fgTtsPlaying=false; _fgSpeaking=false; _fgSpeakDoneAt=Date.now();
       }
@@ -2214,7 +2233,10 @@ function speakFireStep(s){
     var cachedUrl=_fgVoiceCache[k] && _fgVoiceCache[k][String(s)];
     a.src=cachedUrl || ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(txt));
     a.preservesPitch=false; a.mozPreservesPitch=false; a.webkitPreservesPitch=false;
-    a.playbackRate=1.12;
+    a.playbackRate=1.06;
+    _speakLoadTmr=setTimeout(function(){
+      if(!_fgTtsPlaying && FG.voice && myGen===_speakGen) doFb();
+    }, 3200);
     var p=a.play();
     if(p && p.catch) p.catch(doFb);
   }catch(e){ fallbackLocal(); }
@@ -2246,10 +2268,10 @@ function startFireGuideLoop(){
     var ready=false;
     if(!FG.voice){
       ready=(FG.stepElapsed>=4000);
-    } else if(_fgSpeaking){
-      ready=(FG.stepElapsed>=12000);
+    } else if(isVoiceStillPlaying()){
+      ready=(FG.stepElapsed>=18000);
     } else {
-      ready=(_fgSpeakDoneAt ? (Date.now()-_fgSpeakDoneAt>=600 && FG.stepElapsed>=2200) : (FG.stepElapsed>=5000));
+      ready=(_fgSpeakDoneAt ? (Date.now()-_fgSpeakDoneAt>=750 && FG.stepElapsed>=2200) : (FG.stepElapsed>=6000));
     }
     if(ready){
       var nextStep=(FG.step%4)+1;
