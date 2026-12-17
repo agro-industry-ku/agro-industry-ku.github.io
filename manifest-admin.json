@@ -1,12 +1,11 @@
 {
-  "id": "./admin.html",
+  "id": "./admin.html?v=6",
   "name": "AGRO SHIFT Admin • ระบบผู้ดูแล",
   "short_name": "AGRO SHIFT",
   "description": "AGRO SHIFT • Digital Management Platform (Green Office & Safety) สำหรับผู้ดูแลระบบ",
   "start_url": "./admin.html",
   "scope": "./admin.html",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#ecfdf5",
   "theme_color": "#064e3b",
   "lang": "th",

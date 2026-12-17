@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AGRO SHIFT">
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=6">
 <link rel="apple-touch-icon" href="hero-phone.png?v=3">
 <title>AGRO SHIFT • Digital Management Platform (Green Office)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -2428,6 +2428,7 @@ function shareSosLine(){
   window.open('https://line.me/R/msg/text/?'+encodeURIComponent(msg), '_blank');
 }
 
+try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
 boot();
 loadHomeAir();
 </script>

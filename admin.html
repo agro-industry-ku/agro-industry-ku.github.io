@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AGRO SHIFT">
-<link rel="manifest" href="manifest-admin.json?v=5">
+<link rel="manifest" href="manifest-admin.json?v=6">
 <link rel="apple-touch-icon" href="hero-admin.png">
 <title>AGRO SHIFT • Digital Management Platform (Green Office)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -5198,6 +5198,7 @@ function applyDynamicSky(){
     }
   }
 }
+try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
 applyDynamicSky();
 setInterval(applyDynamicSky, 30000);
 
