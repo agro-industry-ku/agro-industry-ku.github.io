@@ -32,27 +32,18 @@
   .nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.32) transparent}
   .nav::-webkit-scrollbar{width:5px}
   .nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.32);border-radius:999px}
-  .nav-cat{font-size:10.5px;font-weight:800;letter-spacing:.3px;color:#a7f3d0;opacity:.78;padding:6px 12px 3px;margin-top:2px;border-top:1px solid rgba(255,255,255,.08)}
-  .nav-cat:first-of-type{border-top:0}
-  .nav button{display:flex;width:100%;gap:9px;align-items:center;background:none;color:rgba(255,255,255,.92);font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:999px;margin-bottom:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .16s;outline:none}
-  .nav button svg{width:16px;height:16px;flex:none}
-  .nav button.sub{padding:5px 12px 5px 30px;font-size:12.5px;opacity:.88}
+  .nav button{display:flex;width:100%;gap:10px;align-items:center;background:none;color:rgba(255,255,255,.92);font-size:14px;font-weight:600;padding:10px 13px;border-radius:14px;margin-bottom:4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .16s;outline:none}
+  .nav button svg{width:18px;height:18px;flex:none}
   .nav button:hover{background:rgba(255,255,255,.12);color:#fff}
   .nav button.on{background:linear-gradient(90deg,#86efac 0%,#22c55e 100%);color:#064e3b;font-weight:800;box-shadow:0 4px 14px rgba(34,197,94,.45),inset 0 1px 2px rgba(255,255,255,.8)}
   .nav button.on svg{color:#064e3b}
-  .nav button.sos-top{background:rgba(239,68,68,.15);border:1px solid rgba(254,202,202,.24);color:#fecaca;margin:4px 0 2px}
-  .nav button.sos-top:hover{background:rgba(239,68,68,.3);color:#fff}
+  .nav-sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
+  .nav button.sos-top{background:rgba(239,68,68,.16);border:1px solid rgba(254,202,202,.25);color:#fecaca}
+  .nav button.sos-top:hover{background:rgba(239,68,68,.32);color:#fff}
   .nav button.sos-top.on{background:linear-gradient(90deg,#fecaca,#fca5a5);color:#7f1d1d;border-color:rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(239,68,68,.35)}
   .nav button.sos-top.on svg{color:#7f1d1d}
-  .nav-grp{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)}
-  .nav .nav-grp-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,.06);color:#d1fae5;font-size:12.5px;font-weight:800;padding:7px 10px;border-radius:12px;margin-bottom:3px;text-align:left;transition:all .16s}
-  .nav .nav-grp-btn:hover,.nav-grp.open .nav-grp-btn{background:rgba(255,255,255,.13);color:#fff}
-  .nav-grp-l{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .nav-chev{font-size:11px;opacity:.85;transition:transform .2s ease;flex:none}
-  .nav-grp.open .nav-chev{transform:rotate(180deg)}
-  .nav-sublist{display:none;padding:2px 0 4px 10px;border-left:1.5px solid rgba(167,243,208,.28);margin-left:11px}
-  .nav-grp.open .nav-sublist{display:block}
-  .nav .nav-sublist button{padding:6px 10px;font-size:13px;margin-bottom:2px}
+  .subnav-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:10px 14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(6,78,59,.05)}
+  .subnav-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .side-eco{flex:none;margin:4px 4px 0;background:linear-gradient(135deg,#16a34a,#15803d);border:1.5px solid rgba(187,247,208,.45);border-radius:14px;padding:6px 8px;text-align:center;font-size:11px;font-weight:700;color:#ecfdf5;line-height:1.35;box-shadow:0 4px 10px rgba(0,0,0,.16)}
   .side-city{flex:none;width:100%;height:30px;margin-top:4px;display:block}
 
@@ -508,92 +499,38 @@
         หน้าหลัก
       </button>
 
-      <div class="nav-grp open" data-grp="f543">
-        <button type="button" class="nav-grp-btn" onclick="toggleNavGroup('f543')">
-          <span class="nav-grp-l"><span>📋</span><span>รายงาน &amp; งาน 5.4 (3)</span></span>
-          <span class="nav-chev">▾</span>
-        </button>
-        <div class="nav-sublist">
-          <button data-v="doc" onclick="go('doc')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            เอกสาร 5.4 (3)
-          </button>
-          <button onclick="openFirstPending()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            ทวนสอบ / แก้ไขผลตรวจ
-          </button>
-          <button onclick="openShareModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            ส่งลิงก์ให้แม่บ้าน
-          </button>
-          <button onclick="openAiExecModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4Z"/><circle cx="9.5" cy="13.5" r="1"/><circle cx="14.5" cy="13.5" r="1"/></svg>
-            AI สรุปรายงานผู้บริหาร
-          </button>
-        </div>
-      </div>
+      <button data-v="doc" onclick="go('doc')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        รายงานและเอกสาร
+      </button>
 
-      <div class="nav-grp" data-grp="safety">
-        <button type="button" class="nav-grp-btn" onclick="toggleNavGroup('safety')">
-          <span class="nav-grp-l"><span>🧯</span><span>อุปกรณ์ความปลอดภัย</span></span>
-          <span class="nav-chev">▾</span>
-        </button>
-        <div class="nav-sublist">
-          <button data-v="fire" data-fk="FIRE" onclick="goFireKind('FIRE')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 1 1-8 0c0-2 1-4 2-5.5C10 6 11 7 12 7c0-2-.5-3.5 0-5z"/><path d="M8 14h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-7z"/></svg>
-            ถังดับเพลิง (FE)
-          </button>
-          <button data-v="fire-fhc" data-fk="FHC" onclick="goFireKind('FHC')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="6" width="10" height="8" rx="1"/><circle cx="12" cy="17" r="1.5"/></svg>
-            ตู้ดับเพลิง (FHC)
-          </button>
-          <button data-v="fire-exit" data-fk="EXIT" onclick="goFireKind('EXIT')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 12h6"/><path d="M12 9l3 3-3 3"/></svg>
-            ป้ายทางออกฉุกเฉิน
-          </button>
-          <button data-v="fire-report" onclick="go('fire-report')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
-            รายงานถัง / ตู้ / EXIT
-          </button>
-          <button data-v="fire-tags" onclick="go('fire-tags')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            ป้ายตรวจ QR (รายปี)
-          </button>
-        </div>
-      </div>
+      <button data-v="fire" onclick="go('fire')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 1 1-8 0c0-2 1-4 2-5.5C10 6 11 7 12 7c0-2-.5-3.5 0-5z"/><path d="M8 14h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-7z"/></svg>
+        อุปกรณ์ความปลอดภัย
+      </button>
 
-      <div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)">
-        <button data-v="weather" onclick="go('weather')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
-          คุณภาพอากาศ
-        </button>
-        <button data-v="sos" class="sos-top" onclick="go('sos')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <span style="flex:1;text-align:left">แจ้งเหตุฉุกเฉิน SOS</span>
-          <span id="sosNavBadge" class="hidden" style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px">0</span>
-        </button>
-      </div>
+      <button data-v="weather" onclick="go('weather')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+        คุณภาพอากาศ
+      </button>
 
-      <div class="nav-grp" data-grp="sys">
-        <button type="button" class="nav-grp-btn" onclick="toggleNavGroup('sys')">
-          <span class="nav-grp-l"><span>⚙️</span><span>ระบบ</span></span>
-          <span class="nav-chev">▾</span>
-        </button>
-        <div class="nav-sublist">
-          <button data-v="set" onclick="go('set')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-            ตั้งค่าระบบ
-          </button>
-          <button id="adminInstallBtn" onclick="installAdminPwa()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            ติดตั้งแอป
-          </button>
-          <button onclick="logout()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            ออกจากระบบ
-          </button>
-        </div>
-      </div>
+      <div class="nav-sep"></div>
+
+      <button data-v="sos" class="sos-top" onclick="go('sos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span style="flex:1;text-align:left">แจ้งเหตุฉุกเฉิน SOS</span>
+        <span id="sosNavBadge" class="hidden" style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px">0</span>
+      </button>
+
+      <button data-v="set" onclick="go('set')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        ตั้งค่าระบบ
+      </button>
+
+      <button onclick="logout()" style="opacity:.85">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        ออกจากระบบ
+      </button>
     </div>
     <div class="side-eco">🍃 ร่วมกันสร้าง<br>สำนักงานสีเขียว<br>เพื่อสิ่งแวดล้อมที่ยั่งยืน</div>
     <svg class="side-city" viewBox="0 0 236 56" preserveAspectRatio="none">
@@ -901,6 +838,15 @@
 
       <!-- ===================== เอกสาร ===================== -->
       <section id="v-doc" class="hidden">
+        <div class="subnav-bar">
+          <div style="font-weight:800;color:var(--em9);font-size:16px">📋 รายงานและเอกสาร</div>
+          <div class="subnav-pills">
+            <span class="btn sm" style="cursor:default">📄 เอกสาร 5.4 (3)</span>
+            <button type="button" class="btn sm light" onclick="openFirstPending()">✅ ทวนสอบ / แก้ไขผลตรวจ</button>
+            <button type="button" class="btn sm light" onclick="openShareModal()">📨 ส่งลิงก์ให้แม่บ้าน</button>
+            <button type="button" class="btn sm" style="background:linear-gradient(135deg,#0284c7,#0d9488)" onclick="openAiExecModal()">🤖 AI สรุปรายงานผู้บริหาร</button>
+          </div>
+        </div>
         <div class="card" style="margin-bottom:16px">
           <div class="sec-title"><h3>ส่งออกแบบฟอร์ม 5.4 (3) รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค</h3></div>
           <div class="row wrap">
@@ -1032,10 +978,17 @@
 
       <!-- ===================== ถังดับเพลิง & ตู้ดับเพลิง (FHC) ===================== -->
       <section id="v-fire" class="hidden">
-        <div class="row wrap" style="gap:8px;margin-bottom:12px">
-          <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
-          <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
-          <button type="button" class="btn sm light" data-fkind="EXIT" onclick="setFireKind('EXIT')">🚪 ป้ายทางออกฉุกเฉิน (EXIT)</button>
+        <div class="subnav-bar">
+          <div class="subnav-pills">
+            <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
+            <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
+            <button type="button" class="btn sm light" data-fkind="EXIT" onclick="setFireKind('EXIT')">🚪 ป้ายทางออกฉุกเฉิน (EXIT)</button>
+          </div>
+          <div class="subnav-pills">
+            <button type="button" class="btn sm blue" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
+            <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
+            <button type="button" class="btn sm light" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+          </div>
         </div>
         <div class="fire-kpis">
           <div class="kpi k-blue">
@@ -1168,15 +1121,22 @@
 
       <!-- ===================== รายงานถัง / ตู้ดับเพลิง (เต็มหน้า) ===================== -->
       <section id="v-fire-report" class="hidden">
-        <div class="card" style="margin-bottom:16px">
-          <div class="row wrap" style="gap:8px;margin-bottom:10px">
+        <div class="subnav-bar">
+          <div class="subnav-pills">
             <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
             <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
             <button type="button" class="btn sm light" data-fkind="EXIT" onclick="setFireKind('EXIT')">🚪 ป้ายทางออกฉุกเฉิน (EXIT)</button>
           </div>
+          <div class="subnav-pills">
+            <button type="button" class="btn sm light" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
+            <button type="button" class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
+            <button type="button" class="btn sm light" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
           <div class="sec-title">
             <h3 id="frTitle">📊 รายงานการตรวจสอบถังดับเพลิง</h3>
-            <button id="frBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
+            <button id="frBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าทะเบียน</button>
           </div>
           <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:12px">
             <label style="font-size:13.5px;font-weight:700">เดือน: <input type="month" id="frMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"></label>
@@ -1198,18 +1158,25 @@
 
       <!-- ===================== ป้ายตรวจเช็ค QR รายปี (เต็มหน้า) ===================== -->
       <section id="v-fire-tags" class="hidden">
-        <div class="card" style="margin-bottom:16px">
-          <div class="row wrap" style="gap:8px;margin-bottom:10px">
+        <div class="subnav-bar">
+          <div class="subnav-pills">
             <button type="button" class="btn sm" data-fkind="FIRE" onclick="setFireKind('FIRE')">🧯 ถังดับเพลิง (FE)</button>
             <button type="button" class="btn sm light" data-fkind="FHC" onclick="setFireKind('FHC')">🚒 ตู้ดับเพลิง (FHC)</button>
             <button type="button" class="btn sm light" data-fkind="EXIT" onclick="setFireKind('EXIT')">🚪 ป้ายทางออกฉุกเฉิน (EXIT)</button>
           </div>
+          <div class="subnav-pills">
+            <button type="button" class="btn sm light" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
+            <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
+            <button type="button" class="btn sm blue" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
           <div class="sec-title">
             <div>
               <h3 id="ftTitle">🏷️ ใบตรวจเช็คติดถังดับเพลิง (ดูแบบแยกจุด / พิมพ์ชุด)</h3>
               <div class="muted" style="font-size:13px">ดูตัวอย่างป้ายขนาดมาตรฐานบนหน้าเว็บได้ทันที โดยยังไม่ต้องสั่งพิมพ์</div>
             </div>
-            <button id="ftBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าถังดับเพลิง</button>
+            <button id="ftBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าทะเบียน</button>
           </div>
           <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0">
             <label style="font-size:13.5px;font-weight:700">ปี พ.ศ.: <select id="ftYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"></select></label>
@@ -1235,7 +1202,11 @@
               <h3 style="color:var(--em9);font-size:18px;margin:0">⚙️ ตั้งค่าระบบ Green Office</h3>
               <div class="muted" style="font-size:13px">เลือกหมวดหมู่ด้านล่างเพื่อดูและแก้ไขการตั้งค่าทีละส่วน</div>
             </div>
-            <button class="btn sm" onclick="saveSet()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+            <div class="subnav-pills">
+              <button id="adminInstallBtn" type="button" class="btn sm light" onclick="installAdminPwa()">📲 ติดตั้งแอป</button>
+              <button class="btn sm" onclick="saveSet()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+              <button type="button" class="btn sm light" style="color:#dc2626;border-color:#fca5a5" onclick="logout()">🚪 ออกจากระบบ</button>
+            </div>
           </div>
           <div id="setTabs" style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn sm" data-st="doc" onclick="setTab('doc')">📄 เอกสาร &amp; ผู้ตรวจ</button>
@@ -1625,19 +1596,10 @@ if(PIN && getApiUrl()) login();
 function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 
 var PREV_VIEW='dash', CUR_VIEW='dash', FIRE_KIND='FIRE';
-function toggleNavGroup(grp){
-  [].forEach.call(document.querySelectorAll('#nav .nav-grp'), function(g){
-    if(g.getAttribute('data-grp')===grp) g.classList.toggle('open');
-    else g.classList.remove('open');
-  });
-}
-function syncNavGroupForView(v){
-  var grp = (v==='doc'||v==='sub') ? 'f543'
-    : ((v==='fire'||v==='fire-report'||v==='fire-tags') ? 'safety'
-    : (v==='set' ? 'sys' : ''));
-  if(!grp) return;
-  [].forEach.call(document.querySelectorAll('#nav .nav-grp'), function(g){
-    g.classList.toggle('open', g.getAttribute('data-grp')===grp);
+function syncSidebarNavActive(v){
+  var mainV = (v==='fire-report' || v==='fire-tags') ? 'fire' : ((v==='sub') ? (PREV_VIEW||'doc') : v);
+  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-v')===mainV);
   });
 }
 function goFireKind(kind){
@@ -1661,24 +1623,13 @@ function setFireKind(kind){
     if(FIRE) initFireTagsPage();
     loadFire(initFireTagsPage, !!FIRE);
   }
-  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){
-    var dv=b.getAttribute('data-v');
-    var navK = FIRE_KIND==='FHC' ? 'fire-fhc' : (FIRE_KIND==='EXIT' ? 'fire-exit' : 'fire');
-    var on=(CUR_VIEW==='fire') ? (dv===navK) : (dv===CUR_VIEW);
-    b.classList.toggle('on', on);
-  });
+  syncSidebarNavActive(CUR_VIEW);
 }
 function go(v){
   if(v!=='sub') PREV_VIEW=v;
   CUR_VIEW=v;
   ['dash','doc','fire','fire-report','fire-tags','sos','sub','weather','set'].forEach(function(x){ document.getElementById('v-'+x).classList.toggle('hidden',x!==v); });
-  [].forEach.call(document.querySelectorAll('#nav button[data-v], #mnav button'),function(b){
-    var dv=b.getAttribute('data-v');
-    var navK = FIRE_KIND==='FHC' ? 'fire-fhc' : (FIRE_KIND==='EXIT' ? 'fire-exit' : 'fire');
-    var on=(v==='fire') ? (dv===navK) : (dv===v);
-    b.classList.toggle('on', on);
-  });
-  syncNavGroupForView(v);
+  syncSidebarNavActive(v);
   if(v==='doc'){ renderDocList(); loadDash(true); }
   if(v==='fire'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) applyFireData(FIRE); loadFire(null, !!FIRE); }
   if(v==='fire-report'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) initFireReportPage(); loadFire(initFireReportPage, !!FIRE); }
@@ -3670,27 +3621,31 @@ function testNtfyNow(){
   var raw=(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'';
   var topic=raw.replace(/^https?:\/\/ntfy\.sh\//i,'').replace(/[^a-zA-Z0-9_-]/g,'');
   if(!topic) return toast('กรุณาใส่หรือกดสุ่มชื่อช่อง ntfy ก่อนครับ');
+  try{ localStorage.setItem('go_sos_ntfy_topic', topic); }catch(e){}
   loading(true, 'กำลังยิงสัญญาณทดสอบเข้าแอป ntfy...');
-  var body={
-    topic:topic,
-    title:'SOS ทดสอบระบบแจ้งเตือน (ntfy)',
-    message:'ปิดหน้าจออยู่ก็ดังทันที!\nระดับความสำคัญสูงสุด (Urgent)',
-    priority:5,
-    tags:['rotating_light','fire','sos'],
-    click:'https://agro-industry-ku.github.io/admin.html',
-    actions:[{action:'view',label:'เปิดศูนย์ SOS',url:'https://agro-industry-ku.github.io/admin.html'}]
-  };
-  fetch('https://ntfy.sh', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(body)
-  }).then(function(res){
+  callApi('testSosNtfy', {pin:PIN, topic:topic}).then(function(){
     loading(false);
-    if(!res.ok) throw new Error('HTTP '+res.status);
     toast('🚀 ยิงแจ้งเตือนเข้าช่อง "'+topic+'" สำเร็จ! เช็คหน้าจอมือถือได้เลยครับ', 5000);
-  }).catch(function(e){
-    loading(false);
-    toast('ส่งไม่สำเร็จ: '+e, 6000);
+  }).catch(function(apiErr){
+    var msg=String(apiErr||'');
+    if(/ไม่พบคำสั่ง API/i.test(msg)){
+      var curAdminUrl=(location.protocol==='http:'||location.protocol==='https:') ? location.href.split('?')[0] : 'https://agro-industry-ku.github.io/admin.html';
+      fetch('https://ntfy.sh/'+encodeURIComponent(topic), {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:'🚨 SOS ทดสอบระบบแจ้งเตือน (ntfy)\nปิดหน้าจออยู่ก็ดังทันที! ระดับด่วนสูงสุด\nเปิดศูนย์ SOS: '+curAdminUrl
+      }).then(function(res){
+        loading(false);
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        toast('🚀 ยิงแจ้งเตือนเข้าช่อง "'+topic+'" สำเร็จ! เช็คหน้าจอมือถือได้เลยครับ', 5000);
+      }).catch(function(fetchErr){
+        loading(false);
+        toast('ส่งไม่สำเร็จ ('+fetchErr+'): เครือข่าย/เบราว์เซอร์นี้อาจบล็อก ntfy.sh กรุณา Deploy Api.gs ล่าสุดเพื่อยิงผ่านเซิร์ฟเวอร์ครับ', 7000);
+      });
+    } else {
+      loading(false);
+      toast('ส่งไม่สำเร็จ: '+msg, 6000);
+    }
   });
 }
 function saveSet(){

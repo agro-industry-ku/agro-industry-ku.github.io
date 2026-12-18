@@ -153,6 +153,29 @@
   .bot-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
   .bot-actions .btn{padding:12px 10px;font-size:16px;border-radius:14px}
 
+  /* การ์ดรายการตรวจอุปกรณ์ความปลอดภัย (FE / FHC / EXIT) */
+  .fm-prog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .fm-prog-lbl{font-size:12.5px;font-weight:600;color:#64748b}
+  .fm-prog-num{font-size:14px;font-weight:800;color:#047857;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fm-prog-track{width:100%;height:7px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-bottom:12px}
+  .fm-prog-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#10b981,#047857);transition:width .25s ease}
+  .fm-item-card{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:11px 12px;margin-bottom:10px;transition:border-color .15s,background .15s}
+  .fm-item-card.st-ok{background:#ffffff;border-color:#a7f3d0}
+  .fm-item-card.st-bad{background:#fef2f2;border-color:#fca5a5}
+  .fm-item-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+  .fm-item-num{width:24px;height:24px;border-radius:50%;background:#047857;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .fm-item-card.st-bad .fm-item-num{background:#dc2626}
+  .fm-item-txt{font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.35;flex:1}
+  .fm-item-acts{display:flex;align-items:center;gap:8px}
+  .fm-cbtn{flex:1;padding:8px 10px;border-radius:12px;font-size:14px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;color:#334155;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:.12s}
+  .fm-cbtn:active{transform:scale(.97)}
+  .fm-cbtn.ok.on{background:#047857;border-color:#047857;color:#fff;box-shadow:0 3px 10px rgba(4,120,87,.22)}
+  .fm-cbtn.bad.on{background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 3px 10px rgba(220,38,38,.22)}
+  .fm-cam-btn{width:46px;height:38px;flex:none;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;margin:0;transition:.12s}
+  .fm-cam-btn:hover{border-color:#0284c7;background:#f0f9ff;color:#0369a1}
+  .fm-cam-btn.has-img{border-color:#10b981;background:#ecfdf5;color:#047857}
+  .fm-cam-dot{position:absolute;top:-5px;right:-5px;width:17px;height:17px;border-radius:50%;background:#10b981;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+
   .lockbox{position:relative;overflow:hidden;text-align:center;padding:28px 20px 24px;border-radius:24px;background:linear-gradient(180deg,#ffffff 0%,#f0fdf4 100%);border:1.5px solid #a7f3d0;box-shadow:0 12px 30px rgba(4,120,87,.09);animation:popIn .28s ease-out}
   .lock-badge{width:76px;height:76px;margin:0 auto 12px;border-radius:24px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#047857;display:flex;align-items:center;justify-content:center;animation:pulseRing 2.4s infinite}
   .lock-badge svg{animation:floatSoft 2.8s ease-in-out infinite}
@@ -524,10 +547,15 @@
       </div>
 
       <div class="card step" style="border-radius:20px;padding:16px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
           <div id="fmListTitle" class="title" style="font-size:17.5px;margin:0;color:#0f172a">รายการตรวจเช็คสภาพถังดับเพลิง</div>
           <button type="button" id="fmExBtn" onclick="toggleFireEx()" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">🔍 วิธีตรวจ / ตัวอย่าง ▾</button>
         </div>
+        <div class="fm-prog-head">
+          <span class="fm-prog-lbl">แตะเลือกให้ครบทุกข้อ • 📷 ท้ายข้อถ่ายสดให้ AI ตรวจ</span>
+          <span id="fmProgNum" class="fm-prog-num">0/4</span>
+        </div>
+        <div class="fm-prog-track"><div id="fmProgFill" class="fm-prog-fill"></div></div>
         <div id="fmExBox" class="hidden" style="margin-bottom:12px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:10px">
           <div id="fmExTabs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px">
             <button type="button" data-e="1" onclick="pickFireEx(1)" style="border:0;border-radius:10px;padding:5px 2px;font-size:12px;font-weight:700;cursor:pointer;background:#047857;color:#fff">1. เกจ์</button>
@@ -538,12 +566,13 @@
           <div id="fmExView"></div>
         </div>
         <div id="fmChecks"></div>
-        <label class="field" style="margin-top:12px"><span>หมายเหตุ / อาการที่พบ (ถ้ามี)</span>
-          <textarea id="fmNote" class="input" rows="2" placeholder="เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง" style="font-size:15px"></textarea>
+        <label class="field" style="margin-top:8px"><span>หมายเหตุ / อาการที่พบ (ถ้ามี) <span id="fmNoteReq" class="hidden" style="color:#dc2626;font-size:12.5px">• แนะนำระบุอาการที่พบ</span></span>
+          <textarea id="fmNote" class="input" rows="2" placeholder="ระบุอาการที่พบ เช่น สายฉีดแตกร้าว / แรงดันตก / สิ่งของกีดขวาง" style="font-size:15px"></textarea>
         </label>
       </div>
 
-      <button id="fmSendBtn" class="btn big" style="background:linear-gradient(135deg,#ef4444,#b91c1c);border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
+      <div id="fmLeftTxt" style="text-align:center;font-size:13px;font-weight:700;color:#64748b;margin:0 0 7px">เหลืออีก 4 รายการ</div>
+      <button id="fmSendBtn" class="btn big" style="background:#94a3b8;box-shadow:none;border-radius:16px;padding:15px;font-size:18px" onclick="sendFireMob()">📤 ส่งผลตรวจถังดับเพลิง ➜</button>
     </div>
   </section>
 
@@ -1420,11 +1449,11 @@ var SAFETY_CFG={
     idParam:'exitId', cacheKey:'go_cache_exit', items:EXIT_ITEMS
   }
 };
-var FM={kind:'FIRE', data:null, checks:{gauge:'ปกติ', pinSeal:'ปกติ', hose:'ปกติ', bodySign:'ปกติ'}, photoData:'', overviewAi:'', itemPhotos:{}, itemAi:{}, aiNote:''};
+var FM={kind:'FIRE', curId:'', data:null, checks:{}, photoData:'', overviewAi:'', itemPhotos:{}, itemAi:{}, aiNote:''};
 function curSafetyCfg(){ return SAFETY_CFG[FM.kind] || SAFETY_CFG.FIRE; }
 function resetChecksDefault(){
   var obj={};
-  curSafetyCfg().items.forEach(function(it){ obj[it.k]='ปกติ'; });
+  curSafetyCfg().items.forEach(function(it){ obj[it.k]=''; });
   FM.checks=obj;
 }
 function syncSafetyModeUi(){
@@ -1678,11 +1707,20 @@ function onFireMobExt(){
   var card=document.getElementById('fmExtCard');
   var lBox=document.getElementById('fmLockedCard'), oWrap=document.getElementById('fmOpenWrap');
   if(!e){
+    FM.curId='';
     card.innerHTML='<div class="muted center">'+cfg.emptyMsg+'</div>';
     if(lBox) lBox.classList.add('hidden');
     if(oWrap) oWrap.classList.remove('hidden');
     return;
   }
+  if(FM.curId && FM.curId!==e.id){
+    resetChecksDefault();
+    FM.photoData=''; FM.overviewAi=''; FM.itemPhotos={}; FM.itemAi={}; FM.aiNote='';
+    var pv=document.getElementById('fmPhotoPreview'); if(pv) pv.classList.add('hidden');
+    var nt=document.getElementById('fmNote'); if(nt) nt.value='';
+    renderFireMobChecks();
+  }
+  FM.curId=e.id;
   var bObj=(FM.data.buildings||[]).filter(function(x){return x.id===e.buildingId;})[0];
   var thisM=(FM.data&&FM.data.thisMonth)||String((FM.data&&FM.data.today)||'').substring(0,7);
   var mRec=(FM.data&&FM.data.monthInspMap&&FM.data.monthInspMap[e.id])||null;
@@ -1746,40 +1784,85 @@ function onFireMobExt(){
     document.getElementById('stPill').textContent=cfg.pill;
   }
 }
+function updateFireProgressUi(){
+  var items=curSafetyCfg().items;
+  var total=items.length, done=0, anyBad=false;
+  items.forEach(function(it){
+    var v=FM.checks[it.k];
+    if(v==='ปกติ'||v==='พบปัญหา') done++;
+    if(v==='พบปัญหา') anyBad=true;
+  });
+  var pct=total ? Math.round((done/total)*100) : 0;
+  var numEl=document.getElementById('fmProgNum');
+  var fillEl=document.getElementById('fmProgFill');
+  var leftEl=document.getElementById('fmLeftTxt');
+  var btnEl=document.getElementById('fmSendBtn');
+  var reqEl=document.getElementById('fmNoteReq');
+  if(numEl) numEl.textContent=done+'/'+total;
+  if(fillEl) fillEl.style.width=pct+'%';
+  if(reqEl) reqEl.classList.toggle('hidden', !anyBad);
+  if(leftEl){
+    var rem=total-done;
+    leftEl.textContent=rem>0 ? ('เหลืออีก '+rem+' รายการ') : (anyBad ? '⚠️ พบปัญหา — พร้อมส่งแจ้งซ่อม' : '✓ ตรวจครบทั้ง '+total+' รายการแล้ว พร้อมส่ง');
+    leftEl.style.color=rem>0 ? '#64748b' : (anyBad ? '#dc2626' : '#047857');
+  }
+  if(btnEl){
+    if(done<total){
+      btnEl.style.background='#94a3b8';
+      btnEl.style.boxShadow='none';
+    } else if(anyBad){
+      btnEl.style.background='linear-gradient(135deg,#ef4444,#b91c1c)';
+      btnEl.style.boxShadow='0 6px 16px rgba(220,38,38,.28)';
+    } else {
+      btnEl.style.background='linear-gradient(135deg,#10b981,#047857)';
+      btnEl.style.boxShadow='0 6px 16px rgba(4,120,87,.28)';
+    }
+  }
+}
 function renderFireMobChecks(){
   var items=curSafetyCfg().items;
-  document.getElementById('fmChecks').innerHTML=items.map(function(it){
-    var ok = (FM.checks[it.k]||'ปกติ')==='ปกติ';
+  var camSvg='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  document.getElementById('fmChecks').innerHTML=items.map(function(it, idx){
+    var val = FM.checks[it.k] || '';
+    var isOk = val==='ปกติ', isBad = val==='พบปัญหา';
     var pUrl = FM.itemPhotos && FM.itemPhotos[it.k];
     var aiInfo = FM.itemAi && FM.itemAi[it.k];
+    var labelTxt = it.t.replace(/^\d+\.\s*/,'');
     var subBox = '';
     if(pUrl || aiInfo){
       var stBadge = '';
       if(aiInfo && aiInfo.loading){
         stBadge='<span style="color:#0369a1;font-weight:700">⏳ AI กำลังวิเคราะห์ข้อนี้...</span>';
       } else if(aiInfo && aiInfo.status){
-        var isOk = aiInfo.status==='ปกติ';
-        stBadge='<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;margin-right:5px;background:'+(isOk?'#dcfce7':'#fee2e2')+';color:'+(isOk?'#065f46':'#b91c1c')+'">🤖 '+esc(aiInfo.status)+'</span><span style="color:#1e293b;font-weight:600">'+esc(aiInfo.summary||'')+'</span>';
+        var aiOk = aiInfo.status==='ปกติ';
+        stBadge='<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;margin-right:5px;background:'+(aiOk?'#dcfce7':'#fee2e2')+';color:'+(aiOk?'#065f46':'#b91c1c')+'">🤖 '+esc(aiInfo.status)+'</span><span style="color:#1e293b;font-weight:600">'+esc(aiInfo.summary||'')+'</span>';
       } else if(aiInfo && aiInfo.summary){
         stBadge='<span style="color:#334155;font-weight:600">'+esc(aiInfo.summary)+'</span>';
       }
-      subBox='<div style="margin-top:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:7px 9px;display:flex;align-items:center;gap:8px">'+
-        (pUrl?'<img src="'+pUrl+'" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">':'')+
+      subBox='<div style="margin-top:8px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:7px 9px;display:flex;align-items:center;gap:8px">'+
+        (pUrl?'<img src="'+pUrl+'" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">':'')+
         '<div style="flex:1;min-width:0;font-size:12px;line-height:1.35">'+stBadge+(aiInfo&&aiInfo.notTarget?'<div style="color:#dc2626;font-size:11px;margin-top:2px">⚠️ ภาพไม่ชัดเจน/อาจไม่ตรงหัวข้อ</div>':'')+'</div>'+
         '<button type="button" onclick="clearItemPhoto(\''+it.k+'\')" style="flex:none;border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer">✕</button>'+
       '</div>';
     }
-    return '<div style="padding:10px 0;border-bottom:1px solid #f1f5f9">'+
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'+
-        '<div style="font-size:15px;font-weight:600;color:#1e293b;flex:1;min-width:165px">'+esc(it.t)+'</div>'+
-        '<div style="display:flex;gap:5px;flex:none;align-items:center">'+
-          '<label title="ถ่ายรูปเจาะจงเฉพาะข้อนี้ให้ AI ตรวจ" style="border:1.5px solid #bae6fd;background:#f0f9ff;color:#0369a1;border-radius:10px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:3px;margin:0;white-space:nowrap">📷<span class="hide-xs"> ตรวจข้อนี้</span><input type="file" accept="image/*" class="hidden" onchange="onItemPhotoSelect(\''+it.k+'\',this)"></label>'+
-          '<button type="button" class="pbtn no'+(ok?' on':'')+'" style="width:auto;padding:6px 11px;margin:0" onclick="setFireChk(\''+it.k+'\',\'ปกติ\')">ปกติ</button>'+
-          '<button type="button" class="pbtn yes'+(!ok?' on':'')+'" style="width:auto;padding:6px 11px;margin:0" onclick="setFireChk(\''+it.k+'\',\'พบปัญหา\')">พบปัญหา</button>'+
-        '</div>'+
-      '</div>'+subBox+
+    return '<div id="fmChkCard_'+it.k+'" class="fm-item-card'+(isOk?' st-ok':(isBad?' st-bad':''))+'">'+
+      '<div class="fm-item-top">'+
+        '<div class="fm-item-num">'+(idx+1)+'</div>'+
+        '<div class="fm-item-txt">'+esc(labelTxt)+'</div>'+
+      '</div>'+
+      '<div class="fm-item-acts">'+
+        '<button type="button" class="fm-cbtn ok'+(isOk?' on':'')+'" onclick="setFireChk(\''+it.k+'\',\'ปกติ\')">✓ ปกติ</button>'+
+        '<button type="button" class="fm-cbtn bad'+(isBad?' on':'')+'" onclick="setFireChk(\''+it.k+'\',\'พบปัญหา\')">⚠️ พบปัญหา</button>'+
+        '<label class="fm-cam-btn'+(pUrl?' has-img':'')+'" title="เปิดกล้องหลังถ่ายรูปเฉพาะข้อนี้ให้ AI ช่วยตรวจ">'+
+          camSvg+
+          (pUrl?'<span class="fm-cam-dot">✓</span>':'')+
+          '<input type="file" accept="image/*" capture="environment" class="hidden" onchange="onItemPhotoSelect(\''+it.k+'\',this)">'+
+        '</label>'+
+      '</div>'+
+      subBox+
     '</div>';
   }).join('');
+  updateFireProgressUi();
 }
 function setFireChk(k, val){ FM.checks[k]=val; renderFireMobChecks(); }
 var FM_EX_DATA={
@@ -1868,6 +1951,13 @@ function sendFireMob(){
   var eid=document.getElementById('fmExt').value;
   var name=document.getElementById('fmInspector').value.trim();
   if(!eid) return toast('กรุณาเลือก'+cfg.noun);
+  var missing=cfg.items.filter(function(it){ return !FM.checks[it.k]; });
+  if(missing.length){
+    toast('กรุณาตรวจให้ครบทุกข้อ (เหลืออีก '+missing.length+' รายการ)', 4000);
+    var firstEl=document.getElementById('fmChkCard_'+missing[0].k);
+    if(firstEl) firstEl.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
   if(!name) return toast('กรุณาเลือกหรือพิมพ์ชื่อผู้ตรวจ');
   var hasIssue=cfg.items.some(function(it){return (FM.checks[it.k]||'ปกติ')!=='ปกติ';});
   var result = hasIssue ? 'แจ้งซ่อม' : 'พร้อมใช้';
@@ -2470,7 +2560,7 @@ function sendSosMob(){
     };
     document.getElementById('sosFormBox').classList.add('hidden');
     document.getElementById('sosActiveBox').classList.remove('hidden');
-    pushNtfyFromMob(r.ntfyTopic||(APP&&APP.sosNtfyTopic)||'', SOS.active);
+    if(!r || !r.ntfySent) pushNtfyFromMob(r.ntfyTopic||(APP&&APP.sosNtfyTopic)||'', SOS.active);
     startSosMobSiren();
     renderSosActive();
     startSosPoll();
@@ -2501,7 +2591,14 @@ function pushNtfyFromMob(rawTopic, a){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(body)
-  }).catch(function(){});
+  }).catch(function(){
+    fetch('https://ntfy.sh/'+encodeURIComponent(topic), {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:'['+body.title+']\n'+body.message+'\nเปิดศูนย์ SOS: '+adminUrl
+    }).catch(function(){});
+  });
 }
 
 function sosStatusKey(st){
