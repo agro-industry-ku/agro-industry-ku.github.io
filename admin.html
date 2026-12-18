@@ -1032,9 +1032,10 @@
               </div>
             </div>
             <div class="row wrap" style="gap:8px;margin-bottom:12px">
-              <input id="fSearch" class="input" placeholder="ค้นหารหัส / ตำแหน่ง..." style="flex:1;min-width:150px;padding:8px 12px;font-size:14px" oninput="renderFireTable()">
+              <input id="fSearch" class="input" placeholder="ค้นหารหัส / หน่วยงาน / ตำแหน่ง..." style="flex:1;min-width:150px;padding:8px 12px;font-size:14px" oninput="renderFireTable()">
               <select id="fFilterB" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="onFireTableBuildChange()"><option value="">ทุกอาคาร</option></select>
               <select id="fFilterFl" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="renderFireTable()"><option value="">ทุกชั้น</option></select>
+              <select id="fFilterDept" class="input" style="width:auto;max-width:210px;padding:8px 12px;font-size:14px" onchange="renderFireTable()"><option value="">ทุกภาควิชา/หน่วยงาน</option></select>
               <select id="fFilterSt" class="input" style="width:auto;padding:8px 12px;font-size:14px" onchange="renderFireTable()">
                 <option value="">ทุกสถานะ</option><option value="พร้อมใช้">พร้อมใช้</option><option value="รอตรวจ">รอตรวจ</option><option value="แจ้งซ่อม">แจ้งซ่อม</option>
               </select>
@@ -1146,6 +1147,7 @@
             <label style="font-size:13.5px;font-weight:700">เดือน: <input type="month" id="frMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"></label>
             <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="frBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFrBuildChange()"><option value="">ทุกอาคาร</option></select></label>
             <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="frFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"><option value="">ทุกชั้น</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">ภาควิชา/หน่วยงาน: <select id="frDept" class="input" style="width:auto;max-width:220px;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"><option value="">ทุกหน่วยงาน</option></select></label>
             <label style="font-size:13.5px;font-weight:700">สถานะ: <select id="frStatus" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()">
               <option value="">ทุกสถานะ</option><option value="พร้อมใช้">พร้อมใช้</option><option value="รอตรวจ">รอตรวจ</option><option value="แจ้งซ่อม">แจ้งซ่อม</option><option value="DUE">ใกล้ครบกำหนด (≤ 14 วัน)</option>
             </select></label>
@@ -1185,7 +1187,8 @@
           <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0">
             <label style="font-size:13.5px;font-weight:700">ปี พ.ศ.: <select id="ftYear" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"></select></label>
             <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="ftBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFtBuildChange()"><option value="">ทุกอาคาร</option></select></label>
-            <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="ftFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">ทุกชั้น</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="ftFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFtFilterChange()"><option value="">ทุกชั้น</option></select></label>
+            <label style="font-size:13.5px;font-weight:700">หน่วยงาน: <select id="ftDept" class="input" style="width:auto;max-width:210px;padding:6px 10px;font-size:14px" onchange="onFtFilterChange()"><option value="">ทุกหน่วยงาน</option></select></label>
             <label style="font-size:13.5px;font-weight:700"><span id="ftItemLbl">เลือกดูถัง:</span> <select id="ftExt" class="input" style="width:auto;min-width:170px;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()"><option value="">แสดงทุกรายการที่กรอง</option></select></label>
             <label style="font-size:13.5px;font-weight:700">รูปแบบ: <select id="ftPrintMode" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireTagsPage()">
               <option value="duplex">📄 หน้า + หลัง (วิธีใช้งานด้านหลัง)</option>
@@ -1281,6 +1284,74 @@
                 2. กดปุ่ม <b>+</b> ในแอป <b>ntfy</b> แล้วพิมพ์ชื่อช่องลับด้านบนให้ตรงกัน<br>
                 3. ตั้งค่าเสียงเตือนของแอป <b>ntfy</b> เป็น <b>เสียงไซเรน</b> → ปิดหน้าจออยู่ก็ดังลั่นทันทีเมื่อมีคนกด SOS!
               </div>
+            </div>
+
+            <!-- แจ้งเตือนเข้า LINE OA (แยกช่องทางระหว่าง SOS และ ตรวจอุปกรณ์) -->
+            <div style="margin-top:14px;padding:14px 16px;border-radius:16px;border:2px solid #86efac;background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%)">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <div style="font-weight:800;color:#065f46;font-size:15.5px">💬 แจ้งเตือนผ่าน LINE (Messaging API — แยกคนละ LINE ได้ 100%)</div>
+                <button type="button" class="btn sm light" style="border-color:#86efac;color:#065f46" onclick="copyLineWebhookUrl()">🔗 คัดลอก Webhook URL</button>
+              </div>
+              <div style="font-size:12.5px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 11px;margin-bottom:12px;line-height:1.55">
+                • <b>วิธีกำหนดรหัสกลุ่ม LINE ง่ายๆ:</b> นำ Webhook URL ด้านบนไปวางใน LINE Developers → เชิญบอทเข้ากลุ่ม LINE แล้วพิมพ์คำว่า <code>id</code> ในกลุ่ม (หรือกดปุ่ม <b>📥 ดึงรหัสล่าสุด</b> ด้านล่างได้เลยครับ)
+              </div>
+
+              <!-- กล่อง 1: LINE สำหรับ SOS -->
+              <div style="background:#fff;border:1.5px solid #fca5a5;border-radius:14px;padding:12px 14px;margin-bottom:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                  <div style="font-weight:800;color:#991b1b;font-size:14.5px">1️⃣ LINE แจ้งเหตุฉุกเฉิน SOS (เช่น กลุ่ม รปภ. / กู้ภัย)</div>
+                  <span id="sLineSosBadge" class="badge b-pending">⚪ ยังไม่ได้ตั้งค่า</span>
+                </div>
+                <label class="field" style="margin-bottom:8px"><span>Channel Access Token (SOS)</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
+                    <input class="input" id="sLineSosToken" type="password" autocomplete="off" placeholder="วาง Token ของ LINE OA ฝั่ง SOS (เว้นว่าง = คงค่าเดิม)" style="flex:1;min-width:190px;font-size:13.5px;padding:8px 11px">
+                    <button type="button" class="btn sm light" onclick="var i=document.getElementById('sLineSosToken');i.type=(i.type==='password'?'text':'password')">👁️</button>
+                    <button type="button" id="sLineSosClrBtn" class="btn sm light hidden" style="color:#dc2626;border-color:#fecaca" onclick="clearLineTokenNow('sos')">🗑️</button>
+                  </div>
+                </label>
+                <label class="field" style="margin:0"><span>รหัสกลุ่ม / ผู้รับปลายทาง (Group ID หรือ User ID)</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
+                    <input class="input" id="sLineSosTo" placeholder="เช่น C1234abcd... หรือ U5678efgh..." style="flex:1;min-width:180px;font-size:13.5px;padding:8px 11px">
+                    <button type="button" class="btn sm light" onclick="pickLineIdFromWebhook('sLineSosTo')">📥 ดึงรหัสล่าสุด</button>
+                    <button type="button" class="btn sm" style="background:#06c755" onclick="testLineNow('sos')">🚀 ทดสอบส่ง SOS</button>
+                  </div>
+                </label>
+              </div>
+
+              <!-- กล่อง 2: LINE สำหรับ ตรวจอุปกรณ์ (คนละ LINE กับ SOS) -->
+              <div style="background:#fff;border:1.5px solid #93c5fd;border-radius:14px;padding:12px 14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                  <div style="font-weight:800;color:#1e40af;font-size:14.5px">2️⃣ LINE แจ้งเตือนตรวจอุปกรณ์ FE / FHC / EXIT (คนละกลุ่ม/คนละ LINE กับ SOS)</div>
+                  <span id="sLineEquipBadge" class="badge b-pending">⚪ ยังไม่ได้ตั้งค่า</span>
+                </div>
+                <label class="field" style="margin-bottom:8px"><span>เงื่อนไขการแจ้งเตือน</span>
+                  <select class="input" id="sLineEquipMode" style="font-size:14px;padding:8px 11px">
+                    <option value="ALL">📢 แจ้งทุกครั้งที่มีการตรวจ (ทั้งพร้อมใช้และแจ้งซ่อม)</option>
+                    <option value="ISSUE">⚠️ แจ้งเฉพาะเมื่อพบปัญหา / แจ้งซ่อม (ประหยัดโควตา LINE)</option>
+                    <option value="OFF">🔕 ปิดการแจ้งเตือนตรวจอุปกรณ์</option>
+                  </select>
+                </label>
+                <label class="field" style="margin-bottom:8px"><span>Channel Access Token (ตรวจอุปกรณ์ — คนละบอท หรือเว้นว่างเพื่อใช้ Token เดียวกับ SOS)</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
+                    <input class="input" id="sLineEquipToken" type="password" autocomplete="off" placeholder="วาง Token อีกตัว หรือเว้นว่างถ้าใช้บอทตัวเดียวกันส่งคนละกลุ่ม" style="flex:1;min-width:190px;font-size:13.5px;padding:8px 11px">
+                    <button type="button" class="btn sm light" onclick="var i=document.getElementById('sLineEquipToken');i.type=(i.type==='password'?'text':'password')">👁️</button>
+                    <button type="button" id="sLineEquipClrBtn" class="btn sm light hidden" style="color:#dc2626;border-color:#fecaca" onclick="clearLineTokenNow('equip')">🗑️</button>
+                  </div>
+                </label>
+                <label class="field" style="margin:0"><span>รหัสกลุ่ม / ผู้รับปลายทางฝั่งตรวจอุปกรณ์ (เช่น กลุ่ม Green Office / ฝ่ายอาคาร)</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
+                    <input class="input" id="sLineEquipTo" placeholder="เช่น C9999xxxx... (ต้องคนละรหัสกับด้านบนถ้าแยกกลุ่ม)" style="flex:1;min-width:180px;font-size:13.5px;padding:8px 11px">
+                    <button type="button" class="btn sm light" onclick="pickLineIdFromWebhook('sLineEquipTo')">📥 ดึงรหัสล่าสุด</button>
+                    <button type="button" class="btn sm" style="background:#0284c7" onclick="testLineNow('equip')">🚀 ทดสอบส่งตรวจอุปกรณ์</button>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;padding:14px;border-radius:16px;border:1.5px solid #cbd5e1;background:#f8fafc">
+              <div style="font-weight:800;color:#0f172a;font-size:15.5px;margin-bottom:6px">🏢 รายชื่อภาควิชา / หน่วยงานรับผิดชอบอุปกรณ์ (เพิ่ม-แก้ไขได้)</div>
+              <div class="muted" style="font-size:12.5px;margin-bottom:8px">ใส่ 1 บรรทัดต่อ 1 หน่วยงาน (ระบบจะแสดงให้เลือกเวลาเพิ่ม/แก้ไขถังดับเพลิง ตู้ FHC และป้าย EXIT)</div>
+              <textarea id="sDepts" class="input" rows="5" style="font-size:14px;padding:9px 12px;line-height:1.5"></textarea>
             </div>
 
             <div style="margin-top:14px;padding:14px;border-radius:16px;border:1.5px solid #cbd5e1;background:#f8fafc">
@@ -1386,7 +1457,7 @@
               <div class="muted" style="font-size:13.5px;margin-top:3px">ระบบตรวจสอบสัญญาณขอความช่วยเหลืออัตโนมัติทุก 5 วินาที พร้อมเสียงว้อและพิกัด Google Maps</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn ghost sm" style="border-color:#fca5a5;color:#991b1b" onclick="go('set');setTab('fire')">📲 ตั้งค่าเตือนตอนปิดจอ (ntfy)</button>
+              <button type="button" class="btn ghost sm" style="border-color:#fca5a5;color:#991b1b" onclick="go('set');setTab('fire')">📲 ตั้งค่าแจ้งเตือน LINE / ntfy</button>
               <button type="button" id="sosNotifyBtn" class="btn ghost sm" onclick="requestSosNotify()">📲 เปิดแจ้งเตือนมือถือ</button>
               <button type="button" id="sosSoundBtn" class="btn ghost sm" onclick="toggleSosAdminSound()">🔔 เสียงเตือน: เปิด</button>
               <button type="button" id="sosTestSirenBtn" class="btn ghost sm" onclick="toggleSosTestSiren()">🔊 ทดสอบเสียงว้อ</button>
@@ -3599,6 +3670,84 @@ function fillSet(s){
     gBadge.className = 'badge ' + (s.HAS_GEMINI_KEY ? 'b-verified' : 'b-pending');
   }
   if(gClr) gClr.classList.toggle('hidden', !s.HAS_GEMINI_KEY);
+
+  var lsTk=document.getElementById('sLineSosToken'), lsTo=document.getElementById('sLineSosTo'), lsBg=document.getElementById('sLineSosBadge'), lsCl=document.getElementById('sLineSosClrBtn');
+  if(lsTk){ lsTk.value=''; lsTk.placeholder = s.HAS_LINE_SOS_TOKEN ? ('ตั้งค่าแล้ว ('+(s.LINE_SOS_TOKEN_HINT||'••••')+') — วางใหม่เพื่อเปลี่ยน') : 'วาง Token ของ LINE OA ฝั่ง SOS'; }
+  if(lsTo) lsTo.value = s.LINE_SOS_TO || '';
+  if(lsBg){
+    var okSos = !!(s.HAS_LINE_SOS_TOKEN && s.LINE_SOS_TO);
+    lsBg.textContent = okSos ? '✅ พร้อมส่งเข้า LINE' : (s.HAS_LINE_SOS_TOKEN ? '⏳ รอใส่ Group/User ID' : '⚪ ยังไม่ได้ตั้งค่า');
+    lsBg.className = 'badge ' + (okSos ? 'b-verified' : (s.HAS_LINE_SOS_TOKEN ? 'b-unlocked' : 'b-pending'));
+  }
+  if(lsCl) lsCl.classList.toggle('hidden', !s.HAS_LINE_SOS_TOKEN);
+
+  var leTk=document.getElementById('sLineEquipToken'), leTo=document.getElementById('sLineEquipTo'), leMd=document.getElementById('sLineEquipMode'), leBg=document.getElementById('sLineEquipBadge'), leCl=document.getElementById('sLineEquipClrBtn');
+  if(leTk){ leTk.value=''; leTk.placeholder = s.HAS_LINE_EQUIP_TOKEN ? ('ตั้งค่าแล้ว ('+(s.LINE_EQUIP_TOKEN_HINT||'••••')+') — วางใหม่เพื่อเปลี่ยน') : 'วาง Token อีกตัว หรือเว้นว่างถ้าใช้บอทเดียวกับ SOS'; }
+  if(leTo) leTo.value = s.LINE_EQUIP_TO || '';
+  if(leMd) leMd.value = s.LINE_EQUIP_MODE || 'ALL';
+  if(leBg){
+    var hasTkEq = !!(s.HAS_LINE_EQUIP_TOKEN || s.HAS_LINE_SOS_TOKEN);
+    var okEq = !!(hasTkEq && s.LINE_EQUIP_TO && (s.LINE_EQUIP_MODE||'ALL')!=='OFF');
+    leBg.textContent = (s.LINE_EQUIP_MODE==='OFF') ? '🔕 ปิดอยู่' : (okEq ? '✅ พร้อมส่งเข้า LINE' : '⚪ ยังไม่ได้ตั้งค่า');
+    leBg.className = 'badge ' + (okEq ? 'b-verified' : 'b-pending');
+  }
+  if(leCl) leCl.classList.toggle('hidden', !s.HAS_LINE_EQUIP_TOKEN);
+  var depEl=document.getElementById('sDepts');
+  if(depEl) depEl.value = s.DEPARTMENTS || DEFAULT_DEPARTMENTS.join('\n');
+}
+function copyLineWebhookUrl(){
+  var u = getApiUrl();
+  if(!u) return toast('กรุณาตั้งค่า API URL ก่อนครับ');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(u).then(function(){ toast('🔗 คัดลอก Webhook URL แล้ว — นำไปวางใน LINE Developers ได้เลยครับ', 5000); });
+  } else { prompt('คัดลอก Webhook URL สำหรับวางใน LINE Developers:', u); }
+}
+function pickLineIdFromWebhook(inputId){
+  loading(true, 'กำลังตรวจสอบรหัสกลุ่ม/แชทที่ทักบอทล่าสุด...');
+  callApi('getLineWebhookIds', {pin:PIN}).then(function(r){
+    loading(false);
+    var list=(r&&r.list)||[];
+    if(!list.length){
+      return openM('<h3 style="margin:0 0 8px;color:#065f46">📥 ยังไม่พบรหัสที่ทักเข้า Webhook</h3>'+
+        '<div style="font-size:14px;line-height:1.6;color:#334155">1. นำลิงก์ API Web App URL ไปวางที่ช่อง <b>Webhook URL</b> ใน LINE Developers แล้วเปิด <b>Use webhook</b><br>'+
+        '2. เชิญบอทเข้ากลุ่ม LINE ที่ต้องการ (หรือทักแชทหาบอท)<br>'+
+        '3. พิมพ์ข้อความใดก็ได้ในกลุ่ม เช่น <code>id</code> แล้วกลับมากดปุ่ม <b>📥 ดึงรหัสล่าสุด</b> อีกครั้งครับ</div>'+
+        '<div style="margin-top:12px;text-align:right"><button class="btn sm" onclick="closeM()">เข้าใจแล้ว</button></div>');
+    }
+    var h='<h3 style="margin:0 0 8px;color:#065f46">📥 เลือกรหัสกลุ่ม / แชทล่าสุดจาก LINE</h3>'+
+      '<div class="muted" style="font-size:13px;margin-bottom:10px">คลิกเลือกรายการที่ต้องการ เพื่อนำไปใส่ในช่องปลายทางทันที</div>'+
+      '<div style="display:flex;flex-direction:column;gap:8px">'+
+      list.map(function(x){
+        var tp = x.type==='group' ? '👥 กลุ่ม LINE' : (x.type==='room' ? '💬 ห้องแชท' : '👤 แชทส่วนตัว');
+        return '<button type="button" class="btn light" style="text-align:left;justify-content:space-between;display:flex;align-items:center;gap:10px;padding:10px 12px" onclick="var el=document.getElementById(\''+esc(inputId)+'\');if(el)el.value=\''+esc(x.id)+'\';closeM();toast(\'เลือก '+esc(x.id)+' แล้ว — อย่าลืมกดบันทึกการตั้งค่านะครับ\')">'+
+          '<span><b>'+tp+'</b> <code style="font-size:12px;color:#047857">'+esc(x.id)+'</code><br><span class="muted" style="font-size:12px">'+esc(x.sample||'-')+' • '+esc(x.at||'')+'</span></span>'+
+          '<span style="color:#047857;font-weight:800">เลือก ➜</span>'+
+        '</button>';
+      }).join('')+
+      '</div>';
+    openM(h);
+  }).catch(fail);
+}
+function testLineNow(ch){
+  var isEq=(ch==='equip');
+  var tk=(document.getElementById(isEq?'sLineEquipToken':'sLineSosToken')&&document.getElementById(isEq?'sLineEquipToken':'sLineSosToken').value.trim())||'';
+  var to=(document.getElementById(isEq?'sLineEquipTo':'sLineSosTo')&&document.getElementById(isEq?'sLineEquipTo':'sLineSosTo').value.trim())||'';
+  if(!to) return toast('กรุณากรอก Group ID / User ID ปลายทางก่อนทดสอบครับ');
+  loading(true, 'กำลังทดสอบส่งข้อความเข้า LINE...');
+  callApi('testLineNotify', {pin:PIN, channel:ch, token:tk, to:to}).then(function(){
+    loading(false);
+    toast('✅ ส่งเข้า LINE ('+(isEq?'ตรวจอุปกรณ์':'SOS')+') สำเร็จ! ตรวจสอบในแชท LINE ได้เลยครับ', 5500);
+  }).catch(fail);
+}
+function clearLineTokenNow(ch){
+  var isEq=(ch==='equip');
+  if(!confirm('ต้องการล้าง Channel Access Token ('+(isEq?'ตรวจอุปกรณ์':'SOS')+') ออกจากระบบใช่ไหม?')) return;
+  loading(true, 'กำลังล้าง Token...');
+  var payload={};
+  payload[isEq?'CLEAR_LINE_EQUIP_TOKEN':'CLEAR_LINE_SOS_TOKEN']='1';
+  callApi('saveSettings', {pin:PIN, settings:payload}).then(function(s){
+    loading(false); A.settings=s; fillSet(s); toast('ล้าง Token เรียบร้อยแล้ว');
+  }).catch(fail);
 }
 function testGeminiNow(){
   var raw=(document.getElementById('sGeminiKey')&&document.getElementById('sGeminiKey').value.trim())||'';
@@ -3698,10 +3847,18 @@ function saveSet(){
   var ntfyVal=(document.getElementById('sNtfyTopic')&&document.getElementById('sNtfyTopic').value.trim())||'';
   try{ if(ntfyVal) localStorage.setItem('go_sos_ntfy_topic', ntfyVal); else localStorage.removeItem('go_sos_ntfy_topic'); }catch(e){}
   var gKeyVal=(document.getElementById('sGeminiKey')&&document.getElementById('sGeminiKey').value.trim())||'';
+  var lSosTk=(document.getElementById('sLineSosToken')&&document.getElementById('sLineSosToken').value.trim())||'';
+  var lSosTo=(document.getElementById('sLineSosTo')&&document.getElementById('sLineSosTo').value.trim())||'';
+  var lEqTk=(document.getElementById('sLineEquipToken')&&document.getElementById('sLineEquipToken').value.trim())||'';
+  var lEqTo=(document.getElementById('sLineEquipTo')&&document.getElementById('sLineEquipTo').value.trim())||'';
+  var lEqMode=(document.getElementById('sLineEquipMode')&&document.getElementById('sLineEquipMode').value)||'ALL';
   var o={ORG_NAME:sORG.value,REPORT_INSPECTOR_NAME:sRIN.value,REPORT_INSPECTOR_POSITION:sRIP.value,VERIFIER_NAME:sVN.value,
          VERIFIER_POSITION:sVP.value,WEATHER_SHEET_ID:sWID.value,WEATHER_TAB:sWTAB.value,WEATHER_DATE_COL:sWDC.value,
          PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,
          SOS_NTFY_TOPIC:ntfyVal,
+         LINE_SOS_TOKEN:lSosTk, LINE_SOS_TO:lSosTo,
+         LINE_EQUIP_TOKEN:lEqTk, LINE_EQUIP_TO:lEqTo, LINE_EQUIP_MODE:lEqMode,
+         DEPARTMENTS:(document.getElementById('sDepts')&&document.getElementById('sDepts').value.trim())||DEFAULT_DEPARTMENTS.join('\n'),
          SOS_PHONE1_LABEL:(document.getElementById('sSosL1')&&document.getElementById('sSosL1').value.trim())||'โทรดับเพลิง',
          SOS_PHONE1_NUM:(document.getElementById('sSosN1')&&document.getElementById('sSosN1').value.trim())||'199',
          SOS_PHONE2_LABEL:(document.getElementById('sSosL2')&&document.getElementById('sSosL2').value.trim())||'โทรกู้ชีพ',
@@ -3859,6 +4016,56 @@ function fireBadge(st){
   if(st==='แจ้งซ่อม') return '<span class="badge" style="background:#fee2e2;color:#b91c1c">🔧 แจ้งซ่อม</span>';
   return '<span class="badge b-unlocked">⏳ รอตรวจ</span>';
 }
+var DEFAULT_DEPARTMENTS=[
+  'สำนักเลขานุการ',
+  'ภาควิชาเทคโนโลยีการบรรจุและวัสดุ',
+  'ภาควิชาเทคโนโลยีอุตสาหกรรมเกษตร',
+  'ภาควิชาเทคโนโลยีชีวภาพ',
+  'ภาควิชาวิทยาการสิ่งทอ',
+  'ภาควิชาวิทยาศาสตร์และเทคโนโลยีการอาหาร',
+  'ภาควิชาพัฒนาผลิตภัณฑ์'
+];
+function getAdminDepts(){
+  var seen={}, out=[];
+  var add=function(d){ var t=String(d||'').trim(); if(t && !seen[t]){ seen[t]=1; out.push(t); } };
+  var raw=(A&&A.settings&&A.settings.DEPARTMENTS)||'';
+  (raw ? raw.split(/[\r\n,|]+/) : DEFAULT_DEPARTMENTS).forEach(add);
+  ((FIRE&&FIRE.departments)||[]).forEach(add);
+  ['FIRE','FHC','EXIT'].forEach(function(k){
+    fireListFor(k).forEach(function(x){ if(x&&x.dept) add(x.dept); });
+  });
+  return out;
+}
+function deptSelectHtml(selVal, emptyLbl){
+  var list=getAdminDepts(), found=false;
+  var opts='<option value="">'+(emptyLbl||'— ไม่ระบุ / ส่วนกลาง —')+'</option>'+list.map(function(d){
+    var on=(d===selVal); if(on) found=true;
+    return '<option value="'+esc(d)+'"'+(on?' selected':'')+'>'+esc(d)+'</option>';
+  }).join('');
+  if(selVal && !found) opts+='<option value="'+esc(selVal)+'" selected>'+esc(selVal)+'</option>';
+  return opts;
+}
+function addCustomDeptInForm(){
+  var nm=prompt('พิมพ์ชื่อภาควิชา หรือ หน่วยงานใหม่ที่ต้องการเพิ่ม:','');
+  if(!nm || !nm.trim()) return;
+  var val=nm.trim();
+  var sel=document.getElementById('feDept');
+  if(sel){
+    if(!Array.prototype.some.call(sel.options, function(o){return o.value===val;})){
+      var op=document.createElement('option'); op.value=val; op.textContent=val; sel.appendChild(op);
+    }
+    sel.value=val;
+  }
+  var list=getAdminDepts();
+  if(list.indexOf(val)<0){
+    list.push(val);
+    var joined=list.join('\n');
+    if(A&&A.settings) A.settings.DEPARTMENTS=joined;
+    var sd=document.getElementById('sDepts'); if(sd) sd.value=joined;
+    callApi('saveSettings',{pin:PIN, settings:{DEPARTMENTS:joined}}).catch(function(){});
+  }
+  toast('🏢 เพิ่มหน่วยงาน "'+val+'" แล้ว');
+}
 function applyFireData(d, cb){
   FIRE=d; FIRE_STORE[FIRE_KIND]=d;
   syncFireModeUi();
@@ -3866,6 +4073,8 @@ function applyFireData(d, cb){
   if(fm && !fm.value) fm.value=d.thisMonth;
   var bOpts='<option value="">ทุกอาคาร</option>'+(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
   var fb=document.getElementById('fFilterB'), curFb=fb.value; fb.innerHTML=bOpts; if(curFb) fb.value=curFb;
+  var fd=document.getElementById('fFilterDept');
+  if(fd){ var curFd=fd.value; fd.innerHTML=deptSelectHtml(curFd, 'ทุกภาควิชา/หน่วยงาน'); }
   var pb=document.getElementById('fpBuild'), curPb=pb.value;
   pb.innerHTML=(d.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
   if(curPb) pb.value=curPb;
@@ -3946,12 +4155,14 @@ function renderFireTable(){
   var q=(document.getElementById('fSearch').value||'').trim().toLowerCase();
   var fb=document.getElementById('fFilterB').value;
   var ffl=(document.getElementById('fFilterFl')&&document.getElementById('fFilterFl').value)||'';
+  var fdept=(document.getElementById('fFilterDept')&&document.getElementById('fFilterDept').value)||'';
   var fst=document.getElementById('fFilterSt').value;
   var rows=fireList().filter(function(e){
     if(fb && e.buildingId!==fb) return false;
     if(ffl && e.floor!==ffl) return false;
+    if(fdept && e.dept!==fdept) return false;
     if(fst && e.status!==fst) return false;
-    if(q && (e.id+' '+e.type+' '+e.location+' '+e.floor+' '+fireBName(e.buildingId)).toLowerCase().indexOf(q)<0) return false;
+    if(q && (e.id+' '+e.type+' '+e.location+' '+e.floor+' '+(e.dept||'')+' '+fireBName(e.buildingId)).toLowerCase().indexOf(q)<0) return false;
     return true;
   });
   var box=document.getElementById('fireTableBox');
@@ -3969,7 +4180,7 @@ function renderFireTable(){
       return '<tr>'+
         '<td style="white-space:nowrap;vertical-align:middle"><span style="display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:8px">'+esc(e.id)+'</span></td>'+
         '<td style="white-space:nowrap;vertical-align:middle"><div style="font-weight:700;color:#0f172a">'+esc(e.type)+'</div><div class="muted" style="font-size:12px">'+esc(fireItemSize(e))+'</div></td>'+
-        '<td style="vertical-align:middle"><div style="font-weight:700;color:#0f172a;white-space:nowrap">'+esc(fireBName(e.buildingId))+' <span style="color:#10b981">•</span> '+esc(e.floor)+'</div><div class="muted" style="font-size:12.5px;margin-top:1px">'+esc(e.location)+'</div></td>'+
+        '<td style="vertical-align:middle"><div style="font-weight:700;color:#0f172a;white-space:nowrap">'+esc(fireBName(e.buildingId))+' <span style="color:#10b981">•</span> '+esc(e.floor)+'</div><div class="muted" style="font-size:12.5px;margin-top:1px">'+esc(e.location)+'</div>'+(e.dept?'<div style="margin-top:3px"><span style="display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px">🏢 '+esc(e.dept)+'</span></div>':'')+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;font-size:13.5px">'+dueTag+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;text-align:center">'+fireBadge(e.status)+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;text-align:right"><div style="display:inline-flex;gap:5px;align-items:center">'+
@@ -4084,6 +4295,11 @@ function openFireForm(itemId, optKind){
       '</select></label>'+
       '<label class="field"><span>ชั้น (ดึงตามอาคาร)</span><select id="feFloor" class="input" onchange="onFireFormLocChange(false)">'+fireFloorOptions(defB, defF)+'</select></label>'+
     '</div>'+
+    '<label class="field" style="margin-top:8px"><span>ภาควิชา / หน่วยงานรับผิดชอบ</span>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+        '<select id="feDept" class="input" style="flex:1;min-width:200px">'+deptSelectHtml(e?e.dept:'')+'</select>'+
+        '<button type="button" class="btn sm light" onclick="addCustomDeptInForm()">➕ เพิ่มหน่วยงาน</button>'+
+      '</div></label>'+
     '<label class="field" style="margin-top:8px"><span>ตำแหน่งห้อง / จุดติดตั้ง (พิมพ์ระบุเอง)</span><input id="feLoc" class="input" value="'+esc(e?e.location:'')+'" placeholder="เช่น โถงบันไดฝั่งซ้าย / หน้าห้องประชุม 1"></label>'+
     '<label class="field"><span>วันครบกำหนดบริการ</span><input id="feDue" type="date" class="input" value="'+esc(e?e.dueDate:nextYr)+'"></label>'+
     '<div class="row wrap" style="margin-top:14px;justify-content:flex-end">'+
@@ -4104,6 +4320,7 @@ function saveFireExt(){
     status:document.getElementById('feStatus').value,
     buildingId:document.getElementById('feBuild').value,
     floor:document.getElementById('feFloor').value,
+    dept:(document.getElementById('feDept')&&document.getElementById('feDept').value)||'',
     location:document.getElementById('feLoc').value.trim(),
     dueDate:document.getElementById('feDue').value
   };
@@ -4164,6 +4381,7 @@ function openFireQr(id, optKind){
       '<div style="margin-bottom:10px">'+fireBadge(e.status)+'</div>'+
       '<div class="evid" style="grid-template-columns:1fr;gap:8px;margin:0 0 12px">'+
         '<div><b>ตำแหน่งติดตั้ง</b>'+esc(fireBName(e.buildingId))+' • '+esc(e.floor)+' • '+esc(e.location)+'</div>'+
+        (e.dept?'<div><b>ภาควิชา / หน่วยงาน</b>'+esc(e.dept)+'</div>':'')+
         '<div><b>'+cfg.sizeLbl+' / วันครบกำหนด</b>'+esc(fireItemSize(e))+' • '+esc(thaiDate(e.dueDate))+'</div>'+
         '<div><b>ตรวจล่าสุด</b>'+(e.lastInspectDate?esc(thaiDate(e.lastInspectDate))+' โดย '+esc(e.lastInspector):'ยังไม่มีประวัติ')+'</div>'+
         (e.status==='แจ้งซ่อม' && issLatest ? '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:10px"><b>⚠️ อาการ / ปัญหาที่แจ้งซ่อม:</b> '+esc(issLatest)+'</div>' : '')+
@@ -4398,6 +4616,7 @@ function renderFireFocusCards(id, optKind){
       '<div>ประเภท : <b>'+esc(e.type)+'</b></div>'+
       '<div>'+cfg.sizeLbl+' : <b>'+esc(fireItemSize(e))+'</b></div>'+
       '<div>ตำแหน่ง : <b>'+esc(fireBName(e.buildingId)+' '+e.floor)+'</b></div>'+
+      (e.dept?'<div>หน่วยงาน : <b>'+esc(e.dept)+'</b></div>':'')+
       '<div class="muted" style="font-size:12.5px">'+esc(e.location)+'</div>'+
     '</div></div>'+
     '<div class="row wrap" style="gap:6px;margin-top:10px">'+
@@ -4512,6 +4731,8 @@ function initFireReportPage(){
   var frB=document.getElementById('frBuild'), curB=frB.value;
   frB.innerHTML='<option value="">ทุกอาคาร</option>'+(FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
   if(curB) frB.value=curB;
+  var frD=document.getElementById('frDept');
+  if(frD){ var curD=frD.value; frD.innerHTML=deptSelectHtml(curD, 'ทุกภาควิชา/หน่วยงาน'); }
   onFrBuildChange(true);
   renderFireReportPreview();
 }
@@ -4526,6 +4747,7 @@ function buildFireReportData(){
   var mk=(document.getElementById('frMonth')&&document.getElementById('frMonth').value)||FIRE.thisMonth;
   var bid=(document.getElementById('frBuild')&&document.getElementById('frBuild').value)||'';
   var fl=(document.getElementById('frFloor')&&document.getElementById('frFloor').value)||'';
+  var dpt=(document.getElementById('frDept')&&document.getElementById('frDept').value)||'';
   var st=(document.getElementById('frStatus')&&document.getElementById('frStatus').value)||'';
   var p=String(mk).split('-');
   var mTxt=(p.length===2)?(THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543)):mk;
@@ -4538,6 +4760,7 @@ function buildFireReportData(){
   var rows=fireList().filter(function(e){
     if(bid && e.buildingId!==bid) return false;
     if(fl && e.floor!==fl) return false;
+    if(dpt && e.dept!==dpt) return false;
     if(st==='DUE') return fireDaysDiff(e.dueDate)<=14;
     if(st && e.status!==st) return false;
     return true;
@@ -4548,7 +4771,7 @@ function buildFireReportData(){
   });
   var ok=0, wait=0, rep=0;
   rows.forEach(function(e){ if(e.status==='พร้อมใช้') ok++; else if(e.status==='แจ้งซ่อม') rep++; else wait++; });
-  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' '+fl:'')+(st?' (สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st)+')':'');
+  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' '+fl:'')+(dpt?' • '+dpt:'')+(st?' (สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st)+')':'');
   var set=(A&&A.settings)||{};
   var symChk=function(v){
     if(!v) return '<span style="color:#94a3b8">-</span>';
@@ -4588,7 +4811,7 @@ function buildFireReportData(){
       return '<tr style="'+(idx%2===1?'background:#fafafa':'')+'">'+
         '<td style="text-align:center;border:1px solid #334155;padding:5px 3px">'+(idx+1)+'</td>'+
         '<td style="text-align:center;font-weight:700;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.id)+'</td>'+
-        '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+(e.dept?'<div style="font-size:11px;color:#3730a3;font-weight:600">หน่วยงาน: '+esc(e.dept)+'</div>':'')+'</td>'+
         '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(fireItemSize(e))+'</td>'+
         cfg.cols.map(function(ck){ return '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r[ck]:'')+'</td>'; }).join('')+
         '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+'</td>'+
@@ -4639,12 +4862,12 @@ function exportFireCsv(){
   if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
   var lines=[
     [cfg.reportHeading, d.org, d.mTxt, d.scope].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','),
-    [cfg.codeLbl,'อาคาร','ชั้น','ตำแหน่งติดตั้ง','ประเภท',cfg.sizeLbl].concat(cfg.colLong).concat(['ผลตรวจ','วันครบกำหนด','หมายเหตุ']).join(',')
+    [cfg.codeLbl,'อาคาร','ชั้น','ภาควิชา/หน่วยงาน','ตำแหน่งติดตั้ง','ประเภท',cfg.sizeLbl].concat(cfg.colLong).concat(['ผลตรวจ','วันครบกำหนด','หมายเหตุ']).join(',')
   ];
   d.rows.forEach(function(e){
     var r=d.inspMap[e.id];
     var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
-    var row=[e.id, fireBName(e.buildingId), e.floor, e.location, e.type, fireItemSize(e)]
+    var row=[e.id, fireBName(e.buildingId), e.floor, e.dept||'', e.location, e.type, fireItemSize(e)]
       .concat(cfg.cols.map(function(ck){ return r?(r[ck]||'-'):'-'; }))
       .concat([resTxt, e.dueDate||'', fireIssueSummary(r)]);
     lines.push(row.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(','));
@@ -4671,26 +4894,45 @@ function initFireTagsPage(){
   var ftB=document.getElementById('ftBuild'), curB=ftB.value;
   ftB.innerHTML='<option value="">ทุกอาคาร</option>'+(FIRE.buildings||[]).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('');
   if(curB) ftB.value=curB;
+  var ftD=document.getElementById('ftDept');
+  if(ftD){ var curD=ftD.value; ftD.innerHTML=deptSelectHtml(curD, 'ทุกหน่วยงาน'); }
   onFtBuildChange(true);
+  renderFireTagsPage();
+}
+function onFtFilterChange(){
+  var cfg=curFireCfg();
+  var bid=document.getElementById('ftBuild').value;
+  var fl=(document.getElementById('ftFloor')&&document.getElementById('ftFloor').value)||'';
+  var dpt=(document.getElementById('ftDept')&&document.getElementById('ftDept').value)||'';
+  var items=fireList().filter(function(e){
+    if(bid && e.buildingId!==bid) return false;
+    if(fl && e.floor!==fl) return false;
+    if(dpt && e.dept!==dpt) return false;
+    return true;
+  });
+  document.getElementById('ftExt').innerHTML='<option value="">แสดงทุก'+cfg.shortNoun+'ที่กรอง ('+items.length+' ใบ)</option>'+items.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('');
   renderFireTagsPage();
 }
 function onFtBuildChange(noRender){
   var cfg=curFireCfg();
   var bid=document.getElementById('ftBuild').value;
+  var dpt=(document.getElementById('ftDept')&&document.getElementById('ftDept').value)||'';
   var fls=bid && FIRE && FIRE.floorsMap && FIRE.floorsMap[bid] ? FIRE.floorsMap[bid] : [];
   document.getElementById('ftFloor').innerHTML='<option value="">ทุกชั้น</option>'+fls.map(function(fl){return '<option value="'+esc(fl)+'">'+esc(fl)+'</option>';}).join('');
-  var items=fireList().filter(function(e){return !bid || e.buildingId===bid;});
+  var items=fireList().filter(function(e){return (!bid || e.buildingId===bid) && (!dpt || e.dept===dpt);});
   document.getElementById('ftExt').innerHTML='<option value="">แสดงทุก'+cfg.shortNoun+'ที่กรอง ('+items.length+' ใบ)</option>'+items.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.location)+'</option>';}).join('');
   if(!noRender) renderFireTagsPage();
 }
 function getFilteredFireTags(){
   var bid=(document.getElementById('ftBuild')&&document.getElementById('ftBuild').value)||'';
   var fl=(document.getElementById('ftFloor')&&document.getElementById('ftFloor').value)||'';
+  var dpt=(document.getElementById('ftDept')&&document.getElementById('ftDept').value)||'';
   var eid=(document.getElementById('ftExt')&&document.getElementById('ftExt').value)||'';
   return fireList().filter(function(e){
     if(eid) return e.id===eid;
     if(bid && e.buildingId!==bid) return false;
     if(fl && e.floor!==fl) return false;
+    if(dpt && e.dept!==dpt) return false;
     return true;
   });
 }
@@ -4827,7 +5069,7 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
       '<div class="hdr-th">'+cfg.tagTh+' ประจำปี '+yrTh+'</div>'+
       '<div class="hdr-org">'+esc(org)+' • Green Office</div></div>'+
     '<div class="info"><div style="flex:1;min-width:0"><div class="id-pill">รหัส: '+esc(e.id)+'</div>'+
-      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div><div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
+      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div>'+(e.dept?'<div><b>หน่วยงาน:</b> '+esc(e.dept)+'</div>':'')+'<div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
       '<div class="qr-box"><img src="'+qrUrl+'" alt="QR"><span>สแกนตรวจเช็ค</span></div></div>'+
     '<table><thead><tr><th>เดือน</th>'+cfg.colShort.map(function(cs){return '<th>'+esc(cs)+'</th>';}).join('')+'<th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
     '<div class="foot"><span>✓ = ปกติ &nbsp;&nbsp; ✗ = ชำรุด/แจ้งซ่อม</span><span>ตรวจเช็คเป็นประจำทุกเดือน</span></div>'+

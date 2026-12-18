@@ -1737,6 +1737,7 @@ function onFireMobExt(){
       '<div class="grow">'+
         '<div style="font-size:19px;font-weight:800;color:#0f172a">'+esc(e.id)+' • '+esc(e.type)+'</div>'+
         '<div style="font-size:14.5px;color:#475569">'+specTxt+' • สถานะปัจจุบัน: <b>'+esc(e.status)+'</b></div>'+
+        (e.dept?'<div style="font-size:13.5px;color:#3730a3;font-weight:700;margin-top:2px">🏢 '+esc(e.dept)+'</div>':'')+
         '<div style="font-size:14px;color:#065f46;margin-top:2px">📍 '+esc((bObj?bObj.name:e.buildingId)+' '+e.floor+' • '+e.location)+'</div>'+
       '</div>'+
     '</div>';
