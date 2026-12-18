@@ -370,14 +370,18 @@
   .ftag-back.ftag-exit .hole{border-color:#a7f3d0}
   .ftag-back.ftag-exit .ftag-snum,.ftag-back.ftag-exit .ftag-sos-card{background:#065f46}
   .ftag-back.ftag-exit .ftag-stitle{color:#047857}
+  .ftag-back.ftag-exit .ftag-sos-sub{color:#d1fae5}
   .ftag-back-foot{display:flex;gap:6px;margin-top:7px;align-items:stretch}
-  .ftag-warn-box{flex:1.48;background:#fef08a;border-radius:10px;padding:6px 8px;color:#78350f}
-  .ftag-warn-hdr{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:#b91c1c;margin-bottom:2px}
-  .ftag-warn-list{margin:0;padding-left:13px;font-size:9.8px;font-weight:700;line-height:1.32;color:#713f12}
-  .ftag-sos-card{flex:1;background:#b91c1c;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:6px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-  .ftag-sos-lbl{font-size:10.5px;font-weight:700;opacity:.95}
-  .ftag-sos-num{display:flex;align-items:center;justify-content:center;gap:4px;font-size:26px;font-weight:800;line-height:1;margin-top:1px}
-  .ftag-sos-sub{font-size:8.5px;font-weight:600;color:#fee2e2;margin-top:2px}
+  .ftag-warn-box{flex:1.12;background:#fef08a;border-radius:10px;padding:6px 8px;color:#78350f}
+  .ftag-warn-hdr{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:2px}
+  .ftag-warn-list{margin:0;padding-left:13px;font-size:9.3px;font-weight:700;line-height:1.28;color:#713f12}
+  .ftag-sos-card{flex:1;background:#b91c1c;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:5px 7px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+  .ftag-sos-txt{flex:1;min-width:0}
+  .ftag-sos-lbl{font-size:10px;font-weight:700;opacity:.95;line-height:1.15}
+  .ftag-sos-num{display:flex;align-items:center;gap:3px;font-size:21px;font-weight:800;line-height:1.05;margin-top:2px}
+  .ftag-sos-sub{font-size:8.2px;font-weight:700;color:#fee2e2;margin-top:2px;line-height:1.15}
+  .ftag-sos-qr{flex:none;background:#fff;padding:3px;border-radius:7px;line-height:0;border:1px solid rgba(255,255,255,.65)}
+  .ftag-sos-qr img{width:54px;height:54px;display:block}
 
   /* ===== Mobile Admin App Responsive ===== */
   .mobilebar{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1.5px solid #bbf7d0;box-shadow:0 -8px 24px rgba(6,78,59,.1)}
@@ -1386,6 +1390,7 @@
               <button type="button" id="sosNotifyBtn" class="btn ghost sm" onclick="requestSosNotify()">📲 เปิดแจ้งเตือนมือถือ</button>
               <button type="button" id="sosSoundBtn" class="btn ghost sm" onclick="toggleSosAdminSound()">🔔 เสียงเตือน: เปิด</button>
               <button type="button" id="sosTestSirenBtn" class="btn ghost sm" onclick="toggleSosTestSiren()">🔊 ทดสอบเสียงว้อ</button>
+              <button type="button" class="btn sm" style="background:#0f766e" onclick="openSosQrModal()">🏷️ ออกป้าย QR แจ้ง SOS ตามจุด</button>
               <button type="button" class="btn ghost sm" onclick="copySosLink()">🔗 คัดลอกลิงก์แจ้งเหตุ SOS</button>
               <button type="button" class="btn sm" style="background:#dc2626" onclick="loadSos(true)">🔄 รีเฟรชทันที</button>
             </div>
@@ -1561,7 +1566,7 @@ function installAdminPwa(){
   openM(html);
 }
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
-  navigator.serviceWorker.register('./sw.js').catch(function(){});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function(){});
 }
 
 function toggleApiBox(){
@@ -3623,29 +3628,46 @@ function testNtfyNow(){
   if(!topic) return toast('กรุณาใส่หรือกดสุ่มชื่อช่อง ntfy ก่อนครับ');
   try{ localStorage.setItem('go_sos_ntfy_topic', topic); }catch(e){}
   loading(true, 'กำลังยิงสัญญาณทดสอบเข้าแอป ntfy...');
-  callApi('testSosNtfy', {pin:PIN, topic:topic}).then(function(){
+  var curAdminUrl=(location.protocol==='http:'||location.protocol==='https:') ? location.href.split('?')[0] : 'https://agro-industry-ku.github.io/admin.html';
+  var okDone=function(){
     loading(false);
     toast('🚀 ยิงแจ้งเตือนเข้าช่อง "'+topic+'" สำเร็จ! เช็คหน้าจอมือถือได้เลยครับ', 5000);
-  }).catch(function(apiErr){
-    var msg=String(apiErr||'');
-    if(/ไม่พบคำสั่ง API/i.test(msg)){
-      var curAdminUrl=(location.protocol==='http:'||location.protocol==='https:') ? location.href.split('?')[0] : 'https://agro-industry-ku.github.io/admin.html';
-      fetch('https://ntfy.sh/'+encodeURIComponent(topic), {
-        method:'POST',
-        headers:{'Content-Type':'text/plain;charset=UTF-8'},
-        body:'🚨 SOS ทดสอบระบบแจ้งเตือน (ntfy)\nปิดหน้าจออยู่ก็ดังทันที! ระดับด่วนสูงสุด\nเปิดศูนย์ SOS: '+curAdminUrl
-      }).then(function(res){
+  };
+  var body={
+    topic:topic,
+    title:'SOS ทดสอบระบบแจ้งเตือน (ntfy)',
+    message:'ปิดหน้าจออยู่ก็ดังทันที!\nระดับความสำคัญสูงสุด (Urgent)',
+    priority:5,
+    tags:['rotating_light','fire','sos'],
+    click:curAdminUrl,
+    actions:[{action:'view',label:'เปิดศูนย์ SOS',url:curAdminUrl}]
+  };
+  fetch('https://ntfy.sh', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  }).then(function(res){
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    okDone();
+  }).catch(function(e1){
+    fetch('https://ntfy.sh/'+encodeURIComponent(topic), {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:'🚨 SOS ทดสอบระบบแจ้งเตือน (ntfy): ปิดหน้าจออยู่ก็ดังทันที! เปิดศูนย์ SOS: '+curAdminUrl
+    }).then(function(res2){
+      if(!res2.ok) throw new Error('HTTP '+res2.status);
+      okDone();
+    }).catch(function(e2){
+      callApi('testSosNtfy', {pin:PIN, topic:topic}).then(okDone).catch(function(apiErr){
         loading(false);
-        if(!res.ok) throw new Error('HTTP '+res.status);
-        toast('🚀 ยิงแจ้งเตือนเข้าช่อง "'+topic+'" สำเร็จ! เช็คหน้าจอมือถือได้เลยครับ', 5000);
-      }).catch(function(fetchErr){
-        loading(false);
-        toast('ส่งไม่สำเร็จ ('+fetchErr+'): เครือข่าย/เบราว์เซอร์นี้อาจบล็อก ntfy.sh กรุณา Deploy Api.gs ล่าสุดเพื่อยิงผ่านเซิร์ฟเวอร์ครับ', 7000);
+        var msg=String(apiErr||'');
+        if(/429/.test(msg) || /429/.test(String(e1)) || /429/.test(String(e2))){
+          toast('⚠️ ntfy.sh จำกัดความถี่ชั่วคราว (HTTP 429) และเครือข่ายเครื่องนี้บล็อกการส่งตรง (แนะนำลองจาก 4G มือถือ หรือเปลี่ยนไปใช้ Telegram Bot ครับ)', 8500);
+        } else {
+          toast('ส่งไม่สำเร็จ: '+msg+' ('+e2+')', 7000);
+        }
       });
-    } else {
-      loading(false);
-      toast('ส่งไม่สำเร็จ: '+msg, 6000);
-    }
+    });
   });
 }
 function saveSet(){
@@ -4156,6 +4178,7 @@ function openFireQr(id, optKind){
       '</div>'+
       '<div class="row wrap" style="gap:8px">'+
         '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\',\''+k+'\')">🏷️ พิมพ์ป้ายตรวจ (ขนาดมาตรฐาน)</button>'+
+        '<button class="btn sm" style="background:#dc2626" onclick="openSosQrForItem(\''+esc(e.id)+'\',\''+k+'\')">🚨 พิมพ์ป้าย SOS จุดนี้</button>'+
         '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คจุดนี้</a>'+
         (store&&store.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===store.thisMonth ? '<button class="btn sm orange" onclick="unlockFireExt(\''+esc(e.id)+'\',\''+k+'\')">🔓 ปลดล็อกให้ตรวจซ้ำ</button>' : '')+
         '<button class="btn sm light" onclick="closeM();openFireForm(\''+esc(e.id)+'\',\''+k+'\')">✏️ แก้ไขข้อมูล</button>'+
@@ -4735,6 +4758,9 @@ function buildFireTagBackHtml(e, outerCls, innerCls, optKind){
       '<div class="ftag-sart"'+(isImg?'':' style="border-color:#bbf7d0;padding:4px"')+'>'+art+'</div></div>';
   }).join('');
   var warnHtml = warns.map(function(w){ return '<li>'+w+'</li>'; }).join('');
+  var idParamKey = (k==='FHC') ? 'fhc=' : ((k==='EXIT') ? 'exit=' : 'ext=');
+  var sosShortUrl = inspectorBaseUrl() + '?form=SOS&' + idParamKey + encodeURIComponent(e.id);
+  var sosQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(sosShortUrl);
   return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
     '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
       '<div class="hdr-th">'+(isExit?'วิธีหนีไฟ &amp; ใช้ทางออกฉุกเฉิน':(isFhc?'วิธีใช้ตู้ดับเพลิง (FHC)':'วิธีใช้ถังดับเพลิง'))+'</div>'+
@@ -4743,7 +4769,10 @@ function buildFireTagBackHtml(e, outerCls, innerCls, optKind){
     '<div class="ftag-back-sheet">'+stepsHtml+'</div>'+
     '<div class="ftag-back-foot">'+
       '<div class="ftag-warn-box"><div class="ftag-warn-hdr"><span>⚠️</span><span>ข้อควรระวัง</span></div><ul class="ftag-warn-list">'+warnHtml+'</ul></div>'+
-      '<div class="ftag-sos-card"><div class="ftag-sos-lbl">แจ้งเหตุฉุกเฉิน</div><div class="ftag-sos-num"><span>📞</span><span>199</span></div><div class="ftag-sos-sub">หรือแจ้ง SOS ในแอป</div></div>'+
+      '<div class="ftag-sos-card">'+
+        '<div class="ftag-sos-txt"><div class="ftag-sos-lbl">แจ้งเหตุฉุกเฉิน</div><div class="ftag-sos-num"><span>📞</span><span>199</span></div><div class="ftag-sos-sub">สแกนแจ้ง SOS จุดนี้</div></div>'+
+        '<div class="ftag-sos-qr"><img src="'+sosQrUrl+'" alt="SOS QR"></div>'+
+      '</div>'+
     '</div>'+
   '</div></div>';
 }
@@ -4869,14 +4898,18 @@ function openFireTagPrintWindow(title, items, yr, optKind, mode){
     '.ftag-back.ftag-exit .hole{border-color:#a7f3d0}'+
     '.ftag-back.ftag-exit .ftag-snum,.ftag-back.ftag-exit .ftag-sos-card{background:#065f46}'+
     '.ftag-back.ftag-exit .ftag-stitle{color:#047857}'+
-    '.ftag-back-foot{display:flex;gap:1.8mm;margin-top:1.8mm;align-items:stretch}'+
-    '.ftag-warn-box{flex:1.48;background:#fef08a;border-radius:6px;padding:1.5mm 2mm;color:#78350f}'+
-    '.ftag-warn-hdr{display:flex;align-items:center;gap:1mm;font-size:10px;font-weight:800;color:#b91c1c;margin-bottom:.4mm}'+
-    '.ftag-warn-list{margin:0;padding-left:3.2mm;font-size:7.6px;font-weight:700;line-height:1.28;color:#713f12}'+
-    '.ftag-sos-card{flex:1;background:#b91c1c;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1.4mm;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}'+
-    '.ftag-sos-lbl{font-size:8.4px;font-weight:700;opacity:.95}'+
-    '.ftag-sos-num{display:flex;align-items:center;justify-content:center;gap:1mm;font-size:21px;font-weight:800;line-height:1;margin-top:.3mm}'+
-    '.ftag-sos-sub{font-size:6.8px;font-weight:600;color:#fee2e2;margin-top:.4mm}'+
+    '.ftag-back.ftag-exit .ftag-sos-sub{color:#d1fae5}'+
+    '.ftag-back-foot{display:flex;gap:1.6mm;margin-top:1.6mm;align-items:stretch}'+
+    '.ftag-warn-box{flex:1.12;background:#fef08a;border-radius:6px;padding:1.4mm 1.8mm;color:#78350f}'+
+    '.ftag-warn-hdr{display:flex;align-items:center;gap:1mm;font-size:9.6px;font-weight:800;color:#b91c1c;margin-bottom:.3mm}'+
+    '.ftag-warn-list{margin:0;padding-left:3mm;font-size:7.1px;font-weight:700;line-height:1.24;color:#713f12}'+
+    '.ftag-sos-card{flex:1;background:#b91c1c;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1.2mm 1.5mm;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1.4mm;text-align:left}'+
+    '.ftag-sos-txt{flex:1;min-width:0}'+
+    '.ftag-sos-lbl{font-size:7.8px;font-weight:700;opacity:.95;line-height:1.1}'+
+    '.ftag-sos-num{display:flex;align-items:center;gap:.8mm;font-size:16.5px;font-weight:800;line-height:1.05;margin-top:.5mm}'+
+    '.ftag-sos-sub{font-size:6.4px;font-weight:700;color:#fee2e2;margin-top:.5mm;line-height:1.1}'+
+    '.ftag-sos-qr{flex:none;background:#fff;padding:.8mm;border-radius:4px;line-height:0}'+
+    '.ftag-sos-qr img{width:15.5mm;height:15.5mm;display:block}'+
     '@media print{@page{size:A4 portrait;margin:5mm}body{margin:0}}</style></head><body>'+pagesHtml+'</body></html>');
   w.document.close();
   var waitStart=Date.now();
@@ -5053,6 +5086,290 @@ function copySosLink(){
   } else {
     prompt('คัดลอกลิงก์แจ้งเหตุ SOS:', url);
   }
+}
+var SOS_QR_QUEUE=[];
+function buildSosPointUrl(bid, floor, room){
+  var u=inspectorBaseUrl()+'?form=SOS';
+  if(bid) u+='&building='+encodeURIComponent(bid);
+  if(floor) u+='&floor='+encodeURIComponent(floor);
+  if(room) u+='&room='+encodeURIComponent(room);
+  return u;
+}
+function sqBuildName(bid){
+  if(bid==='OTHER') return 'พื้นที่ภายนอก / จุดอื่น';
+  var b=(A&&A.buildings||[]).filter(function(x){return x.id===bid;})[0];
+  return b?b.name:bid;
+}
+function collectAllSafetyPoints(filterBid){
+  var out=[];
+  ['FIRE','FHC','EXIT'].forEach(function(k){
+    var store=FIRE_STORE[k] || (k===FIRE_KIND?FIRE:null);
+    if(!store) return;
+    var cfg=FIRE_CFG[k];
+    var list=store[cfg.listKey] || store.exts || store.cabs || store.exits || [];
+    list.forEach(function(e){
+      if(filterBid && e.buildingId!==filterBid) return;
+      out.push({
+        kind:k, icon:cfg.icon, shortNoun:cfg.shortNoun, id:e.id,
+        bid:e.buildingId, bName:sqBuildName(e.buildingId), floor:e.floor||'ชั้น 1',
+        room:'ใกล้'+cfg.shortNoun+' '+e.id+(e.location?' ('+e.location+')':'')
+      });
+    });
+  });
+  return out;
+}
+function openSosQrForItem(itemId, optKind){
+  var hit=findFireItem(itemId, optKind);
+  if(!hit) return;
+  var e=hit.e, cfg=hit.cfg;
+  var fl=String(e.floor||'').trim();
+  if(/^\d+$/.test(fl)) fl='ชั้น '+fl;
+  else if(/^F(\d+)$/i.test(fl)) fl='ชั้น '+fl.replace(/^F/i,'');
+  openSosQrModal({
+    buildingId:e.buildingId,
+    floor:fl,
+    room:'ใกล้'+cfg.shortNoun+' '+e.id+(e.location?' ('+e.location+')':'')
+  });
+}
+function openSosQrModal(prefill){
+  var bOpts=(A&&A.buildings||[]).map(function(b){
+    return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';
+  }).join('')+'<option value="OTHER">อาคาร / พื้นที่อื่น</option>';
+  var flOpts=['ชั้น 1','ชั้น 2','ชั้น 3','ชั้น 4','ชั้น 5','ชั้น 6','ชั้น 7','ชั้นใต้ดิน','ดาดฟ้า','นอกอาคาร'].map(function(f){
+    return '<option value="'+f+'">'+f+'</option>';
+  }).join('');
+  var eqPts=collectAllSafetyPoints('');
+  var eqOpts='<option value="">— เลือกดึงตำแหน่งจาก ถัง / ตู้ / EXIT (ถ้ามี) —</option>'+eqPts.map(function(p, idx){
+    return '<option value="'+idx+'">'+esc(p.icon+' '+p.id+' • '+p.bName+' '+p.floor)+'</option>';
+  }).join('');
+  window._sqEqPts=eqPts;
+  var h=
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-right:26px">'+
+      '<div><h2 style="margin:0;color:#991b1b;font-size:20px">🏷️ ออกป้าย QR / บาร์โค้ดแจ้งเหตุ SOS ตามจุด</h2>'+
+      '<div class="muted" style="font-size:13px">นำไปติดตามโถงลิฟต์ บันไดหนีไฟ ห้องแล็บ ถังดับเพลิง หรือหน้าอาคาร — สแกนแล้วระบุจุดอัตโนมัติทันที</div></div>'+
+    '</div>'+
+    '<div class="grid2" style="grid-template-columns:1.25fr .85fr;align-items:start;gap:14px">'+
+      '<div>'+
+        '<label class="field"><span>ดึงตำแหน่งอัตโนมัติจากจุดอุปกรณ์ (ไม่บังคับ)</span>'+
+          '<select id="sqFromEquip" class="input" style="font-size:14px;padding:9px 12px" onchange="pickSqEquip(this.value)">'+eqOpts+'</select>'+
+        '</label>'+
+        '<div style="display:grid;grid-template-columns:1.2fr .8fr;gap:10px">'+
+          '<label class="field"><span>อาคาร</span><select id="sqBuild" class="input" style="font-size:14.5px;padding:9px 12px" onchange="updSosQrPreview()">'+bOpts+'</select></label>'+
+          '<label class="field"><span>ชั้น</span><select id="sqFloor" class="input" style="font-size:14.5px;padding:9px 12px" onchange="updSosQrPreview()">'+flOpts+'</select></label>'+
+        '</div>'+
+        '<label class="field"><span>ชื่อจุด / ห้อง / บริเวณที่จะติดป้าย *</span>'+
+          '<input id="sqRoom" class="input" placeholder="เช่น โถงลิฟต์ฝั่งเหนือ / บันไดหนีไฟประตู A / ห้อง 304" style="font-size:14.5px;padding:9px 12px" oninput="updSosQrPreview()">'+
+        '</label>'+
+        '<label class="field"><span>ขนาดรูปแบบการพิมพ์ (A4)</span>'+
+          '<select id="sqLayout" class="input" style="font-size:14.5px;padding:9px 12px">'+
+            '<option value="poster">📄 ป้ายติดผนัง / ประตูขนาดใหญ่ (2 ป้าย / หน้า A4)</option>'+
+            '<option value="sticker">🏷️ สติกเกอร์ติดจุดขนาดกะทัดรัด (6 ป้าย / หน้า A4)</option>'+
+          '</select>'+
+        '</label>'+
+        '<div class="row wrap" style="gap:8px;margin-top:4px">'+
+          '<button type="button" class="btn sm" style="background:#dc2626" onclick="printSingleSosQr()">🖨️ พิมพ์ป้ายนี้ทันที</button>'+
+          '<button type="button" class="btn sm" onclick="addSosQrToQueue()">➕ เพิ่มลงชุดพิมพ์</button>'+
+          '<button type="button" class="btn sm light" onclick="copySingleSosQrLink()">🔗 คัดลอกลิงก์จุดนี้</button>'+
+        '</div>'+
+        '<div id="sqAddBldWrap" class="'+(eqPts.length?'':'hidden')+'" style="margin-top:8px"><button type="button" class="btn sm blue" onclick="addBuildingEquipToSosQueue()">⚡ เพิ่มจุดอุปกรณ์ทั้งหมดของอาคารนี้ลงชุดพิมพ์</button></div>'+
+      '</div>'+
+      '<div class="card center" style="padding:14px;border:2px solid #fca5a5;background:linear-gradient(180deg,#fef2f2 0%,#fff 100%);text-align:center">'+
+        '<div style="background:#dc2626;color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:10px;margin-bottom:8px">🚨 สแกนแจ้งเหตุฉุกเฉิน SOS</div>'+
+        '<img id="sqQrImg" style="width:170px;height:170px;border:1.5px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff;margin:0 auto;display:block" alt="SOS QR">'+
+        '<div id="sqPreviewTitle" style="font-weight:800;font-size:14.5px;color:#0f172a;margin-top:8px"></div>'+
+        '<div id="sqPreviewSub" style="font-size:12.5px;color:#b91c1c;font-weight:700;margin-top:2px"></div>'+
+        '<div id="sqUrlPreview" style="font-size:10.5px;color:#64748b;word-break:break-all;margin-top:6px;background:#f8fafc;padding:5px 7px;border-radius:8px;border:1px solid #e2e8f0"></div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+        '<b style="font-size:14.5px;color:#0f172a">📋 ชุดพิมพ์หลายจุดพร้อมกัน (<span id="sqQCount">0</span> จุด)</b>'+
+        '<div class="row wrap" style="gap:6px">'+
+          '<button type="button" class="btn sm light" onclick="SOS_QR_QUEUE=[];renderSosQrQueue()">🗑️ ล้างรายการ</button>'+
+          '<button type="button" class="btn sm" style="background:#0f766e" onclick="printSosQrBatch()">🖨️ สั่งพิมพ์ชุดทั้งหมด</button>'+
+        '</div>'+
+      '</div>'+
+      '<div id="sqQueueBox"></div>'+
+    '</div>';
+  document.getElementById('mBody').innerHTML=h;
+  document.getElementById('mBg').classList.remove('hidden');
+  if(prefill){
+    var bSel=document.getElementById('sqBuild'), fSel=document.getElementById('sqFloor'), rIn=document.getElementById('sqRoom');
+    if(bSel && prefill.buildingId && bSel.querySelector('option[value="'+prefill.buildingId+'"]')) bSel.value=prefill.buildingId;
+    if(fSel && prefill.floor){
+      if(!fSel.querySelector('option[value="'+prefill.floor+'"]')){
+        var op=document.createElement('option'); op.value=prefill.floor; op.textContent=prefill.floor; fSel.appendChild(op);
+      }
+      fSel.value=prefill.floor;
+    }
+    if(rIn && prefill.room) rIn.value=prefill.room;
+  }
+  updSosQrPreview();
+  renderSosQrQueue();
+  var missingKinds=['FIRE','FHC','EXIT'].filter(function(k){ return !FIRE_STORE[k]; });
+  if(missingKinds.length){
+    Promise.all(missingKinds.map(function(k){
+      return callApi(FIRE_CFG[k].apiGet,{pin:PIN}).then(function(fd){ FIRE_STORE[k]=fd; }).catch(function(){});
+    })).then(function(){
+      var selEl=document.getElementById('sqFromEquip');
+      if(!selEl) return;
+      var pts=collectAllSafetyPoints('');
+      window._sqEqPts=pts;
+      selEl.innerHTML='<option value="">— เลือกดึงตำแหน่งจาก ถัง / ตู้ / EXIT (ถ้ามี) —</option>'+pts.map(function(p, idx){
+        return '<option value="'+idx+'">'+esc(p.icon+' '+p.id+' • '+p.bName+' '+p.floor)+'</option>';
+      }).join('');
+      var bw=document.getElementById('sqAddBldWrap');
+      if(bw) bw.classList.toggle('hidden', !pts.length);
+    });
+  }
+}
+function pickSqEquip(idxStr){
+  if(idxStr==='') return;
+  var p=(window._sqEqPts||[])[Number(idxStr)];
+  if(!p) return;
+  var bSel=document.getElementById('sqBuild'), fSel=document.getElementById('sqFloor'), rIn=document.getElementById('sqRoom');
+  if(bSel && bSel.querySelector('option[value="'+p.bid+'"]')) bSel.value=p.bid;
+  if(fSel){
+    var fl=String(p.floor||'').trim();
+    if(/^\d+$/.test(fl)) fl='ชั้น '+fl;
+    else if(/^F(\d+)$/i.test(fl)) fl='ชั้น '+fl.replace(/^F/i,'');
+    if(!fSel.querySelector('option[value="'+fl+'"]')){
+      var op=document.createElement('option'); op.value=fl; op.textContent=fl; fSel.appendChild(op);
+    }
+    fSel.value=fl;
+  }
+  if(rIn) rIn.value=p.room;
+  updSosQrPreview();
+}
+function getCurrentSosQrItem(){
+  var bid=(document.getElementById('sqBuild')&&document.getElementById('sqBuild').value)||'';
+  var bName=sqBuildName(bid);
+  var floor=(document.getElementById('sqFloor')&&document.getElementById('sqFloor').value)||'';
+  var room=(document.getElementById('sqRoom')&&document.getElementById('sqRoom').value.trim())||'';
+  return { bid:bid, bName:bName, floor:floor, room:room, url:buildSosPointUrl(bid, floor, room) };
+}
+function updSosQrPreview(){
+  var it=getCurrentSosQrItem();
+  var im=document.getElementById('sqQrImg');
+  var tt=document.getElementById('sqPreviewTitle');
+  var sb=document.getElementById('sqPreviewSub');
+  var up=document.getElementById('sqUrlPreview');
+  if(im) im.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data='+encodeURIComponent(it.url);
+  if(tt) tt.textContent=it.bName+' • '+it.floor;
+  if(sb) sb.textContent=it.room || '(กรอกชื่อจุด/ห้องด้านซ้าย)';
+  if(up) up.textContent=it.url;
+}
+function copySingleSosQrLink(){
+  var it=getCurrentSosQrItem();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(it.url).then(function(){ toast('🔗 คัดลอกลิงก์ SOS จุดนี้แล้ว'); });
+  } else { prompt('คัดลอกลิงก์:', it.url); }
+}
+function addSosQrToQueue(){
+  var it=getCurrentSosQrItem();
+  if(!it.room) return toast('กรุณากรอกชื่อจุด / ห้อง ก่อนเพิ่มลงชุดพิมพ์ครับ');
+  SOS_QR_QUEUE.push(it);
+  renderSosQrQueue();
+  toast('➕ เพิ่มจุด "'+it.room+'" ลงชุดพิมพ์แล้ว');
+}
+function addBuildingEquipToSosQueue(){
+  var bid=(document.getElementById('sqBuild')&&document.getElementById('sqBuild').value)||'';
+  var pts=collectAllSafetyPoints(bid==='OTHER'?'':bid);
+  if(!pts.length) return toast('ไม่พบจุดอุปกรณ์ในอาคารนี้');
+  var seen={}; SOS_QR_QUEUE.forEach(function(q){ seen[q.url]=1; });
+  var added=0;
+  pts.forEach(function(p){
+    var url=buildSosPointUrl(p.bid, p.floor, p.room);
+    if(!seen[url]){
+      SOS_QR_QUEUE.push({bid:p.bid, bName:p.bName, floor:p.floor, room:p.room, url:url});
+      seen[url]=1; added++;
+    }
+  });
+  renderSosQrQueue();
+  toast('⚡ เพิ่มจุดอุปกรณ์ลงชุดพิมพ์แล้ว '+added+' จุด');
+}
+function removeSosQrQueue(idx){
+  SOS_QR_QUEUE.splice(idx, 1);
+  renderSosQrQueue();
+}
+function renderSosQrQueue(){
+  var box=document.getElementById('sqQueueBox'), cnt=document.getElementById('sqQCount');
+  if(cnt) cnt.textContent=SOS_QR_QUEUE.length;
+  if(!box) return;
+  if(!SOS_QR_QUEUE.length){
+    box.innerHTML='<div class="muted" style="font-size:13px;background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px dashed #cbd5e1">ยังไม่มีรายการในชุดพิมพ์ — กด <b>➕ เพิ่มลงชุดพิมพ์</b> เพื่อพิมพ์หลายจุดในแผ่น A4 เดียว</div>';
+    return;
+  }
+  box.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap">'+SOS_QR_QUEUE.map(function(q, i){
+    return '<span style="display:inline-flex;align-items:center;gap:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700">'+
+      esc(q.bName+' '+q.floor+' • '+q.room)+
+      '<button type="button" onclick="removeSosQrQueue('+i+')" style="border:0;background:#fff;color:#dc2626;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:800;cursor:pointer;line-height:1">✕</button>'+
+    '</span>';
+  }).join('')+'</div>';
+}
+function printSingleSosQr(){
+  var it=getCurrentSosQrItem();
+  if(!it.room) return toast('กรุณากรอกชื่อจุด / ห้อง ก่อนสั่งพิมพ์ครับ');
+  openSosQrPrintWindow([it], (document.getElementById('sqLayout')&&document.getElementById('sqLayout').value)||'poster');
+}
+function printSosQrBatch(){
+  if(!SOS_QR_QUEUE.length) return toast('กรุณาเพิ่มจุดลงชุดพิมพ์อย่างน้อย 1 จุดก่อนครับ');
+  openSosQrPrintWindow(SOS_QR_QUEUE, (document.getElementById('sqLayout')&&document.getElementById('sqLayout').value)||'poster');
+}
+function openSosQrPrintWindow(items, layout){
+  var org=(A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
+  var s=A&&A.settings||{};
+  var p1=(s.SOS_PHONE1_LABEL||'ดับเพลิง')+' '+(s.SOS_PHONE1_NUM||'199');
+  var p2=(s.SOS_PHONE2_LABEL||'กู้ชีพ')+' '+(s.SOS_PHONE2_NUM||'1669');
+  var p3=s.SOS_PHONE3_NUM ? (' • '+(s.SOS_PHONE3_LABEL||'รปภ.')+' '+s.SOS_PHONE3_NUM) : '';
+  var phonesLine=p1+' • '+p2+p3;
+  var perPage=(layout==='sticker') ? 6 : 2;
+  var pages='';
+  for(var i=0;i<items.length;i+=perPage){
+    var g=items.slice(i, i+perPage);
+    pages+='<div class="pg '+layout+'">'+g.map(function(q){
+      var qr='https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data='+encodeURIComponent(q.url);
+      return '<div class="card-sos">'+
+        '<div class="hdr"><div class="hdr-tag">EMERGENCY SOS POINT • '+esc(org)+'</div>'+
+          '<div class="hdr-title">🚨 สแกนแจ้งเหตุฉุกเฉิน / ผู้ติดค้าง</div></div>'+
+        '<div class="loc-box"><div class="loc-bld">'+esc(q.bName+' • '+q.floor)+'</div>'+
+          '<div class="loc-room">📍 '+esc(q.room)+'</div></div>'+
+        '<div class="qr-wrap"><img src="'+qr+'" alt="QR"><div class="qr-note">สแกนด้วยกล้องมือถือ หรือแอป Green Office<br><b>ระบบจะดึงตำแหน่งจุดนี้ให้อัตโนมัติ</b></div></div>'+
+        '<div class="foot">📞 '+esc(phonesLine)+'</div>'+
+      '</div>';
+    }).join('')+'</div>';
+  }
+  var w=window.open('','_blank','width=960,height=840');
+  if(!w) return toast('กรุณาอนุญาตให้เบราว์เซอร์เปิด Pop-up เพื่อพิมพ์ป้าย SOS');
+  w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>พิมพ์ป้าย QR แจ้ง SOS ประจำจุด</title>'+
+    '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">'+
+    '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;margin:6mm;color:#0f172a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.pg{display:grid;gap:5mm;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}'+
+    '.pg.poster{grid-template-columns:1fr;grid-template-rows:repeat(2,134mm)}'+
+    '.pg.sticker{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,88mm)}'+
+    '.card-sos{border:2.5px solid #dc2626;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background:#fff;page-break-inside:avoid;break-inside:avoid}'+
+    '.hdr{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;text-align:center;padding:3mm 4mm}'+
+    '.hdr-tag{font-size:10px;font-weight:700;letter-spacing:.6px;opacity:.92}.hdr-title{font-size:21px;font-weight:800;line-height:1.15;margin-top:.6mm}'+
+    '.pg.sticker .hdr{padding:2mm 2.5mm}.pg.sticker .hdr-tag{font-size:8px}.pg.sticker .hdr-title{font-size:14.5px}'+
+    '.loc-box{background:#fef2f2;padding:2.5mm 4mm;text-align:center;border-bottom:1.5px solid #fecaca}'+
+    '.loc-bld{font-size:14px;font-weight:700;color:#7f1d1d}.loc-room{font-size:19px;font-weight:800;color:#dc2626;line-height:1.2}'+
+    '.pg.sticker .loc-box{padding:1.6mm 2.5mm}.pg.sticker .loc-bld{font-size:10.5px}.pg.sticker .loc-room{font-size:13.5px}'+
+    '.qr-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3mm;text-align:center}'+
+    '.qr-wrap img{width:52mm;height:52mm;border:1.5px solid #e2e8f0;border-radius:8px;padding:1.5mm;background:#fff}'+
+    '.qr-note{font-size:13px;color:#334155;margin-top:2mm;line-height:1.3}'+
+    '.pg.sticker .qr-wrap{flex-direction:row;gap:2.5mm;padding:2mm 3mm;text-align:left}'+
+    '.pg.sticker .qr-wrap img{width:34mm;height:34mm}.pg.sticker .qr-note{font-size:10.5px;margin-top:0}'+
+    '.foot{background:#1e293b;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:2mm 3mm}'+
+    '.pg.sticker .foot{font-size:9px;padding:1.4mm 2mm}'+
+    '@media print{@page{size:A4 portrait;margin:6mm}body{margin:0}}</style></head><body>'+pages+'</body></html>');
+  w.document.close();
+  var st=Date.now();
+  (function waitImgs(){
+    var imgs=[].slice.call(w.document.images||[]);
+    if(imgs.every(function(im){return im.complete;}) || Date.now()-st>4500){
+      w.focus(); w.print();
+    } else { setTimeout(waitImgs, 200); }
+  })();
 }
 function normSosItem(x){
   var m=String(x.mode||'');

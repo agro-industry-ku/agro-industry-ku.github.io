@@ -604,6 +604,7 @@
     <div id="sosFormBox">
       <div class="card step" style="border-radius:20px;padding:16px">
         <div style="font-size:15.5px;font-weight:800;color:#0f172a;margin-bottom:10px">📍 ตำแหน่งที่ติดค้าง (สำคัญมาก)</div>
+        <div id="sosPrefillBanner" class="hidden" style="margin-bottom:10px;padding:8px 11px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;font-size:12.5px;font-weight:700"></div>
         <div style="display:grid;grid-template-columns:1.3fr .7fr;gap:8px">
           <label class="field" style="margin:0"><span>อาคาร</span>
             <select id="sosBuild" class="input" style="font-size:15px"></select>
@@ -697,7 +698,7 @@
 <div id="qrScanModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:200;align-items:center;justify-content:center;padding:16px">
   <div style="background:#fff;border-radius:24px;padding:18px;width:100%;max-width:400px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <b style="font-size:18px;color:#065f46">📷 สแกน QR Code หน้าถัง</b>
+      <b style="font-size:18px;color:#065f46">📷 สแกน QR / บาร์โค้ดอุปกรณ์ &amp; SOS</b>
       <button type="button" class="btn sm gray" onclick="closeQrScanner()">✕ ปิด</button>
     </div>
     <div id="qrReader" style="width:100%;border-radius:16px;overflow:hidden;background:#0f172a;min-height:200px"></div>
@@ -932,7 +933,7 @@ function installPwaApp(){
 window.addEventListener('online', function(){ refreshOfflineBar(); syncOfflineQueue(false); });
 window.addEventListener('offline', refreshOfflineBar);
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
-  navigator.serviceWorker.register('./sw.js').catch(function(){});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function(){});
 }
 
 var _splashStart=Date.now(), _splashDone=false;
@@ -1042,11 +1043,15 @@ function applyAppData(d, isCache){
   if(!_BOOT_RENDERED){
     _BOOT_RENDERED = true;
     var qp = new URLSearchParams(location.search);
-    var qForm = qp.get('form'), qBuild = qp.get('building'), qExt = qp.get('ext'), qFhc = qp.get('fhc'), qExit = qp.get('exit');
+    var qSosId = qp.get('sos');
+    var qForm = (qp.get('form')||'').toUpperCase(), qBuild = qp.get('building'), qExt = qp.get('ext'), qFhc = qp.get('fhc'), qExit = qp.get('exit');
+    var qFloor = qp.get('floor')||'', qRoom = qp.get('room')||'';
     if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
       document.getElementById('selBuild').value = qBuild;
     }
-    if(qForm==='SOS'){ openSosMobile(); }
+    if(qSosId){ openSosByEquipId(qSosId); }
+    else if(qForm==='SOS' && (qExt || qFhc || qExit)){ openSosByEquipId(qExit || qFhc || qExt); }
+    else if(qForm==='SOS'){ openSosMobile((qBuild||qFloor||qRoom)?{buildingId:qBuild||'', floor:qFloor, room:qRoom}:null); }
     else if(qForm==='EXIT' || qExit){ openSafetyMobile('EXIT', qExit); }
     else if(qForm==='FHC' || qFhc){ openSafetyMobile('FHC', qFhc); }
     else if(qForm==='FIRE' || qExt){ openSafetyMobile('FIRE', qExt); }
@@ -2047,26 +2052,95 @@ function closeQrScanner(){
     _qrScanner=null;
   }
 }
+function openSosByEquipId(rawId){
+  var id=String(rawId||'').trim().toUpperCase();
+  if(!id) return openSosMobile();
+  var guessKind = (id.indexOf('EXIT')===0) ? 'EXIT' : ((id.indexOf('FHC')===0) ? 'FHC' : 'FIRE');
+  var found=null, foundKind=guessKind, foundData=null;
+  ['FIRE','FHC','EXIT'].forEach(function(k){
+    if(found) return;
+    try{
+      var cfgK=SAFETY_CFG[k];
+      var cd=JSON.parse(localStorage.getItem(cfgK.cacheKey)||'null');
+      var hit=cd && (cd[cfgK.listKey]||[]).filter(function(x){return String(x.id||'').toUpperCase()===id;})[0];
+      if(hit){ found=hit; foundKind=k; foundData=cd; }
+    }catch(e){}
+  });
+  var cfg=SAFETY_CFG[foundKind] || SAFETY_CFG.FIRE;
+  var fallbackRoom='ใกล้'+cfg.shortNoun+' '+id;
+  var bNameFor=function(dObj, bid){
+    var bl=(dObj&&dObj.buildings&&dObj.buildings.length)?dObj.buildings:(APP&&APP.buildings||[]);
+    var b=bl.filter(function(x){return x.id===bid;})[0];
+    return b?b.name:bid;
+  };
+  if(found){
+    return openSosMobile({
+      buildingId: found.buildingId,
+      buildingName: bNameFor(foundData, found.buildingId),
+      floor: found.floor || '',
+      room: fallbackRoom + (found.location ? ' ('+found.location+')' : '')
+    });
+  }
+  openSosMobile({ room: fallbackRoom });
+  var reqParam={}; reqParam[cfg.idParam]=id;
+  callApiCached(cfg.apiGet, reqParam, cfg.cacheKey).then(function(d){
+    var tgt=(d&&d.target) || ((d&&d[cfg.listKey])||[]).filter(function(x){return String(x.id||'').toUpperCase()===id;})[0];
+    if(!tgt || SOS.active) return;
+    var vSos=document.getElementById('vSos');
+    if(!vSos || vSos.classList.contains('hidden')) return;
+    var rmEl=document.getElementById('sosRoom');
+    if(rmEl && rmEl.value.trim() && rmEl.value.trim()!==fallbackRoom) return;
+    openSosMobile({
+      buildingId: tgt.buildingId,
+      buildingName: bNameFor(d, tgt.buildingId),
+      floor: tgt.floor || '',
+      room: fallbackRoom + (tgt.location ? ' ('+tgt.location+')' : '')
+    });
+  }).catch(function(){});
+}
 function handleScannedQr(txt){
-  var extId='', fhcId='', exitId='', bldId='', formKind='', s=String(txt||'').trim();
+  var extId='', fhcId='', exitId='', bldId='', sosEqId='', formKind='', qFloor='', qRoom='', s=String(txt||'').trim();
   try{
-    var mf=s.match(/[?&]form=([^&]+)/i);
-    if(mf) formKind=decodeURIComponent(mf[1]).toUpperCase();
-    var mb=s.match(/[?&]building=([^&]+)/i);
-    if(mb) bldId=decodeURIComponent(mb[1]).toUpperCase();
-    var mexit=s.match(/[?&]exit=([^&]+)/i);
-    if(mexit) exitId=decodeURIComponent(mexit[1]).toUpperCase();
-    var mfhc=s.match(/[?&]fhc=([^&]+)/i);
-    if(mfhc) fhcId=decodeURIComponent(mfhc[1]).toUpperCase();
-    var m=s.match(/[?&]ext=([^&]+)/i);
-    if(m) extId=decodeURIComponent(m[1]).toUpperCase();
-    else if(!bldId && !formKind && !fhcId && !exitId){
-      var up=s.toUpperCase();
-      if(up.indexOf('EXIT')===0) exitId=up;
-      else if(up.indexOf('FHC')===0) fhcId=up;
-      else extId=up;
+    if(/^SOS\|/i.test(s)){
+      var pts=s.split('|');
+      formKind='SOS';
+      bldId=(pts[1]||'').trim().toUpperCase();
+      qFloor=(pts[2]||'').trim();
+      qRoom=pts.slice(3).join('|').trim();
+    } else {
+      var msos=s.match(/[?&]sos=([^&]+)/i);
+      if(msos) sosEqId=decodeURIComponent(msos[1]).toUpperCase();
+      var mf=s.match(/[?&]form=([^&]+)/i);
+      if(mf) formKind=decodeURIComponent(mf[1]).toUpperCase();
+      var mb=s.match(/[?&]building=([^&]+)/i);
+      if(mb) bldId=decodeURIComponent(mb[1]).toUpperCase();
+      var mfl=s.match(/[?&]floor=([^&]+)/i);
+      if(mfl) qFloor=decodeURIComponent(mfl[1].replace(/\+/g,' '));
+      var mrm=s.match(/[?&]room=([^&]+)/i);
+      if(mrm) qRoom=decodeURIComponent(mrm[1].replace(/\+/g,' '));
+      var mexit=s.match(/[?&]exit=([^&]+)/i);
+      if(mexit) exitId=decodeURIComponent(mexit[1]).toUpperCase();
+      var mfhc=s.match(/[?&]fhc=([^&]+)/i);
+      if(mfhc) fhcId=decodeURIComponent(mfhc[1]).toUpperCase();
+      var m=s.match(/[?&]ext=([^&]+)/i);
+      if(m) extId=decodeURIComponent(m[1]).toUpperCase();
+      else if(!sosEqId && !bldId && !formKind && !fhcId && !exitId){
+        var up=s.toUpperCase();
+        if(up.indexOf('EXIT')===0) exitId=up;
+        else if(up.indexOf('FHC')===0) fhcId=up;
+        else extId=up;
+      }
     }
   }catch(e){ extId=s.toUpperCase(); }
+  if(sosEqId){
+    return openSosByEquipId(sosEqId);
+  }
+  if(formKind==='SOS' && (extId || fhcId || exitId)){
+    return openSosByEquipId(exitId || fhcId || extId);
+  }
+  if(formKind==='SOS'){
+    return openSosMobile((bldId||qFloor||qRoom) ? {buildingId:bldId, floor:qFloor, room:qRoom} : null);
+  }
   if(bldId && document.querySelector('#selBuild option[value="'+bldId+'"]')){
     return openF543Building(bldId);
   }
@@ -2432,7 +2506,18 @@ function renderSosFormCalls(){
   }).join('');
 }
 
-function openSosMobile(){
+function setSosFloorValue(raw){
+  var fSel=document.getElementById('sosFloor'); if(!fSel || !raw) return;
+  var s=String(raw).trim();
+  if(/^\d+$/.test(s)) s='ชั้น '+s;
+  else if(/^F(\d+)$/i.test(s)) s='ชั้น '+s.replace(/^F/i,'');
+  var opts=[].slice.call(fSel.options);
+  var hit=opts.filter(function(o){ return o.value===s || o.value.indexOf(s)>=0 || s.indexOf(o.value)>=0; })[0];
+  if(hit){ fSel.value=hit.value; return; }
+  var opt=document.createElement('option'); opt.value=s; opt.textContent=s;
+  fSel.appendChild(opt); fSel.value=s;
+}
+function openSosMobile(prefill){
   show('vSos');
   renderSosFormCalls();
   document.getElementById('stPill').textContent='🚨 โหมดฉุกเฉิน SOS';
@@ -2441,6 +2526,30 @@ function openSosMobile(){
     var list=(APP&&APP.buildings&&APP.buildings.length)?APP.buildings:[{id:'B1',name:'อาคาร 1'}];
     bSel.innerHTML=list.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('')+
       '<option value="OTHER">อาคาร / พื้นที่อื่น</option>';
+  }
+  if(prefill && SOS.active && sosStatusKey(SOS.active.status)==='SAFE'){
+    SOS.active=null; stopSosSiren(); clearInterval(SOS.pollTimer);
+  }
+  var banner=document.getElementById('sosPrefillBanner');
+  if(prefill && (!SOS.active || sosStatusKey(SOS.active.status)==='SAFE')){
+    if(bSel && prefill.buildingId){
+      var bid=String(prefill.buildingId).toUpperCase();
+      if(bSel.querySelector('option[value="'+bid+'"]')){ bSel.value=bid; }
+      else if(prefill.buildingName){
+        var oB=document.createElement('option'); oB.value=bid; oB.textContent=prefill.buildingName;
+        bSel.appendChild(oB); bSel.value=bid;
+      }
+    }
+    if(prefill.floor) setSosFloorValue(prefill.floor);
+    var rmEl=document.getElementById('sosRoom');
+    if(rmEl && prefill.room) rmEl.value=prefill.room;
+    if(banner){
+      var bTxt=(bSel && bSel.options[bSel.selectedIndex])?bSel.options[bSel.selectedIndex].text:(prefill.buildingName||prefill.buildingId||'');
+      banner.textContent='📍 ดึงตำแหน่งจาก QR/บาร์โค้ดแล้ว: '+[bTxt, prefill.floor, prefill.room].filter(Boolean).join(' • ');
+      banner.classList.remove('hidden');
+    }
+  } else if(banner && !prefill){
+    banner.classList.add('hidden');
   }
   try{
     var sn=localStorage.getItem('go_sos_name')||document.getElementById('inNameTop').value||'';
@@ -2591,6 +2700,8 @@ function pushNtfyFromMob(rawTopic, a){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(body)
+  }).then(function(res){
+    if(!res.ok) throw new Error('HTTP '+res.status);
   }).catch(function(){
     fetch('https://ntfy.sh/'+encodeURIComponent(topic), {
       method:'POST',
@@ -2669,6 +2780,7 @@ function resetSosForm(){
   SOS.active=null;
   document.getElementById('sosRoom').value='';
   document.getElementById('sosNote').value='';
+  var pb=document.getElementById('sosPrefillBanner'); if(pb) pb.classList.add('hidden');
   document.getElementById('sosActiveBox').classList.add('hidden');
   document.getElementById('sosFormBox').classList.remove('hidden');
 }
