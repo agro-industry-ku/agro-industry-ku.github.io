@@ -239,8 +239,9 @@
   @media (max-width:760px){
     .side,.ecofoot{display:none} .content{padding:12px 12px 86px}
     .hero-kpis,.w-subcards{grid-template-columns:1fr}
-    .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:60}
-    .mobilebar button{flex:1;background:none;padding:9px 2px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+    .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:60;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .mobilebar::-webkit-scrollbar{display:none}
+    .mobilebar button{flex:1 0 56px;white-space:nowrap;background:none;padding:9px 2px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
     .mobilebar button.on{color:var(--em7);font-weight:800}
   }
   /* แอนิเมชันตัวการ์ตูนเก็บข้อมูลจากสถานี KU TOWER แบบเดินน่ารัก สบายตา */
@@ -511,6 +512,16 @@
       <button data-v="fire" onclick="go('fire')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 1 1-8 0c0-2 1-4 2-5.5C10 6 11 7 12 7c0-2-.5-3.5 0-5z"/><path d="M8 14h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-7z"/></svg>
         อุปกรณ์ความปลอดภัย
+      </button>
+
+      <button data-v="pm" onclick="go('pm')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        จัดการบำรุงรักษา
+      </button>
+
+      <button data-v="ac" onclick="go('ac')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="10" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><path d="M8 17c-1 1-1 2 0 3"/><path d="M12 17c-1 1-1 2 0 3"/><path d="M16 17c-1 1-1 2 0 3"/></svg>
+        จัดการเครื่องปรับอากาศ
       </button>
 
       <button data-v="weather" onclick="go('weather')">
@@ -1504,6 +1515,12 @@
       <section id="v-sub" class="hidden">
         <div class="card" id="subPageBody" style="padding:20px"></div>
       </section>
+
+      <!-- ===================== จัดการบำรุงรักษา (PM) — โมดูลแยก (ระยะที่ 1: PM ลิฟต์) ===================== -->
+      <section id="v-pm" class="hidden"></section>
+
+      <!-- ===================== จัดการเครื่องปรับอากาศ (AC Asset Registry) — โมดูลแยก ===================== -->
+      <section id="v-ac" class="hidden"></section>
     </div>
 
     <!-- Illustrated Hills & Spinning Wind Turbines Footer -->
@@ -1533,6 +1550,8 @@
   <button data-v="dash" class="on" onclick="go('dash')"><span class="mi">🏠</span><span>หน้าหลัก</span></button>
   <button data-v="doc" onclick="go('doc')"><span class="mi">📄</span><span>5.4(3)</span></button>
   <button data-v="fire" onclick="go('fire')"><span class="mi">🧯</span><span>ถังดับเพลิง</span></button>
+  <button data-v="pm" onclick="go('pm')"><span class="mi">🛠️</span><span>PM ลิฟต์</span></button>
+  <button data-v="ac" onclick="go('ac')"><span class="mi">❄️</span><span>แอร์</span></button>
   <button data-v="sos" onclick="go('sos')" style="position:relative"><span class="mi">🚨</span><span>SOS</span><span id="sosMobBadge" class="hidden" style="position:absolute;top:4px;right:8px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:999px">0</span></button>
   <button data-v="weather" onclick="go('weather')"><span class="mi">🍃</span><span>อากาศ</span></button>
   <button data-v="set" onclick="go('set')"><span class="mi">⚙️</span><span>ตั้งค่า</span></button>
@@ -1704,12 +1723,14 @@ function setFireKind(kind){
 function go(v){
   if(v!=='sub') PREV_VIEW=v;
   CUR_VIEW=v;
-  ['dash','doc','fire','fire-report','fire-tags','sos','sub','weather','set'].forEach(function(x){ document.getElementById('v-'+x).classList.toggle('hidden',x!==v); });
+  ['dash','doc','fire','fire-report','fire-tags','pm','ac','sos','sub','weather','set'].forEach(function(x){ document.getElementById('v-'+x).classList.toggle('hidden',x!==v); });
   syncSidebarNavActive(v);
   if(v==='doc'){ renderDocList(); loadDash(true); }
   if(v==='fire'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) applyFireData(FIRE); loadFire(null, !!FIRE); }
   if(v==='fire-report'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) initFireReportPage(); loadFire(initFireReportPage, !!FIRE); }
   if(v==='fire-tags'){ FIRE=FIRE_STORE[FIRE_KIND]||null; syncFireModeUi(); if(FIRE) initFireTagsPage(); loadFire(initFireTagsPage, !!FIRE); }
+  if(v==='pm' && typeof initPmModule==='function'){ initPmModule(); }
+  if(v==='ac' && typeof initAcModule==='function'){ initAcModule(); }
   if(v==='sos'){ loadSos(false); }
   if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); loadWeather(true); }
   if(v==='dash'){ loadDash(true); if(DCHART) DCHART.resize(); }
@@ -5916,5 +5937,7 @@ function printAiExec(){
   openCleanPrint('สรุปรายงานผู้บริหาร '+mk, html);
 }
 </script>
+<script src="pm.js?v=1"></script>
+<script src="ac.js?v=1"></script>
 </body>
 </html>
