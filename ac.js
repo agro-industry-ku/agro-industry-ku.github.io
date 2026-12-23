@@ -1129,7 +1129,7 @@
 
     var signHtml = '<table style="width:100%;margin-top:20px;border:0"><tr>' +
       '<td style="width:50%;border:0;text-align:center;line-height:1.7">ลงชื่อ..................................................ผู้จัดทำข้อมูลพลังงาน<br>(' + esc(set.REPORT_INSPECTOR_NAME || '............................................') + ')<br>วันที่ ' + esc(thaiDate(d.today)) + '</td>' +
-      '<td style="width:50%;border:0;text-align:center;line-height:1.7">ลงชื่อ..................................................ผู้ทวนสอบ (หัวหน้าสำนักงานเลขานุการ)<br>(' + esc(set.VERIFIER_NAME || '............................................') + ')<br>วันที่ .......................................</td>' +
+      '<td style="width:50%;border:0;text-align:center;line-height:1.7">ลงชื่อ..................................................ผู้ทวนสอบ (Green Office)<br>(' + esc(set.VERIFIER_NAME || '............................................') + ')<br>วันที่ .......................................</td>' +
     '</tr></table>';
 
     return '<div class="paper" style="box-shadow:none;border:0;padding:8px 10px;max-width:980px;font-family:Sarabun,sans-serif">' +

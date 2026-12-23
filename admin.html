@@ -349,7 +349,8 @@
   .ftag-in th:last-child,.ftag-in td:last-child{border-right:0}
   .ftag-in th{background:#1e293b;color:#fff;font-weight:700;font-size:11.5px}
   .ftag-in tbody tr:nth-child(even){background:#f8fafc}
-  .ftag-in td.m{font-weight:800;background:#f1f5f9;width:40px}
+  .ftag-in td.m{font-weight:800;background:#f1f5f9;width:32px}
+  .ftag-in td.dt{font-size:10.5px;white-space:nowrap;width:46px;color:#334155}
   .ftag-in .foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:7px 10px;font-size:11.5px;color:#334155;display:flex;justify-content:space-between;font-weight:600}
   .ftag-in.ftag-back{border-color:#dc2626;background:linear-gradient(180deg,#ef4444 0%,#dc2626 100%);padding:0 8px 8px}
   .ftag-back .hole-wrap{background:transparent;padding:8px 8px 7px;position:relative}
@@ -4205,8 +4206,9 @@ function renderFireTable(){
         '<td style="white-space:nowrap;vertical-align:middle;font-size:13.5px">'+dueTag+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;text-align:center">'+fireBadge(e.status)+'</td>'+
         '<td style="white-space:nowrap;vertical-align:middle;text-align:right"><div style="display:inline-flex;gap:5px;align-items:center">'+
-          '<button class="btn sm" style="background:#0284c7;border:0;padding:5px 10px;font-size:12px" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ป้ายตรวจ">🏷️ ป้ายตรวจ</button>'+
-          '<button class="btn sm" style="background:#059669;border:0;padding:5px 10px;font-size:12px" onclick="openFireQr(\''+esc(e.id)+'\')" title="QR Code">📱 QR</button>'+
+          '<button class="btn sm" style="background:#0f766e;border:0;padding:5px 9px;font-size:12px" onclick="openSafetyHistoryModal(\''+esc(e.id)+'\')" title="ดูประวัติตรวจ/ซ่อม/เติม/เปลี่ยน">📜 ประวัติ</button>'+
+          '<button class="btn sm" style="background:#0284c7;border:0;padding:5px 9px;font-size:12px" onclick="printFireTag(\''+esc(e.id)+'\')" title="พิมพ์ป้ายตรวจ">🏷️ ป้าย</button>'+
+          '<button class="btn sm" style="background:#059669;border:0;padding:5px 9px;font-size:12px" onclick="openFireQr(\''+esc(e.id)+'\')" title="QR Code">📱 QR</button>'+
           '<button class="btn sm light" style="padding:5px 8px;font-size:12px" onclick="openFireForm(\''+esc(e.id)+'\')" title="แก้ไข">✏️</button>'+
           '<button class="btn sm" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:5px 8px;font-size:12px" onclick="delFireExt(\''+esc(e.id)+'\')" title="ลบ">🗑️</button>'+
         '</div></td></tr>';
@@ -4416,6 +4418,8 @@ function openFireQr(id, optKind){
         })()+
       '</div>'+
       '<div class="row wrap" style="gap:8px">'+
+        '<button class="btn sm" style="background:#0f766e" onclick="openSafetyHistoryModal(\''+esc(e.id)+'\',\''+k+'\')">📜 ประวัติตรวจ / ซ่อม / เติม</button>'+
+        '<button class="btn sm orange" onclick="openSafetyServiceForm(\''+esc(e.id)+'\',\''+k+'\')">🔧 บันทึกซ่อม / เติม / ทดแทน</button>'+
         '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\',\''+k+'\')">🏷️ พิมพ์ป้ายตรวจ (ขนาดมาตรฐาน)</button>'+
         '<button class="btn sm" style="background:#dc2626" onclick="openSosQrForItem(\''+esc(e.id)+'\',\''+k+'\')">🚨 พิมพ์ป้าย SOS จุดนี้</button>'+
         '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คจุดนี้</a>'+
@@ -4641,7 +4645,8 @@ function renderFireFocusCards(id, optKind){
       '<div class="muted" style="font-size:12.5px">'+esc(e.location)+'</div>'+
     '</div></div>'+
     '<div class="row wrap" style="gap:6px;margin-top:10px">'+
-      '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\',\''+k+'\')">🔍 ดูรายละเอียด</button>'+
+      '<button class="btn sm blue" style="flex:1" onclick="openFireQr(\''+esc(e.id)+'\',\''+k+'\')">🔍 รายละเอียด</button>'+
+      '<button class="btn sm" style="background:#0f766e" onclick="openSafetyHistoryModal(\''+esc(e.id)+'\',\''+k+'\')">📜 ประวัติซ่อม/ตรวจ</button>'+
       '<button class="btn sm light" onclick="printFireTag(\''+esc(e.id)+'\',\''+k+'\')">🏷️ ป้ายตรวจ</button>'+
       (store&&store.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===store.thisMonth ? '<button class="btn sm orange" style="width:100%" onclick="unlockFireExt(\''+esc(e.id)+'\',\''+k+'\')">🔓 ปลดล็อกให้ตรวจซ้ำเดือนนี้</button>' : '')+
     '</div>';
@@ -5077,12 +5082,20 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
       if(!inspByM[mIdx]) inspByM[mIdx]=r;
     }
   });
+  var fmtTagDate=function(ymdStr){
+    var m=String(ymdStr||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(!m) return '';
+    var yBe=(Number(m[1])+543)%100;
+    return Number(m[3])+'/'+Number(m[2])+'/'+('0'+yBe).slice(-2);
+  };
   var rowsHtml='';
   for(var m=0;m<12;m++){
     var r=inspByM[m], sym=function(v){return v==='ปกติ'?'✓':(v?'✗':'');};
+    var dtTxt=r?fmtTagDate(r.inspectDate):'';
     rowsHtml+='<tr><td class="m">'+SHORT_M[m]+'</td>'+
+      '<td class="dt">'+esc(dtTxt)+'</td>'+
       cfg.cols.map(function(ck){ return '<td>'+(r?sym(r[ck]):'')+'</td>'; }).join('')+
-      '<td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.8px">'+(r?esc(r.inspector):'')+'</td></tr>';
+      '<td style="font-weight:700">'+(r?(r.result==='พร้อมใช้'?'ปกติ':'ซ่อม'):'')+'</td><td style="text-align:left;font-size:8.4px">'+(r?esc(r.inspector):'')+'</td></tr>';
   }
   return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
     '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
@@ -5092,7 +5105,7 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
     '<div class="info"><div style="flex:1;min-width:0"><div class="id-pill">รหัส: '+esc(e.id)+'</div>'+
       '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div>'+(e.dept?'<div><b>หน่วยงาน:</b> '+esc(e.dept)+'</div>':'')+'<div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
       '<div class="qr-box"><img src="'+qrUrl+'" alt="QR"><span>สแกนตรวจเช็ค</span></div></div>'+
-    '<table><thead><tr><th>เดือน</th>'+cfg.colShort.map(function(cs){return '<th>'+esc(cs)+'</th>';}).join('')+'<th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
+    '<table><thead><tr><th>เดือน</th><th>วันที่</th>'+cfg.colShort.map(function(cs){return '<th>'+esc(cs)+'</th>';}).join('')+'<th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
     '<div class="foot"><span>✓ = ปกติ &nbsp;&nbsp; ✗ = ชำรุด/แจ้งซ่อม</span><span>ตรวจเช็คเป็นประจำทุกเดือน</span></div>'+
   '</div></div>';
 }
@@ -5138,8 +5151,8 @@ function openFireTagPrintWindow(title, items, yr, optKind, mode){
     '.id-pill{display:inline-block;background:#b91c1c;color:#fff;font-size:12.5px;font-weight:800;padding:.6mm 2.5mm;border-radius:99px;margin-bottom:1mm}'+
     '.meta{font-size:9.2px;line-height:1.38;color:#1e293b}'+
     '.qr-box{flex:none;text-align:center;background:#fff;padding:1.2mm;border:1px solid #cbd5e1;border-radius:5px}.qr-box img{width:19mm;height:19mm;display:block}.qr-box span{display:block;font-size:7.2px;font-weight:700;margin-top:.5mm}'+
-    'table{width:100%;border-collapse:collapse;font-size:8.8px;flex:1}th,td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:.8mm;text-align:center}th:last-child,td:last-child{border-right:0}'+
-    'th{background:#1e293b;color:#fff;font-weight:700;font-size:8.2px;height:6mm}tbody tr:nth-child(even){background:#f8fafc}td.m{font-weight:800;background:#f1f5f9;width:11mm}'+
+    'table{width:100%;border-collapse:collapse;font-size:8.3px;flex:1}th,td{border-bottom:1px solid #cbd5e1;border-right:1px solid #cbd5e1;padding:.75mm .5mm;text-align:center}th:last-child,td:last-child{border-right:0}'+
+    'th{background:#1e293b;color:#fff;font-weight:700;font-size:7.8px;height:6mm}tbody tr:nth-child(even){background:#f8fafc}td.m{font-weight:800;background:#f1f5f9;width:9mm}td.dt{font-size:7.6px;white-space:nowrap;width:12.5mm;color:#334155}'+
     '.foot{background:#f8fafc;border-top:1.5px solid #cbd5e1;padding:1.6mm 2.8mm;font-size:8.2px;color:#334155;display:flex;justify-content:space-between;font-weight:600}'+
     '.tag-in.ftag-back{border-color:#dc2626;background:linear-gradient(180deg,#ef4444 0%,#dc2626 100%);padding:0 2.2mm 2.2mm}'+
     '.ftag-back .hole-wrap{background:transparent;padding:2.2mm 2mm 1.8mm}'+
@@ -5939,5 +5952,6 @@ function printAiExec(){
 </script>
 <script src="pm.js?v=1"></script>
 <script src="ac.js?v=1"></script>
+<script src="safety-history.js?v=1"></script>
 </body>
 </html>
