@@ -670,6 +670,7 @@
 
     <div id="sosActiveBox" class="hidden"></div>
   </section>
+  <section id="vAcMob" class="hidden"></section>
 </main>
 
 <div class="bottombar hidden" id="bar">
@@ -707,6 +708,9 @@
       📸 ถ่ายรูป / เลือกรูป QR Code
       <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanQrFromFile(this)">
     </label>
+    <button type="button" class="btn big" style="margin-top:8px;padding:11px;font-size:15px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#0d9488)" onclick="if(typeof startMobNfcScan==='function')startMobNfcScan(function(v){closeQrScanner();handleScannedQr(v);})">
+      📶 แตะสติกเกอร์ NFC (Android Chrome)
+    </button>
     <div class="muted" style="font-size:12.5px;margin-top:8px">หากเปิดผ่าน LINE แล้วกล้องไม่ขึ้น กดปุ่มถ่ายรูปด้านบน หรือกด ⋮ มุมขวาล่าง &gt; เปิดด้วย Chrome</div>
   </div>
 </div>
@@ -718,6 +722,7 @@
 <script src="config.js"></script>
 <script src="app-core.js"></script>
 <script src="mascot.js?v=14"></script>
+<script src="nfc.js?v=1"></script>
 <script>
 // ภาพประกอบสัตว์พาหะแบบ Vector SVG คมชัด น่ารัก
 var PESTS = [
@@ -744,11 +749,11 @@ var APP={}, ST={buildingId:'', form:null, items:[], locked:false}, SIG={mode:'ty
 function loading(on,t){ document.getElementById('loading').classList.toggle('hidden',!on); if(t) document.getElementById('loadTxt').textContent=t; }
 function toast(m,ms){ var t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.add('hidden');},ms||3500); }
 function show(id){
-  ['vApi','vHome','vCheck','vReview','vDone','vFire','vSos'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id);});
+  ['vApi','vHome','vCheck','vReview','vDone','vFire','vSos','vAcMob'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id);});
   document.getElementById('bar').classList.toggle('hidden', id!=='vCheck' || ST.locked);
   var nav=document.getElementById('appNav');
   if(nav) nav.classList.toggle('hidden', id!=='vHome' && id!=='vDone');
-  document.getElementById('hdrTitle').innerHTML = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vFire' ? ((typeof FM!=='undefined' && FM.kind==='FHC') ? 'ตรวจเช็คตู้ดับเพลิง (FHC)' : ((typeof FM!=='undefined' && FM.kind==='EXIT') ? 'ตรวจเช็คป้ายทางออกฉุกเฉิน' : 'ตรวจเช็คถังดับเพลิง')) : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'AGRO <span style="color:#6ee7b7">SHIFT</span>'));
+  document.getElementById('hdrTitle').innerHTML = id==='vSos' ? '🚨 แจ้งเหตุฉุกเฉิน SOS' : (id==='vAcMob' ? '❄️ ข้อมูลเครื่องปรับอากาศ &amp; แจ้งซ่อม' : (id==='vFire' ? ((typeof FM!=='undefined' && FM.kind==='FHC') ? 'ตรวจเช็คตู้ดับเพลิง (FHC)' : ((typeof FM!=='undefined' && FM.kind==='EXIT') ? 'ตรวจเช็คป้ายทางออกฉุกเฉิน' : 'ตรวจเช็คถังดับเพลิง')) : ((id==='vCheck'||id==='vReview') ? 'รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค' : 'AGRO <span style="color:#6ee7b7">SHIFT</span>')));
   if(id!=='vSos' && typeof stopSosSiren==='function') stopSosSiren();
   if(id==='vReview') setTimeout(initSig,50);
   window.scrollTo(0,0);
@@ -1044,7 +1049,7 @@ function applyAppData(d, isCache){
     _BOOT_RENDERED = true;
     var qp = new URLSearchParams(location.search);
     var qSosId = qp.get('sos');
-    var qForm = (qp.get('form')||'').toUpperCase(), qBuild = qp.get('building'), qExt = qp.get('ext'), qFhc = qp.get('fhc'), qExit = qp.get('exit');
+    var qForm = (qp.get('form')||'').toUpperCase(), qBuild = qp.get('building'), qExt = qp.get('ext'), qFhc = qp.get('fhc'), qExit = qp.get('exit'), qAc = qp.get('ac');
     var qFloor = qp.get('floor')||'', qRoom = qp.get('room')||'';
     if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
       document.getElementById('selBuild').value = qBuild;
@@ -1052,6 +1057,7 @@ function applyAppData(d, isCache){
     if(qSosId){ openSosByEquipId(qSosId); }
     else if(qForm==='SOS' && (qExt || qFhc || qExit)){ openSosByEquipId(qExit || qFhc || qExt); }
     else if(qForm==='SOS'){ openSosMobile((qBuild||qFloor||qRoom)?{buildingId:qBuild||'', floor:qFloor, room:qRoom}:null); }
+    else if(qForm==='AC' || qAc){ openAcPublicMobile(qAc); }
     else if(qForm==='EXIT' || qExit){ openSafetyMobile('EXIT', qExit); }
     else if(qForm==='FHC' || qFhc){ openSafetyMobile('FHC', qFhc); }
     else if(qForm==='FIRE' || qExt){ openSafetyMobile('FIRE', qExt); }
@@ -2100,7 +2106,7 @@ function openSosByEquipId(rawId){
   }).catch(function(){});
 }
 function handleScannedQr(txt){
-  var extId='', fhcId='', exitId='', bldId='', sosEqId='', formKind='', qFloor='', qRoom='', s=String(txt||'').trim();
+  var extId='', fhcId='', exitId='', acCode='', bldId='', sosEqId='', formKind='', qFloor='', qRoom='', s=String(txt||'').trim();
   try{
     if(/^SOS\|/i.test(s)){
       var pts=s.split('|');
@@ -2119,15 +2125,18 @@ function handleScannedQr(txt){
       if(mfl) qFloor=decodeURIComponent(mfl[1].replace(/\+/g,' '));
       var mrm=s.match(/[?&]room=([^&]+)/i);
       if(mrm) qRoom=decodeURIComponent(mrm[1].replace(/\+/g,' '));
+      var mac=s.match(/[?&]ac=([^&]+)/i);
+      if(mac) acCode=decodeURIComponent(mac[1]).toUpperCase();
       var mexit=s.match(/[?&]exit=([^&]+)/i);
       if(mexit) exitId=decodeURIComponent(mexit[1]).toUpperCase();
       var mfhc=s.match(/[?&]fhc=([^&]+)/i);
       if(mfhc) fhcId=decodeURIComponent(mfhc[1]).toUpperCase();
       var m=s.match(/[?&]ext=([^&]+)/i);
       if(m) extId=decodeURIComponent(m[1]).toUpperCase();
-      else if(!sosEqId && !bldId && !formKind && !fhcId && !exitId){
+      else if(!sosEqId && !bldId && !formKind && !fhcId && !exitId && !acCode){
         var up=s.toUpperCase();
-        if(up.indexOf('EXIT')===0) exitId=up;
+        if(up.indexOf('AC-')===0) acCode=up;
+        else if(up.indexOf('EXIT')===0) exitId=up;
         else if(up.indexOf('FHC')===0) fhcId=up;
         else extId=up;
       }
@@ -2141,6 +2150,9 @@ function handleScannedQr(txt){
   }
   if(formKind==='SOS'){
     return openSosMobile((bldId||qFloor||qRoom) ? {buildingId:bldId, floor:qFloor, room:qRoom} : null);
+  }
+  if(formKind==='AC' || acCode){
+    return openAcPublicMobile(acCode);
   }
   if(bldId && document.querySelector('#selBuild option[value="'+bldId+'"]')){
     return openF543Building(bldId);
@@ -2847,6 +2859,163 @@ function shareSosLine(){
     '📞 ผู้แจ้ง: '+a.name+' ('+a.phone+')'+
     (a.mapsUrl?'\n🗺️ พิกัด GPS: '+a.mapsUrl:'');
   window.open('https://line.me/R/msg/text/?'+encodeURIComponent(msg), '_blank');
+}
+
+/* ======= โหมดข้อมูลเครื่องปรับอากาศ & แจ้งซ่อมผ่าน QR / NFC ======= */
+var ACMOB = { data: null, code: '', photoData: '' };
+
+function openAcPublicMobile(acCode){
+  show('vAcMob');
+  document.getElementById('stPill').textContent = '❄️ ข้อมูลแอร์ / แจ้งซ่อม';
+  ACMOB.code = String(acCode||'').trim().toUpperCase();
+  ACMOB.photoData = '';
+  var box = document.getElementById('vAcMob');
+  if(!ACMOB.data){
+    try{
+      var cached = JSON.parse(localStorage.getItem('go_cache_ac_pub')||'null');
+      if(cached && cached.assets){ ACMOB.data = cached; renderAcPublicMobile(); }
+    }catch(e){}
+  }
+  if(!ACMOB.data){
+    box.innerHTML = '<div class="card" style="text-align:center;padding:28px"><div style="font-size:34px">❄️</div><b style="color:#0369a1">กำลังโหลดข้อมูลเครื่องปรับอากาศ...</b></div>';
+  }
+  callApiCached('getAcPublic', { acCode: ACMOB.code }, 'go_cache_ac_pub').then(function(d){
+    ACMOB.data = d;
+    if(!ACMOB.code && d.target && d.target.acCode) ACMOB.code = d.target.acCode;
+    renderAcPublicMobile();
+  }).catch(function(e){
+    if(!ACMOB.data) box.innerHTML = '<div class="card" style="border-color:#fca5a5"><b style="color:#b91c1c">โหลดข้อมูลแอร์ไม่สำเร็จ: '+esc(String(e))+'</b><div style="margin-top:10px"><button class="btn ghost sm" onclick="goHome()">← กลับหน้าแรก</button></div></div>';
+  });
+}
+
+function selectAcMobCode(code){
+  ACMOB.code = String(code||'').trim().toUpperCase();
+  ACMOB.photoData = '';
+  renderAcPublicMobile();
+  callApi('getAcPublic', { acCode: ACMOB.code }).then(function(d){
+    ACMOB.data = d;
+    renderAcPublicMobile();
+  }).catch(function(){});
+}
+
+function acMobBName(d, bid){
+  var b = (d&&d.buildings||[]).filter(function(x){return x.id===bid;})[0];
+  return b ? b.name : (bid||'-');
+}
+
+function renderAcPublicMobile(){
+  var box = document.getElementById('vAcMob'), d = ACMOB.data;
+  if(!box || !d) return;
+  var assets = d.assets || [];
+  var target = (d.target && (!ACMOB.code || d.target.acCode===ACMOB.code)) ? d.target : (assets.filter(function(a){return a.acCode===ACMOB.code;})[0] || null);
+  var h = '<div class="card" style="padding:14px;border-color:#bae6fd;background:linear-gradient(180deg,#f0f9ff 0%,#fff 100%)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">'+
+      '<b style="font-size:16px;color:#0369a1">❄️ ทะเบียนเครื่องปรับอากาศ</b>'+
+      '<button type="button" class="btn sm gray" onclick="goHome()">← หน้าแรก</button>'+
+    '</div>'+
+    '<div class="field" style="margin-bottom:0"><label>เลือกเครื่องปรับอากาศ</label>'+
+      '<select id="acMobSel" onchange="selectAcMobCode(this.value)">'+
+        '<option value="">-- เลือกหรือสแกน QR / NFC --</option>'+
+        assets.map(function(a){
+          return '<option value="'+esc(a.acCode)+'"'+(target&&target.acCode===a.acCode?' selected':'')+'>'+esc(a.acCode+' • '+(a.room||a.name||'-')+' ('+acMobBName(d,a.buildingId)+')')+'</option>';
+        }).join('')+
+      '</select>'+
+    '</div>'+
+  '</div>';
+
+  if(!target){
+    h += '<div class="card" style="text-align:center;padding:24px">'+
+      '<div style="font-size:38px;margin-bottom:6px">🏷️</div>'+
+      '<div style="font-weight:800;color:#0f172a">'+(ACMOB.code ? ('ไม่พบรหัส '+esc(ACMOB.code)+' ในระบบ') : 'กรุณาเลือกรหัสแอร์ด้านบน หรือสแกนป้ายหน้าเครื่อง')+'</div>'+
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+
+        '<button type="button" class="btn sm" onclick="openQrScanner()">📷 สแกน QR</button>'+
+        '<button type="button" class="btn sm" style="background:#0f766e" onclick="if(typeof startMobNfcScan===\'function\')startMobNfcScan(function(v){handleScannedQr(v);})">📶 แตะ NFC</button>'+
+      '</div>'+
+    '</div>';
+    box.innerHTML = h;
+    return;
+  }
+
+  var stCol = /เสีย|ปัญหา|รอซ่อม/.test(target.status||'') ? '#dc2626' : '#059669';
+  var cleanTxt = (d.lastClean && target.acCode===((d.target||{}).acCode)) ? (d.lastClean.actDate+' ('+d.lastClean.actType+')') : '-';
+  h += '<div class="card" style="padding:15px">'+
+    '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'+
+      (target.photoUrl ? '<img src="'+esc(target.photoUrl)+'" alt="" style="width:82px;height:82px;object-fit:cover;border-radius:14px;border:1px solid #cbd5e1">' : '<div style="width:72px;height:72px;border-radius:14px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:32px">❄️</div>')+
+      '<div style="flex:1;min-width:190px">'+
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+
+          '<span style="background:#0369a1;color:#fff;font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px">'+esc(target.acCode)+'</span>'+
+          '<span style="background:'+stCol+';color:#fff;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px">'+esc(target.status||'ใช้งานปกติ')+'</span>'+
+        '</div>'+
+        '<div style="font-size:17px;font-weight:900;color:#0f172a;margin-top:4px">'+esc((target.brand||'')+' '+(target.model||''))+'</div>'+
+        '<div class="muted" style="font-size:13px;margin-top:2px">📍 '+esc(acMobBName(d,target.buildingId)+' • '+(target.floor||'')+' • '+(target.room||'')+(target.position?' ('+target.position+')':''))+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px">'+
+      '<div style="background:#f8fafc;padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0"><div class="muted" style="font-size:11.5px">ขนาด / ระบบ</div><b>'+esc((target.btu||'-')+' BTU • '+(target.inverterType||'-'))+'</b></div>'+
+      '<div style="background:#f8fafc;padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0"><div class="muted" style="font-size:11.5px">สารทำความเย็น / ล้างล่าสุด</div><b>'+esc((target.refrigerant||'-')+' • '+cleanTxt)+'</b></div>'+
+    '</div>'+
+  '</div>';
+
+  var savedName = '';
+  try{ savedName = localStorage.getItem('go_sos_name') || (document.getElementById('inNameTop')&&document.getElementById('inNameTop').value) || ''; }catch(e){}
+  h += '<div class="card" style="padding:15px;border-color:#fed7aa;background:linear-gradient(180deg,#fff 0%,#fff7ed 100%)">'+
+    '<b style="font-size:16px;color:#c2410c;display:block;margin-bottom:8px">🔧 แจ้งแอร์เสีย / แจ้งปัญหาด่วน</b>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
+      ['ไม่เย็น / ลมไม่แรง','น้ำหยด / น้ำรั่ว','เสียงดังผิดปกติ','มีกลิ่นเหม็น / อับ','ไฟไม่เข้า / ตัดบ่อย'].map(function(sym){
+        return '<button type="button" class="btn sm ghost" style="font-size:12.5px;padding:6px 10px" onclick="document.getElementById(\'acFaultTitle\').value=\''+sym+'\'">'+sym+'</button>';
+      }).join('')+
+    '</div>'+
+    '<div class="field"><label>อาการที่พบ *</label><input id="acFaultTitle" placeholder="เช่น แอร์ไม่เย็น หรือ น้ำหยด"></div>'+
+    '<div class="field"><label>รายละเอียดเพิ่มเติม</label><textarea id="acFaultDetail" rows="2" placeholder="ระบุอาการเพิ่มเติม (ถ้ามี)"></textarea></div>'+
+    '<div class="field"><label>ชื่อผู้แจ้ง / เบอร์ติดต่อ</label><input id="acFaultReporter" value="'+esc(savedName)+'" placeholder="ระบุชื่อผู้แจ้ง"></div>'+
+    '<div class="field"><label>แนบภาพอาการ (ไม่บังคับ)</label>'+
+      '<label class="btn ghost sm" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">📷 ถ่ายรูป / เลือกรูป<input type="file" accept="image/*" capture="environment" class="hidden" onchange="pickAcMobPhoto(this)"></label>'+
+      '<div id="acMobPhotoPrev" style="margin-top:6px"></div>'+
+    '</div>'+
+    '<button type="button" class="btn big" style="width:100%;padding:13px;font-size:17px;background:linear-gradient(135deg,#ea580c,#c2410c)" onclick="submitAcFaultMob()">📨 ส่งแจ้งซ่อมเข้าระบบ &amp; LINE</button>'+
+  '</div>';
+  box.innerHTML = h;
+}
+
+function pickAcMobPhoto(input){
+  var f = input && input.files && input.files[0]; if(!f) return;
+  input.value = '';
+  var r = new FileReader();
+  r.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1000, w = img.width, h = img.height;
+      if(w > max || h > max){ if(w >= h){ h = Math.round(h*max/w); w = max; } else { w = Math.round(w*max/h); h = max; } }
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      ACMOB.photoData = cv.toDataURL('image/jpeg', 0.78);
+      var pv = document.getElementById('acMobPhotoPrev');
+      if(pv) pv.innerHTML = '<img src="'+ACMOB.photoData+'" style="max-height:110px;border-radius:10px;border:1px solid #cbd5e1"> <button type="button" class="btn sm gray" onclick="ACMOB.photoData=\'\';document.getElementById(\'acMobPhotoPrev\').innerHTML=\'\'">ลบ</button>';
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function submitAcFaultMob(){
+  if(!ACMOB.code) return toast('กรุณาเลือกเครื่องปรับอากาศก่อน');
+  var title = (document.getElementById('acFaultTitle').value||'').trim();
+  if(!title) return toast('กรุณาระบุอาการที่พบ');
+  var detail = (document.getElementById('acFaultDetail').value||'').trim();
+  var reporter = (document.getElementById('acFaultReporter').value||'').trim();
+  try{ if(reporter) localStorage.setItem('go_sos_name', reporter); }catch(e){}
+  loading(true, 'กำลังบันทึกแจ้งซ่อม & ส่งแจ้งเตือน...');
+  callApi('submitAcFaultPublic', {
+    acCode: ACMOB.code, title: title, detail: detail, reporter: reporter, photoData: ACMOB.photoData || ''
+  }).then(function(res){
+    loading(false);
+    toast('✅ บันทึกแจ้งซ่อม ' + ACMOB.code + ' แล้ว', 4500);
+    ACMOB.photoData = '';
+    openAcPublicMobile(ACMOB.code);
+  }).catch(function(e){
+    loading(false);
+    toast('ส่งแจ้งซ่อมไม่สำเร็จ: ' + e, 6000);
+  });
 }
 
 try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}

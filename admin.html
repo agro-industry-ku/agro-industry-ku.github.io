@@ -1004,6 +1004,7 @@
             <button type="button" class="btn sm blue" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
             <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
             <button type="button" class="btn sm light" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+            <button type="button" class="btn sm" style="background:#0f766e" onclick="if(typeof openBatchNfcModal==='function')openBatchNfcModal(FIRE_KIND)">📶 เขียน NFC ยกชุด</button>
           </div>
         </div>
         <div class="fire-kpis">
@@ -4421,6 +4422,7 @@ function openFireQr(id, optKind){
         '<button class="btn sm" style="background:#0f766e" onclick="openSafetyHistoryModal(\''+esc(e.id)+'\',\''+k+'\')">📜 ประวัติตรวจ / ซ่อม / เติม</button>'+
         '<button class="btn sm orange" onclick="openSafetyServiceForm(\''+esc(e.id)+'\',\''+k+'\')">🔧 บันทึกซ่อม / เติม / ทดแทน</button>'+
         '<button class="btn sm blue" onclick="printFireTag(\''+esc(e.id)+'\',\''+k+'\')">🏷️ พิมพ์ป้ายตรวจ (ขนาดมาตรฐาน)</button>'+
+        '<button class="btn sm" style="background:#0369a1" onclick="if(typeof openNfcTagModal===\'function\')openNfcTagModal({title:\'เขียน NFC '+esc(cfg.shortNoun+' '+e.id)+'\',subtitle:\''+esc(fireBName(e.buildingId)+' '+e.floor+' • '+e.location)+'\',url:\''+esc(inspectUrl)+'\',itemId:\''+esc(e.id)+'\'})">📶 เขียน NFC จุดนี้</button>'+
         '<button class="btn sm" style="background:#dc2626" onclick="openSosQrForItem(\''+esc(e.id)+'\',\''+k+'\')">🚨 พิมพ์ป้าย SOS จุดนี้</button>'+
         '<a class="btn sm" target="_blank" href="'+inspectUrl+'">📋 เปิดหน้าตรวจเช็คจุดนี้</a>'+
         (store&&store.thisMonth&&String(e.lastInspectDate||'').substring(0,7)===store.thisMonth ? '<button class="btn sm orange" onclick="unlockFireExt(\''+esc(e.id)+'\',\''+k+'\')">🔓 ปลดล็อกให้ตรวจซ้ำ</button>' : '')+
@@ -5445,6 +5447,7 @@ function openSosQrModal(prefill){
         '<div class="row wrap" style="gap:8px;margin-top:4px">'+
           '<button type="button" class="btn sm" style="background:#dc2626" onclick="printSingleSosQr()">🖨️ พิมพ์ป้ายนี้ทันที</button>'+
           '<button type="button" class="btn sm" onclick="addSosQrToQueue()">➕ เพิ่มลงชุดพิมพ์</button>'+
+          '<button type="button" class="btn sm" style="background:#0f766e" onclick="var x=getCurrentSosQrItem();if(typeof openNfcTagModal===\'function\')openNfcTagModal({title:\'เขียน NFC แจ้งเหตุ SOS\',subtitle:x.bName+\' \'+x.floor+\' • \'+(x.room||\'\'),url:x.url,itemId:\'SOS-\'+x.bid+\'-\'+x.floor})">📶 เขียน NFC จุดนี้</button>'+
           '<button type="button" class="btn sm light" onclick="copySingleSosQrLink()">🔗 คัดลอกลิงก์จุดนี้</button>'+
         '</div>'+
         '<div id="sqAddBldWrap" class="'+(eqPts.length?'':'hidden')+'" style="margin-top:8px"><button type="button" class="btn sm blue" onclick="addBuildingEquipToSosQueue()">⚡ เพิ่มจุดอุปกรณ์ทั้งหมดของอาคารนี้ลงชุดพิมพ์</button></div>'+
@@ -5953,5 +5956,6 @@ function printAiExec(){
 <script src="pm.js?v=1"></script>
 <script src="ac.js?v=1"></script>
 <script src="safety-history.js?v=1"></script>
+<script src="nfc.js?v=1"></script>
 </body>
 </html>

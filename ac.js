@@ -292,6 +292,8 @@
         '</div>' +
         '<div class="row wrap" style="gap:6px">' +
           '<button type="button" class="btn sm light" onclick="loadAcData(false)">🔄 รีเฟรช</button>' +
+          '<button type="button" class="btn sm" style="background:linear-gradient(135deg,#0284c7,#6366f1)" onclick="openAcAiScannerModal()">🤖 AI สแกนป้ายแอร์</button>' +
+          '<button type="button" class="btn sm" style="background:#0f766e" onclick="if(typeof openBatchNfcModal===\'function\')openBatchNfcModal(\'AC\')">📶 เขียน NFC แอร์</button>' +
           '<button type="button" class="btn sm light" onclick="openAcImportModal()">📤 นำเข้า Excel</button>' +
           '<button type="button" class="btn sm blue" onclick="exportAcExcel()">📥 ส่งออก Excel</button>' +
           '<button type="button" class="btn sm" onclick="openAcFormModal()">+ เพิ่มทะเบียนแอร์</button>' +
@@ -372,6 +374,7 @@
         '<td>' + acStatusBadge(a.status) + '</td>' +
         '<td onclick="event.stopPropagation()" style="white-space:nowrap">' +
           '<button type="button" class="btn sm blue" onclick="openAcDetail(\'' + esc(a.acCode) + '\')">🔍 ดู 7 แท็บ</button> ' +
+          '<button type="button" class="btn sm" style="background:#0f766e" onclick="openAcNfcQrModal(\'' + esc(a.acCode) + '\')" title="QR &amp; เขียนสติกเกอร์ NFC">📶</button> ' +
           '<button type="button" class="btn sm light" onclick="openAcFormModal(\'' + esc(a.acCode) + '\')">✏️</button> ' +
           '<button type="button" class="btn sm" style="background:#fee2e2;color:#b91c1c" onclick="delAcAsset(\'' + esc(a.acCode) + '\')">🗑️</button>' +
         '</td>' +
@@ -473,6 +476,7 @@
         '</div>' +
         '<div class="row wrap" style="gap:6px">' +
           '<button type="button" class="btn sm light" onclick="setAcTab(\'registry\')">‹ กลับทะเบียน</button>' +
+          '<button type="button" class="btn sm" style="background:#0f766e" onclick="openAcNfcQrModal(\'' + esc(a.acCode) + '\')">📶 ป้าย NFC / QR</button>' +
           '<button type="button" class="btn sm blue" onclick="openAcActivityModal(null,\'' + esc(a.acCode) + '\')">+ บันทึก PM / ซ่อม / ล้าง / เปลี่ยน</button>' +
           '<button type="button" class="btn sm" onclick="openAcFormModal(\'' + esc(a.acCode) + '\')">✏️ แก้ไขทะเบียน</button>' +
         '</div>' +
@@ -693,8 +697,20 @@
       return '<option value="' + esc(x.acCode) + '">' + esc(x.acCode + ' • ' + x.name + ' (' + acBName(x.buildingId) + ' ' + x.room + ')') + '</option>';
     }).join('');
 
+    window._acFormScanPhoto = null;
     var h = '<h2 style="color:var(--em9);margin-bottom:10px">' + (a ? '✏️ แก้ไขทะเบียนเครื่อง ' + esc(a.acCode) : '❄️ เพิ่มเครื่องปรับอากาศเข้าทะเบียนกลาง') + '</h2>' +
       '<input type="hidden" id="acfOrigCode" value="' + esc(a ? a.acCode : '') + '">' +
+      '<div style="border:1.5px solid #bae6fd;background:linear-gradient(135deg,#f0f9ff 0%,#ecfeff 100%);border-radius:14px;padding:11px 13px;margin-bottom:10px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+          '<div><div style="font-weight:800;font-size:14px;color:#0369a1">🤖 AI สแกนป้ายสเปกแอร์ (Nameplate / ฉลากเบอร์ 5) เติมข้อมูลอัตโนมัติ</div>' +
+          '<div class="muted" style="font-size:12px">ถ่ายหรือเลือกรูปป้ายข้างคอยล์เย็น/คอยล์ร้อน AI จะอ่าน ยี่ห้อ รุ่น S/N BTU SEER และสารทำความเย็นให้ทันที</div></div>' +
+          '<div class="row wrap" style="gap:6px">' +
+            '<label class="btn sm blue" style="cursor:pointer;margin:0">📷 ถ่ายรูปป้าย<input type="file" accept="image/*" capture="environment" class="hidden" onchange="aiScanNameplateInForm(this)"></label>' +
+            '<label class="btn sm light" style="cursor:pointer;margin:0">🖼️ เลือกรูป<input type="file" accept="image/*" class="hidden" onchange="aiScanNameplateInForm(this)"></label>' +
+          '</div>' +
+        '</div>' +
+        '<div id="acfAiStatus" class="hidden" style="margin-top:8px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:12.5px"></div>' +
+      '</div>' +
       '<div style="font-weight:800;color:#0369a1;margin:8px 0 6px">1. ข้อมูลทั่วไปและตำแหน่งติดตั้ง</div>' +
       '<div class="grid2" style="gap:9px">' +
         '<label class="field"><span>รหัสประจำเครื่อง (ไม่ซ้ำ) *</span><div style="display:flex;gap:6px"><input id="acfCode" class="input" value="' + esc(defCode) + '" oninput="this.dataset.manual=\'1\'" placeholder="เช่น AC-B1-304-01"><button type="button" class="btn sm light" title="แนะนำรหัส" onclick="acSuggestCodeInForm()">✨</button></div></label>' +
@@ -806,7 +822,18 @@
     if (!obj.name) obj.name = obj.acType + (obj.room ? ' ' + obj.room : '');
     loading(true, 'กำลังบันทึกลงฐานข้อมูลกลาง...');
     callApi('saveAcAsset', { pin: PIN, asset: obj }).then(function (r) {
-      loading(false); closeM();
+      var pendingScan = window._acFormScanPhoto;
+      var saveNpChk = document.getElementById('acfSaveNameplateChk');
+      if (pendingScan && saveNpChk && saveNpChk.checked) {
+        loading(true, 'กำลังอัปโหลดภาพป้ายสเปกขึ้นทะเบียน...');
+        return callApi('uploadAcMedia', {
+          pin: PIN, acCode: r.acCode, targetType: 'NAMEPLATE',
+          fileData: pendingScan.fileData, fileName: pendingScan.fileName
+        }).then(function () { return r; }).catch(function () { return r; });
+      }
+      return r;
+    }).then(function (r) {
+      loading(false); closeM(); window._acFormScanPhoto = null;
       toast('บันทึกทะเบียน ' + r.acCode + ' เรียบร้อย ✓');
       if (AC_STATE.tab === 'detail') AC_STATE.detailCode = r.acCode;
       loadAcData(true);
@@ -910,7 +937,14 @@
         '</div>' +
       '</div>' +
       '<label class="field"><span>รายละเอียด / ผลการดำเนินงาน</span><textarea id="acaDetail" class="input" rows="2">' + esc(act ? act.detail : '') + '</textarea></label>' +
-      '<label class="field"><span>แนบใบงาน / รูปภาพหลักฐาน (ถ้ามี)</span><input type="file" class="input" accept=".pdf,image/*" onchange="acReadActFile(this)"></label>' +
+      '<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+          '<div style="font-size:12.5px;font-weight:700;color:#0369a1">🤖 ถ่ายรูปสภาพแอร์ให้ AI ช่วยวิเคราะห์ + แนบหลักฐาน</div>' +
+          '<label class="btn sm blue" style="cursor:pointer;margin:0">📷 ถ่าย/เลือกรูปให้ AI ดู<input type="file" accept="image/*" capture="environment" class="hidden" onchange="aiAnalyzeAcCondInModal(this)"></label>' +
+        '</div>' +
+        '<div id="acaAiMsg" style="font-size:12px;color:#475569;margin-top:4px">แนบภาพฟิลเตอร์ คอยล์ หรือหน้าจอ error code เพื่อบันทึกและให้ AI สรุปผลลงรายละเอียด</div>' +
+      '</div>' +
+      '<label class="field"><span>หรือแนบไฟล์เอกสาร / PDF (ถ้ามี)</span><input type="file" class="input" accept=".pdf,image/*" onchange="acReadActFile(this)"></label>' +
       '<div class="row wrap" style="justify-content:flex-end"><button class="btn light" onclick="closeM()">ยกเลิก</button><button class="btn" onclick="saveAcActivitySubmit()">💾 บันทึกประวัติ</button></div>';
     acModal(h);
   };
@@ -1402,5 +1436,196 @@
       toast('✅ นำเข้าสำเร็จ: เพิ่มใหม่ ' + r.added + ' • อัปเดต ' + r.updated + ' • ข้าม ' + r.skipped, 6000);
       loadAcData(true);
     }).catch(fail);
+  };
+
+  /* ---------- 7. AI AC Nameplate Scanner & AC NFC/QR ---------- */
+  window.openAcAiScannerModal = function () {
+    window._acFormScanPhoto = null;
+    var h = '<div style="padding-right:26px">' +
+        '<h2 style="margin:0 0 6px;color:#0369a1;font-size:20px">🤖 AI สแกนป้ายสเปกเครื่องปรับอากาศ</h2>' +
+        '<div class="muted" style="font-size:13.5px;margin-bottom:12px">ถ่ายรูปหรือเลือกรูปป้าย Nameplate / ฉลากประหยัดไฟเบอร์ 5 เพื่ออ่านค่าและเพิ่มเข้าทะเบียนแอร์อัตโนมัติ</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">' +
+        '<label class="btn big" style="background:linear-gradient(135deg,#0284c7,#0369a1);padding:14px 10px;font-size:15px;cursor:pointer;margin:0">📷 ถ่ายรูปป้ายสเปกแอร์<input type="file" accept="image/*" capture="environment" class="hidden" onchange="runAcStandaloneScan(this)"></label>' +
+        '<label class="btn big light" style="padding:14px 10px;font-size:15px;cursor:pointer;margin:0">🖼️ เลือกรูปจากเครื่อง<input type="file" accept="image/*" class="hidden" onchange="runAcStandaloneScan(this)"></label>' +
+      '</div>' +
+      '<div id="acStandScanOut" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;padding:18px;text-align:center" class="muted">รอภาพถ่ายป้ายสเปก... (ถ่ายให้เห็นตัวอักษรชัดเจน แสงพอเหมาะ)</div>';
+    acModal(h);
+  };
+
+  window.runAcStandaloneScan = function (input) {
+    var f = input.files && input.files[0]; if (!f) return;
+    acReadFilePayload(f, function (res) {
+      if (!res) return;
+      window._acFormScanPhoto = res;
+      var out = document.getElementById('acStandScanOut');
+      if (out) out.innerHTML = '⏳ กำลังส่งภาพให้ Gemini AI อ่านข้อมูลป้ายสเปก...';
+      callApi('analyzeAcPhoto', { payload: { mode: 'NAMEPLATE', photoData: res.fileData } }).then(function (ai) {
+        if (!ai.hasAi) {
+          if (out) out.innerHTML = '<div style="color:#92400e;font-weight:700">' + esc(ai.message) + '</div>' +
+            '<div style="margin-top:10px"><button type="button" class="btn sm" onclick="openAcFormWithAi(null)">กรอกข้อมูลต่อ &amp; แนบภาพนี้</button></div>';
+          return;
+        }
+        window._acLastAiScan = ai;
+        var rows = [
+          ['ยี่ห้อ / รุ่น', (ai.brand || '-') + ' ' + (ai.model || '')],
+          ['Serial Number', ai.serialNo || '-'],
+          ['ขนาด BTU', ai.btu ? fmtN(ai.btu) + ' BTU' : '-'],
+          ['ระบบ / ชนิด', (ai.inverterType || '-') + ' • ' + (ai.acType || '-')],
+          ['ไฟฟ้า / SEER', [ai.voltageV ? ai.voltageV + 'V' : '', ai.ratedCurrentA ? ai.ratedCurrentA + 'A' : '', ai.powerW ? ai.powerW + 'W' : '', ai.seerEer ? (ai.efficiencyType + ' ' + ai.seerEer) : ''].filter(Boolean).join(' • ') || '-'],
+          ['สารทำความเย็น', (ai.refrigerant || '-') + (ai.refChargeKg ? ' (' + ai.refChargeKg + ' kg)' : '') + (ai.gwpValue ? ' • GWP ' + ai.gwpValue : '')]
+        ];
+        if (out) {
+          out.className = '';
+          out.style.textAlign = 'left';
+          out.innerHTML = '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px">' +
+            '<img src="' + res.fileData + '" style="width:110px;height:110px;object-fit:cover;border-radius:12px;border:1.5px solid #bae6fd">' +
+            '<div style="flex:1;min-width:210px">' +
+              '<div style="font-weight:800;color:#065f46;margin-bottom:4px">✨ AI อ่านข้อมูลจากป้ายสเปกแล้ว:</div>' +
+              '<div style="font-size:12.5px;color:#334155;margin-bottom:6px">' + esc(ai.summary || '') + '</div>' +
+              (ai.warnings ? '<div style="font-size:12px;color:#b91c1c;font-weight:700">⚠️ ' + esc(ai.warnings) + '</div>' : '') +
+            '</div></div>' +
+            '<table class="tb" style="background:#fff;font-size:12.5px;margin-bottom:12px"><tbody>' +
+            rows.map(function (r) { return '<tr><th style="width:130px">' + esc(r[0]) + '</th><td><b>' + esc(r[1]) + '</b></td></tr>'; }).join('') +
+            '</tbody></table>' +
+            '<div class="row wrap" style="justify-content:flex-end;gap:8px">' +
+              '<button type="button" class="btn light" onclick="openAcAiScannerModal()">ถ่ายใหม่</button>' +
+              '<button type="button" class="btn" onclick="openAcFormWithAi(window._acLastAiScan)">✅ นำเข้าฟอร์มเพิ่มทะเบียนแอร์ ➜</button>' +
+            '</div>';
+        }
+      }).catch(function (e) {
+        if (out) out.innerHTML = '<div style="color:#b91c1c;font-weight:700">วิเคราะห์ไม่สำเร็จ: ' + esc(e) + '</div>';
+      });
+    });
+    input.value = '';
+  };
+
+  window.openAcFormWithAi = function (ai) {
+    var savedPhoto = window._acFormScanPhoto;
+    openAcFormModal();
+    window._acFormScanPhoto = savedPhoto;
+    if (ai) applyAiToAcForm(ai);
+    var st = document.getElementById('acfAiStatus');
+    if (st && savedPhoto) {
+      st.classList.remove('hidden');
+      st.innerHTML = '<label style="display:flex;align-items:center;gap:6px;font-weight:700;color:#065f46;cursor:pointer"><input type="checkbox" id="acfSaveNameplateChk" checked> ✅ เติมค่าจาก AI แล้ว • บันทึกภาพที่ถ่ายเป็น "ภาพป้ายสเปก (Nameplate)" อัตโนมัติเมื่อกดบันทึก</label>';
+    }
+  };
+
+  function applyAiToAcForm(ai) {
+    var setVal = function (id, val) {
+      var el = document.getElementById(id);
+      if (!el || !val) return;
+      el.value = val;
+      el.style.borderColor = '#10b981';
+      el.style.background = '#f0fdf4';
+    };
+    setVal('acfBrand', ai.brand);
+    setVal('acfModel', ai.model);
+    setVal('acfSerial', ai.serialNo);
+    setVal('acfBtu', ai.btu);
+    if (ai.acType) setVal('acfType', ai.acType);
+    if (ai.inverterType) setVal('acfInv', ai.inverterType);
+    setVal('acfVolt', ai.voltageV);
+    setVal('acfAmp', ai.ratedCurrentA);
+    setVal('acfWatt', ai.powerW);
+    if (ai.efficiencyType) setVal('acfEffType', ai.efficiencyType);
+    setVal('acfSeer', ai.seerEer);
+    if (ai.refrigerant) {
+      setVal('acfRef', ai.refrigerant);
+      acOnRefChange(ai.refrigerant);
+    }
+    setVal('acfRefKg', ai.refChargeKg);
+    if (ai.gwpValue) setVal('acfGwp', ai.gwpValue);
+    setVal('acfYear', ai.installYear);
+    var nmEl = document.getElementById('acfName');
+    if (nmEl && !nmEl.value && ai.brand) nmEl.value = (ai.acType || 'แอร์') + ' ' + ai.brand + (ai.btu ? (' ' + ai.btu + ' BTU') : '');
+  }
+
+  window.aiScanNameplateInForm = function (input) {
+    var f = input.files && input.files[0]; if (!f) return;
+    acReadFilePayload(f, function (res) {
+      if (!res) return;
+      window._acFormScanPhoto = res;
+      var st = document.getElementById('acfAiStatus');
+      if (st) {
+        st.classList.remove('hidden');
+        st.innerHTML = '⏳ กำลังให้ Gemini AI อ่านข้อมูลจากป้ายสเปก...';
+      }
+      callApi('analyzeAcPhoto', { payload: { mode: 'NAMEPLATE', photoData: res.fileData } }).then(function (ai) {
+        if (!ai.hasAi) {
+          if (st) st.innerHTML = '<div style="color:#92400e">' + esc(ai.message) + '</div>' +
+            '<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:700"><input type="checkbox" id="acfSaveNameplateChk" checked> บันทึกภาพนี้เป็นภาพป้ายสเปก</label>';
+          return;
+        }
+        applyAiToAcForm(ai);
+        if (st) {
+          st.innerHTML = '<div style="display:flex;gap:10px;align-items:center">' +
+            '<img src="' + res.fileData + '" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1">' +
+            '<div><b style="color:#065f46">🤖 เติมข้อมูลจาก AI แล้ว:</b> ' + esc(ai.summary) + (ai.warnings ? ' <span style="color:#dc2626">(' + esc(ai.warnings) + ')</span>' : '') +
+            '<label style="display:flex;align-items:center;gap:6px;margin-top:3px;font-weight:700;color:#0369a1;cursor:pointer"><input type="checkbox" id="acfSaveNameplateChk" checked> บันทึกภาพนี้เป็น "ภาพป้ายสเปก (Nameplate)" ในทะเบียน</label></div></div>';
+        }
+        toast('🤖 อ่านป้ายสเปกและเติมค่าลงฟอร์มให้แล้ว! โปรดตรวจทานก่อนบันทึก', 4500);
+      }).catch(function (e) {
+        if (st) st.innerHTML = '<span style="color:#b91c1c">AI อ่านภาพไม่สำเร็จ: ' + esc(e) + '</span>';
+      });
+    });
+    input.value = '';
+  };
+
+  window.aiAnalyzeAcCondInModal = function (input) {
+    var f = input.files && input.files[0]; if (!f) return;
+    acReadFilePayload(f, function (res) {
+      if (!res) return;
+      window._acActDoc = res;
+      var msg = document.getElementById('acaAiMsg');
+      if (msg) msg.innerHTML = '⏳ กำลังเตรียมภาพและวิเคราะห์สภาพแอร์...';
+      var code = (document.getElementById('acaCode') && document.getElementById('acaCode').value) || '';
+      callApi('analyzeAcPhoto', { payload: { mode: 'CONDITION', acCode: code, photoData: res.fileData } }).then(function (ai) {
+        if (!ai.hasAi) {
+          if (msg) msg.innerHTML = '📎 แนบไฟล์ภาพแล้ว (' + esc(res.fileName) + ') — ' + esc(ai.message);
+          return;
+        }
+        var det = document.getElementById('acaDetail');
+        if (det) {
+          var line = '[AI วิเคราะห์สภาพ: ' + ai.status + '] ' + ai.summary + (ai.issueNote ? (' (' + ai.issueNote + ')') : '');
+          det.value = det.value ? (det.value + '\n' + line) : line;
+        }
+        if (msg) {
+          var isBad = ai.status === 'พบปัญหา';
+          msg.innerHTML = '<span class="badge ' + (isBad ? 'b-unlocked' : 'b-verified') + '">🤖 ' + esc(ai.status) + '</span> <b>' + esc(ai.summary) + '</b> • แนบภาพ ' + esc(res.fileName) + ' แล้ว';
+        }
+      }).catch(function () {
+        if (msg) msg.innerHTML = '📎 แนบภาพ ' + esc(res.fileName) + ' แล้ว (ใช้แนบเป็นหลักฐานได้ปกติ)';
+      });
+    });
+    input.value = '';
+  };
+
+  window.openAcNfcQrModal = function (acCode) {
+    var a = acByCode(acCode);
+    if (!a) return toast('ไม่พบข้อมูลเครื่อง ' + acCode);
+    var base = (typeof inspectorBaseUrl === 'function') ? inspectorBaseUrl() : '';
+    var url = base + '?form=AC&ac=' + encodeURIComponent(a.acCode);
+    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=' + encodeURIComponent(url);
+    var h = '<div class="row wrap" style="gap:16px;align-items:center">' +
+      '<div style="flex:1;min-width:220px">' +
+        '<h2 style="margin:0 0 6px;color:#0369a1">❄️ ' + esc(a.acCode) + ' • ป้าย QR &amp; NFC</h2>' +
+        '<div class="muted" style="font-size:13.5px;margin-bottom:10px">' + esc(a.name || a.acType) + ' • ' + esc(acBName(a.buildingId) + ' ' + a.floor + ' ' + a.room) + '</div>' +
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font-size:12.5px;margin-bottom:10px">' +
+          '<b>ลิงก์สำหรับเขียนสติกเกอร์ NFC / สแกน QR:</b><br><code style="word-break:break-all;color:#0f766e">' + esc(url) + '</code>' +
+          (typeof window.nfcByteHintHtml === 'function' ? window.nfcByteHintHtml(url) : '') +
+        '</div>' +
+        '<div class="row wrap" style="gap:8px">' +
+          '<button type="button" class="btn sm" style="background:#0f766e" onclick="openNfcTagModal({title:\'เขียน NFC เครื่องปรับอากาศ ' + esc(a.acCode) + '\',subtitle:\'' + esc(acBName(a.buildingId) + ' ' + a.room) + '\',url:\'' + esc(url) + '\',itemId:\'' + esc(a.acCode) + '\'})">📶 เขียนสติกเกอร์ NFC จุดนี้</button>' +
+          '<a class="btn sm blue" target="_blank" href="' + esc(url) + '">📱 ทดสอบเปิดหน้ามือถือ</a>' +
+        '</div>' +
+      '</div>' +
+      '<div style="text-align:center;background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:16px;padding:14px">' +
+        '<div style="font-weight:800;color:#0369a1;font-size:13px;margin-bottom:6px">สแกนดูสเปก / แจ้งซ่อมแอร์</div>' +
+        '<img src="' + qrUrl + '" style="width:170px;height:170px;border-radius:10px;background:#fff">' +
+      '</div>' +
+    '</div>';
+    acModal(h);
   };
 })();
