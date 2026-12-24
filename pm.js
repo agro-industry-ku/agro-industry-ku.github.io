@@ -288,9 +288,27 @@
   };
 
   window.setPmTab = function (tab) {
+    closePmDrops();
     PM_STATE.tab = tab;
     renderPmShell();
   };
+  window.closePmDrops = function (exceptId) {
+    document.querySelectorAll('.pm-drop-menu').forEach(function (el) {
+      if (!exceptId || el.id !== exceptId) el.style.display = 'none';
+    });
+  };
+  window.togglePmDrop = function (id, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var el = document.getElementById(id);
+    if (!el) return;
+    var show = el.style.display !== 'block';
+    closePmDrops(id);
+    el.style.display = show ? 'block' : 'none';
+  };
+  if (!window._pmDropOutsideBound) {
+    window._pmDropOutsideBound = true;
+    document.addEventListener('click', function () { closePmDrops(); });
+  }
 
   window.setPmCategory = function (cat) {
     if (!PM_REGISTRY[cat] || !PM_REGISTRY[cat].enabled) return;
@@ -327,21 +345,29 @@
         '</div>';
 
     var tabs = [
-      { id: 'dash', label: '📊 ภาพรวม & แจ้งเตือน' + (alerts.length ? ' (' + alerts.length + ')' : '') },
+      { id: 'dash', label: '📊 ภาพรวม' + (alerts.length ? ' (' + alerts.length + ')' : '') },
       { id: 'assets', label: cfg.icon + ' ทะเบียน' + cfg.assetNoun + ' (' + (d.assets || []).length + ')' },
+      { id: 'issues', label: '🔧 ข้อบกพร่อง' + (openIssues.length ? ' (' + openIssues.length + ')' : '') }
+    ];
+    var docTabs = [
       { id: 'logs', label: '📝 บันทึก PM & อัปโหลดรายงาน' },
       { id: 'docs', label: '🗂️ คลังเอกสารย้อนหลัง' },
-      { id: 'issues', label: '🔧 ข้อบกพร่อง & ติดตามแก้ไข' + (openIssues.length ? ' (' + openIssues.length + ')' : '') },
       { id: 'reports', label: '📄 รายงาน & ส่งออก Green Office' }
     ];
+    var isDocGrp = (PM_STATE.tab === 'logs' || PM_STATE.tab === 'docs' || PM_STATE.tab === 'reports');
+    var docGrpLbl = PM_STATE.tab === 'logs'
+      ? '📝 บันทึก PM &amp; อัปโหลด ▾'
+      : (PM_STATE.tab === 'docs' ? '🗂️ คลังเอกสารย้อนหลัง ▾' : (PM_STATE.tab === 'reports' ? '📄 รายงาน Green Office ▾' : '🗂️ บันทึก &amp; เอกสารรายงาน ▾'));
+    var pmDropStyle = 'display:none;position:absolute;top:calc(100% + 6px);min-width:240px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:6px;box-shadow:0 14px 32px rgba(15,23,42,.16);z-index:90';
+    var pmItemStyle = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:9px 11px;border-radius:10px;font-size:13.5px;font-weight:700;color:#0f172a;cursor:pointer;font-family:inherit';
 
     var navHtml = '<div class="subnav-bar" style="flex-direction:column;align-items:stretch;gap:10px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
         catSwitchHtml +
         '<div class="row wrap" style="gap:6px">' +
-          '<button type="button" class="btn sm light" onclick="loadPmData(false)">🔄 รีเฟรช</button>' +
           '<button type="button" class="btn sm" onclick="openPmLogModal()">+ บันทึก PM เดือนนี้</button>' +
           '<button type="button" class="btn sm blue" onclick="openPmQuickUploadModal()">📤 อัปโหลดรายงานบริษัท</button>' +
+          '<button type="button" class="btn sm light" onclick="loadPmData(false)" title="รีเฟรชข้อมูล">🔄 รีเฟรช</button>' +
         '</div>' +
       '</div>' +
       '<div class="subnav-pills">' +
@@ -349,6 +375,15 @@
           var on = PM_STATE.tab === t.id;
           return '<button type="button" class="btn sm ' + (on ? 'blue' : 'light') + '" onclick="setPmTab(\'' + t.id + '\')">' + esc(t.label) + '</button>';
         }).join('') +
+        '<div style="position:relative;display:inline-block">' +
+          '<button type="button" class="btn sm ' + (isDocGrp ? 'blue' : 'light') + '" onclick="togglePmDrop(\'pmDocsDrop\',event)">' + docGrpLbl + '</button>' +
+          '<div id="pmDocsDrop" class="pm-drop-menu" style="' + pmDropStyle + ';left:0">' +
+            docTabs.map(function (dt) {
+              var active = PM_STATE.tab === dt.id;
+              return '<button type="button" style="' + pmItemStyle + (active ? ';background:#e0f2fe;color:#0369a1' : '') + '" onmouseover="this.style.background=\'#f0fdf4\'" onmouseout="this.style.background=\'' + (active ? '#e0f2fe' : 'transparent') + '\'" onclick="closePmDrops();setPmTab(\'' + dt.id + '\')">' + esc(dt.label) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
       '</div>' +
     '</div>';
 

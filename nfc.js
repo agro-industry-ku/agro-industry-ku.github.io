@@ -49,10 +49,17 @@
     '</div>';
   };
 
+  function withNfcViaParam(u) {
+    var s = String(u || '').trim();
+    if (!s || /form=SOS|[?&]sos=/i.test(s)) return s;
+    s = s.replace(/([?&])via=[^&]*&?/gi, '$1').replace(/[?&]$/, '');
+    return s + (s.indexOf('?') >= 0 ? '&' : '?') + 'via=nfc';
+  }
+
   /* ---------- 1. เขียน URL ลง NFC 1 จุด ---------- */
   window.openNfcTagModal = function (opts) {
     opts = opts || {};
-    var url = String(opts.url || '');
+    var url = withNfcViaParam(opts.url || '');
     var title = opts.title || 'เขียนสติกเกอร์ NFC';
     var subtitle = opts.subtitle || '';
     var itemId = opts.itemId || '';
@@ -168,7 +175,7 @@
           return {
             id: a.acCode,
             label: a.acCode + ' • ' + (a.name || a.room || ''),
-            url: base + '?form=AC&ac=' + encodeURIComponent(a.acCode)
+            url: withNfcViaParam(base + '?form=AC&ac=' + encodeURIComponent(a.acCode))
           };
         });
       }
@@ -179,7 +186,7 @@
         return {
           id: e.id,
           label: e.id + ' • ' + (e.floor || '') + ' ' + (e.location || ''),
-          url: base + '?' + cfg.qrParam + encodeURIComponent(e.id)
+          url: withNfcViaParam(base + '?' + cfg.qrParam + encodeURIComponent(e.id))
         };
       });
     };

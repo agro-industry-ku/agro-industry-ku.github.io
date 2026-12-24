@@ -345,8 +345,8 @@
         </div>
         <div id="guideTabs" style="display:flex;gap:5px;flex-wrap:wrap">
           <button type="button" data-gt="pest" onclick="setGuideTab('pest')" style="border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#047857;color:#fff">🛡️ สัตว์พาหะ</button>
-          <button type="button" data-gt="fire" onclick="setGuideTab('fire')" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">🧯 ถังดับเพลิง</button>
-          <button type="button" data-gt="app" onclick="setGuideTab('app')" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">📷 QR &amp; แอป</button>
+          <button type="button" data-gt="fire" onclick="setGuideTab('fire')" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">🧯 ดับเพลิง / EXIT</button>
+          <button type="button" data-gt="app" onclick="setGuideTab('app')" style="border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#475569">📷 QR / NFC</button>
         </div>
       </div>
       <div id="gt-pest" class="guide-steps">
@@ -355,12 +355,12 @@
         <div class="gstep"><div class="gnum">3</div><div class="gtxt">ตรวจสอบใบงาน เซ็นชื่อแล้วส่ง</div></div>
       </div>
       <div id="gt-fire" class="guide-steps hidden">
-        <div class="gstep"><div class="gnum" style="background:#dc2626">1</div><div class="gtxt">สแกน QR หน้าถัง หรือเลือกอาคาร/รหัสถัง</div></div>
-        <div class="gstep"><div class="gnum" style="background:#dc2626">2</div><div class="gtxt">เช็ค 4 จุด (เกจ์ / สลัก / สาย / สภาพ)</div></div>
+        <div class="gstep"><div class="gnum" style="background:#dc2626">1</div><div class="gtxt">สแกน QR / แตะ NFC หรือเลือกอุปกรณ์</div></div>
+        <div class="gstep"><div class="gnum" style="background:#dc2626">2</div><div class="gtxt">เช็ค 4 จุด (ถ่ายรูปให้ AI ช่วยตรวจได้)</div></div>
         <div class="gstep"><div class="gnum" style="background:#dc2626">3</div><div class="gtxt">เลือกชื่อผู้ตรวจแล้วกดส่งผลตรวจ</div></div>
       </div>
       <div id="gt-app" class="guide-steps hidden">
-        <div class="gstep"><div class="gnum" style="background:#0284c7">1</div><div class="gtxt">กดปุ่ม “📷 สแกน QR” ด้านล่างเพื่อเข้าจุดตรวจทันที</div></div>
+        <div class="gstep"><div class="gnum" style="background:#0284c7">1</div><div class="gtxt">กด “📷 สแกน QR / NFC” ด้านล่างเพื่อเข้าตรวจหรือแจ้งซ่อมแอร์</div></div>
         <div class="gstep"><div class="gnum" style="background:#0284c7">2</div><div class="gtxt">ไม่มีเน็ตก็ตรวจได้ ระบบเก็บไว้ในเครื่องให้</div></div>
         <div class="gstep"><div class="gnum" style="background:#0284c7">3</div><div class="gtxt">เมื่อต่อเน็ต ระบบส่งขึ้น Google Sheets อัตโนมัติ</div></div>
       </div>
@@ -688,7 +688,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     <span>หน้าแรก</span>
   </button>
-  <button class="anav-main" onclick="openQrScanner()">📷 สแกน QR</button>
+  <button class="anav-main" onclick="openQrScanner()">📷 สแกน QR / NFC</button>
   <button class="anav-btn" onclick="openSosMobile()" style="color:#dc2626;font-weight:800">
     <span style="font-size:20px;line-height:1">🚨</span>
     <span>SOS ฉุกเฉิน</span>
@@ -708,7 +708,7 @@
       📸 ถ่ายรูป / เลือกรูป QR Code
       <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanQrFromFile(this)">
     </label>
-    <button type="button" class="btn big" style="margin-top:8px;padding:11px;font-size:15px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#0d9488)" onclick="if(typeof startMobNfcScan==='function')startMobNfcScan(function(v){closeQrScanner();handleScannedQr(v);})">
+    <button type="button" class="btn big" style="margin-top:8px;padding:11px;font-size:15px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#0d9488)" onclick="if(typeof startMobNfcScan==='function')startMobNfcScan(function(v){closeQrScanner();handleScannedQr(v,'NFC');})">
       📶 แตะสติกเกอร์ NFC (Android Chrome)
     </button>
     <div class="muted" style="font-size:12.5px;margin-top:8px">หากเปิดผ่าน LINE แล้วกล้องไม่ขึ้น กดปุ่มถ่ายรูปด้านบน หรือกด ⋮ มุมขวาล่าง &gt; เปิดด้วย Chrome</div>
@@ -1049,6 +1049,9 @@ function applyAppData(d, isCache){
     _BOOT_RENDERED = true;
     var qp = new URLSearchParams(location.search);
     var qSosId = qp.get('sos');
+    var qVia = (qp.get('via')||'').toLowerCase();
+    var viaMethod = (qVia==='nfc') ? 'NFC' : ((qVia==='qr') ? 'QR' : '');
+    if(qVia){ try{ var cu=new URL(location.href); cu.searchParams.delete('via'); history.replaceState(null,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
     var qForm = (qp.get('form')||'').toUpperCase(), qBuild = qp.get('building'), qExt = qp.get('ext'), qFhc = qp.get('fhc'), qExit = qp.get('exit'), qAc = qp.get('ac');
     var qFloor = qp.get('floor')||'', qRoom = qp.get('room')||'';
     if(qBuild && document.querySelector('#selBuild option[value="'+qBuild+'"]')){
@@ -1058,9 +1061,9 @@ function applyAppData(d, isCache){
     else if(qForm==='SOS' && (qExt || qFhc || qExit)){ openSosByEquipId(qExit || qFhc || qExt); }
     else if(qForm==='SOS'){ openSosMobile((qBuild||qFloor||qRoom)?{buildingId:qBuild||'', floor:qFloor, room:qRoom}:null); }
     else if(qForm==='AC' || qAc){ openAcPublicMobile(qAc); }
-    else if(qForm==='EXIT' || qExit){ openSafetyMobile('EXIT', qExit); }
-    else if(qForm==='FHC' || qFhc){ openSafetyMobile('FHC', qFhc); }
-    else if(qForm==='FIRE' || qExt){ openSafetyMobile('FIRE', qExt); }
+    else if(qForm==='EXIT' || qExit){ openSafetyMobile('EXIT', qExit, viaMethod); }
+    else if(qForm==='FHC' || qFhc){ openSafetyMobile('FHC', qFhc, viaMethod); }
+    else if(qForm==='FIRE' || qExt){ openSafetyMobile('FIRE', qExt, viaMethod); }
     else if(qForm==='F543' || qBuild){ openF543(); } else { show('vHome'); }
   }
 }
@@ -1460,7 +1463,15 @@ var SAFETY_CFG={
     idParam:'exitId', cacheKey:'go_cache_exit', items:EXIT_ITEMS
   }
 };
-var FM={kind:'FIRE', curId:'', data:null, checks:{}, photoData:'', overviewAi:'', itemPhotos:{}, itemAi:{}, aiNote:''};
+var FM={kind:'FIRE', curId:'', verifyMethod:'MANUAL', verifyId:'', data:null, checks:{}, photoData:'', overviewAi:'', itemPhotos:{}, itemAi:{}, aiNote:''};
+function safetyVerifyTagHtml(m, hasPhoto){
+  var v = String(m||'').toUpperCase();
+  if(v==='NFC') return '<span style="display:inline-flex;align-items:center;gap:4px;background:#ccfbf1;color:#0f766e;border:1px solid #5eead4;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800">📶 ยืนยันแตะ NFC จุดจริง</span>';
+  if(v==='QR_PHOTO' || (v==='QR' && hasPhoto)) return '<span style="display:inline-flex;align-items:center;gap:4px;background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800">📷 สแกน QR + 📸 รูปถ่ายหน้างาน</span>';
+  if(v==='QR') return '<span style="display:inline-flex;align-items:center;gap:4px;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800">📷 ยืนยันสแกน QR หน้าจุด</span>';
+  if(v==='PHOTO' || hasPhoto) return '<span style="display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800">📸 แนบรูปหลักฐานหน้างาน</span>';
+  return '<span style="display:inline-flex;align-items:center;gap:4px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700">📋 เลือกจากเมนู</span>';
+}
 function curSafetyCfg(){ return SAFETY_CFG[FM.kind] || SAFETY_CFG.FIRE; }
 function resetChecksDefault(){
   var obj={};
@@ -1530,11 +1541,11 @@ function resizeSafetyPhoto(file, cb){
   reader.onload=function(ev){
     var img=new Image();
     img.onload=function(){
-      var maxW=900, sc=Math.min(1, maxW/img.width);
+      var maxDim=1280, sc=Math.min(1, maxDim/Math.max(img.width, img.height));
       var c=document.createElement('canvas');
       c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      cb(c.toDataURL('image/jpeg', 0.76));
+      cb(c.toDataURL('image/jpeg', 0.82));
     };
     img.src=ev.target.result;
   };
@@ -1570,20 +1581,29 @@ function onItemPhotoSelect(itemKey, input){
       return;
     }
     var eid=document.getElementById('fmExt').value||'';
-    callApi('analyzeFirePhoto', {payload:{photoData:dataUrl, extId:eid, kind:cfg.kind, focusKey:itemKey, focusLabel:itemObj.t}}).then(function(r){
+    var eObj=((FM.data&&FM.data[cfg.listKey])||[]).filter(function(x){return x.id===eid;})[0]||null;
+    callApi('analyzeFirePhoto', {payload:{photoData:dataUrl, extId:eid, equipType:(eObj&&eObj.type)||'', equipSize:(eObj&&eObj.size)||'', kind:cfg.kind, focusKey:itemKey, focusLabel:itemObj.t}}).then(function(r){
       if(r && r.hasAi){
         var st = r[itemKey] || r.status || 'ปกติ';
-        FM.checks[itemKey]=st;
-        FM.itemAi[itemKey]={loading:false, status:st, summary:r.summary||'', issueNote:r.issueNote||'', notTarget:(r.isExtinguisher===false)};
-        syncFmAiNote();
-        if(st!=='ปกติ' && r.issueNote){
-          var noteEl=document.getElementById('fmNote');
-          if(noteEl){
-            var cur=noteEl.value.trim();
-            if(cur.indexOf(r.issueNote)<0) noteEl.value = cur ? (cur+' • '+r.issueNote) : r.issueNote;
+        var isUncertain = (st==='ไม่ชัดเจน' || r.needZoom===true);
+        if(isUncertain){
+          delete FM.checks[itemKey];
+          FM.itemAi[itemKey]={loading:false, status:'ไม่ชัดเจน', needZoom:true, equipType:(r.equipType||(eObj&&eObj.type)||''), summary:r.summary||'ภาพไกลหรือมองไม่เห็นชัด กรุณาถ่ายซูมใกล้ๆ อีกครั้ง', issueNote:r.issueNote||'', notTarget:(r.isExtinguisher===false)};
+          syncFmAiNote();
+          toast('🔍 ภาพไม่ชัดเจน ('+(r.equipType||(eObj&&eObj.type)||cfg.shortNoun)+') กรุณาถ่ายซูมใกล้ๆ จุดตรวจอีกครั้งครับ', 4500);
+        } else {
+          FM.checks[itemKey]=st;
+          FM.itemAi[itemKey]={loading:false, status:st, equipType:(r.equipType||(eObj&&eObj.type)||''), summary:r.summary||'', issueNote:r.issueNote||'', notTarget:(r.isExtinguisher===false)};
+          syncFmAiNote();
+          if(st!=='ปกติ' && r.issueNote){
+            var noteEl=document.getElementById('fmNote');
+            if(noteEl){
+              var cur=noteEl.value.trim();
+              if(cur.indexOf(r.issueNote)<0) noteEl.value = cur ? (cur+' • '+r.issueNote) : r.issueNote;
+            }
           }
+          toast('🤖 AI ตรวจข้อ "'+itemObj.t.replace(/^\d+\.\s*/,'').split('(')[0].trim()+'" แล้ว: '+st);
         }
-        toast('🤖 AI ตรวจข้อ "'+itemObj.t.replace(/^\d+\.\s*/,'').split('(')[0].trim()+'" แล้ว: '+st);
       } else {
         FM.itemAi[itemKey]={loading:false, summary:(r&&r.message)||'แนบรูปหลักฐานข้อนี้แล้ว ✓'};
       }
@@ -1611,13 +1631,23 @@ function onFirePhotoSelect(input){
       return;
     }
     var eid=document.getElementById('fmExt').value||'';
-    callApi('analyzeFirePhoto', {payload:{photoData:dataUrl, extId:eid, kind:cfg.kind}}).then(function(r){
+    var eObj=((FM.data&&FM.data[cfg.listKey])||[]).filter(function(x){return x.id===eid;})[0]||null;
+    callApi('analyzeFirePhoto', {payload:{photoData:dataUrl, extId:eid, equipType:(eObj&&eObj.type)||'', equipSize:(eObj&&eObj.size)||'', kind:cfg.kind}}).then(function(r){
       if(r && r.hasAi){
+        var uncertainItems=[];
         cfg.items.forEach(function(it){
-          if(!FM.itemPhotos || !FM.itemPhotos[it.k]) FM.checks[it.k]=r[it.k]||'ปกติ';
+          if(!FM.itemPhotos || !FM.itemPhotos[it.k]){
+            var rv = r[it.k] || 'ปกติ';
+            if(rv==='ไม่ชัดเจน'){
+              delete FM.checks[it.k];
+              uncertainItems.push(it.t.replace(/^\d+\.\s*/,'').split('(')[0].trim());
+            } else {
+              FM.checks[it.k]=rv;
+            }
+          }
         });
         renderFireMobChecks();
-        var anyBad=cfg.items.some(function(it){return (r[it.k]||'ปกติ')!=='ปกติ';});
+        var anyBad=cfg.items.some(function(it){return (r[it.k]||'ปกติ')==='พบปัญหา';});
         FM.overviewAi=r.summary||'';
         syncFmAiNote();
         if(anyBad && r.issueNote){
@@ -1625,13 +1655,18 @@ function onFirePhotoSelect(input){
           if(noteEl && !noteEl.value.trim()) noteEl.value=r.issueNote;
         }
         var notTarget = (r.isExtinguisher===false);
+        var refType = r.equipType || (eObj&&eObj.type) || '';
         if(rs){
-          rs.innerHTML='<div style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:4px;background:'+(anyBad?'#fee2e2':'#dcfce7')+';color:'+(anyBad?'#b91c1c':'#065f46')+'">🤖 AI วิเคราะห์ภาพรวมแล้ว • '+(anyBad?'พบข้อสังเกต':'สภาพปกติ')+'</div>'+
+          var badgeBg = anyBad ? '#fee2e2' : (uncertainItems.length ? '#fef3c7' : '#dcfce7');
+          var badgeCol = anyBad ? '#b91c1c' : (uncertainItems.length ? '#92400e' : '#065f46');
+          var badgeTxt = anyBad ? 'พบข้อสังเกต' : (uncertainItems.length ? ('ต้องถ่ายซูมเพิ่ม: '+uncertainItems.join(', ')) : 'สภาพปกติ');
+          rs.innerHTML='<div style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;margin-bottom:4px;background:'+badgeBg+';color:'+badgeCol+'">🤖 AI วิเคราะห์ภาพรวมแล้ว • '+esc(badgeTxt)+'</div>'+
+            (refType ? '<div style="font-size:11.5px;color:#3730a3;font-weight:700;margin-bottom:3px">📌 อ้างอิงทะเบียน: '+esc(refType)+'</div>' : '')+
             '<div style="color:#1e293b;font-weight:600">'+esc(r.summary||'')+'</div>'+
-            '<div style="font-size:11.5px;color:#0369a1;margin-top:3px">💡 หากจุดไหนมองไม่ชัด กดปุ่ม <b>📷 ถ่ายข้อนี้</b> ด้านล่างเพื่อส่งรูปเจาะจงเพิ่มได้เลยครับ</div>'+
+            '<div style="font-size:11.5px;color:#0369a1;margin-top:3px">💡 '+(uncertainItems.length?'ภาพไกล/ไม่เห็นหน้าปัดเกจชัด กดปุ่ม <b>📷 ถ่ายข้อนี้</b> ด้านล่างเพื่อถ่ายซูมใกล้ๆ หน้าปัดครับ':'หากจุดไหนมองไม่ชัด กดปุ่ม <b>📷 ถ่ายข้อนี้</b> ด้านล่างเพื่อส่งรูปเจาะจงเพิ่มได้เลยครับ')+'</div>'+
             (notTarget?'<div style="color:#dc2626;font-size:12px;margin-top:2px">'+cfg.notImgWarn+'</div>':'');
         }
-        toast('🤖 AI ติ๊กผลตรวจจากรูปให้แล้ว ตรวจสอบหรือถ่ายเจาะข้อที่ไม่ชัดเพิ่มได้!');
+        toast(uncertainItems.length ? '🔍 AI มองไม่เห็นเกจชัด กรุณาถ่ายซูมใกล้ข้อที่ค้างครับ' : '🤖 AI ติ๊กผลตรวจจากรูปให้แล้ว ตรวจสอบหรือถ่ายเจาะข้อที่ไม่ชัดเพิ่มได้!');
       } else {
         if(rs) rs.innerHTML='<span style="color:#047857;font-weight:700">📎 แนบรูปหลักฐานพร้อมส่งตรวจแล้ว ✓</span><div class="muted" style="font-size:11.5px;margin-top:2px">'+esc((r&&r.message)||'')+'</div>';
       }
@@ -1661,8 +1696,10 @@ function applyFireMobData(d, targetId){
   onFireMobBuild(tgt ? tgt.id : '');
   renderFireMobChecks();
 }
-function openSafetyMobile(kind, targetId){
+function openSafetyMobile(kind, targetId, viaMethod){
   FM.kind=(kind==='FHC'||kind==='EXIT')?kind:'FIRE';
+  FM.verifyMethod = viaMethod || 'MANUAL';
+  FM.verifyId = targetId ? String(targetId).trim().toUpperCase() : '';
   var cfg=curSafetyCfg();
   show('vFire');
   syncSafetyModeUi();
@@ -1732,11 +1769,16 @@ function onFireMobExt(){
     renderFireMobChecks();
   }
   FM.curId=e.id;
+  if(FM.verifyId && String(e.id||'').toUpperCase()!==FM.verifyId){
+    FM.verifyMethod='MANUAL';
+    FM.verifyId='';
+  }
   var bObj=(FM.data.buildings||[]).filter(function(x){return x.id===e.buildingId;})[0];
   var thisM=(FM.data&&FM.data.thisMonth)||String((FM.data&&FM.data.today)||'').substring(0,7);
   var mRec=(FM.data&&FM.data.monthInspMap&&FM.data.monthInspMap[e.id])||null;
   var isDone=!!mRec || (thisM && String(e.lastInspectDate||'').substring(0,7)===thisM);
   var specTxt = (cfg.kind==='FHC' && e.hoseLen) ? ('สาย '+esc(e.hoseLen)) : ('ขนาด <b>'+esc(e.size||'-')+'</b>');
+  var curVerifyTag = safetyVerifyTagHtml(isDone ? (mRec&&mRec.verifyMethod) : FM.verifyMethod, isDone ? !!(mRec&&mRec.photoUrl) : !!(FM.photoData || (FM.itemPhotos&&Object.keys(FM.itemPhotos).length)));
   card.innerHTML=
     '<div style="display:flex;align-items:center;gap:12px">'+
       '<div style="width:52px;height:52px;border-radius:16px;background:'+(isDone?'#dcfce7':'#fee2e2')+';color:'+(isDone?'#047857':'#b91c1c')+';display:flex;align-items:center;justify-content:center;font-size:28px;flex:none">'+(isDone?'🔒':cfg.icon)+'</div>'+
@@ -1745,6 +1787,7 @@ function onFireMobExt(){
         '<div style="font-size:14.5px;color:#475569">'+specTxt+' • สถานะปัจจุบัน: <b>'+esc(e.status)+'</b></div>'+
         (e.dept?'<div style="font-size:13.5px;color:#3730a3;font-weight:700;margin-top:2px">🏢 '+esc(e.dept)+'</div>':'')+
         '<div style="font-size:14px;color:#065f46;margin-top:2px">📍 '+esc((bObj?bObj.name:e.buildingId)+' '+e.floor+' • '+e.location)+'</div>'+
+        '<div style="margin-top:5px">'+curVerifyTag+'</div>'+
       '</div>'+
     '</div>';
   if(isDone && lBox && oWrap){
@@ -1846,8 +1889,10 @@ function renderFireMobChecks(){
       if(aiInfo && aiInfo.loading){
         stBadge='<span style="color:#0369a1;font-weight:700">⏳ AI กำลังวิเคราะห์ข้อนี้...</span>';
       } else if(aiInfo && aiInfo.status){
-        var aiOk = aiInfo.status==='ปกติ';
-        stBadge='<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;margin-right:5px;background:'+(aiOk?'#dcfce7':'#fee2e2')+';color:'+(aiOk?'#065f46':'#b91c1c')+'">🤖 '+esc(aiInfo.status)+'</span><span style="color:#1e293b;font-weight:600">'+esc(aiInfo.summary||'')+'</span>';
+        var aiOk = aiInfo.status==='ปกติ', aiUnc = aiInfo.status==='ไม่ชัดเจน';
+        var aBg = aiOk ? '#dcfce7' : (aiUnc ? '#fef3c7' : '#fee2e2');
+        var aCol = aiOk ? '#065f46' : (aiUnc ? '#92400e' : '#b91c1c');
+        stBadge='<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;margin-right:5px;background:'+aBg+';color:'+aCol+'">🤖 '+esc(aiInfo.status)+'</span>'+(aiInfo.equipType?'<span style="font-size:10.5px;color:#3730a3;font-weight:700;margin-right:4px">['+esc(aiInfo.equipType)+']</span>':'')+'<span style="color:#1e293b;font-weight:600">'+esc(aiInfo.summary||'')+'</span>';
       } else if(aiInfo && aiInfo.summary){
         stBadge='<span style="color:#334155;font-weight:600">'+esc(aiInfo.summary)+'</span>';
       }
@@ -1979,10 +2024,12 @@ function sendFireMob(){
     var ipKeys = Object.keys(FM.itemPhotos);
     if(ipKeys.length) mainPhoto = FM.itemPhotos[ipKeys[0]] || '';
   }
+  var activeMethod = (FM.verifyId && String(eid||'').toUpperCase()===FM.verifyId) ? (FM.verifyMethod||'MANUAL') : 'MANUAL';
   var fPayload={
     inspector:name, inspectDate:(FM.data&&FM.data.today)||'',
     result:result, note:document.getElementById('fmNote').value.trim(),
-    photoData:mainPhoto, itemPhotos:FM.itemPhotos||{}, aiNote:FM.aiNote||''
+    photoData:mainPhoto, itemPhotos:FM.itemPhotos||{}, aiNote:FM.aiNote||'',
+    verifyMethod:activeMethod
   };
   fPayload[cfg.idParam]=eid;
   cfg.items.forEach(function(it){ fPayload[it.k]=FM.checks[it.k]||'ปกติ'; });
@@ -2001,14 +2048,14 @@ function sendFireMob(){
     var savedId=r[cfg.idParam]||eid;
     if(FM.data){
       FM.data.monthInspMap=FM.data.monthInspMap||{};
-      var mObj={inspectId:r.inspectId,inspectDate:fPayload.inspectDate,inspector:name,result:r.result,note:fPayload.note,submittedAt:r.submittedAt,photoUrl:r.photoUrl||'',aiNote:r.aiNote||''};
+      var mObj={inspectId:r.inspectId,inspectDate:fPayload.inspectDate,inspector:name,result:r.result,note:fPayload.note,submittedAt:r.submittedAt,photoUrl:r.photoUrl||'',aiNote:r.aiNote||'',verifyMethod:r.verifyMethod||activeMethod};
       mObj[cfg.idParam]=eid;
       cfg.items.forEach(function(it){ mObj[it.k]=fPayload[it.k]; });
       FM.data.monthInspMap[eid]=mObj;
       (FM.data[cfg.listKey]||[]).forEach(function(x){ if(x.id===eid){ x.status=r.result; x.lastInspectDate=fPayload.inspectDate; x.lastInspector=name; } });
     }
     document.getElementById('stPill').textContent='✅ บันทึกแล้ว';
-    document.getElementById('doneInfo').innerHTML='<b>'+cfg.noun+' '+esc(savedId)+'</b><br>ผลการตรวจ: <b>'+esc(r.result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b>'+(r.photoUrl?'<br><span class="badge b-verified">📸 บันทึกรูปหลักฐานแล้ว</span>':'')+'<br><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'</span>';
+    document.getElementById('doneInfo').innerHTML='<b>'+cfg.noun+' '+esc(savedId)+'</b><br>ผลการตรวจ: <b>'+esc(r.result)+'</b><br>ผู้ตรวจ: <b>'+esc(name)+'</b><div style="margin-top:6px">'+safetyVerifyTagHtml(r.verifyMethod||activeMethod, !!r.photoUrl)+'</div><span class="muted">เวลาส่ง '+esc(r.submittedAt)+'</span>';
     show('vDone');
   }).catch(function(e){
     if(!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(String(e))) return onFireOffSaved();
@@ -2105,8 +2152,8 @@ function openSosByEquipId(rawId){
     });
   }).catch(function(){});
 }
-function handleScannedQr(txt){
-  var extId='', fhcId='', exitId='', acCode='', bldId='', sosEqId='', formKind='', qFloor='', qRoom='', s=String(txt||'').trim();
+function handleScannedQr(txt, viaSource){
+  var extId='', fhcId='', exitId='', acCode='', bldId='', sosEqId='', formKind='', qFloor='', qRoom='', qVia='', s=String(txt||'').trim();
   try{
     if(/^SOS\|/i.test(s)){
       var pts=s.split('|');
@@ -2115,6 +2162,8 @@ function handleScannedQr(txt){
       qFloor=(pts[2]||'').trim();
       qRoom=pts.slice(3).join('|').trim();
     } else {
+      var mvia=s.match(/[?&]via=([^&]+)/i);
+      if(mvia) qVia=decodeURIComponent(mvia[1]).toUpperCase();
       var msos=s.match(/[?&]sos=([^&]+)/i);
       if(msos) sosEqId=decodeURIComponent(msos[1]).toUpperCase();
       var mf=s.match(/[?&]form=([^&]+)/i);
@@ -2158,14 +2207,15 @@ function handleScannedQr(txt){
     return openF543Building(bldId);
   }
   if(formKind==='F543' && !extId && !fhcId && !exitId) return openF543();
+  var effVia = (viaSource==='NFC' || qVia==='NFC') ? 'NFC' : 'QR';
   if(formKind==='EXIT' || exitId){
-    return openSafetyMobile('EXIT', exitId);
+    return openSafetyMobile('EXIT', exitId, effVia);
   }
   if(formKind==='FHC' || fhcId){
-    return openSafetyMobile('FHC', fhcId);
+    return openSafetyMobile('FHC', fhcId, effVia);
   }
   if(!extId) return toast('ไม่พบรหัสอุปกรณ์ใน QR Code');
-  openSafetyMobile('FIRE', extId);
+  openSafetyMobile('FIRE', extId, effVia);
 }
 
 /* ตัวเล่นวิดีโอแอนิเมชัน 3D AI-SMOKING HERO สอนใช้ถังดับเพลิง 4 ขั้นตอน */
@@ -2359,10 +2409,10 @@ function speakFireStep(s){
   _fgSpeaking=true;
   _fgSpeakDoneAt=0;
   var lines = (FM && FM.kind==='FHC')
-    ? ['','ขั้นตอนที่ 1 เปิดตู้ เปิดประตูตู้ดับเพลิงออกให้กว้าง','ขั้นตอนที่ 2 คลี่สาย ดึงสายส่งน้ำออกมาคลี่ให้ตรงไม่ให้พับงอ','ขั้นตอนที่ 3 เปิดวาล์ว จับหัวฉีดให้แน่น แล้วหมุนเปิดวาล์วน้ำให้สุด','ขั้นตอนที่ 4 ฉีดไฟ เล็งหัวฉีดที่ฐานไฟจนไฟมอดสนิท']
+    ? ['','ขั้นตอนที่ 1 เปิดประตูตู้ดับเพลิงออกให้กว้าง','ขั้นตอนที่ 2 ดึงและคลี่สายส่งน้ำให้ตรง ไม่ให้พับงอ','ขั้นตอนที่ 3 จับหัวฉีดให้แน่น แล้วหมุนเปิดวาล์วน้ำให้สุด','ขั้นตอนที่ 4 เล็งหัวฉีดที่ฐานไฟจนไฟมอดสนิท']
     : ((FM && FM.kind==='EXIT')
-      ? ['','ขั้นตอนที่ 1 สังเกตป้าย มองหาป้ายไฟทางออกฉุกเฉินสีเขียวที่สว่างนำทาง','ขั้นตอนที่ 2 เดินตามลูกศร มุ่งหน้าสู่บันไดหนีไฟอย่างมีสติ','ขั้นตอนที่ 3 ห้ามใช้ลิฟต์ หากมีควันให้ก้มต่ำชิดผนัง','ขั้นตอนที่ 4 ออกสู่จุดรวมพล ภายนอกอาคารอย่างปลอดภัย']
-      : ['','ขั้นตอนที่ 1 ดึง ดึงสลักนิรภัยออกจากหัวถัง','ขั้นตอนที่ 2 ปลด ปลดสายฉีดเล็งไปที่ฐานไฟ','ขั้นตอนที่ 3 กด กดคันบีบด้านบนให้สุด','ขั้นตอนที่ 4 ส่าย ส่ายปลายสายไปมาจนไฟดับสนิท']);
+      ? ['','ขั้นตอนที่ 1 สังเกตป้ายไฟทางออกฉุกเฉินสีเขียวที่สว่างนำทาง','ขั้นตอนที่ 2 เดินตามลูกศรไปยังบันไดหนีไฟอย่างมีสติ','ขั้นตอนที่ 3 ห้ามใช้ลิฟต์ หากมีควันให้ก้มต่ำชิดผนัง','ขั้นตอนที่ 4 อพยพออกสู่จุดรวมพลภายนอกอาคารอย่างปลอดภัย']
+      : ['','ขั้นตอนที่ 1 ดึงสลักนิรภัยออกจากหัวถัง','ขั้นตอนที่ 2 ปลดสายฉีดแล้วเล็งไปที่ฐานไฟ','ขั้นตอนที่ 3 กดคันบีบด้านบนให้สุด','ขั้นตอนที่ 4 ส่ายปลายสายฉีดไปมาจนไฟดับสนิท']);
   var txt=lines[s]||'';
   var fallbackLocal=function(){
     if(!FG.voice || myGen!==_speakGen) return;

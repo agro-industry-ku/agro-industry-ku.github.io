@@ -384,6 +384,21 @@
   .ftag-sos-sub{font-size:8.2px;font-weight:700;color:#fee2e2;margin-top:2px;line-height:1.15}
   .ftag-sos-qr{flex:none;background:#fff;padding:3px;border-radius:7px;line-height:0;border:1px solid rgba(255,255,255,.65)}
   .ftag-sos-qr img{width:54px;height:54px;display:block}
+  .ftag-back.with-nfc .hole-wrap{padding:6px 6px 5px}
+  .ftag-back.with-nfc .hdr-th{font-size:18px}
+  .ftag-back.with-nfc .ftag-sart{width:56px;height:56px}
+  .ftag-back.with-nfc .ftag-stitle{font-size:15.5px}
+  .ftag-back.with-nfc .ftag-sdesc{font-size:11px}
+  .ftag-back.with-nfc .ftag-back-foot{flex-direction:column;gap:6px;margin-top:6px}
+  .ftag-back.with-nfc .ftag-warn-box{flex:none;width:100%;padding:5px 8px}
+  .ftag-back.with-nfc .ftag-warn-list{font-size:9.8px;line-height:1.3}
+  .ftag-back-nfc-row{display:flex;gap:6px;align-items:center}
+  .ftag-nfc-spot{width:94px;height:94px;border-radius:50%;background:#fff;border:2.5px dashed #0f766e;box-shadow:inset 0 0 0 4px #f0fdfa;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#0f766e;flex:none;line-height:1.15}
+  .ftag-nfc-spot .nfc-ico{font-size:16px;line-height:1}
+  .ftag-nfc-spot .nfc-ttl{font-size:12px;font-weight:800;margin-top:2px}
+  .ftag-nfc-spot .nfc-sub{font-size:9px;font-weight:700;color:#115e59;margin-top:1px}
+  .ftag-nfc-spot .nfc-pill{font-size:9px;font-weight:800;background:#0f766e;color:#fff;padding:1px 6px;border-radius:99px;margin-top:2px}
+  .ftag-back.with-nfc .ftag-sos-card{flex:1;min-width:0;align-self:stretch}
 
   /* ===== Mobile Admin App Responsive ===== */
   .mobilebar{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1.5px solid #bbf7d0;box-shadow:0 -8px 24px rgba(6,78,59,.1)}
@@ -602,10 +617,16 @@
         </div>
         <div class="topbar-r">
           <input type="month" id="dMonth" class="pill-in" onchange="loadDash()">
-          <button type="button" class="btn sm" onclick="openAiExecModal()" title="ให้ AI สรุปรายงานผู้บริหารประจำเดือนใน 1 คลิก" style="background:linear-gradient(135deg,#0284c7,#0d9488);border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(2,132,199,.25)">🤖 AI สรุปผู้บริหาร</button>
-          <button type="button" class="bell" title="สลับกลับหน้าตรวจเช็ค (แอปมือถือ)" onclick="location.href='index.html'" style="background:#ecfdf5;border-color:#86efac;color:#065f46;font-size:17px">
-            📱
-          </button>
+          <div style="position:relative;display:inline-block" class="adm-drop-wrap">
+            <button type="button" class="btn sm light" style="border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.95);border:2px solid #fff;box-shadow:0 4px 12px rgba(14,116,144,.12)" onclick="toggleAdminDrop('topToolsDrop',event)">🧰 เครื่องมือ ▾</button>
+            <div id="topToolsDrop" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 8px);min-width:240px;background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;box-shadow:0 16px 36px rgba(15,23,42,.18);padding:6px;z-index:95;display:flex;flex-direction:column;gap:3px">
+              <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();openAiExecModal()">🤖 AI สรุปรายงานผู้บริหาร</button>
+              <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();openShareModal()">📨 ส่งลิงก์ 5.4 (3) ให้แม่บ้าน</button>
+              <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();location.href='index.html'">📱 สลับไปแอปมือถือ (หน้าตรวจ)</button>
+              <div style="height:1px;background:#e2e8f0;margin:3px 6px"></div>
+              <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent;color:#dc2626" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();logout()">🚪 ออกจากระบบ</button>
+            </div>
+          </div>
           <div class="bell" title="รายการรอทวนสอบ" onclick="openFirstPending()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span class="cnt hidden" id="bellCnt">0</span>
@@ -747,37 +768,46 @@
             <div class="panel-head">
               <h3>🍃 คุณภาพอากาศ KU TOWER ย้อนหลัง</h3>
               <div class="row wrap" style="gap:6px">
-                <input type="date" id="dashHistDate" class="input" title="เลือกวันที่ย้อนหลังเพื่อดูสถานะ AQI วันนั้น" style="width:auto;padding:4px 8px;font-size:12.5px;border-radius:10px" onchange="pickDashHistDate(this.value)">
                 <button id="dashHistReset" class="btn sm light hidden" onclick="pickDashHistDate('')" title="กลับไปแสดงค่าล่าสุด">↻ ล่าสุด</button>
                 <button class="btn sm light" onclick="go('weather')">ดูรายงานเต็ม ›</button>
               </div>
             </div>
             <div class="filter-bar">
               <select id="dashWMetric" onchange="pickDashMetric(this.value)"></select>
-              <select id="dashWGroup" onchange="setWGroup(this.value)">
-                <option value="day" selected>รายวัน (เฉลี่ย/วัน)</option>
-                <option value="raw">ตามเวลาจริง (ทุกรอบ)</option>
-                <option value="week">รายสัปดาห์ (4 ค่า/เดือน)</option>
-                <option value="month">รายเดือน (12 ค่า/ปี)</option>
-              </select>
               <select id="dashWRange" onchange="dashWeatherRange(this.value)">
                 <option value="7" selected>7 วันล่าสุด</option>
                 <option value="30">30 วันล่าสุด</option>
                 <option value="90">90 วันล่าสุด</option>
                 <option value="365">1 ปี (365 วัน)</option>
               </select>
-              <select id="dashWType" onchange="CHART_TYPE=this.value;drawChart()">
-                <option value="bar" selected>📊 แท่ง + เส้นแนวโน้ม</option>
-                <option value="wave">🌊 คลื่นไล่สีโมเดิร์น</option>
-                <option value="cartoon">🦸 การ์ตูนน้องใบไม้</option>
-                <option value="radar">🎯 เรดาร์ (Radar)</option>
-              </select>
-              <select id="dashAqiLineSel" onchange="setAqiLineLevel(this.value)" title="เลือกแสดงเส้นประเกณฑ์ TH AQI บนกราฟ" style="border-color:#fdba74;background:#fff7ed;color:#c2410c">
-                <option value="off">📏 เส้นเกณฑ์: ปิด</option>
-                <option value="50">🟡 เกณฑ์ปานกลาง (AQI 50)</option>
-                <option value="100" selected>🟠 มาตรฐานไทย (AQI 100)</option>
-                <option value="200">🔴 มีผลกระทบมาก (AQI 200)</option>
-              </select>
+              <div style="position:relative;display:inline-block" class="adm-drop-wrap">
+                <button type="button" class="btn sm light" style="border-radius:999px;padding:6px 12px;font-size:13px" onclick="toggleAdminDrop('dashChartToolsDrop',event)">⚙️ ตั้งค่ากราฟ ▾</button>
+                <div id="dashChartToolsDrop" class="adm-drop-menu hidden" onclick="event.stopPropagation()" style="position:absolute;right:0;top:calc(100% + 6px);width:245px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:10px;z-index:90;display:flex;flex-direction:column;gap:8px">
+                  <div style="font-size:11.5px;font-weight:800;color:#475569">เลือกดูวันที่ย้อนหลัง</div>
+                  <input type="date" id="dashHistDate" class="input" title="เลือกวันที่ย้อนหลังเพื่อดูสถานะ AQI วันนั้น" style="width:100%;padding:6px 9px;font-size:12.5px;border-radius:10px" onchange="pickDashHistDate(this.value)">
+                  <div style="font-size:11.5px;font-weight:800;color:#475569">ช่วงสรุปข้อมูล</div>
+                  <select id="dashWGroup" style="width:100%" onchange="setWGroup(this.value)">
+                    <option value="day" selected>รายวัน (เฉลี่ย/วัน)</option>
+                    <option value="raw">ตามเวลาจริง (ทุกรอบ)</option>
+                    <option value="week">รายสัปดาห์ (4 ค่า/เดือน)</option>
+                    <option value="month">รายเดือน (12 ค่า/ปี)</option>
+                  </select>
+                  <div style="font-size:11.5px;font-weight:800;color:#475569">รูปแบบกราฟ</div>
+                  <select id="dashWType" style="width:100%" onchange="CHART_TYPE=this.value;drawChart()">
+                    <option value="bar" selected>📊 แท่ง + เส้นแนวโน้ม</option>
+                    <option value="wave">🌊 คลื่นไล่สีโมเดิร์น</option>
+                    <option value="cartoon">🦸 การ์ตูนน้องใบไม้</option>
+                    <option value="radar">🎯 เรดาร์ (Radar)</option>
+                  </select>
+                  <div style="font-size:11.5px;font-weight:800;color:#475569">เส้นประเกณฑ์ TH AQI</div>
+                  <select id="dashAqiLineSel" style="width:100%;border-color:#fdba74;background:#fff7ed;color:#c2410c" onchange="setAqiLineLevel(this.value)" title="เลือกแสดงเส้นประเกณฑ์ TH AQI บนกราฟ">
+                    <option value="off">📏 เส้นเกณฑ์: ปิด</option>
+                    <option value="50">🟡 เกณฑ์ปานกลาง (AQI 50)</option>
+                    <option value="100" selected>🟠 มาตรฐานไทย (AQI 100)</option>
+                    <option value="200">🔴 มีผลกระทบมาก (AQI 200)</option>
+                  </select>
+                </div>
+              </div>
             </div>
             <div class="panel-body">
               <div id="wMascot" class="w-banner hidden"></div>
@@ -848,6 +878,20 @@
                 <span style="color:#047857;font-weight:700">จัดการ ›</span>
               </div>
             </div>
+
+            <div class="card" style="padding:14px 16px">
+              <div class="sec-title" style="margin-bottom:8px">
+                <h3>🏢 ระบบอาคาร (PM ลิฟต์ &amp; แอร์)</h3>
+              </div>
+              <div onclick="go('pm')" style="padding:8px 10px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;cursor:pointer">
+                <span>🛗 <b>PM ลิฟต์:</b> <span id="dfPmSummary">แตะเพื่อดูข้อมูล</span></span>
+                <span style="color:#047857;font-weight:700">จัดการ ›</span>
+              </div>
+              <div onclick="go('ac')" style="margin-top:6px;padding:8px 10px;border-radius:12px;background:#f0f9ff;border:1px solid #bae6fd;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;cursor:pointer">
+                <span>❄️ <b>เครื่องปรับอากาศ:</b> <span id="dfAcSummary">แตะเพื่อดูข้อมูล</span></span>
+                <span style="color:#0369a1;font-weight:700">จัดการ ›</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -869,8 +913,13 @@
             <select id="docB" class="input" style="width:auto;min-width:200px;font-size:15px;padding:10px 14px" onchange="onDocFilterChange()"></select>
             <input type="month" id="docM" class="input" style="width:auto;font-size:15px;padding:10px 14px" onchange="onDocFilterChange()">
             <button class="btn" onclick="loadDoc()">แสดงเอกสาร</button>
-            <button class="btn blue" onclick="printDoc()">พิมพ์ / บันทึก PDF</button>
-            <button class="btn light" onclick="exportSheet()">สร้างไฟล์ Google Sheets / Excel / PDF</button>
+            <div style="position:relative;display:inline-block" class="adm-drop-wrap">
+              <button type="button" class="btn blue" onclick="toggleAdminDrop('docExportDrop',event)">📥 พิมพ์ / ส่งออก ▾</button>
+              <div id="docExportDrop" class="adm-drop-menu hidden" style="position:absolute;left:0;top:calc(100% + 6px);min-width:255px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();printDoc()">🖨️ พิมพ์ / บันทึก PDF</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();exportSheet()">📊 สร้างไฟล์ Google Sheets / Excel / PDF</button>
+              </div>
+            </div>
           </div>
           <div id="docLinks" style="margin-top:12px"></div>
           <div class="muted" style="margin-top:8px;font-size:13.5px">ชื่อผู้ตรวจ/ผู้ทวนสอบบนเอกสาร ตั้งค่าได้ที่เมนู ตั้งค่า (ชื่อหัวหน้า) — ส่วนชื่อผู้ตรวจจริงและลายเซ็นถูกเก็บเป็นหลักฐานในระบบ</div>
@@ -1003,8 +1052,15 @@
           <div class="subnav-pills">
             <button type="button" class="btn sm blue" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
             <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
-            <button type="button" class="btn sm light" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
-            <button type="button" class="btn sm" style="background:#0f766e" onclick="if(typeof openBatchNfcModal==='function')openBatchNfcModal(FIRE_KIND)">📶 เขียน NFC ยกชุด</button>
+            <div style="position:relative;display:inline-block" class="adm-drop-wrap">
+              <button type="button" class="btn sm light" onclick="toggleAdminDrop('fireToolsDrop1',event)">🏷️ ป้าย &amp; NFC ▾</button>
+              <div id="fireToolsDrop1" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdfa'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();if(typeof openBatchNfcModal==='function')openBatchNfcModal(FIRE_KIND)">📶 เขียน NFC ยกชุด</button>
+                <div style="height:1px;background:#e2e8f0;margin:3px 6px"></div>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();openFireForm()">+ เพิ่มอุปกรณ์ใหม่</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="fire-kpis">
@@ -1148,7 +1204,13 @@
           <div class="subnav-pills">
             <button type="button" class="btn sm light" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
             <button type="button" class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
-            <button type="button" class="btn sm light" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+            <div style="position:relative;display:inline-block" class="adm-drop-wrap">
+              <button type="button" class="btn sm light" onclick="toggleAdminDrop('fireToolsDrop2',event)">🏷️ ป้าย &amp; NFC ▾</button>
+              <div id="fireToolsDrop2" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdfa'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();if(typeof openBatchNfcModal==='function')openBatchNfcModal(FIRE_KIND)">📶 เขียน NFC ยกชุด</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px">
@@ -1186,7 +1248,13 @@
           <div class="subnav-pills">
             <button type="button" class="btn sm light" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
             <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
-            <button type="button" class="btn sm blue" onclick="go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+            <div style="position:relative;display:inline-block" class="adm-drop-wrap">
+              <button type="button" class="btn sm blue" onclick="toggleAdminDrop('fireToolsDrop3',event)">🏷️ ป้าย &amp; NFC ▾</button>
+              <div id="fireToolsDrop3" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:#e0f2fe;color:#0369a1" onclick="closeAdminDrops();go('fire-tags')">🏷️ ป้ายตรวจ QR (รายปี)</button>
+                <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdfa'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();if(typeof openBatchNfcModal==='function')openBatchNfcModal(FIRE_KIND)">📶 เขียน NFC ยกชุด</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px">
@@ -1208,6 +1276,7 @@
               <option value="front">เฉพาะด้านหน้า (ตารางตรวจ)</option>
               <option value="back">เฉพาะด้านหลัง (วิธีใช้งาน)</option>
             </select></label>
+            <label style="font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="ftNfcSpot" checked onchange="renderFireTagsPage()"> 📶 จุดติด NFC (Ø 25mm)</label>
             <button class="btn sm blue" style="margin-left:auto" onclick="printFireTagsBatch()">🖨️ สั่งพิมพ์ป้ายตรวจที่แสดงทั้งหมด</button>
           </div>
         </div>
@@ -1469,14 +1538,20 @@
               <h2 style="margin:0;color:#991b1b;font-size:20px;display:flex;align-items:center;gap:8px">🚨 ศูนย์รับแจ้งเหตุฉุกเฉิน / ผู้ติดค้างในอาคาร (SOS)</h2>
               <div class="muted" style="font-size:13.5px;margin-top:3px">ระบบตรวจสอบสัญญาณขอความช่วยเหลืออัตโนมัติทุก 5 วินาที พร้อมเสียงว้อและพิกัด Google Maps</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn ghost sm" style="border-color:#fca5a5;color:#991b1b" onclick="go('set');setTab('fire')">📲 ตั้งค่าแจ้งเตือน LINE / ntfy</button>
-              <button type="button" id="sosNotifyBtn" class="btn ghost sm" onclick="requestSosNotify()">📲 เปิดแจ้งเตือนมือถือ</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn sm" style="background:#dc2626" onclick="loadSos(true)">🔄 รีเฟรช</button>
               <button type="button" id="sosSoundBtn" class="btn ghost sm" onclick="toggleSosAdminSound()">🔔 เสียงเตือน: เปิด</button>
-              <button type="button" id="sosTestSirenBtn" class="btn ghost sm" onclick="toggleSosTestSiren()">🔊 ทดสอบเสียงว้อ</button>
-              <button type="button" class="btn sm" style="background:#0f766e" onclick="openSosQrModal()">🏷️ ออกป้าย QR แจ้ง SOS ตามจุด</button>
-              <button type="button" class="btn ghost sm" onclick="copySosLink()">🔗 คัดลอกลิงก์แจ้งเหตุ SOS</button>
-              <button type="button" class="btn sm" style="background:#dc2626" onclick="loadSos(true)">🔄 รีเฟรชทันที</button>
+              <button type="button" class="btn sm" style="background:#0f766e" onclick="openSosQrModal()">🏷️ ออกป้าย QR / NFC SOS</button>
+              <div style="position:relative;display:inline-block" id="sosToolsWrap">
+                <button type="button" class="btn ghost sm" style="border-color:#fca5a5;color:#991b1b" onclick="toggleSosToolsDrop(event)">⚙️ ตั้งค่า &amp; เครื่องมือ ▾</button>
+                <div id="sosToolsDrop" class="hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:235px;background:#fff;border:1.5px solid #fecaca;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
+                  <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='transparent'" onclick="closeSosToolsDrop();go('set');setTab('fire')">📲 ตั้งค่าแจ้งเตือน LINE / ntfy</button>
+                  <button type="button" id="sosNotifyBtn" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='transparent'" onclick="requestSosNotify()">📲 เปิดแจ้งเตือนมือถือ</button>
+                  <button type="button" id="sosTestSirenBtn" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='transparent'" onclick="toggleSosTestSiren()">🔊 ทดสอบเสียงว้อ</button>
+                  <div style="height:1px;background:#fee2e2;margin:3px 6px"></div>
+                  <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'" onclick="closeSosToolsDrop();copySosLink()">🔗 คัดลอกลิงก์แจ้งเหตุ SOS</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1877,6 +1952,40 @@ function loadDashFire(){
     }).catch(function(){});
   });
   renderDashFire();
+  loadDashFacilities();
+}
+function loadDashFacilities(){
+  try{
+    var pmCached=JSON.parse(localStorage.getItem('go_cache_pm_LIFT_v1')||'null');
+    if(pmCached && pmCached.assets) renderDashPm(pmCached);
+  }catch(e){}
+  try{
+    var acCached=JSON.parse(localStorage.getItem('go_cache_ac_v1')||'null');
+    if(acCached && acCached.assets) renderDashAc(acCached);
+  }catch(e){}
+  if(PIN){
+    callApi('getPmData',{pin:PIN, category:'LIFT'}).then(function(d){
+      try{ localStorage.setItem('go_cache_pm_LIFT_v1', JSON.stringify(d)); }catch(e){}
+      renderDashPm(d);
+    }).catch(function(){});
+    callApi('getAcData',{pin:PIN}).then(function(d){
+      try{ localStorage.setItem('go_cache_ac_v1', JSON.stringify(d)); }catch(e){}
+      renderDashAc(d);
+    }).catch(function(){});
+  }
+}
+function renderDashPm(d){
+  var el=document.getElementById('dfPmSummary'); if(!el || !d) return;
+  var assets=d.assets||[], openIss=(d.issues||[]).filter(function(x){return x.status!=='แก้ไขแล้ว';}).length;
+  var mk=d.thisMonth || ((new Date().toISOString()).substring(0,7));
+  var hasDocThisM=(d.logs||[]).some(function(l){return l.monthKey===mk && l.reportUrl;});
+  el.innerHTML='<b style="color:#065f46">'+assets.length+' ตัว</b>'+(hasDocThisM?' • ส่งรายงานเดือนนี้แล้ว':' • <span style="color:#c2410c;font-weight:700">รอรายงานเดือนนี้</span>')+(openIss?(' • แก้ไข '+openIss):'');
+}
+function renderDashAc(d){
+  var el=document.getElementById('dfAcSummary'); if(!el || !d) return;
+  var list=d.assets||[], ok=0, rep=0;
+  list.forEach(function(a){ if(/รอซ่อม|ปัญหา/.test(a.status||'')) rep++; else if((a.status||'')==='ใช้งานปกติ'||!a.status) ok++; });
+  el.innerHTML='<b style="color:#0369a1">'+list.length+' เครื่อง</b>'+(rep?' • <span style="color:#dc2626;font-weight:700">รอซ่อม '+rep+'</span>':' • ปกติ '+ok);
 }
 function renderDashFire(){
   var fd=FIRE_STORE.FIRE || ((FIRE_KIND==='FIRE')?FIRE:null);
@@ -4250,6 +4359,22 @@ function renderFireAlerts(){
       '<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(x.d)+'</span></div>';
   }).join('') : '<div class="muted center" style="padding:14px">✅ '+cfg.noun+'ทุกจุดอยู่ในสภาพปกติ</div>';
 }
+function safetyVerifyBadgeHtml(method, hasPhoto){
+  var m=String(method||'').toUpperCase();
+  if(m==='NFC') return '<span class="badge" style="background:#ccfbf1;color:#0f766e;font-size:11px">📶 NFC</span>';
+  if(m==='QR_PHOTO' || (m==='QR'&&hasPhoto)) return '<span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:11px">📷 QR+📸</span>';
+  if(m==='QR') return '<span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:11px">📷 QR</span>';
+  if(m==='PHOTO' || hasPhoto) return '<span class="badge" style="background:#eef2ff;color:#4338ca;font-size:11px">📸 มีรูป</span>';
+  return '<span class="badge" style="background:#f1f5f9;color:#64748b;font-size:11px">📋 เลือกเอง</span>';
+}
+function safetyVerifyPlain(method, hasPhoto){
+  var m=String(method||'').toUpperCase();
+  if(m==='NFC') return 'NFC (แตะจุดจริง)';
+  if(m==='QR_PHOTO' || (m==='QR'&&hasPhoto)) return 'QR + ถ่ายรูป';
+  if(m==='QR') return 'สแกน QR';
+  if(m==='PHOTO' || hasPhoto) return 'แนบรูปถ่าย';
+  return 'เลือกจากเมนู';
+}
 function renderFireHist(){
   var box=document.getElementById('fireHist');
   var rows=(FIRE&&FIRE.inspections)||[];
@@ -4257,8 +4382,9 @@ function renderFireHist(){
   box.innerHTML=rows.slice(0,12).map(function(r){
     var pUrls=parsePhotoUrls(r.photoUrl);
     var pLinks=pUrls.map(function(u, i){ return ' <a href="'+esc(u)+'" target="_blank" title="ดูภาพหลักฐาน" style="font-size:12px;text-decoration:none">📸'+(pUrls.length>1?' รูป'+(i+1):' รูปแนบ')+'</a>'; }).join('');
+    var vBadge=safetyVerifyBadgeHtml(r.verifyMethod, pUrls.length>0);
     return '<div class="fire-alert-item">'+
-      '<div style="flex:1;min-width:0"><b>'+esc(fireInspItemId(r))+'</b> • '+fireBadge(r.result)+pLinks+'<div class="muted" style="font-size:12px">ตรวจโดย '+esc(r.inspector)+(r.note?' • '+esc(r.note):'')+'</div>'+(r.aiNote?'<div style="font-size:11.5px;color:#0369a1">'+esc(r.aiNote)+'</div>':'')+'</div>'+
+      '<div style="flex:1;min-width:0"><b>'+esc(fireInspItemId(r))+'</b> • '+fireBadge(r.result)+' '+vBadge+pLinks+'<div class="muted" style="font-size:12px">ตรวจโดย '+esc(r.inspector)+(r.note?' • '+esc(r.note):'')+'</div>'+(r.aiNote?'<div style="font-size:11.5px;color:#0369a1">'+esc(r.aiNote)+'</div>':'')+'</div>'+
       '<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(r.inspectDate)+'</span></div>';
   }).join('');
 }
@@ -4396,13 +4522,14 @@ function openFireQr(id, optKind){
   var e=hit.e, k=hit.kind, cfg=hit.cfg, store=hit.store;
   var baseUrl = inspectorBaseUrl();
   var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id);
-  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(inspectUrl);
+  var qrLinkUrl = inspectUrl + '&via=qr';
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(qrLinkUrl);
   var lastInsp=((store&&store.inspections)||[]).filter(function(r){return fireInspItemId(r, cfg)===e.id;})[0];
   var issLatest=fireLatestIssue(e.id, k);
   var h='<div class="row wrap" style="gap:18px;align-items:center">'+
     '<div style="flex:1;min-width:220px">'+
       '<h2 style="color:var(--em9);margin:0 0 6px">'+cfg.icon+' '+esc(e.id)+' • '+esc(e.type)+'</h2>'+
-      '<div style="margin-bottom:10px">'+fireBadge(e.status)+'</div>'+
+      '<div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+fireBadge(e.status)+(lastInsp?safetyVerifyBadgeHtml(lastInsp.verifyMethod, !!lastInsp.photoUrl):'')+'</div>'+
       '<div class="evid" style="grid-template-columns:1fr;gap:8px;margin:0 0 12px">'+
         '<div><b>ตำแหน่งติดตั้ง</b>'+esc(fireBName(e.buildingId))+' • '+esc(e.floor)+' • '+esc(e.location)+'</div>'+
         (e.dept?'<div><b>ภาควิชา / หน่วยงาน</b>'+esc(e.dept)+'</div>':'')+
@@ -4797,8 +4924,15 @@ function buildFireReportData(){
     var kb=(b.buildingId||'')+'|'+(b.floor||'')+'|'+(b.id||'');
     return ka<kb?-1:(ka>kb?1:0);
   });
-  var ok=0, wait=0, rep=0;
-  rows.forEach(function(e){ if(e.status==='พร้อมใช้') ok++; else if(e.status==='แจ้งซ่อม') rep++; else wait++; });
+  var ok=0, wait=0, rep=0, verOnSite=0;
+  rows.forEach(function(e){
+    if(e.status==='พร้อมใช้') ok++; else if(e.status==='แจ้งซ่อม') rep++; else wait++;
+    var ri=inspMap[e.id];
+    if(ri){
+      var vm=String(ri.verifyMethod||'').toUpperCase();
+      if(vm==='NFC'||vm==='QR_PHOTO'||vm==='QR'||ri.photoUrl) verOnSite++;
+    }
+  });
   var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' '+fl:'')+(dpt?' • '+dpt:'')+(st?' (สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st)+')':'');
   var set=(A&&A.settings)||{};
   var symChk=function(v){
@@ -4813,7 +4947,7 @@ function buildFireReportData(){
     '</div>'+
     '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1.5px solid #0f172a;border-bottom:1px solid #64748b;padding:6px 4px;margin-bottom:10px;font-size:13px">'+
       '<div><b>ประจำเดือน:</b> '+esc(mTxt)+' &nbsp;&nbsp;|&nbsp;&nbsp; <b>ขอบเขต:</b> '+esc(scope)+'</div>'+
-      '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> '+cfg.shortNoun+' (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b>)</div>'+
+      '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> '+cfg.shortNoun+' (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b> • ยืนยันหน้าจุด <b>'+verOnSite+'</b>)</div>'+
     '</div>'+
     '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
       '<tr style="background:#f1f5f9">'+
@@ -4836,13 +4970,14 @@ function buildFireReportData(){
       var issTxt=fireIssueSummary(r);
       var noteTxt=issTxt?(dueTxt+'<br><span style="color:#b91c1c;font-weight:700">• '+esc(issTxt)+'</span>'):esc(dueTxt);
       var resCol=resTxt==='แจ้งซ่อม'?'#b91c1c':(resTxt==='พร้อมใช้'?'#065f46':'#64748b');
+      var verTxt=r ? ('<div style="font-size:10px;color:#475569;font-weight:600;margin-top:2px">'+esc(safetyVerifyPlain(r.verifyMethod, !!r.photoUrl))+'</div>') : '';
       return '<tr style="'+(idx%2===1?'background:#fafafa':'')+'">'+
         '<td style="text-align:center;border:1px solid #334155;padding:5px 3px">'+(idx+1)+'</td>'+
         '<td style="text-align:center;font-weight:700;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.id)+'</td>'+
         '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+(e.dept?'<div style="font-size:11px;color:#3730a3;font-weight:600">หน่วยงาน: '+esc(e.dept)+'</div>':'')+'</td>'+
         '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(fireItemSize(e))+'</td>'+
         cfg.cols.map(function(ck){ return '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r[ck]:'')+'</td>'; }).join('')+
-        '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+'</td>'+
+        '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+verTxt+'</td>'+
         '<td style="font-size:11.5px;line-height:1.35;border:1px solid #334155;padding:5px 5px">'+noteTxt+'</td>'+
       '</tr>';
     }).join('') : '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;border:1px solid #334155">ไม่พบรายการ'+cfg.noun+'ตามเงื่อนไขที่เลือก</td></tr>')+
@@ -4890,14 +5025,14 @@ function exportFireCsv(){
   if(!d.rows.length) return toast('ไม่มีข้อมูลให้ดาวน์โหลด');
   var lines=[
     [cfg.reportHeading, d.org, d.mTxt, d.scope].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','),
-    [cfg.codeLbl,'อาคาร','ชั้น','ภาควิชา/หน่วยงาน','ตำแหน่งติดตั้ง','ประเภท',cfg.sizeLbl].concat(cfg.colLong).concat(['ผลตรวจ','วันครบกำหนด','หมายเหตุ']).join(',')
+    [cfg.codeLbl,'อาคาร','ชั้น','ภาควิชา/หน่วยงาน','ตำแหน่งติดตั้ง','ประเภท',cfg.sizeLbl].concat(cfg.colLong).concat(['ผลตรวจ','วิธียืนยันหน้างาน','วันครบกำหนด','หมายเหตุ']).join(',')
   ];
   d.rows.forEach(function(e){
     var r=d.inspMap[e.id];
     var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
     var row=[e.id, fireBName(e.buildingId), e.floor, e.dept||'', e.location, e.type, fireItemSize(e)]
       .concat(cfg.cols.map(function(ck){ return r?(r[ck]||'-'):'-'; }))
-      .concat([resTxt, e.dueDate||'', fireIssueSummary(r)]);
+      .concat([resTxt, r?safetyVerifyPlain(r.verifyMethod, !!r.photoUrl):'-', e.dueDate||'', fireIssueSummary(r)]);
     lines.push(row.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(','));
   });
   downloadBlob(cfg.reportFile+d.mk+'.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));
@@ -4973,6 +5108,10 @@ function getFireTagPrintMode(){
   var el=document.getElementById('ftPrintMode');
   return (el&&el.value)||'duplex';
 }
+function getFireTagNfcSpot(){
+  var el=document.getElementById('ftNfcSpot');
+  return el ? !!el.checked : true;
+}
 function fireTagBackStepSvg(kind, idx){
   var file = (kind==='FHC') ? './fhc-guide-3d.jpg' : (kind==='EXIT' ? './exit-guide-3d.jpg' : './fire-guide-3d.jpg');
   var src = file;
@@ -4986,10 +5125,11 @@ function fireTagBackStepSvg(kind, idx){
   var fb = (kind==='EXIT') ? 'file:///C:/Users/User/.gemini/antigravity/brain/7d4a8318-f5ed-437a-8c33-cead0b92586a/evacuation_guide_3d_1797506933328.jpg' : '';
   return '<img src="'+src+'" alt="ขั้นตอน '+(idx+1)+'" style="left:'+pos[0]+';top:'+pos[1]+'"'+(fb?' onerror="if(location.protocol===\'file:\'&&!this.dataset.fb){this.dataset.fb=1;this.src=\''+fb+'\';}"':'')+'>';
 }
-function buildFireTagBackHtml(e, outerCls, innerCls, optKind){
+function buildFireTagBackHtml(e, outerCls, innerCls, optKind, withNfc){
   var k = optKind || FIRE_KIND;
+  var useNfc = (withNfc === undefined) ? getFireTagNfcSpot() : !!withNfc;
   outerCls = outerCls || 'tag';
-  innerCls = (innerCls || 'tag-in') + ' ftag-back' + (k==='EXIT' ? ' ftag-exit' : '');
+  innerCls = (innerCls || 'tag-in') + ' ftag-back' + (k==='EXIT' ? ' ftag-exit' : '') + (useNfc ? ' with-nfc' : '');
   var isFhc = (k==='FHC'), isExit = (k==='EXIT');
   var steps = isExit ? [
     ['สังเกตป้าย', 'มองหาป้ายไฟทางออกฉุกเฉินสีเขียวที่สว่างนำทาง'],
@@ -5031,19 +5171,32 @@ function buildFireTagBackHtml(e, outerCls, innerCls, optKind){
   var idParamKey = (k==='FHC') ? 'fhc=' : ((k==='EXIT') ? 'exit=' : 'ext=');
   var sosShortUrl = inspectorBaseUrl() + '?form=SOS&' + idParamKey + encodeURIComponent(e.id);
   var sosQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(sosShortUrl);
+  var sosCardHtml = '<div class="ftag-sos-card">'+
+      '<div class="ftag-sos-txt"><div class="ftag-sos-lbl">แจ้งเหตุฉุกเฉิน</div><div class="ftag-sos-num"><span>📞</span><span>199</span></div><div class="ftag-sos-sub">สแกนแจ้ง SOS จุดนี้</div></div>'+
+      '<div class="ftag-sos-qr"><img src="'+sosQrUrl+'" alt="SOS QR"></div>'+
+    '</div>';
+  var warnBoxHtml = '<div class="ftag-warn-box"><div class="ftag-warn-hdr"><span>⚠️</span><span>ข้อควรระวัง</span></div><ul class="ftag-warn-list">'+warnHtml+'</ul></div>';
+  var footHtml = useNfc
+    ? ('<div class="ftag-back-foot">'+
+        warnBoxHtml+
+        '<div class="ftag-back-nfc-row">'+
+          '<div class="ftag-nfc-spot" title="จุดติดสติกเกอร์ NFC ขนาด Ø 25 mm">'+
+            '<div class="nfc-ico">📶</div>'+
+            '<div class="nfc-ttl">แตะ NFC</div>'+
+            '<div class="nfc-sub">ติดสติกเกอร์</div>'+
+            '<div class="nfc-pill">Ø 25 mm</div>'+
+          '</div>'+
+          sosCardHtml+
+        '</div>'+
+      '</div>')
+    : ('<div class="ftag-back-foot">'+warnBoxHtml+sosCardHtml+'</div>');
   return '<div class="'+outerCls+'"><div class="'+innerCls+'">'+
     '<div class="hole-wrap"><div class="hole" title="จุดเจาะรูแขวน"></div>'+
       '<div class="hdr-th">'+(isExit?'วิธีหนีไฟ &amp; ใช้ทางออกฉุกเฉิน':(isFhc?'วิธีใช้ตู้ดับเพลิง (FHC)':'วิธีใช้ถังดับเพลิง'))+'</div>'+
       '<div class="ftag-back-pill">4 ขั้นตอน ง่าย ๆ</div>'+
       '<div class="ftag-back-id">รหัส: '+esc(e.id)+' • '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div></div>'+
     '<div class="ftag-back-sheet">'+stepsHtml+'</div>'+
-    '<div class="ftag-back-foot">'+
-      '<div class="ftag-warn-box"><div class="ftag-warn-hdr"><span>⚠️</span><span>ข้อควรระวัง</span></div><ul class="ftag-warn-list">'+warnHtml+'</ul></div>'+
-      '<div class="ftag-sos-card">'+
-        '<div class="ftag-sos-txt"><div class="ftag-sos-lbl">แจ้งเหตุฉุกเฉิน</div><div class="ftag-sos-num"><span>📞</span><span>199</span></div><div class="ftag-sos-sub">สแกนแจ้ง SOS จุดนี้</div></div>'+
-        '<div class="ftag-sos-qr"><img src="'+sosQrUrl+'" alt="SOS QR"></div>'+
-      '</div>'+
-    '</div>'+
+    footHtml+
   '</div></div>';
 }
 function renderFireTagsPage(){
@@ -5075,7 +5228,7 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
   var yrNow = yr || getSelectedTagYear(), yrTh = yrNow + 543;
   var org = (A&&A.settings&&A.settings.ORG_NAME)||'คณะอุตสาหกรรมเกษตร';
   var baseUrl = inspectorBaseUrl();
-  var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id);
+  var inspectUrl = baseUrl + '?' + cfg.qrParam + encodeURIComponent(e.id) + '&via=qr';
   var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(inspectUrl);
   var inspByM={};
   ((store&&store.inspections)||[]).forEach(function(r){
@@ -5105,7 +5258,7 @@ function buildFireTagHtml(e, outerCls, innerCls, yr, optKind){
       '<div class="hdr-th">'+cfg.tagTh+' ประจำปี '+yrTh+'</div>'+
       '<div class="hdr-org">'+esc(org)+' • Green Office</div></div>'+
     '<div class="info"><div style="flex:1;min-width:0"><div class="id-pill">รหัส: '+esc(e.id)+'</div>'+
-      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+'</div>'+(e.dept?'<div><b>หน่วยงาน:</b> '+esc(e.dept)+'</div>':'')+'<div>'+esc(e.location)+'</div><div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
+      '<div class="meta"><div><b>ประเภท:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+')</div><div><b>ตำแหน่ง:</b> '+esc(fireBName(e.buildingId))+' '+esc(e.floor)+(e.location?' • '+esc(e.location):'')+'</div>'+(e.dept?'<div><b>หน่วยงาน:</b> '+esc(e.dept)+'</div>':'')+'<div><b>ครบกำหนดบริการ:</b> '+esc(thaiDate(e.dueDate))+'</div></div></div>'+
       '<div class="qr-box"><img src="'+qrUrl+'" alt="QR"><span>สแกนตรวจเช็ค</span></div></div>'+
     '<table><thead><tr><th>เดือน</th><th>วันที่</th>'+cfg.colShort.map(function(cs){return '<th>'+esc(cs)+'</th>';}).join('')+'<th>ผล</th><th>ผู้ตรวจ</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
     '<div class="foot"><span>✓ = ปกติ &nbsp;&nbsp; ✗ = ชำรุด/แจ้งซ่อม</span><span>ตรวจเช็คเป็นประจำทุกเดือน</span></div>'+
@@ -5188,6 +5341,29 @@ function openFireTagPrintWindow(title, items, yr, optKind, mode){
     '.ftag-sos-sub{font-size:6.4px;font-weight:700;color:#fee2e2;margin-top:.5mm;line-height:1.1}'+
     '.ftag-sos-qr{flex:none;background:#fff;padding:.8mm;border-radius:4px;line-height:0}'+
     '.ftag-sos-qr img{width:15.5mm;height:15.5mm;display:block}'+
+    '.ftag-back.with-nfc .hole-wrap{padding:1.5mm 2mm 1.2mm}'+
+    '.ftag-back.with-nfc .hole{width:4.6mm;height:4.6mm;margin-bottom:.8mm}'+
+    '.ftag-back.with-nfc .hdr-th{font-size:15.5px}'+
+    '.ftag-back.with-nfc .ftag-back-pill{font-size:9.5px;padding:.35mm 3.5mm;margin-top:.5mm}'+
+    '.ftag-back.with-nfc .ftag-back-id{font-size:7.6px;margin-top:.4mm}'+
+    '.ftag-back.with-nfc .ftag-back-sheet{padding:1.1mm 2mm}'+
+    '.ftag-back.with-nfc .ftag-srow{padding:.6mm 0}'+
+    '.ftag-back.with-nfc .ftag-snum{width:5.4mm;height:5.4mm;font-size:10.5px}'+
+    '.ftag-back.with-nfc .ftag-stitle{font-size:13px}'+
+    '.ftag-back.with-nfc .ftag-sdesc{font-size:8.8px;line-height:1.2}'+
+    '.ftag-back.with-nfc .ftag-sart{width:14.2mm;height:14.2mm}'+
+    '.ftag-back.with-nfc .ftag-back-foot{flex-direction:column;gap:1.3mm;margin-top:1.3mm}'+
+    '.ftag-back.with-nfc .ftag-warn-box{flex:none;width:100%;padding:1.1mm 1.8mm}'+
+    '.ftag-back.with-nfc .ftag-warn-hdr{font-size:8.8px;margin-bottom:.2mm}'+
+    '.ftag-back.with-nfc .ftag-warn-list{font-size:7px;line-height:1.22}'+
+    '.ftag-back-nfc-row{display:flex;gap:1.6mm;align-items:center}'+
+    '.ftag-nfc-spot{width:25.4mm;height:25.4mm;border-radius:50%;background:#fff;border:.5mm dashed #0f766e;box-shadow:inset 0 0 0 1mm #f0fdfa;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#0f766e;flex:none;line-height:1.15}'+
+    '.ftag-nfc-spot .nfc-ico{font-size:11px;line-height:1}'+
+    '.ftag-nfc-spot .nfc-ttl{font-size:8.5px;font-weight:800;margin-top:1px}'+
+    '.ftag-nfc-spot .nfc-sub{font-size:6.5px;font-weight:700;color:#115e59;margin-top:.5px}'+
+    '.ftag-nfc-spot .nfc-pill{font-size:6.5px;font-weight:800;background:#0f766e;color:#fff;padding:.3mm 1.4mm;border-radius:99px;margin-top:1px}'+
+    '.ftag-back.with-nfc .ftag-sos-card{flex:1;min-width:0;align-self:stretch;padding:1.4mm 2mm}'+
+    '.ftag-back.with-nfc .ftag-sos-qr img{width:17mm;height:17mm}'+
     '@media print{@page{size:A4 portrait;margin:5mm}body{margin:0}}</style></head><body>'+pagesHtml+'</body></html>');
   w.document.close();
   var waitStart=Date.now();
@@ -5951,6 +6127,35 @@ function printAiExec(){
   var mk=(document.getElementById('dMonth')&&document.getElementById('dMonth').value)||'';
   var html='<div style="font-family:Sarabun,sans-serif;padding:24px;line-height:1.8;font-size:15px;white-space:pre-wrap">'+esc(ta.value)+'</div>';
   openCleanPrint('สรุปรายงานผู้บริหาร '+mk, html);
+}
+function closeSosToolsDrop(){
+  var m=document.getElementById('sosToolsDrop');
+  if(m) m.classList.add('hidden');
+}
+function toggleSosToolsDrop(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  var m=document.getElementById('sosToolsDrop');
+  if(m) m.classList.toggle('hidden');
+}
+if(!window._sosDropBound){
+  window._sosDropBound=true;
+  document.addEventListener('click', function(ev){
+    var w=document.getElementById('sosToolsWrap');
+    if(w && !w.contains(ev.target)) closeSosToolsDrop();
+    if(!ev.target || !ev.target.closest || !ev.target.closest('.adm-drop-wrap')) closeAdminDrops();
+  });
+}
+function closeAdminDrops(exceptId){
+  document.querySelectorAll('.adm-drop-menu').forEach(function(el){
+    if(!exceptId || el.id!==exceptId) el.classList.add('hidden');
+  });
+}
+function toggleAdminDrop(id, ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  var el=document.getElementById(id); if(!el) return;
+  var willShow=el.classList.contains('hidden');
+  closeAdminDrops(id);
+  el.classList.toggle('hidden', !willShow);
 }
 </script>
 <script src="pm.js?v=1"></script>

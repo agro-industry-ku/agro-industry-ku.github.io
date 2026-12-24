@@ -257,9 +257,27 @@
     }).catch(function (e) { if (!silent) fail(e); });
   };
   window.setAcTab = function (tab) {
+    closeAcDrops();
     AC_STATE.tab = tab;
     renderAcShell();
   };
+  window.closeAcDrops = function (exceptId) {
+    document.querySelectorAll('.ac-drop-menu').forEach(function (el) {
+      if (!exceptId || el.id !== exceptId) el.style.display = 'none';
+    });
+  };
+  window.toggleAcDrop = function (id, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var el = document.getElementById(id);
+    if (!el) return;
+    var show = el.style.display !== 'block';
+    closeAcDrops(id);
+    el.style.display = show ? 'block' : 'none';
+  };
+  if (!window._acDropOutsideBound) {
+    window._acDropOutsideBound = true;
+    document.addEventListener('click', function () { closeAcDrops(); });
+  }
   window.openAcDetail = function (acCode, dTab) {
     AC_STATE.detailCode = acNormCode(acCode);
     AC_STATE.detailTab = dTab || 'general';
@@ -283,6 +301,13 @@
     }
 
     var isDet = AC_STATE.tab === 'detail';
+    var isAnalyze = (AC_STATE.tab === 'compare' || AC_STATE.tab === 'energy');
+    var analyzeLbl = AC_STATE.tab === 'compare'
+      ? '🔄 เปรียบเทียบก่อน-หลัง ▾'
+      : (AC_STATE.tab === 'energy' ? '⚡ พลังงาน &amp; Green Office ▾' : '📊 วิเคราะห์ &amp; รายงาน ▾');
+    var dropMenuStyle = 'display:none;position:absolute;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:6px;box-shadow:0 14px 32px rgba(15,23,42,.16);z-index:90';
+    var dropItemStyle = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:9px 11px;border-radius:10px;font-size:13.5px;font-weight:700;color:#0f172a;cursor:pointer;font-family:inherit';
+
     var topBar = '<div class="subnav-bar" style="flex-direction:column;align-items:stretch;gap:10px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
@@ -291,19 +316,30 @@
           '<div class="muted" style="font-size:12px">เชื่อมโยงรหัสเครื่อง (AC_Code) กับ PM ล้าง ซ่อม เปลี่ยน เปรียบเทียบก่อน-หลัง และ Green Office</div></div>' +
         '</div>' +
         '<div class="row wrap" style="gap:6px">' +
-          '<button type="button" class="btn sm light" onclick="loadAcData(false)">🔄 รีเฟรช</button>' +
-          '<button type="button" class="btn sm" style="background:linear-gradient(135deg,#0284c7,#6366f1)" onclick="openAcAiScannerModal()">🤖 AI สแกนป้ายแอร์</button>' +
-          '<button type="button" class="btn sm" style="background:#0f766e" onclick="if(typeof openBatchNfcModal===\'function\')openBatchNfcModal(\'AC\')">📶 เขียน NFC แอร์</button>' +
-          '<button type="button" class="btn sm light" onclick="openAcImportModal()">📤 นำเข้า Excel</button>' +
-          '<button type="button" class="btn sm blue" onclick="exportAcExcel()">📥 ส่งออก Excel</button>' +
           '<button type="button" class="btn sm" onclick="openAcFormModal()">+ เพิ่มทะเบียนแอร์</button>' +
+          '<button type="button" class="btn sm" style="background:linear-gradient(135deg,#0284c7,#6366f1)" onclick="openAcAiScannerModal()">🤖 AI สแกนป้ายแอร์</button>' +
+          '<div style="position:relative;display:inline-block">' +
+            '<button type="button" class="btn sm light" onclick="toggleAcDrop(\'acToolsDrop\',event)">🧰 เครื่องมือ ▾</button>' +
+            '<div id="acToolsDrop" class="ac-drop-menu" style="' + dropMenuStyle + ';right:0">' +
+              '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f0fdfa\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();if(typeof openBatchNfcModal===\'function\')openBatchNfcModal(\'AC\')">📶 เขียน NFC แอร์ (ยกชุด)</button>' +
+              '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f0f9ff\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();openAcImportModal()">📤 นำเข้าข้อมูลจาก Excel</button>' +
+              '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f0f9ff\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();exportAcExcel()">📥 ส่งออกรายงาน Excel</button>' +
+              '<div style="height:1px;background:#e2e8f0;margin:4px 6px"></div>' +
+              '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f8fafc\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();loadAcData(false)">🔄 รีเฟรชฐานข้อมูล</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       '<div class="subnav-pills">' +
         '<button type="button" class="btn sm ' + ((AC_STATE.tab === 'registry' || isDet) ? 'blue' : 'light') + '" onclick="setAcTab(\'registry\')">📋 ทะเบียนเครื่อง (' + d.assets.length + ')</button>' +
-        '<button type="button" class="btn sm ' + (AC_STATE.tab === 'activities' ? 'blue' : 'light') + '" onclick="setAcTab(\'activities\')">🔧 ประวัติ PM / ล้าง / ซ่อม / เปลี่ยน (' + d.activities.length + ')</button>' +
-        '<button type="button" class="btn sm ' + (AC_STATE.tab === 'compare' ? 'blue' : 'light') + '" onclick="setAcTab(\'compare\')">🔄 เปรียบเทียบก่อนและหลัง</button>' +
-        '<button type="button" class="btn sm ' + (AC_STATE.tab === 'energy' ? 'blue' : 'light') + '" onclick="setAcTab(\'energy\')">⚡ พลังงาน &amp; Green Office</button>' +
+        '<button type="button" class="btn sm ' + (AC_STATE.tab === 'activities' ? 'blue' : 'light') + '" onclick="setAcTab(\'activities\')">🔧 ประวัติ PM / ซ่อม (' + d.activities.length + ')</button>' +
+        '<div style="position:relative;display:inline-block">' +
+          '<button type="button" class="btn sm ' + (isAnalyze ? 'blue' : 'light') + '" onclick="toggleAcDrop(\'acAnalyzeDrop\',event)">' + analyzeLbl + '</button>' +
+          '<div id="acAnalyzeDrop" class="ac-drop-menu" style="' + dropMenuStyle + ';left:0">' +
+            '<button type="button" style="' + dropItemStyle + (AC_STATE.tab === 'compare' ? ';background:#e0f2fe;color:#0369a1' : '') + '" onmouseover="this.style.background=\'#f0f9ff\'" onmouseout="this.style.background=\'' + (AC_STATE.tab === 'compare' ? '#e0f2fe' : 'transparent') + '\'" onclick="closeAcDrops();setAcTab(\'compare\')">🔄 เปรียบเทียบก่อนและหลัง</button>' +
+            '<button type="button" style="' + dropItemStyle + (AC_STATE.tab === 'energy' ? ';background:#ecfdf5;color:#047857' : '') + '" onmouseover="this.style.background=\'#ecfdf5\'" onmouseout="this.style.background=\'' + (AC_STATE.tab === 'energy' ? '#ecfdf5' : 'transparent') + '\'" onclick="closeAcDrops();setAcTab(\'energy\')">⚡ พลังงาน &amp; Green Office</button>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
