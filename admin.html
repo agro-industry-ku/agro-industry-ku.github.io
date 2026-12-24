@@ -1336,6 +1336,23 @@
                 <option value="hero-fhc.jpg">🚒 ฮีโร่ตู้ดับเพลิง (FHC)</option>
               </select>
             </label>
+            <div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:#f0fdf4;border:1.5px solid #bbf7d0">
+              <div style="font-weight:800;font-size:14.5px;color:#065f46;margin-bottom:8px">✨ ลูกเล่นหน้ามือถือผู้ตรวจ (เปิด/ปิดได้)</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <label class="field" style="margin:0"><span>🎉 เอฟเฟกต์ใบไม้/พลุฉลองตอนส่งผลตรวจสำเร็จ</span>
+                  <select class="input" id="sMobFxConfetti" style="font-size:14.5px;padding:9px 12px">
+                    <option value="1">✅ เปิดใช้งาน</option>
+                    <option value="0">🔕 ปิด</option>
+                  </select>
+                </label>
+                <label class="field" style="margin:0"><span>📶 แอนิเมชันป้ายเด้งยืนยันตอนแตะ NFC</span>
+                  <select class="input" id="sMobFxNfc" style="font-size:14.5px;padding:9px 12px">
+                    <option value="1">✅ เปิดใช้งาน</option>
+                    <option value="0">🔕 ปิด</option>
+                  </select>
+                </label>
+              </div>
+            </div>
             <div style="margin-top:12px">
               <button type="button" class="btn ghost sm" onclick="installAdminPwa()">📲 วิธีติดตั้งแอปลงหน้าจอมือถือ</button>
             </div>
@@ -3948,6 +3965,8 @@ function fillSet(s){
   if(document.getElementById('sLineAirHour')) document.getElementById('sLineAirHour').value = s.LINE_AIR_HOUR || '8';
   if(document.getElementById('sLineAirHour2')) document.getElementById('sLineAirHour2').value = (s.LINE_AIR_HOUR2 !== undefined) ? s.LINE_AIR_HOUR2 : '13';
   if(document.getElementById('sLineAirThreshold')) document.getElementById('sLineAirThreshold').value = s.LINE_AIR_THRESHOLD || s.PM25_THRESHOLD || '37.5';
+  if(document.getElementById('sMobFxConfetti')) document.getElementById('sMobFxConfetti').value = (s.MOB_FX_CONFETTI === '0') ? '0' : '1';
+  if(document.getElementById('sMobFxNfc')) document.getElementById('sMobFxNfc').value = (s.MOB_FX_NFC_ANIM === '0') ? '0' : '1';
   var depEl=document.getElementById('sDepts');
   if(depEl) depEl.value = s.DEPARTMENTS || DEFAULT_DEPARTMENTS.join('\n');
 }
@@ -4179,6 +4198,8 @@ function saveSet(){
          LINE_EQUIP_TOKEN:lEqTk, LINE_EQUIP_TO:lEqTo, LINE_EQUIP_MODE:lEqMode,
          LINE_REMIND_ENABLED:lRemEn, LINE_REMIND_FREQ:lRemFr, LINE_REMIND_DAY:lRemDy, LINE_REMIND_HOUR:lRemHr, LINE_REMIND_DUE_DAYS:lRemDue,
          LINE_AIR_ENABLED:lAirEn, LINE_AIR_TOKEN:lAirTk, LINE_AIR_TO:lAirTo, LINE_AIR_HOUR:lAirHr, LINE_AIR_HOUR2:lAirHr2, LINE_AIR_THRESHOLD:lAirTh,
+         MOB_FX_CONFETTI:(document.getElementById('sMobFxConfetti')&&document.getElementById('sMobFxConfetti').value)||'1',
+         MOB_FX_NFC_ANIM:(document.getElementById('sMobFxNfc')&&document.getElementById('sMobFxNfc').value)||'1',
          DEPARTMENTS:(document.getElementById('sDepts')&&document.getElementById('sDepts').value.trim())||DEFAULT_DEPARTMENTS.join('\n'),
          SOS_PHONE1_LABEL:(document.getElementById('sSosL1')&&document.getElementById('sSosL1').value.trim())||'โทรดับเพลิง',
          SOS_PHONE1_NUM:(document.getElementById('sSosN1')&&document.getElementById('sSosN1').value.trim())||'199',

@@ -88,6 +88,15 @@
   .gnum{width:26px;height:26px;border-radius:50%;background:#10b981;color:#fff;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:5px}
   .gtxt{font-size:13px;font-weight:600;color:#334155;line-height:1.35}
   @media (max-width:440px){.guide-steps{grid-template-columns:1fr;text-align:left}.gstep{display:flex;align-items:center;gap:10px;padding:10px 12px}.gnum{margin-bottom:0;flex:none}}
+  /* ลูกเล่นหน้ามือถือ (Dynamic Sky + Eco Confetti + NFC Wave) */
+  .top.sky-morning,.hero-home.sky-morning{background:linear-gradient(135deg,#0369a1 0%,#0d9488 55%,#10b981 100%)!important}
+  .top.sky-evening,.hero-home.sky-evening{background:linear-gradient(135deg,#c2410c 0%,#d97706 52%,#047857 100%)!important}
+  .top.sky-night,.hero-home.sky-night{background:linear-gradient(135deg,#0f172a 0%,#134e4a 58%,#065f46 100%)!important}
+  .mob-eco-spark{position:fixed;z-index:9999;pointer-events:none;font-size:20px;animation:mobSparkFly 1.15s cubic-bezier(.16,.84,.44,1) forwards}
+  @keyframes mobSparkFly{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(var(--rot))}}
+  .mob-nfc-banner{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-24px);z-index:9998;background:linear-gradient(135deg,#0f766e,#059669);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(4,120,87,.35),0 0 0 0 rgba(16,185,129,.55);opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;white-space:nowrap}
+  .mob-nfc-banner.show{opacity:1;transform:translateX(-50%) translateY(0);animation:mobNfcPulse 1.4s ease-out infinite}
+  @keyframes mobNfcPulse{0%{box-shadow:0 12px 30px rgba(4,120,87,.35),0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 12px 30px rgba(4,120,87,.35),0 0 0 16px rgba(16,185,129,0)}100%{box-shadow:0 12px 30px rgba(4,120,87,.35),0 0 0 0 rgba(16,185,129,0)}}
 
   /* แอนิเมชันลูกเล่นนุ่มนวล */
   @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -3068,7 +3077,87 @@ function submitAcFaultMob(){
   });
 }
 
+function initMobileVisualFx(){
+  // 1) Dynamic Sky ตามช่วงเวลา + แตะมาสคอตเล่นได้
+  var hr = new Date().getHours();
+  var skyCls = (hr >= 5 && hr < 11) ? 'sky-morning' : (hr >= 17 && hr < 19 ? 'sky-evening' : (hr >= 19 || hr < 5 ? 'sky-night' : ''));
+  if(skyCls){
+    var topEl = document.querySelector('.top');
+    var heroEl = document.querySelector('.hero-home');
+    if(topEl) topEl.classList.add(skyCls);
+    if(heroEl) heroEl.classList.add(skyCls);
+  }
+  var artEl = document.querySelector('.hero-home .hero-art');
+  if(artEl){
+    artEl.style.cursor = 'pointer';
+    artEl.title = 'แตะน้องมาสคอต';
+    artEl.addEventListener('click', function(ev){
+      burstMobEcoSparks(ev.clientX || window.innerWidth/2, ev.clientY || 120, 8);
+      var quotes = ['รักษ์โลกเริ่มได้ที่เรา 💚','ลดใช้กระดาษ ช่วยลดโลกร้อน 🌿','AGRO-INDUSTRY.KU สู้ๆ! 🌾','ความปลอดภัยมาก่อนเสมอ 🧯'];
+      if(typeof toast === 'function') toast(quotes[Math.floor(Math.random()*quotes.length)], 2200);
+    });
+  }
+  // 2) Hook ป้ายแจ้งเตือนสำเร็จสำหรับ Eco Confetti (เช็คค่าเปิด/ปิดจาก Settings)
+  if(typeof window.toast === 'function' && !window._mobFxToastWrapped){
+    window._mobFxToastWrapped = true;
+    var origToast = window.toast;
+    window.toast = function(msg, ms){
+      origToast(msg, ms);
+      if(String(msg||'').indexOf('✅') >= 0 || String(msg||'').indexOf('สำเร็จ') >= 0){
+        if(!window.APP || window.APP.mobFxConfetti !== false){
+          playMobEcoConfetti();
+        }
+      }
+    };
+  }
+  // 3) แอนิเมชันป้ายเด้งตอนแตะ NFC (เช็คค่าเปิด/ปิดจาก Settings)
+  var qs = location.search || '';
+  if(/[?&]src=nfc\b/i.test(qs)){
+    setTimeout(function(){
+      if(!window.APP || window.APP.mobFxNfcAnim !== false){
+        showMobNfcWave();
+      }
+    }, 550);
+  }
+}
+function burstMobEcoSparks(x, y, cnt){
+  var icons = ['🌿','🍃','💚','✨','🌱','🎉'];
+  for(var i=0;i<(cnt||12);i++){
+    var s = document.createElement('span');
+    s.className = 'mob-eco-spark';
+    s.textContent = icons[Math.floor(Math.random()*icons.length)];
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    s.style.setProperty('--dx', ((Math.random()-0.5)*220).toFixed(0)+'px');
+    s.style.setProperty('--dy', (-60 - Math.random()*130).toFixed(0)+'px');
+    s.style.setProperty('--rot', ((Math.random()-0.5)*280).toFixed(0)+'deg');
+    document.body.appendChild(s);
+    setTimeout(function(el){ if(el.parentNode) el.parentNode.removeChild(el); }, 1200, s);
+  }
+}
+function playMobEcoConfetti(){
+  burstMobEcoSparks(window.innerWidth*0.3, window.innerHeight*0.45, 9);
+  burstMobEcoSparks(window.innerWidth*0.7, window.innerHeight*0.45, 9);
+  try{ if(navigator.vibrate) navigator.vibrate([35, 30, 50]); }catch(e){}
+}
+function showMobNfcWave(){
+  var old = document.getElementById('mobNfcWave');
+  if(old) old.remove();
+  var el = document.createElement('div');
+  el.id = 'mobNfcWave';
+  el.className = 'mob-nfc-banner';
+  el.innerHTML = '📶 ยืนยันจุดตรวจด้วย NFC แล้ว ✓';
+  document.body.appendChild(el);
+  try{ if(navigator.vibrate) navigator.vibrate([40, 30, 60]); }catch(e){}
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+  setTimeout(function(){
+    el.classList.remove('show');
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 400);
+  }, 3200);
+}
+
 try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+initMobileVisualFx();
 boot();
 loadHomeAir();
 </script>
