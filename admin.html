@@ -1427,6 +1427,49 @@
                     <button type="button" class="btn sm" style="background:#0284c7" onclick="testLineNow('equip')">🚀 ทดสอบส่งตรวจอุปกรณ์</button>
                   </div>
                 </label>
+
+                <!-- ตั้งเวลาแจ้งเตือนอัตโนมัติ (ยังไม่ตรวจ + ใกล้ครบกำหนด) -->
+                <div style="margin-top:12px;padding:11px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                    <div style="font-weight:800;color:#0f172a;font-size:13.5px">⏰ ตั้งเวลาแจ้งเตือน "ยังไม่ตรวจ &amp; ใกล้ครบกำหนด" อัตโนมัติ</div>
+                    <button type="button" class="btn sm" style="background:#d97706" onclick="sendEquipReminderLineNow()">📢 ส่งสรุปค้างตรวจทันที</button>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+                    <label class="field" style="margin:0"><span>สถานะตั้งเวลา</span>
+                      <select class="input" id="sLineRemindEnabled" style="font-size:13.5px;padding:7px 10px">
+                        <option value="0">🔕 ปิด</option>
+                        <option value="1">✅ เปิดแจ้งอัตโนมัติ</option>
+                      </select>
+                    </label>
+                    <label class="field" style="margin:0"><span>ความถี่การแจ้ง</span>
+                      <select class="input" id="sLineRemindFreq" style="font-size:13.5px;padding:7px 10px" onchange="updLineRemindDayOpts()">
+                        <option value="DAILY">ทุกวัน</option>
+                        <option value="WEEKLY">ทุกสัปดาห์</option>
+                        <option value="MONTHLY">ทุกเดือน</option>
+                      </select>
+                    </label>
+                    <label class="field" id="sLineRemindDayWrap" style="margin:0"><span id="sLineRemindDayLbl">วัน</span>
+                      <select class="input" id="sLineRemindDay" style="font-size:13.5px;padding:7px 10px"></select>
+                    </label>
+                    <label class="field" style="margin:0"><span>เวลาส่ง (น.)</span>
+                      <select class="input" id="sLineRemindHour" style="font-size:13.5px;padding:7px 10px">
+                        <option value="7">07:00 น.</option>
+                        <option value="8">08:00 น.</option>
+                        <option value="9">09:00 น.</option>
+                        <option value="10">10:00 น.</option>
+                        <option value="12">12:00 น.</option>
+                        <option value="13">13:00 น.</option>
+                        <option value="15">15:00 น.</option>
+                        <option value="16">16:00 น.</option>
+                        <option value="17">17:00 น.</option>
+                      </select>
+                    </label>
+                    <label class="field" style="margin:0"><span>เตือนล่วงหน้า (วัน)</span>
+                      <input class="input" id="sLineRemindDueDays" type="number" min="1" max="90" value="14" style="font-size:13.5px;padding:7px 10px">
+                    </label>
+                  </div>
+                  <div class="muted" style="font-size:11.5px;margin-top:6px">ส่งเป็นการ์ด Flex สรุปรวม (ยังไม่ตรวจเดือนนี้ • ใกล้/เกินกำหนดบริการ • แจ้งซ่อม) เข้ากลุ่มตรวจอุปกรณ์ตามเวลาที่ตั้งไว้ (อย่าลืมกด <b>💾 บันทึกการตั้งค่าทั้งหมด</b> ด้านล่างหลังปรับค่าครับ)</div>
+                </div>
               </div>
             </div>
 
@@ -2031,6 +2074,11 @@ function openFirstPending(){
 function openSub(id){
   loading(true,'กำลังเปิดรายการ...');
   callApi('getSubmissionDetail',{pin:PIN, subId:id}).then(function(d){ loading(false); CUR=d; closeM(); go('sub'); renderSub(false); }).catch(fail);
+}
+function openM(h){
+  var b=document.getElementById('mBody'), bg=document.getElementById('mBg');
+  if(b) b.innerHTML=(h==null?'':h);
+  if(bg) bg.classList.remove('hidden');
 }
 function closeM(){ document.getElementById('mBg').classList.add('hidden'); }
 function inspectorBaseUrl(){
@@ -3824,6 +3872,11 @@ function fillSet(s){
     leBg.className = 'badge ' + (okEq ? 'b-verified' : 'b-pending');
   }
   if(leCl) leCl.classList.toggle('hidden', !s.HAS_LINE_EQUIP_TOKEN);
+  if(document.getElementById('sLineRemindEnabled')) document.getElementById('sLineRemindEnabled').value = s.LINE_REMIND_ENABLED || '0';
+  if(document.getElementById('sLineRemindFreq')) document.getElementById('sLineRemindFreq').value = s.LINE_REMIND_FREQ || 'WEEKLY';
+  if(document.getElementById('sLineRemindHour')) document.getElementById('sLineRemindHour').value = s.LINE_REMIND_HOUR || '8';
+  if(document.getElementById('sLineRemindDueDays')) document.getElementById('sLineRemindDueDays').value = s.LINE_REMIND_DUE_DAYS || '14';
+  updLineRemindDayOpts(s.LINE_REMIND_DAY || '1');
   var depEl=document.getElementById('sDepts');
   if(depEl) depEl.value = s.DEPARTMENTS || DEFAULT_DEPARTMENTS.join('\n');
 }
@@ -3858,6 +3911,45 @@ function pickLineIdFromWebhook(inputId){
       }).join('')+
       '</div>';
     openM(h);
+  }).catch(fail);
+}
+function updLineRemindDayOpts(savedDay){
+  var freqEl=document.getElementById('sLineRemindFreq');
+  var dayEl=document.getElementById('sLineRemindDay');
+  var wrap=document.getElementById('sLineRemindDayWrap');
+  var lbl=document.getElementById('sLineRemindDayLbl');
+  if(!freqEl || !dayEl || !wrap) return;
+  var freq=freqEl.value||'WEEKLY';
+  if(freq==='DAILY'){
+    wrap.classList.add('hidden');
+    return;
+  }
+  wrap.classList.remove('hidden');
+  var cur=(savedDay!==undefined && savedDay!==null) ? String(savedDay) : (dayEl.value||'1');
+  if(freq==='WEEKLY'){
+    if(lbl) lbl.textContent='วันในสัปดาห์';
+    var wDays=[['1','วันจันทร์'],['2','วันอังคาร'],['3','วันพุธ'],['4','วันพฤหัสบดี'],['5','วันศุกร์'],['6','วันเสาร์'],['0','วันอาทิตย์']];
+    dayEl.innerHTML=wDays.map(function(x){ return '<option value="'+x[0]+'">'+x[1]+'</option>'; }).join('');
+    dayEl.value=(['0','1','2','3','4','5','6'].indexOf(cur)>=0) ? cur : '1';
+  } else {
+    if(lbl) lbl.textContent='วันที่ของเดือน';
+    var opts=[];
+    for(var d=1;d<=28;d++) opts.push('<option value="'+d+'">วันที่ '+d+'</option>');
+    dayEl.innerHTML=opts.join('');
+    var dn=parseInt(cur,10);
+    dayEl.value=(dn>=1 && dn<=28) ? String(dn) : '1';
+  }
+}
+function sendEquipReminderLineNow(){
+  var tk=(document.getElementById('sLineEquipToken')&&document.getElementById('sLineEquipToken').value.trim())||'';
+  var to=(document.getElementById('sLineEquipTo')&&document.getElementById('sLineEquipTo').value.trim())||'';
+  var dueD=(document.getElementById('sLineRemindDueDays')&&document.getElementById('sLineRemindDueDays').value)||'14';
+  if(!to) return toast('กรุณากรอก Group ID / User ID ปลายทางฝั่งตรวจอุปกรณ์ก่อนครับ');
+  loading(true, 'กำลังรวบรวมรายการค้างตรวจ/ใกล้ครบกำหนด และส่งเข้า LINE...');
+  callApi('sendEquipReminderLine', {pin:PIN, token:tk, to:to, dueDays:dueD}).then(function(r){
+    loading(false);
+    var sm=(r&&r.summary)||{};
+    toast('✅ ส่งการ์ดสรุปเข้า LINE แล้ว! (ยังไม่ตรวจ '+(sm.wait||0)+' • ใกล้ครบกำหนด '+(sm.due||0)+' • แจ้งซ่อม '+(sm.repair||0)+')', 6000);
   }).catch(fail);
 }
 function testLineNow(ch){
@@ -3984,12 +4076,18 @@ function saveSet(){
   var lEqTk=(document.getElementById('sLineEquipToken')&&document.getElementById('sLineEquipToken').value.trim())||'';
   var lEqTo=(document.getElementById('sLineEquipTo')&&document.getElementById('sLineEquipTo').value.trim())||'';
   var lEqMode=(document.getElementById('sLineEquipMode')&&document.getElementById('sLineEquipMode').value)||'ALL';
+  var lRemEn=(document.getElementById('sLineRemindEnabled')&&document.getElementById('sLineRemindEnabled').value)||'0';
+  var lRemFr=(document.getElementById('sLineRemindFreq')&&document.getElementById('sLineRemindFreq').value)||'WEEKLY';
+  var lRemDy=(document.getElementById('sLineRemindDay')&&document.getElementById('sLineRemindDay').value)||'1';
+  var lRemHr=(document.getElementById('sLineRemindHour')&&document.getElementById('sLineRemindHour').value)||'8';
+  var lRemDue=(document.getElementById('sLineRemindDueDays')&&document.getElementById('sLineRemindDueDays').value)||'14';
   var o={ORG_NAME:sORG.value,REPORT_INSPECTOR_NAME:sRIN.value,REPORT_INSPECTOR_POSITION:sRIP.value,VERIFIER_NAME:sVN.value,
          VERIFIER_POSITION:sVP.value,WEATHER_SHEET_ID:sWID.value,WEATHER_TAB:sWTAB.value,WEATHER_DATE_COL:sWDC.value,
          PM25_THRESHOLD:sPM.value,WIND_THRESHOLD:sWIND.value,WEATHER_MAX_AGE_HOURS:sAGE.value,
          SOS_NTFY_TOPIC:ntfyVal,
          LINE_SOS_TOKEN:lSosTk, LINE_SOS_TO:lSosTo,
          LINE_EQUIP_TOKEN:lEqTk, LINE_EQUIP_TO:lEqTo, LINE_EQUIP_MODE:lEqMode,
+         LINE_REMIND_ENABLED:lRemEn, LINE_REMIND_FREQ:lRemFr, LINE_REMIND_DAY:lRemDy, LINE_REMIND_HOUR:lRemHr, LINE_REMIND_DUE_DAYS:lRemDue,
          DEPARTMENTS:(document.getElementById('sDepts')&&document.getElementById('sDepts').value.trim())||DEFAULT_DEPARTMENTS.join('\n'),
          SOS_PHONE1_LABEL:(document.getElementById('sSosL1')&&document.getElementById('sSosL1').value.trim())||'โทรดับเพลิง',
          SOS_PHONE1_NUM:(document.getElementById('sSosN1')&&document.getElementById('sSosN1').value.trim())||'199',
