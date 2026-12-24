@@ -1471,52 +1471,6 @@
                   <div class="muted" style="font-size:11.5px;margin-top:6px">ส่งเป็นการ์ด Flex สรุปรวม (ยังไม่ตรวจเดือนนี้ • ใกล้/เกินกำหนดบริการ • แจ้งซ่อม) เข้ากลุ่มตรวจอุปกรณ์ตามเวลาที่ตั้งไว้ (อย่าลืมกด <b>💾 บันทึกการตั้งค่าทั้งหมด</b> ด้านล่างหลังปรับค่าครับ)</div>
                 </div>
               </div>
-
-              <!-- กล่อง 3: LINE แจ้งเตือนฝุ่น PM2.5 เกินค่ามาตรฐาน -->
-              <div style="background:#fff;border:1.5px solid #fdba74;border-radius:14px;padding:12px 14px;margin-top:12px">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-                  <div style="font-weight:800;color:#c2410c;font-size:14.5px">3️⃣ LINE แจ้งเตือนฝุ่น PM2.5 เกินค่ามาตรฐาน (สถานี KU TOWER)</div>
-                  <button type="button" class="btn sm" style="background:#ea580c" onclick="sendAirAlertLineNow()">🍃 ส่งการ์ด PM2.5 ทันที</button>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:8px">
-                  <label class="field" style="margin:0"><span>สถานะแจ้งเตือนฝุ่น</span>
-                    <select class="input" id="sLineAirEnabled" style="font-size:13.5px;padding:7px 10px">
-                      <option value="0">🔕 ปิด</option>
-                      <option value="1">✅ เปิดแจ้งอัตโนมัติเมื่อเกินเกณฑ์</option>
-                    </select>
-                  </label>
-                  <label class="field" style="margin:0"><span>เกณฑ์ PM2.5 (µg/m³)</span>
-                    <input class="input" id="sLineAirThreshold" type="number" step="0.5" min="10" max="300" value="37.5" style="font-size:13.5px;padding:7px 10px">
-                  </label>
-                  <label class="field" style="margin:0"><span>เวลาเช็ครอบที่ 1</span>
-                    <select class="input" id="sLineAirHour" style="font-size:13.5px;padding:7px 10px">
-                      <option value="7">07:00 น.</option>
-                      <option value="8">08:00 น.</option>
-                      <option value="9">09:00 น.</option>
-                      <option value="10">10:00 น.</option>
-                      <option value="11">11:00 น.</option>
-                    </select>
-                  </label>
-                  <label class="field" style="margin:0"><span>เวลาเช็ครอบที่ 2 (สูงสุด 2 ครั้ง/วัน)</span>
-                    <select class="input" id="sLineAirHour2" style="font-size:13.5px;padding:7px 10px">
-                      <option value="">ปิดรอบที่ 2 (ส่งวันละ 1 ครั้ง)</option>
-                      <option value="12">12:00 น.</option>
-                      <option value="13">13:00 น.</option>
-                      <option value="14">14:00 น.</option>
-                      <option value="15">15:00 น.</option>
-                      <option value="16">16:00 น.</option>
-                      <option value="17">17:00 น.</option>
-                    </select>
-                  </label>
-                </div>
-                <label class="field" style="margin:0"><span>รหัสกลุ่ม / ผู้รับปลายทางฝั่งแจ้งเตือนฝุ่น (เว้นว่าง = ใช้กลุ่มเดียวกับตรวจอุปกรณ์)</span>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
-                    <input class="input" id="sLineAirTo" placeholder="เว้นว่างเพื่อใช้กลุ่มตรวจอุปกรณ์ หรือใส่ Group ID แยกต่างหาก" style="flex:1;min-width:180px;font-size:13.5px;padding:8px 11px">
-                    <button type="button" class="btn sm light" onclick="pickLineIdFromWebhook('sLineAirTo')">📥 ดึงรหัสล่าสุด</button>
-                  </div>
-                </label>
-                <div class="muted" style="font-size:11.5px;margin-top:6px">ส่งเป็นการ์ด Flex สีตามระดับคุณภาพอากาศ (ฟ้า/เขียว/เหลือง/ส้ม/แดง) พร้อมค่า PM2.5, TH AQI และคำแนะนำป้องกันสุขภาพ (กันส่งซ้ำวันละ 1 ครั้ง ยกเว้นค่าฝุ่นรุนแรงขึ้น)</div>
-              </div>
             </div>
 
             <div style="margin-top:14px;padding:14px;border-radius:16px;border:1.5px solid #cbd5e1;background:#f8fafc">
@@ -1583,6 +1537,59 @@
                   </select>
                 </label>
               </div>
+            </div>
+
+            <!-- LINE แจ้งเตือนฝุ่น PM2.5 เกินค่ามาตรฐาน -->
+            <div style="background:#fff;border:1.5px solid #fdba74;border-radius:14px;padding:14px 16px;margin-top:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="font-weight:800;color:#c2410c;font-size:14.5px">💬 LINE แจ้งเตือนฝุ่น PM2.5 เกินค่ามาตรฐาน (สถานี KU TOWER)</div>
+                <button type="button" class="btn sm" style="background:#ea580c" onclick="sendAirAlertLineNow()">🍃 ส่งการ์ด PM2.5 ทันที</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px">
+                <label class="field" style="margin:0"><span>สถานะแจ้งเตือนฝุ่น</span>
+                  <select class="input" id="sLineAirEnabled" style="font-size:13.5px;padding:7px 10px">
+                    <option value="0">🔕 ปิด</option>
+                    <option value="1">✅ เปิดแจ้งอัตโนมัติเมื่อเกินเกณฑ์</option>
+                  </select>
+                </label>
+                <label class="field" style="margin:0"><span>เกณฑ์ PM2.5 (µg/m³)</span>
+                  <input class="input" id="sLineAirThreshold" type="number" step="0.5" min="10" max="300" value="37.5" style="font-size:13.5px;padding:7px 10px">
+                </label>
+                <label class="field" style="margin:0"><span>เวลาเช็ครอบที่ 1</span>
+                  <select class="input" id="sLineAirHour" style="font-size:13.5px;padding:7px 10px">
+                    <option value="7">07:00 น.</option>
+                    <option value="8">08:00 น.</option>
+                    <option value="9">09:00 น.</option>
+                    <option value="10">10:00 น.</option>
+                    <option value="11">11:00 น.</option>
+                  </select>
+                </label>
+                <label class="field" style="margin:0"><span>เวลาเช็ครอบที่ 2</span>
+                  <select class="input" id="sLineAirHour2" style="font-size:13.5px;padding:7px 10px">
+                    <option value="">ปิดรอบที่ 2 (1 ครั้ง/วัน)</option>
+                    <option value="12">12:00 น.</option>
+                    <option value="13">13:00 น.</option>
+                    <option value="14">14:00 น.</option>
+                    <option value="15">15:00 น.</option>
+                    <option value="16">16:00 น.</option>
+                    <option value="17">17:00 น.</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field" style="margin-bottom:8px"><span>Channel Access Token (แจ้งเตือนฝุ่น — คนละบอท/คนละ LINE หรือเว้นว่างเพื่อใช้ Token เดียวกับตรวจอุปกรณ์)</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
+                  <input class="input" id="sLineAirToken" type="password" autocomplete="off" placeholder="วาง Token ของ LINE OA ฝั่งฝุ่น PM2.5 (หรือเว้นว่าง)" style="flex:1;min-width:190px;font-size:13.5px;padding:8px 11px">
+                  <button type="button" class="btn sm light" onclick="var i=document.getElementById('sLineAirToken');i.type=(i.type==='password'?'text':'password')">👁️</button>
+                  <button type="button" id="sLineAirClrBtn" class="btn sm light hidden" style="color:#dc2626;border-color:#fecaca" onclick="clearLineTokenNow('air')">🗑️</button>
+                </div>
+              </label>
+              <label class="field" style="margin:0"><span>รหัสกลุ่ม / ผู้รับปลายทางฝั่งแจ้งเตือนฝุ่น (เว้นว่าง = ใช้กลุ่มเดียวกับตรวจอุปกรณ์)</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">
+                  <input class="input" id="sLineAirTo" placeholder="เว้นว่างเพื่อใช้กลุ่มตรวจอุปกรณ์ หรือใส่ Group ID แยกต่างหาก" style="flex:1;min-width:180px;font-size:13.5px;padding:8px 11px">
+                  <button type="button" class="btn sm light" onclick="pickLineIdFromWebhook('sLineAirTo')">📥 ดึงรหัสล่าสุด</button>
+                </div>
+              </label>
+              <div class="muted" style="font-size:11.5px;margin-top:6px">ส่งเป็นการ์ด Flex สีตามระดับคุณภาพอากาศ (ฟ้า/เขียว/เหลือง/ส้ม/แดง) พร้อมค่า PM2.5, TH AQI และคำแนะนำป้องกันสุขภาพ (ส่งสูงสุด 1–2 ครั้งต่อวันเฉพาะเมื่อเกินเกณฑ์)</div>
             </div>
           </div>
 
@@ -3686,6 +3693,7 @@ function previewWeatherPng(){
         '</div>'+
         '<div class="row wrap" style="margin-top:14px;justify-content:flex-end;gap:8px">'+
           '<button class="btn light" onclick="closeM()">ยกเลิก</button>'+
+          '<button class="btn" style="background:#06c755" onclick="sendPreviewedWeatherPngToLine()">💬 ส่งภาพนี้เข้า LINE</button>'+
           '<button class="btn" onclick="savePreviewedWeatherPng()">✅ ยืนยันดาวน์โหลด PNG</button>'+
         '</div>';
       document.getElementById('mBody').innerHTML=h;
@@ -3703,6 +3711,15 @@ function savePreviewedWeatherPng(){
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   closeM();
   toast('📸 บันทึกภาพกราฟ + รูป TH AQI แล้ว ✓');
+}
+function sendPreviewedWeatherPngToLine(){
+  var p=window._lastWeatherPng; if(!p||!p.url) return;
+  loading(true, 'กำลังอัปโหลดภาพการ์ดและส่งเข้า LINE...');
+  callApi('sendAirCardImageLine', {pin:PIN, imageData:p.url, caption:''}).then(function(){
+    loading(false);
+    closeM();
+    toast('💬 ส่งภาพการ์ดคุณภาพอากาศเข้า LINE สำเร็จ! ✓', 5500);
+  }).catch(fail);
 }
 
 function previewWeatherDownload(fmt){
@@ -3923,6 +3940,9 @@ function fillSet(s){
   if(document.getElementById('sLineRemindHour')) document.getElementById('sLineRemindHour').value = s.LINE_REMIND_HOUR || '8';
   if(document.getElementById('sLineRemindDueDays')) document.getElementById('sLineRemindDueDays').value = s.LINE_REMIND_DUE_DAYS || '14';
   updLineRemindDayOpts(s.LINE_REMIND_DAY || '1');
+  var laTk=document.getElementById('sLineAirToken'), laCl=document.getElementById('sLineAirClrBtn');
+  if(laTk){ laTk.value=''; laTk.placeholder = s.HAS_LINE_AIR_TOKEN ? ('ตั้งค่าแล้ว ('+(s.LINE_AIR_TOKEN_HINT||'••••')+') — วางใหม่เพื่อเปลี่ยน') : 'วาง Token ของ LINE OA ฝั่งฝุ่น PM2.5 (หรือเว้นว่าง)'; }
+  if(laCl) laCl.classList.toggle('hidden', !s.HAS_LINE_AIR_TOKEN);
   if(document.getElementById('sLineAirEnabled')) document.getElementById('sLineAirEnabled').value = s.LINE_AIR_ENABLED || '0';
   if(document.getElementById('sLineAirTo')) document.getElementById('sLineAirTo').value = s.LINE_AIR_TO || '';
   if(document.getElementById('sLineAirHour')) document.getElementById('sLineAirHour').value = s.LINE_AIR_HOUR || '8';
@@ -4004,7 +4024,7 @@ function sendEquipReminderLineNow(){
   }).catch(fail);
 }
 function sendAirAlertLineNow(){
-  var tk=(document.getElementById('sLineEquipToken')&&document.getElementById('sLineEquipToken').value.trim())||'';
+  var tk=((document.getElementById('sLineAirToken')&&document.getElementById('sLineAirToken').value.trim())||(document.getElementById('sLineEquipToken')&&document.getElementById('sLineEquipToken').value.trim())||'');
   var to=((document.getElementById('sLineAirTo')&&document.getElementById('sLineAirTo').value.trim())||(document.getElementById('sLineEquipTo')&&document.getElementById('sLineEquipTo').value.trim())||'');
   var th=(document.getElementById('sLineAirThreshold')&&document.getElementById('sLineAirThreshold').value)||'37.5';
   if(!to) return toast('กรุณากรอก Group ID / User ID ปลายทาง (ช่องแจ้งเตือนฝุ่น หรือช่องตรวจอุปกรณ์) ก่อนครับ');
@@ -4027,11 +4047,12 @@ function testLineNow(ch){
   }).catch(fail);
 }
 function clearLineTokenNow(ch){
-  var isEq=(ch==='equip');
-  if(!confirm('ต้องการล้าง Channel Access Token ('+(isEq?'ตรวจอุปกรณ์':'SOS')+') ออกจากระบบใช่ไหม?')) return;
+  var lbl = ch==='equip' ? 'ตรวจอุปกรณ์' : (ch==='air' ? 'แจ้งเตือนฝุ่น PM2.5' : 'SOS');
+  var key = ch==='equip' ? 'CLEAR_LINE_EQUIP_TOKEN' : (ch==='air' ? 'CLEAR_LINE_AIR_TOKEN' : 'CLEAR_LINE_SOS_TOKEN');
+  if(!confirm('ต้องการล้าง Channel Access Token ('+lbl+') ออกจากระบบใช่ไหม?')) return;
   loading(true, 'กำลังล้าง Token...');
   var payload={};
-  payload[isEq?'CLEAR_LINE_EQUIP_TOKEN':'CLEAR_LINE_SOS_TOKEN']='1';
+  payload[key]='1';
   callApi('saveSettings', {pin:PIN, settings:payload}).then(function(s){
     loading(false); A.settings=s; fillSet(s); toast('ล้าง Token เรียบร้อยแล้ว');
   }).catch(fail);
@@ -4145,6 +4166,7 @@ function saveSet(){
   var lRemHr=(document.getElementById('sLineRemindHour')&&document.getElementById('sLineRemindHour').value)||'8';
   var lRemDue=(document.getElementById('sLineRemindDueDays')&&document.getElementById('sLineRemindDueDays').value)||'14';
   var lAirEn=(document.getElementById('sLineAirEnabled')&&document.getElementById('sLineAirEnabled').value)||'0';
+  var lAirTk=(document.getElementById('sLineAirToken')&&document.getElementById('sLineAirToken').value.trim())||'';
   var lAirTo=(document.getElementById('sLineAirTo')&&document.getElementById('sLineAirTo').value.trim())||'';
   var lAirHr=(document.getElementById('sLineAirHour')&&document.getElementById('sLineAirHour').value)||'8';
   var lAirHr2=(document.getElementById('sLineAirHour2')&&document.getElementById('sLineAirHour2').value)||'';
@@ -4156,7 +4178,7 @@ function saveSet(){
          LINE_SOS_TOKEN:lSosTk, LINE_SOS_TO:lSosTo,
          LINE_EQUIP_TOKEN:lEqTk, LINE_EQUIP_TO:lEqTo, LINE_EQUIP_MODE:lEqMode,
          LINE_REMIND_ENABLED:lRemEn, LINE_REMIND_FREQ:lRemFr, LINE_REMIND_DAY:lRemDy, LINE_REMIND_HOUR:lRemHr, LINE_REMIND_DUE_DAYS:lRemDue,
-         LINE_AIR_ENABLED:lAirEn, LINE_AIR_TO:lAirTo, LINE_AIR_HOUR:lAirHr, LINE_AIR_HOUR2:lAirHr2, LINE_AIR_THRESHOLD:lAirTh,
+         LINE_AIR_ENABLED:lAirEn, LINE_AIR_TOKEN:lAirTk, LINE_AIR_TO:lAirTo, LINE_AIR_HOUR:lAirHr, LINE_AIR_HOUR2:lAirHr2, LINE_AIR_THRESHOLD:lAirTh,
          DEPARTMENTS:(document.getElementById('sDepts')&&document.getElementById('sDepts').value.trim())||DEFAULT_DEPARTMENTS.join('\n'),
          SOS_PHONE1_LABEL:(document.getElementById('sSosL1')&&document.getElementById('sSosL1').value.trim())||'โทรดับเพลิง',
          SOS_PHONE1_NUM:(document.getElementById('sSosN1')&&document.getElementById('sSosN1').value.trim())||'199',
