@@ -5572,9 +5572,13 @@ function buildFireTagBackHtml(e, outerCls, innerCls, optKind, withNfc){
   var idParamKey = (k==='FHC') ? 'fhc=' : ((k==='EXIT') ? 'exit=' : 'ext=');
   var sosShortUrl = inspectorBaseUrl() + '?form=SOS&' + idParamKey + encodeURIComponent(e.id);
   var sosQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent(sosShortUrl);
-  var sosCardHtml = '<div class="ftag-sos-card">'+
-      '<div class="ftag-sos-txt"><div class="ftag-sos-lbl" style="font-size:8px;line-height:1.15">แจ้งเหตุฉุกเฉิน</div><div class="ftag-sos-sub" style="font-size:7.6px;margin-bottom:1px;opacity:.95">ศูนย์เกษตรรวมใจ</div><div class="ftag-sos-num" style="font-size:'+(useNfc?'10.8px':'13.5px')+';letter-spacing:-.2px;white-space:nowrap"><span>📞</span><span>02-5795526</span></div></div>'+
-      '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:none"><div class="ftag-sos-qr"><img src="'+sosQrUrl+'" alt="SOS QR"></div><div style="font-size:6.5px;font-weight:800;color:#fef2f2;line-height:1;white-space:nowrap">สแกนแจ้ง SOS</div></div>'+
+  var sosCardHtml = '<div class="ftag-sos-card" style="padding:7px 9px;gap:8px">'+
+      '<div class="ftag-sos-txt" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px">'+
+        '<div class="ftag-sos-lbl" style="font-size:'+(useNfc?'11.5px':'10px')+';font-weight:800;color:#fef08a;line-height:1.15">แจ้งเหตุฉุกเฉิน</div>'+
+        '<div class="ftag-sos-sub" style="font-size:'+(useNfc?'11px':'9.2px')+';font-weight:800;color:#ffffff;margin:0;line-height:1.2">ศูนย์เกษตรรวมใจ</div>'+
+        '<div class="ftag-sos-num" style="font-size:'+(useNfc?'16.5px':'13.5px')+';font-weight:900;letter-spacing:.2px;white-space:nowrap;margin-top:2px;justify-content:center"><span>📞</span><span>02-5795526</span></div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:none"><div class="ftag-sos-qr"><img src="'+sosQrUrl+'" alt="SOS QR"></div><div style="font-size:8px;font-weight:800;color:#fef2f2;line-height:1;white-space:nowrap">สแกนแจ้ง SOS</div></div>'+
     '</div>';
   var warnBoxHtml = '<div class="ftag-warn-box"><div class="ftag-warn-hdr"><span>⚠️</span><span>ข้อควรระวัง</span></div><ul class="ftag-warn-list">'+warnHtml+'</ul></div>';
   var footHtml = useNfc
