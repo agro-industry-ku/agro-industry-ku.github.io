@@ -1,5 +1,5 @@
 {
-  "id": "./index.html?v=7",
+  "id": "./index.html?v=8",
   "name": "AGRO SHIFT • Digital Management Platform",
   "short_name": "AGRO SHIFT",
   "description": "AGRO SHIFT • Digital Management Platform (Green Office & Safety) คณะอุตสาหกรรมเกษตร ม.เกษตรศาสตร์",
@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#ecfdf5",
-  "theme_color": "#065f46",
+  "theme_color": "#ecfdf5",
   "lang": "th",
   "shortcuts": [
     {
@@ -23,15 +23,15 @@
   ],
   "icons": [
     {
-      "src": "hero-phone.png?v=3",
-      "sizes": "512x512",
+      "src": "hero-phone.png?v=5",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "hero-phone.jpg?v=3",
+      "src": "hero-phone.png?v=5",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
