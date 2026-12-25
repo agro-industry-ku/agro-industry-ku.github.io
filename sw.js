@@ -1,4 +1,4 @@
-const CACHE_NAME = 'green-office-pwa-v66';
+const CACHE_NAME = 'green-office-pwa-v67';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const APP_ASSETS = [
   './safety-history.js',
   './nfc.js',
   './styles.css',
-  './manifest.json?v=6',
+  './manifest.json?v=8',
   './manifest-admin.json?v=7',
   './hero-phone.png',
   './hero-phone.jpg',

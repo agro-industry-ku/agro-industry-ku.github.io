@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AGRO SHIFT">
-<link rel="manifest" href="manifest.json?v=6">
+<link rel="manifest" href="manifest.json?v=8">
 <link rel="apple-touch-icon" href="hero-phone.png?v=3">
 <title>AGRO SHIFT • Digital Management Platform (Green Office)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -235,25 +235,29 @@
   .vdo-btn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
   .vdo-btn:hover{background:rgba(255,255,255,.24)}
   /* Modern Animated Launch Splash Screen */
-  #appSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;background:radial-gradient(circle at 20% 15%,#10b981 0%,transparent 48%),radial-gradient(circle at 85% 85%,#14b8a6 0%,transparent 52%),linear-gradient(160deg,#022c22 0%,#065f46 48%,#0f766e 100%);color:#fff;overflow:hidden;transition:opacity .48s cubic-bezier(.4,0,.2,1),transform .48s cubic-bezier(.4,0,.2,1)}
+  #appSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;background:radial-gradient(circle at 82% 14%,rgba(187,247,208,.7) 0%,transparent 48%),radial-gradient(circle at 12% 86%,rgba(167,243,208,.5) 0%,transparent 52%),linear-gradient(160deg,#f8fffb 0%,#ecfdf5 55%,#dcfce7 100%);color:#064e3b;overflow:hidden;transition:opacity .48s cubic-bezier(.4,0,.2,1),transform .48s cubic-bezier(.4,0,.2,1)}
   #appSplash.out{opacity:0;transform:scale(1.06);pointer-events:none}
-  .sp-orb{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none;background:radial-gradient(circle,rgba(167,243,208,.28),transparent 70%)}
+  .sp-wave-tl{position:absolute;top:0;left:0;width:min(300px,62vw);pointer-events:none}
+  .sp-wave-br{position:absolute;bottom:0;right:0;width:min(380px,82vw);pointer-events:none}
+  .sp-fall{position:absolute;top:-40px;opacity:0;pointer-events:none;animation:spFall linear infinite}
+  @keyframes spFall{0%{transform:translate(0,-30px) rotate(0deg);opacity:0}12%{opacity:.78}50%{transform:translate(34px,50vh) rotate(160deg);opacity:.65}88%{opacity:.4}100%{transform:translate(-22px,108vh) rotate(340deg);opacity:0}}
+  .sp-orb{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none;background:radial-gradient(circle,rgba(187,247,208,.45),transparent 70%)}
   .sp-orb.a{width:240px;height:240px;top:-70px;right:-60px;animation:spFloat 5.5s ease-in-out infinite}
   .sp-orb.b{width:200px;height:200px;bottom:-55px;left:-50px;animation:spFloat 6.2s ease-in-out infinite reverse}
   .sp-leaf{position:absolute;font-size:20px;opacity:.26;pointer-events:none;animation:spDrift 7s linear infinite}
   .sp-hero-wrap{position:relative;width:186px;height:186px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-  .sp-ring{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(167,243,208,.35);animation:spPulse 2.2s ease-out infinite}
+  .sp-ring{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(34,197,94,.35);animation:spPulse 2.2s ease-out infinite}
   .sp-ring.r2{animation-delay:1.1s}
-  .sp-glow{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,183,.38) 0%,rgba(16,185,129,.12) 58%,transparent 75%)}
-  .sp-hero{position:relative;z-index:2;width:162px;height:162px;object-fit:contain;filter:drop-shadow(0 16px 28px rgba(0,0,0,.34));animation:spPop .7s cubic-bezier(.34,1.56,.64,1) both,spBob 2.4s ease-in-out .7s infinite}
-  .sp-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(167,243,208,.4);backdrop-filter:blur(8px);font-size:12px;font-weight:700;letter-spacing:.7px;color:#d1fae5;margin-bottom:10px;animation:spUp .55s ease .18s both}
-  .sp-title{font-size:30px;font-weight:800;letter-spacing:-.3px;line-height:1.15;text-align:center;text-shadow:0 4px 16px rgba(0,0,0,.22);animation:spUp .55s ease .28s both}
-  .sp-sub{font-size:14.5px;color:#a7f3d0;margin-top:4px;text-align:center;font-weight:500;animation:spUp .55s ease .38s both}
+  .sp-glow{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.98) 0%,rgba(187,247,208,.5) 62%,transparent 78%);box-shadow:0 14px 34px rgba(16,185,129,.22)}
+  .sp-hero{position:relative;z-index:2;width:162px;height:162px;object-fit:contain;filter:drop-shadow(0 12px 20px rgba(6,78,59,.22));animation:spPop .7s cubic-bezier(.34,1.56,.64,1) both,spBob 2.4s ease-in-out .7s infinite}
+  .sp-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#ffffff;border:1px solid #86efac;box-shadow:0 4px 12px rgba(16,185,129,.12);font-size:12px;font-weight:800;letter-spacing:.7px;color:#047857;margin-bottom:10px;animation:spUp .55s ease .18s both}
+  .sp-title{font-size:32px;font-weight:900;letter-spacing:.5px;line-height:1.15;text-align:center;color:#064e3b;animation:spUp .55s ease .28s both}
+  .sp-sub{font-size:14.5px;color:#047857;margin-top:4px;text-align:center;font-weight:700;animation:spUp .55s ease .38s both}
   .sp-bar-wrap{width:min(230px,68vw);margin-top:28px;animation:spUp .55s ease .45s both}
-  .sp-bar-track{height:6px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
-  .sp-bar-fill{height:100%;width:18%;border-radius:999px;background:linear-gradient(90deg,#86efac,#fde047,#34d399);transition:width .45s cubic-bezier(.4,0,.2,1);box-shadow:0 0 12px rgba(134,239,172,.75)}
-  .sp-txt{text-align:center;font-size:12.5px;color:rgba(209,250,229,.88);margin-top:8px;font-weight:600}
-  .sp-foot{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:11.5px;letter-spacing:.5px;color:rgba(167,243,208,.7);font-weight:600}
+  .sp-bar-track{height:7px;border-radius:999px;background:#d1fae5;overflow:hidden;box-shadow:inset 0 1px 2px rgba(6,78,59,.12)}
+  .sp-bar-fill{height:100%;width:18%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#059669);transition:width .45s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px rgba(34,197,94,.45)}
+  .sp-txt{text-align:center;font-size:12.5px;color:#047857;margin-top:8px;font-weight:700}
+  .sp-foot{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:11.5px;letter-spacing:.5px;color:#065f46;opacity:.8;font-weight:700;z-index:2}
   @keyframes spPop{0%{opacity:0;transform:scale(.55) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
   @keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
   @keyframes spUp{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
@@ -264,12 +268,15 @@
 </head>
 <body>
 <div id="appSplash" aria-hidden="true">
+  <svg class="sp-wave-tl" viewBox="0 0 360 180" fill="none"><path d="M0 0H320C230 58 140 96 0 140V0Z" fill="#bbf7d0" opacity=".65"/><path d="M0 0H240C170 48 95 82 0 112V0Z" fill="#16a34a" opacity=".88"/><path d="M0 0H165C110 38 58 62 0 84V0Z" fill="#065f46"/></svg>
+  <svg class="sp-wave-br" viewBox="0 0 520 220" fill="none"><path d="M520 220H0C145 170 330 135 520 25V220Z" fill="#bbf7d0" opacity=".6"/><path d="M520 220H95C235 175 385 138 520 58V220Z" fill="#22c55e" opacity=".82"/><path d="M520 220H185C310 182 425 148 520 98V220Z" fill="#065f46"/></svg>
+  <svg class="sp-fall" style="left:10%;width:22px;animation-duration:7s;animation-delay:0s" viewBox="0 0 32 32"><path d="M27 5C15 5 7 12 5 25c13-2 20-10 22-20Z" fill="#22c55e"/><path d="M6 25C12 19 18 13 25 7" stroke="#065f46" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <svg class="sp-fall" style="left:30%;width:17px;animation-duration:8.5s;animation-delay:1.6s" viewBox="0 0 32 32"><path d="M27 5C15 5 7 12 5 25c13-2 20-10 22-20Z" fill="#4ade80"/><path d="M6 25C12 19 18 13 25 7" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <svg class="sp-fall" style="left:52%;width:20px;animation-duration:7.5s;animation-delay:3.1s" viewBox="0 0 32 32"><path d="M27 5C15 5 7 12 5 25c13-2 20-10 22-20Z" fill="#16a34a"/><path d="M6 25C12 19 18 13 25 7" stroke="#064e3b" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <svg class="sp-fall" style="left:72%;width:24px;animation-duration:6.8s;animation-delay:2.2s" viewBox="0 0 32 32"><path d="M27 5C15 5 7 12 5 25c13-2 20-10 22-20Z" fill="#34d399"/><path d="M6 25C12 19 18 13 25 7" stroke="#047857" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <svg class="sp-fall" style="left:88%;width:18px;animation-duration:9s;animation-delay:4s" viewBox="0 0 32 32"><path d="M27 5C15 5 7 12 5 25c13-2 20-10 22-20Z" fill="#22c55e"/><path d="M6 25C12 19 18 13 25 7" stroke="#065f46" stroke-width="1.5" stroke-linecap="round"/></svg>
   <div class="sp-orb a"></div>
   <div class="sp-orb b"></div>
-  <span class="sp-leaf" style="left:14%;top:22%;animation-delay:0s">🌿</span>
-  <span class="sp-leaf" style="right:16%;top:28%;animation-delay:1.8s">🍃</span>
-  <span class="sp-leaf" style="left:22%;bottom:24%;animation-delay:3.2s">🌱</span>
-  <span class="sp-leaf" style="right:20%;bottom:20%;animation-delay:4.6s">✨</span>
   <div class="sp-hero-wrap">
     <div class="sp-ring"></div>
     <div class="sp-ring r2"></div>
@@ -277,7 +284,7 @@
     <img class="sp-hero" src="hero-phone.png?v=3" alt="AGRO-INDUSTRY.KU" onerror="this.src='hero-phone.jpg?v=3'">
   </div>
   <div class="sp-pill">🌿 AGRO-INDUSTRY • KU</div>
-  <div class="sp-title" style="letter-spacing:.5px">AGRO <span style="color:#6ee7b7">SHIFT</span></div>
+  <div class="sp-title">AGRO <span style="color:#22c55e">SHIFT</span></div>
   <div class="sp-sub">Digital Management Platform • Green Office</div>
   <div class="sp-bar-wrap">
     <div class="sp-bar-track"><div class="sp-bar-fill" id="spBar"></div></div>
