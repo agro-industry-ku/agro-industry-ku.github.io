@@ -1,4 +1,4 @@
-const CACHE_NAME = 'green-office-pwa-v56';
+const CACHE_NAME = 'green-office-pwa-v58';
 const APP_ASSETS = [
   './',
   './index.html',
