@@ -586,33 +586,165 @@
   @media(max-width:720px){.demo-qbar{max-width:calc(100vw - 20px);border-radius:16px}}
 
   @media(max-width:720px){
-    .hud-top-left{top:8px;left:8px;max-width:calc(100vw - 138px)}
-    .brand-card{padding:4px 7px;gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;border-radius:12px}
-    .brand-card::-webkit-scrollbar{display:none}
-    .brand-t{display:none}
-    .brand-ic{width:24px;height:24px;font-size:13px;border-radius:7px}
-    .clock-badge{font-size:10.5px;padding:2px 7px;flex:none}
-    .clk-mini{flex:none;padding:2px 6px;font-size:10px}
-    .top-right-btns{top:8px;right:8px;gap:4px;z-index:35;flex-wrap:nowrap;justify-content:flex-end}
-    .top-right-btns #btnHudHide{display:none}
-    .fab-btn{padding:5px 8px;font-size:11.5px;white-space:nowrap;border-radius:10px}
-    .minimap-card{display:none}
-    .live-chart-card{left:8px;bottom:8px;width:244px;padding:7px 9px;border-radius:15px}
-    .live-chart-card.mini{width:auto;max-width:calc(100vw - 66px);padding:5px 9px}
-    .live-chart-card .lc-sub{display:none}
-    .live-chart-card .lc-logo-box{width:28px;height:28px;border-radius:8px}
-    .live-chart-card .lc-title{font-size:12px}
-    .cam-pad{right:8px;bottom:8px;padding:4px;gap:4px;border-radius:12px}
-    .cam-pad button{width:32px;height:30px;font-size:13px;border-radius:8px}
     .exec-kpi-grid{grid-template-columns:repeat(2,1fr)}
     .exec-list{grid-template-columns:1fr}
-    .b-studio{width:248px;right:8px;top:54px}
-    .story-bar{font-size:10.5px;padding:3px 9px;max-width:calc(100vw - 16px)}
-    .kpi-pill{min-width:96px;padding:6px 9px}
-    .kpi-v{font-size:14px}
-    .cbtn{padding:7px 9px;font-size:12px}
-    .joy-zone{left:14px;bottom:136px;width:108px;height:108px}
-    .act-zone{right:14px;bottom:136px}
+    .b-studio{width:100%;left:0;right:0;top:auto;bottom:0;height:52vh;border-radius:20px 20px 0 0}
+    .kpi-pill{min-width:90px;padding:6px 7px}
+    .kpi-v{font-size:13.5px}
+    .cbtn{padding:8px 10px;font-size:12.5px}
+  }
+
+  /* ==================== โหมดเกมมือถือ (Mobile Game HUD — ใช้ง่าย กดถนัดนิ้ว โล่งเต็มตา) ==================== */
+  .mob-top-bar,.mob-dock,.mob-exit-game,.mob-mission-pill{display:none}
+  body.mobile-game-ui .hud-top-left,
+  body.mobile-game-ui .top-right-btns,
+  body.mobile-game-ui .cam-pad,
+  body.mobile-game-ui .minimap-card,
+  body.mobile-game-ui .game-keys-bar{display:none!important}
+
+  body.mobile-game-ui .mob-top-bar{
+    position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;z-index:36;
+    display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none;
+  }
+  body.mobile-game-ui .mob-pill{
+    pointer-events:auto;display:inline-flex;align-items:center;gap:5px;
+    background:rgba(15,23,42,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    color:#f8fafc;border:1.5px solid rgba(52,211,153,.45);border-radius:999px;
+    padding:5px 10px;font-size:11.5px;font-weight:800;box-shadow:0 6px 18px rgba(2,6,23,.28);
+    font-variant-numeric:tabular-nums;
+  }
+  body.mobile-game-ui .mob-pill-btn{
+    border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;
+    width:26px;height:26px;font-size:12px;font-weight:900;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;padding:0;font-family:inherit;
+  }
+  body.mobile-game-ui .mob-pill-btn.on{background:#10b981;color:#052e16}
+  body.mobile-game-ui .mob-story-toast{
+    position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 44px);left:50%;transform:translateX(-50%);
+    z-index:32;max-width:calc(100vw - 24px);pointer-events:none;
+    background:rgba(6,78,59,.88);backdrop-filter:blur(8px);color:#ecfdf5;
+    border:1px solid rgba(110,231,183,.45);border-radius:999px;padding:4px 12px;
+    font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 4px 14px rgba(6,78,59,.25);display:none;
+  }
+  body.mobile-game-ui .mob-story-toast.show{display:block}
+
+  /* แถบปุ่มหลักด้านล่างสไตล์เกมมือถือ (5 ปุ่มใหญ่กดง่ายด้วยนิ้วโป้ง) */
+  body.mobile-game-ui .mob-dock{
+    position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:36;display:flex;align-items:center;gap:5px;
+    width:min(96vw,420px);padding:6px 8px;border-radius:22px;
+    background:rgba(15,23,42,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1.5px solid rgba(52,211,153,.45);box-shadow:0 14px 36px rgba(2,6,23,.48);
+  }
+  body.mobile-game-ui.mob-in-game .mob-dock{display:none!important}
+  body.mobile-game-ui .mob-dock-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:7px 3px;border-radius:15px;border:1.5px solid transparent;
+    background:transparent;color:#e2e8f0;font-family:inherit;font-size:10.5px;font-weight:800;
+    cursor:pointer;transition:all .14s;line-height:1.1;
+  }
+  body.mobile-game-ui .mob-dock-btn .mic{font-size:19px;line-height:1}
+  body.mobile-game-ui .mob-dock-btn:active{transform:scale(.93)}
+  body.mobile-game-ui .mob-dock-btn.play{
+    background:linear-gradient(135deg,#10b981,#059669);color:#fff;
+    border-color:rgba(167,243,208,.6);box-shadow:0 4px 14px rgba(16,185,129,.42);
+  }
+  body.mobile-game-ui .mob-dock-btn.on{
+    background:rgba(16,185,129,.22);border-color:#34d399;color:#6ee7b7;
+  }
+
+  /* ปุ่มออกโหมดเดินเล่น (โชว์เฉพาะตอนกำลังเดินเล่นด้วยจอยสติ๊ก) */
+  body.mobile-game-ui.mob-in-game .mob-exit-game{
+    position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 44px);right:10px;z-index:38;
+    display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;
+    background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:2px solid rgba(255,255,255,.75);
+    font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;
+    box-shadow:0 8px 20px rgba(185,28,28,.45);
+  }
+
+  /* แผงเมนูควบคุมแบบ Bottom Sheet สไลด์ขึ้นจากด้านล่าง (เหมือนเมนูเกมมือถือ) */
+  body.mobile-game-ui .side-drawer{
+    top:auto;left:0;right:0;bottom:0;width:100%;max-width:100%;max-height:74vh;
+    border-radius:24px 24px 0 0;border-bottom:none;padding:12px 14px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(0);box-shadow:0 -16px 44px rgba(2,6,23,.45);z-index:45;
+  }
+  body.mobile-game-ui .side-drawer.collapsed{transform:translateY(105%);opacity:0;pointer-events:none}
+  body.mobile-game-ui .side-drawer::before{
+    content:'';display:block;width:44px;height:5px;border-radius:99px;background:#cbd5e1;
+    margin:0 auto 4px;flex:none;
+  }
+
+  /* กราฟพลังงานบนมือถือ: ซ่อนไว้ตอนเริ่ม กดปุ่ม 📊 ค่อยเด้งขึ้นมาสวยๆ กลางล่าง */
+  body.mobile-game-ui .live-chart-card{
+    left:50%!important;top:auto!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;
+    transform:translateX(-50%);width:min(94vw,350px);z-index:37;
+  }
+  body.mobile-game-ui .demo-qbar{
+    bottom:calc(82px + env(safe-area-inset-bottom));max-width:95vw;border-radius:18px;
+    flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:7px 10px;scrollbar-width:none;
+  }
+  body.mobile-game-ui .demo-qbar::-webkit-scrollbar{display:none}
+
+  /* จอยสติ๊ก + ปุ่มแอ็กชันโหมดเกมมือถือ (จัดวางแบบเกมมือถือแท้ ไม่ชนกันแม้จอแคบแนวตั้ง!) */
+  body.mobile-game-ui .joy-zone{left:14px;bottom:max(22px,env(safe-area-inset-bottom));width:106px;height:106px}
+  body.mobile-game-ui .joy-knob{width:46px;height:46px}
+  body.mobile-game-ui .joy-lbl{display:none}
+  body.mobile-game-ui .act-zone{right:14px;bottom:max(22px,env(safe-area-inset-bottom));gap:6px;align-items:flex-end}
+  body.mobile-game-ui .act-row{display:grid;grid-template-columns:46px 68px;grid-template-rows:46px 46px;gap:7px;align-items:center;justify-items:center}
+  body.mobile-game-ui #btnGameCamPreset{grid-column:1;grid-row:1}
+  body.mobile-game-ui #btnGameSprint{grid-column:2;grid-row:1}
+  body.mobile-game-ui .act-row > button[onclick="gameJump()"]{grid-column:1;grid-row:2}
+  body.mobile-game-ui #btnGameAct{grid-column:2;grid-row:2;width:66px;height:66px;font-size:10.5px}
+  body.mobile-game-ui .game-sub-btn{width:44px;height:44px;font-size:9.5px}
+  body.mobile-game-ui .near-hint{font-size:10.5px;padding:4px 9px;max-width:190px}
+  body.mobile-game-ui .eco-mission-card{
+    top:calc(max(8px,env(safe-area-inset-top)) + 44px);left:10px;right:auto;width:210px;padding:8px 10px;
+  }
+  body.mobile-game-ui .eco-mission-card.mob-folded .em-bar,
+  body.mobile-game-ui .eco-mission-card.mob-folded .em-list,
+  body.mobile-game-ui .eco-mission-card.mob-folded .em-gold,
+  body.mobile-game-ui .eco-mission-card.mob-folded .lc-mbtn{display:none!important}
+  body.mobile-game-ui .eco-mission-card.mob-folded{width:auto;padding:5px 11px;border-radius:999px}
+
+  /* โหมดเกมมือถือ "แนวนอน" (Landscape Game Mode — เต็มตาแบบ ROV / PUBG / Roblox!) */
+  @media (orientation:landscape) and (max-height:540px){
+    body.mobile-game-ui .mob-top-bar{
+      top:6px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+    }
+    body.mobile-game-ui .mob-pill{padding:3px 9px;font-size:11px}
+    body.mobile-game-ui .mob-pill-btn{width:24px;height:24px;font-size:11px}
+    body.mobile-game-ui .mob-dock{
+      bottom:8px;padding:4px 7px;width:min(80vw,390px);border-radius:18px;
+    }
+    body.mobile-game-ui .mob-dock-btn{padding:5px 2px;font-size:10px}
+    body.mobile-game-ui .mob-dock-btn .mic{font-size:16px}
+    body.mobile-game-ui .joy-zone{
+      left:max(24px,env(safe-area-inset-left));bottom:14px;width:112px;height:112px;
+    }
+    body.mobile-game-ui .act-zone{
+      right:max(24px,env(safe-area-inset-right));bottom:14px;
+    }
+    body.mobile-game-ui .act-row{grid-template-columns:48px 72px;grid-template-rows:46px 46px;gap:8px}
+    body.mobile-game-ui #btnGameAct{width:70px;height:70px;font-size:11px}
+    body.mobile-game-ui .side-drawer{
+      top:44px;left:auto;right:max(10px,env(safe-area-inset-right));bottom:8px;
+      width:310px;max-width:54vw;max-height:calc(100vh - 52px);border-radius:18px;
+      transform:translateX(0);padding:10px 12px;
+    }
+    body.mobile-game-ui .side-drawer.collapsed{transform:translateX(115%);opacity:0;pointer-events:none}
+    body.mobile-game-ui .side-drawer::before{display:none}
+    body.mobile-game-ui .live-chart-card{
+      left:max(14px,env(safe-area-inset-left))!important;transform:none;
+      bottom:64px!important;width:300px;
+    }
+    body.mobile-game-ui .demo-qbar{bottom:64px;max-width:88vw}
+    body.mobile-game-ui.mob-in-game .mob-exit-game{
+      top:40px;right:max(14px,env(safe-area-inset-right));padding:5px 11px;font-size:11px;
+    }
+    body.mobile-game-ui .eco-mission-card{
+      top:40px;left:max(14px,env(safe-area-inset-left));
+    }
   }
 </style>
 </head>
@@ -620,6 +752,33 @@
 <canvas id="c3d"></canvas>
 <div id="labelsLayer"></div>
 <div id="chatLayer" style="position:fixed;inset:0;pointer-events:none;z-index:16;overflow:hidden"></div>
+
+<!-- Mobile Game Top Bar & Bottom Action Dock (แสดงอัตโนมัติบนมือถือ) -->
+<div class="mob-top-bar" id="mobTopBar">
+  <div class="mob-pill">
+    <span id="mobClkTxt" onclick="openSettingsModal('SCHEDULE')" style="cursor:pointer">🕒 06:15</span>
+    <button class="mob-pill-btn" id="mobPauseBtn" onclick="toggleSimPause()" title="หยุด/เดินเวลา">⏸️</button>
+    <button class="mob-pill-btn on" id="mobSpdBtn" onclick="cycleSimSpeed()" title="ความเร็ว">5x</button>
+  </div>
+  <div class="mob-pill" onclick="toggleMobileChart()" style="cursor:pointer" title="แตะเพื่อเปิด/ปิดกราฟพลังงาน">
+    <span style="color:#fde047">⚡<b id="mobKwVal">0.0</b></span>
+    <span style="opacity:.4">|</span>
+    <span style="color:#38bdf8">💧<b id="mobWVal">0.0</b></span>
+    <button class="mob-pill-btn" id="mobLblBtn" onclick="event.stopPropagation();cycleLabelMode()" title="ป้ายชื่อห้อง">🏷️</button>
+    <button class="mob-pill-btn on" id="mobSndBtn" onclick="event.stopPropagation();toggleSoundFx()" title="เสียง">🔊</button>
+    <button class="mob-pill-btn" id="mobLandBtn" onclick="event.stopPropagation();toggleMobileLandscape()" title="เต็มจอแนวนอน">📲</button>
+  </div>
+</div>
+<div class="mob-story-toast" id="mobStoryToast"></div>
+<button class="mob-exit-game" id="mobExitGameBtn" onclick="toggleMobileWalkMode(false)">✕ ออกโหมดเดิน</button>
+
+<nav class="mob-dock" id="mobGameDock">
+  <button class="mob-dock-btn play" id="mobBtnWalk" onclick="toggleMobileWalkMode()"><span class="mic">🕹️</span><span>เดินเล่น</span></button>
+  <button class="mob-dock-btn" id="mobBtnCam" onclick="cycleMobileCamView()"><span class="mic">🎥</span><span>มุมกล้อง</span></button>
+  <button class="mob-dock-btn" id="mobBtnDemo" onclick="toggleMobileDemoBar()"><span class="mic">🎯</span><span>โชว์ฉาก</span></button>
+  <button class="mob-dock-btn" id="mobBtnChart" onclick="toggleMobileChart()"><span class="mic">📊</span><span>พลังงาน</span></button>
+  <button class="mob-dock-btn" id="mobBtnMenu" onclick="toggleMobileMenuSheet()"><span class="mic">☰</span><span>เมนู</span></button>
+</nav>
 
 <div class="hud-top-left">
   <div class="brand-card">
@@ -1410,7 +1569,7 @@
 <script>
 (function(){
   /* ==================== 1. Scene, Camera, Renderer ==================== */
-  var IS_MOBILE_DEVICE = (window.innerWidth <= 768) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  var IS_MOBILE_DEVICE = (window.innerWidth <= 768) || (window.innerHeight <= 540 && window.innerWidth <= 960) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   var canvas = document.getElementById('c3d');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE_DEVICE, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 1.25 : 2));
@@ -5430,16 +5589,22 @@
     else runWateringScenario();
   };
 
-  /* ==================== 8.5 ระบบควบคุมเกม 3D แท้ (WASD / Sprint / Jump / Drag Camera / Click-to-Walk / Joystick / Gamepad) ==================== */
+  /* ==================== 8.5 ระบบควบคุมเกม 3D แท้ (Dual-Thumb Mobile Game + WASD / Sprint / Jump / Drag Camera / Pinch Zoom / Joystick / Gamepad) ==================== */
   var joyInput = { x: 0, y: 0 }, keyState = {}, gameCamYaw = 0, gameCamPitch = 0.62, gameCamDist = 8.2, gameCamPresetIdx = 0;
   var gameTurnDir = 0, gpBtnPrev = false, gameSprintToggle = false;
   var playerJumpY = 0, playerVelY = 0, playerWalkTarget = null;
-  var gameCamDrag = false, gameCamDragMoved = false, gameCamLastX = 0, gameCamLastY = 0;
+  var gameCamDrag = false, gameCamPointerId = null, gameCamDragMoved = false, gameCamLastX = 0, gameCamLastY = 0;
+  var gameTouchPts = {}, gamePinchDist0 = 0, gamePinchCam0 = 8.2;
   var joyPad = document.getElementById('joyPad'), joyKnob = document.getElementById('joyKnob');
   var joyActiveId = null;
 
+  function mobHaptic(ms) {
+    try { if (IS_MOBILE_DEVICE && navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {}
+  }
+
   window.toggleGameSprint = function() {
     gameSprintToggle = !gameSprintToggle;
+    mobHaptic(10);
     var b = document.getElementById('btnGameSprint');
     if (b) b.classList.toggle('on', gameSprintToggle);
   };
@@ -5448,6 +5613,7 @@
     if (playerJumpY <= 0.02) {
       playerVelY = 6.2;
       playerJumpY = 0.03;
+      mobHaptic(15);
     }
   };
   window.cycleGameCamPreset = function() {
@@ -5459,32 +5625,65 @@
     gameCamPresetIdx = (gameCamPresetIdx + 1) % presets.length;
     gameCamDist = presets[gameCamPresetIdx].dist;
     gameCamPitch = presets[gameCamPresetIdx].pitch;
+    mobHaptic(10);
     spawnSavePop('🎥 มุมกล้อง: ' + presets[gameCamPresetIdx].name, staffPlayer.g.position.x, 2.2, staffPlayer.g.position.z);
   };
 
-  // ลากหน้าจอเพื่อหมุนมุมกล้อง 360° + ก้มเงยได้อิสระเหมือนเกม 3D จริง! + ซูมด้วยล้อเมาส์ + คลิกพื้นเพื่อเดินไปได้
+  // ลากหน้าจอด้วยนิ้วขวาเพื่อหมุนกล้อง 360° พร้อมเดินด้วยจอยซ้ายได้พร้อมกัน (True Dual-Thumb Multi-Touch!) + 2 นิ้วถ่างซูม
   canvas.addEventListener('pointerdown', function(e) {
     if (CUR_MODE !== 'GAME') return;
-    gameCamDrag = true;
-    gameCamDragMoved = false;
-    gameCamLastX = e.clientX;
-    gameCamLastY = e.clientY;
+    if (e.pointerId === joyActiveId) return;
+    gameTouchPts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(gameTouchPts);
+    if (ids.length === 2) {
+      // เริ่มโหมด 2 นิ้วถ่างซูม (Pinch-to-Zoom)
+      var p1 = gameTouchPts[ids[0]], p2 = gameTouchPts[ids[1]];
+      gamePinchDist0 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+      gamePinchCam0 = gameCamDist;
+      gameCamDrag = false;
+      gameCamPointerId = null;
+      return;
+    }
+    if (!gameCamDrag) {
+      gameCamDrag = true;
+      gameCamPointerId = e.pointerId;
+      gameCamDragMoved = false;
+      gameCamLastX = e.clientX;
+      gameCamLastY = e.clientY;
+    }
   });
   window.addEventListener('pointermove', function(e) {
-    if (CUR_MODE !== 'GAME' || !gameCamDrag) return;
+    if (CUR_MODE !== 'GAME') return;
+    if (e.pointerId === joyActiveId) return;
+    if (gameTouchPts[e.pointerId]) {
+      gameTouchPts[e.pointerId].x = e.clientX;
+      gameTouchPts[e.pointerId].y = e.clientY;
+    }
+    var ids = Object.keys(gameTouchPts);
+    if (ids.length === 2 && gamePinchDist0 > 0) {
+      var p1 = gameTouchPts[ids[0]], p2 = gameTouchPts[ids[1]];
+      var dNow = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+      gameCamDist = Math.max(4.2, Math.min(16.5, gamePinchCam0 * (gamePinchDist0 / dNow)));
+      return;
+    }
+    if (!gameCamDrag || e.pointerId !== gameCamPointerId) return;
     var dx = e.clientX - gameCamLastX, dy = e.clientY - gameCamLastY;
     if (Math.abs(dx) > 2 || Math.abs(dy) > 2) gameCamDragMoved = true;
     gameCamLastX = e.clientX;
     gameCamLastY = e.clientY;
-    gameCamYaw -= dx * 0.0075;
+    var sens = IS_MOBILE_DEVICE ? 0.0085 : 0.0075;
+    gameCamYaw -= dx * sens;
     gameCamPitch = Math.max(0.24, Math.min(1.22, gameCamPitch + dy * 0.0055));
   });
-  window.addEventListener('pointerup', function(e) {
-    if (!gameCamDrag) return;
+  function endGameCamPointer(e) {
+    delete gameTouchPts[e.pointerId];
+    if (Object.keys(gameTouchPts).length < 2) gamePinchDist0 = 0;
+    if (!gameCamDrag || e.pointerId !== gameCamPointerId) return;
     var wasDrag = gameCamDragMoved;
     gameCamDrag = false;
+    gameCamPointerId = null;
     if (CUR_MODE === 'GAME' && !wasDrag && e.target === canvas) {
-      // คลิกพื้นเพื่อเดินไปจุดนั้นได้ทันทีเหมือนเกม RPG!
+      // แตะพื้นเพื่อเดินไปจุดนั้นได้ทันทีเหมือนเกม RPG!
       var rect = canvas.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -5499,7 +5698,9 @@
         }
       }
     }
-  });
+  }
+  window.addEventListener('pointerup', endGameCamPointer);
+  window.addEventListener('pointercancel', endGameCamPointer);
   canvas.addEventListener('wheel', function(e) {
     if (CUR_MODE !== 'GAME') return;
     e.preventDefault();
@@ -5510,21 +5711,26 @@
     var rect = joyPad.getBoundingClientRect();
     var rx = cx - (rect.left + rect.width / 2);
     var ry = cy - (rect.top + rect.height / 2);
-    var maxR = rect.width * 0.36;
+    var maxR = rect.width * 0.38;
     var dist = Math.sqrt(rx * rx + ry * ry);
     if (dist > maxR) { rx = (rx / dist) * maxR; ry = (ry / dist) * maxR; }
     joyKnob.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
     joyInput.x = rx / maxR;
     joyInput.y = ry / maxR;
+    // เรืองแสงขอบจอยเมื่อดันสุด (เหมือนเกมมือถือ!)
+    joyPad.style.borderColor = (dist / maxR > 0.85) ? '#34d399' : 'rgba(255,255,255,.72)';
   }
   joyPad.addEventListener('pointerdown', function(e) {
     e.stopPropagation();
+    e.preventDefault();
     joyActiveId = e.pointerId;
-    joyPad.setPointerCapture(e.pointerId);
+    try { joyPad.setPointerCapture(e.pointerId); } catch (err) {}
+    mobHaptic(8);
     updateJoyFromClient(e.clientX, e.clientY);
   });
   joyPad.addEventListener('pointermove', function(e) {
     if (e.pointerId !== joyActiveId) return;
+    e.stopPropagation();
     updateJoyFromClient(e.clientX, e.clientY);
   });
   function releaseJoy(e) {
@@ -5532,6 +5738,7 @@
     joyActiveId = null;
     joyInput.x = 0; joyInput.y = 0;
     joyKnob.style.transform = 'translate(0px,0px)';
+    joyPad.style.borderColor = 'rgba(255,255,255,.72)';
   }
   joyPad.addEventListener('pointerup', releaseJoy);
   joyPad.addEventListener('pointercancel', releaseJoy);
@@ -5644,6 +5851,7 @@
   }
 
   window.gameInteract = function() {
+    mobHaptic(18);
     var t = findNearestTarget();
     if (!t) {
       spawnSavePop('🚶 เดินเข้าใกล้ห้อง ถังขยะ หรืออุปกรณ์เพื่อใช้งาน', staffPlayer.g.position.x, 2.0, staffPlayer.g.position.z);
@@ -6094,16 +6302,16 @@
       var actBtn = document.getElementById('btnGameAct');
       var actIc  = document.getElementById('btnGameActIc');
       var actTxt = document.getElementById('btnGameActTxt');
-      if (hintEl) hintEl.textContent = near ? (near.label + ' — กด E') : '🚶 เดินเข้าใกล้เพื่อนร่วมงาน ห้อง ถังขยะ ลิฟต์ หรืออุปกรณ์';
+      if (hintEl) hintEl.textContent = near ? (near.label + (IS_MOBILE_DEVICE ? ' — แตะปุ่มสีส้ม' : ' — กด E')) : '🚶 เดินเข้าใกล้เพื่อนร่วมงาน ห้อง ถังขยะ ลิฟต์ หรืออุปกรณ์';
       if (actBtn) actBtn.classList.toggle('ready', !!near);
       if (actIc && actTxt) {
-        if (!near) { actIc.textContent = '⚡'; actTxt.textContent = 'ใช้งาน (E)'; }
-        else if (near.kind === 'chat') { actIc.textContent = '💬'; actTxt.textContent = 'คุย (E)'; }
+        if (!near) { actIc.textContent = '⚡'; actTxt.textContent = IS_MOBILE_DEVICE ? 'ใช้งาน' : 'ใช้งาน (E)'; }
+        else if (near.kind === 'chat') { actIc.textContent = '💬'; actTxt.textContent = IS_MOBILE_DEVICE ? 'คุย' : 'คุย (E)'; }
         else if (near.kind === 'bin')  { actIc.textContent = '♻️'; actTxt.textContent = 'ทิ้งขยะ'; }
         else if (near.kind === 'room') { actIc.textContent = '💡'; actTxt.textContent = 'ไฟ/แอร์'; }
         else if (near.kind === 'elev') { actIc.textContent = '🛗'; actTxt.textContent = 'ลิฟต์'; }
         else if (near.kind === 'fire') { actIc.textContent = '🧯'; actTxt.textContent = 'ตรวจถัง'; }
-        else { actIc.textContent = '⚡'; actTxt.textContent = 'โต้ตอบ (E)'; }
+        else { actIc.textContent = '⚡'; actTxt.textContent = IS_MOBILE_DEVICE ? 'โต้ตอบ' : 'โต้ตอบ (E)'; }
       }
     } else if (CAM_POS && CAM_TARGET) {
       camera.position.lerp(CAM_POS, 0.055);
@@ -13059,21 +13267,147 @@
   applyBuildingStateForTime(SIM_MIN);
   setStory('🕒 โหมดจำลองตามเวลาจริง (06:15 น.) — กำลังเข้าสู่รอบรดน้ำสวนเช้า 06:30 น. • คลิกนาฬิกาเพื่อปรับเวลาได้ทุกกิจกรรม');
 
-  // ปรับโหมดมือถืออัตโนมัติ: ย่อกราฟ + ซ่อนแผนที่ 2D + ย่อแถบปุ่มบนให้กระชับไม่ซ้อนกันในแนวตั้ง
+  // ปรับโหมดเกมมือถืออัตโนมัติ (Mobile Game UI): โล่งเต็มตา กดง่ายด้วยนิ้วโป้ง มีปุ่มเดินเล่น+สลับมุมกล้อง+เมนูสไลด์ล่าง
+  var MOB_CAM_IDX = 0;
+  window.toggleMobileWalkMode = function(forceVal) {
+    var gh = document.getElementById('gameHud');
+    var isOn = gh && gh.classList.contains('show');
+    var next = (typeof forceVal === 'boolean') ? forceVal : !isOn;
+    if (next) {
+      var sd = document.getElementById('sideDrawer');
+      if (sd) sd.classList.add('collapsed');
+      var lc = document.getElementById('liveChartCard');
+      if (lc) lc.classList.add('hidden');
+      var dq = document.getElementById('demoQuickBar');
+      if (dq) dq.classList.remove('show');
+      if (!isOn && typeof toggleQuickGameMode === 'function') toggleQuickGameMode();
+      document.body.classList.add('mob-in-game');
+      var em = document.getElementById('ecoMissionCard');
+      if (em) em.classList.add('mob-folded');
+    } else {
+      if (isOn && typeof toggleQuickGameMode === 'function') toggleQuickGameMode();
+      document.body.classList.remove('mob-in-game');
+    }
+  };
+  window.cycleMobileCamView = function() {
+    var views = [
+      { pos: [2, 32, 26],    tgt: [-1, 0.4, 1],    lbl: '🎥 มุมกล้อง: ภาพรวมอาคาร' },
+      { pos: [0, 14, 22],    tgt: [0, 1.2, 2],     lbl: '🎥 มุมกล้อง: ด้านหน้าอาคาร' },
+      { pos: [-5, 13, 10],   tgt: [-2, 0.8, -3],   lbl: '🎥 มุมกล้อง: ภายในสำนักงาน' },
+      { pos: [16, 15, 18],   tgt: [6, 0.6, 5],     lbl: '🎥 มุมกล้อง: โซนสวน & ห้องประชุม' }
+    ];
+    MOB_CAM_IDX = (MOB_CAM_IDX + 1) % views.length;
+    var v = views[MOB_CAM_IDX];
+    CAM_POS = new THREE.Vector3(v.pos[0], v.pos[1], v.pos[2]);
+    CAM_TARGET = new THREE.Vector3(v.tgt[0], v.tgt[1], v.tgt[2]);
+    if (typeof sfxClick === 'function') sfxClick();
+    var mt = document.getElementById('mobStoryToast');
+    if (mt) {
+      mt.textContent = v.lbl;
+      mt.classList.add('show');
+      clearTimeout(mt._t);
+      mt._t = setTimeout(function() { mt.classList.remove('show'); }, 2200);
+    }
+  };
+  window.toggleMobileChart = function() {
+    var lc = document.getElementById('liveChartCard');
+    if (!lc) return;
+    var willShow = lc.classList.contains('hidden');
+    lc.classList.remove('mini');
+    lc.classList.toggle('hidden', !willShow);
+    var dq = document.getElementById('demoQuickBar');
+    if (willShow && dq) dq.classList.remove('show');
+    var b = document.getElementById('mobBtnChart');
+    if (b) b.classList.toggle('on', willShow);
+    var bd = document.getElementById('mobBtnDemo');
+    if (willShow && bd) bd.classList.remove('on');
+  };
+  window.toggleMobileDemoBar = function() {
+    var dq = document.getElementById('demoQuickBar');
+    if (!dq) return;
+    var willShow = !dq.classList.contains('show');
+    dq.classList.toggle('show', willShow);
+    var lc = document.getElementById('liveChartCard');
+    if (willShow && lc) lc.classList.add('hidden');
+    var bd = document.getElementById('mobBtnDemo');
+    if (bd) bd.classList.toggle('on', willShow);
+    var bc = document.getElementById('mobBtnChart');
+    if (willShow && bc) bc.classList.remove('on');
+  };
+  window.toggleMobileLandscape = function() {
+    var docEl = document.documentElement;
+    var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!isFs) {
+      var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(docEl)).then(function() {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(function() {});
+          }
+        }).catch(function() {});
+      } else {
+        var mt = document.getElementById('mobStoryToast');
+        if (mt) {
+          mt.textContent = '📱 หมุนเครื่องเป็นแนวนอนได้เลยครับ ระบบปรับหน้าจอเกมให้อัตโนมัติ!';
+          mt.classList.add('show');
+          clearTimeout(mt._t);
+          mt._t = setTimeout(function() { mt.classList.remove('show'); }, 2600);
+        }
+      }
+    } else {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) ex.call(document);
+    }
+  };
+
+  window.toggleMobileMenuSheet = function() {
+    if (typeof toggleSideDrawer === 'function') toggleSideDrawer();
+    var sd = document.getElementById('sideDrawer');
+    var b = document.getElementById('mobBtnMenu');
+    if (b && sd) b.classList.toggle('on', !sd.classList.contains('collapsed'));
+  };
+
   if (IS_MOBILE_DEVICE) {
+    document.body.classList.add('mobile-game-ui');
     var lcCard = document.getElementById('liveChartCard');
-    var lcIc = document.getElementById('lcToggleIc');
-    if (lcCard) lcCard.classList.add('mini');
-    if (lcIc) lcIc.textContent = '+';
+    if (lcCard) lcCard.classList.add('hidden');
     if (typeof toggleMiniMap === 'function') toggleMiniMap(false);
-    var lGrp = document.getElementById('leftExtraTools');
-    var lBtn = document.getElementById('btnLeftCollapse');
-    if (lGrp) lGrp.classList.add('collapsed');
-    if (lBtn) lBtn.textContent = '›';
-    var rGrp = document.getElementById('rightExtraBtns');
-    if (rGrp) rGrp.classList.add('collapsed');
-    var dBtn = document.getElementById('btnDrawerToggle');
-    if (dBtn && window.innerWidth <= 480) dBtn.textContent = '☰ เมนู';
+    // แตะหัวการ์ดภารกิจเพื่อพับ/กางได้ในโหมดเดินเล่น
+    var emHead = document.querySelector('#ecoMissionCard .em-head');
+    if (emHead) {
+      emHead.style.cursor = 'pointer';
+      emHead.onclick = function() {
+        var em = document.getElementById('ecoMissionCard');
+        if (em) em.classList.toggle('mob-folded');
+      };
+    }
+    // ซิงค์ค่าเวลา / พลังงาน / ปุ่มเสียง / สถานะเรื่องราวขึ้นแถบ Mobile Game Bar อัตโนมัติ
+    setInterval(function() {
+      var cSrc = document.getElementById('simClock');
+      var cDst = document.getElementById('mobClkTxt');
+      if (cSrc && cDst) cDst.textContent = cSrc.textContent.replace(' น.', '');
+      var pSrc = document.getElementById('btnClockPause');
+      var pDst = document.getElementById('mobPauseBtn');
+      if (pSrc && pDst) pDst.textContent = pSrc.textContent;
+      var sSrc = document.getElementById('btnClockSpd');
+      var sDst = document.getElementById('mobSpdBtn');
+      if (sSrc && sDst) sDst.textContent = sSrc.textContent.replace('⚡ ', '');
+      var kwSrc = document.getElementById('lcKwNow');
+      var kwDst = document.getElementById('mobKwVal');
+      if (kwSrc && kwDst) kwDst.textContent = kwSrc.textContent;
+      var wSrc = document.getElementById('lcWaterNow');
+      var wDst = document.getElementById('mobWVal');
+      if (wSrc && wDst) wDst.textContent = wSrc.textContent;
+      var snSrc = document.getElementById('btnSoundToggle');
+      var snDst = document.getElementById('mobSndBtn');
+      if (snSrc && snDst) {
+        snDst.textContent = snSrc.textContent;
+        snDst.classList.toggle('on', snSrc.classList.contains('on'));
+      }
+      var gh = document.getElementById('gameHud');
+      if (gh) document.body.classList.toggle('mob-in-game', gh.classList.contains('show'));
+    }, 450);
   }
   animate();
 })();
