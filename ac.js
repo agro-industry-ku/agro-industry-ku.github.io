@@ -32,15 +32,17 @@
   ];
 
   var AC_STATE = window.AC_STATE = {
-    tab: 'registry', // registry | detail | activities | compare | energy
+    tab: 'registry', // registry | detail | activities | tickets | compare | energy
     detailCode: '',
     detailTab: 'general', // general | tech | pm | repair | beforeAfter | energy | docs
     data: null,
     filters: {
       q: '', b: '', fl: '', inv: '', ref: '', st: '',
       actType: '', actCode: '', actMonth: '',
-      repBuilding: ''
+      repBuilding: '',
+      ticketStatus: 'รอตรวจสอบ', ticketQ: ''
     },
+    ticketExtraCodes: {},
     simBefore: '',
     simAfter: ''
   };
@@ -308,6 +310,12 @@
     var dropMenuStyle = 'display:none;position:absolute;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:6px;box-shadow:0 14px 32px rgba(15,23,42,.16);z-index:90';
     var dropItemStyle = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:9px 11px;border-radius:10px;font-size:13.5px;font-weight:700;color:#0f172a;cursor:pointer;font-family:inherit';
 
+    var allTickets = d.facultyTickets || [];
+    var pendingTkCount = allTickets.filter(function (t) { return t.syncStatus === 'รอตรวจสอบ'; }).length;
+    var tkBadge = pendingTkCount > 0
+      ? ' <span style="background:#ef4444;color:#fff;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;margin-left:3px">' + pendingTkCount + '</span>'
+      : ' (' + allTickets.length + ')';
+
     var topBar = '<div class="subnav-bar" style="flex-direction:column;align-items:stretch;gap:10px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
@@ -323,7 +331,7 @@
             '<div id="acToolsDrop" class="ac-drop-menu" style="' + dropMenuStyle + ';right:0">' +
               '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f0fdfa\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();if(typeof openBatchNfcModal===\'function\')openBatchNfcModal(\'AC\')">📶 เขียน NFC แอร์ (ยกชุด)</button>' +
               '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f0f9ff\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();openAcImportModal()">📤 นำเข้าข้อมูลจาก Excel</button>' +
-              '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f0f9ff\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();exportAcExcel()">📥 ส่งออกรายงาน Excel</button>' +
+              '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#ecfdf5\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();openAcExportModal()">📥 ส่งออกไฟล์ (XLSX / XLS / CSV / Word / PDF / JSON)</button>' +
               '<div style="height:1px;background:#e2e8f0;margin:4px 6px"></div>' +
               '<button type="button" style="' + dropItemStyle + '" onmouseover="this.style.background=\'#f8fafc\'" onmouseout="this.style.background=\'transparent\'" onclick="closeAcDrops();loadAcData(false)">🔄 รีเฟรชฐานข้อมูล</button>' +
             '</div>' +
@@ -333,6 +341,7 @@
       '<div class="subnav-pills">' +
         '<button type="button" class="btn sm ' + ((AC_STATE.tab === 'registry' || isDet) ? 'blue' : 'light') + '" onclick="setAcTab(\'registry\')">📋 ทะเบียนเครื่อง (' + d.assets.length + ')</button>' +
         '<button type="button" class="btn sm ' + (AC_STATE.tab === 'activities' ? 'blue' : 'light') + '" onclick="setAcTab(\'activities\')">🔧 ประวัติ PM / ซ่อม (' + d.activities.length + ')</button>' +
+        '<button type="button" class="btn sm ' + (AC_STATE.tab === 'tickets' ? 'blue' : 'light') + '" onclick="setAcTab(\'tickets\')">📩 แจ้งซ่อมคณะ' + tkBadge + '</button>' +
         '<div style="position:relative;display:inline-block">' +
           '<button type="button" class="btn sm ' + (isAnalyze ? 'blue' : 'light') + '" onclick="toggleAcDrop(\'acAnalyzeDrop\',event)">' + analyzeLbl + '</button>' +
           '<div id="acAnalyzeDrop" class="ac-drop-menu" style="' + dropMenuStyle + ';left:0">' +
@@ -346,6 +355,7 @@
     var body = '';
     if (AC_STATE.tab === 'detail') body = renderAcDetailView();
     else if (AC_STATE.tab === 'activities') body = renderAcActivitiesHub();
+    else if (AC_STATE.tab === 'tickets') body = renderAcTicketsHub();
     else if (AC_STATE.tab === 'compare') body = renderAcCompareHub();
     else if (AC_STATE.tab === 'energy') body = renderAcEnergyHub();
     else body = renderAcRegistryHub();
@@ -453,6 +463,7 @@
         '<div><h3>📋 ทะเบียนเครื่องปรับอากาศ (Air Conditioner Asset Registry)</h3>' +
         '<div class="muted" style="font-size:12.5px">คลิกแถวใดก็ได้เพื่อเปิดหน้ารายละเอียด 7 แท็บ • แสดง ' + filtered.length + ' จาก ' + all.length + ' เครื่อง</div></div>' +
         '<div class="row wrap" style="gap:6px">' +
+          '<button type="button" class="btn sm blue" onclick="openAcExportModal()">📥 ส่งออกไฟล์</button>' +
           '<button type="button" class="btn sm light" onclick="openAcAuditLogModal()">🕘 ประวัติเปลี่ยนแปลง (' + (d.changeLogs || []).length + ')</button>' +
           '<button type="button" class="btn sm" onclick="openAcFormModal()">+ เพิ่มทะเบียนเครื่อง</button>' +
         '</div>' +
@@ -1241,8 +1252,12 @@
       '<div class="sec-title"><div><h3>⚡ เชื่อมข้อมูลทะเบียนกับระบบคำนวณพลังงาน &amp; รายงาน Green Office</h3>' +
         '<div class="muted" style="font-size:12.5px">คำนวณตรงจากสเปกและชั่วโมง/วันใช้งานในทะเบียนกลาง (ค่าไฟ ' + ec.electricRate + ' ฿/kWh • Factor ' + ec.co2Factor + ' kgCO₂e/kWh)</div></div>' +
         '<div class="row wrap" style="gap:6px">' +
-          '<button type="button" class="btn sm blue" onclick="printAcGreenReport()">🖨️ พิมพ์ / ส่งออก PDF (A4)</button>' +
-          '<button type="button" class="btn sm" onclick="exportAcExcel()">📊 ส่งออก Excel (.xls)</button>' +
+          '<button type="button" class="btn sm blue" onclick="printAcGreenReport()">🖨️ PDF (A4)</button>' +
+          '<button type="button" class="btn sm" onclick="exportAcXlsx()">📗 Excel (.xlsx)</button>' +
+          '<button type="button" class="btn sm light" onclick="exportAcExcel()">📊 Excel (.xls)</button>' +
+          '<button type="button" class="btn sm light" onclick="exportAcWord()">📝 Word (.doc)</button>' +
+          '<button type="button" class="btn sm light" onclick="exportAcCsv()">📄 CSV (.csv)</button>' +
+          '<button type="button" class="btn sm light" onclick="exportAcJson()">📦 JSON</button>' +
         '</div>' +
       '</div>' +
       '<div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:12px">' +
@@ -1280,31 +1295,129 @@
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 450);
   };
 
-  /* ---------- 6. Excel Export & Excel Import (#9) ---------- */
-  window.exportAcExcel = function () {
-    var d = AC_STATE.data, ec = acEnergyCfg(), rows = d.assets || [];
+  /* ---------- 6. Multi-Format Export (XLSX / XLS / CSV / Word / PDF / JSON) & Excel Import (#9) ---------- */
+  function acExportHeaders() {
+    return [
+      'รหัสเครื่อง', 'ชื่อเรียก', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
+      'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'ปีติดตั้ง', 'ประเภท Inverter',
+      'แรงดันไฟฟ้า(V)', 'กระแสพิกัด(A)', 'กำลังไฟฟ้า(W)', 'ชนิดประสิทธิภาพ', 'SEER/EER',
+      'สารทำความเย็น', 'ปริมาณสาร(kg)', 'GWP', 'ชั่วโมง/วัน', 'วัน/เดือน',
+      'kWh/ปี', 'ค่าไฟ/ปี(บาท)', 'kgCO2e/ปี', 'สถานะ', 'แทนเครื่องเดิม', 'เปลี่ยนเป็นเครื่อง'
+    ];
+  }
+  function acExportRowArrays(onlyFiltered) {
+    var d = AC_STATE.data || {}, ec = acEnergyCfg();
+    var list = onlyFiltered ? getFilteredAcAssets() : (d.assets || []);
+    return list.map(function (a) {
+      var m = acCalcMetrics(a, ec);
+      return [
+        a.acCode || '', a.name || '', a.acType || '', acBName(a.buildingId), a.floor || '', a.room || '', a.position || '', a.dept || '',
+        a.brand || '', a.model || '', a.serialNo || '', a.btu || '', a.installYear || '', a.inverterType || '',
+        a.voltageV || '', a.ratedCurrentA || '', a.powerW || m.ratedW || '', a.efficiencyType || '', a.seerEer || '',
+        a.refrigerant || '', a.refChargeKg || '', m.gwp || '', a.hoursPerDay || '', a.daysPerMonth || '',
+        Number(m.kwhYear.toFixed(1)), Math.round(m.costYear), Number(m.kgCo2Year.toFixed(1)), a.status || '', a.replacesCode || '', a.replacedByCode || ''
+      ];
+    });
+  }
+
+  window.openAcExportModal = function () {
+    var allCnt = ((AC_STATE.data && AC_STATE.data.assets) || []).length;
+    var filCnt = getFilteredAcAssets().length;
+    var h = '<div style="padding-right:24px">' +
+        '<h2 style="margin:0 0 6px;color:#065f46;font-size:20px">📥 ส่งออกข้อมูลทะเบียนเครื่องปรับอากาศ</h2>' +
+        '<div class="muted" style="font-size:13.5px;margin-bottom:12px">เลือกขอบเขตข้อมูลและฟอร์แมตไฟล์ที่ต้องการส่งออก (รองรับไฟล์มาตรฐานครบทุกประเภท)</div>' +
+      '</div>' +
+      '<label class="field" style="margin-bottom:12px"><span>ขอบเขตข้อมูลที่ส่งออก</span>' +
+        '<select id="acExpScope" class="input" style="font-size:14px;padding:9px 12px">' +
+          '<option value="ALL">📋 ทะเบียนแอร์ทั้งหมด (' + allCnt + ' เครื่อง)</option>' +
+          (filCnt !== allCnt ? '<option value="FILTERED">🔍 เฉพาะรายการที่กรองอยู่ขณะนี้ (' + filCnt + ' เครื่อง)</option>' : '') +
+        '</select>' +
+      '</label>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-bottom:12px">' +
+        '<button type="button" class="btn" style="padding:12px 10px;background:linear-gradient(135deg,#15803d,#047857)" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcXlsx(s)">📗 Excel แท้ (.xlsx)<div style="font-size:11px;font-weight:500;opacity:.92;margin-top:2px">แยก 2 ชีต (ทะเบียน + ประวัติ PM)</div></button>' +
+        '<button type="button" class="btn blue" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcExcel(s)">📊 Excel (.xls)<div style="font-size:11px;font-weight:500;opacity:.92;margin-top:2px">ดาวน์โหลดไว ไม่ต้องพึ่งเน็ต</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcCsv(s)">📄 CSV (.csv)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">UTF-8 เปิดใน Excel / Sheets</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px;border-color:#93c5fd;color:#1d4ed8" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcWord(s)">📝 Word (.doc)<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">รายงานสรุปพร้อมตาราง A4</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px;border-color:#fca5a5;color:#b91c1c" onclick="closeM();printAcGreenReport()">🖨️ พิมพ์ / PDF<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">รายงาน Green Office (A4)</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcJson(s)">📦 JSON (.json)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">สำรองข้อมูลดิบ / เชื่อม API</div></button>' +
+      '</div>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" class="btn light sm" onclick="closeM()">ปิด</button></div>';
+    acModal(h);
+  };
+
+  window.exportAcXlsx = function (onlyFiltered) {
+    var d = AC_STATE.data;
+    var rows = acExportRowArrays(onlyFiltered);
     if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    ensureXlsxLib(function () {
+      var wb = window.XLSX.utils.book_new();
+      var ws1 = window.XLSX.utils.aoa_to_sheet([acExportHeaders()].concat(rows));
+      window.XLSX.utils.book_append_sheet(wb, ws1, 'ทะเบียนแอร์');
+      var acts = (d.activities || []).map(function (x) {
+        return [x.date || '', x.acCode || '', x.actType || '', x.detail || '', x.techName || '', x.cost || '', x.nextDue || '', x.note || ''];
+      });
+      var ws2 = window.XLSX.utils.aoa_to_sheet([['วันที่', 'รหัสเครื่อง', 'ประเภทงาน', 'รายละเอียด', 'ช่าง/ผู้ดำเนินการ', 'ค่าใช้จ่าย(บาท)', 'รอบถัดไป', 'หมายเหตุ']].concat(acts));
+      window.XLSX.utils.book_append_sheet(wb, ws2, 'ประวัติPM-ซ่อม');
+      window.XLSX.writeFile(wb, 'AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.xlsx');
+      toast('📗 ส่งออก Excel (.xlsx) ' + rows.length + ' เครื่อง (2 ชีต) แล้ว ✓');
+    });
+  };
+
+  window.exportAcExcel = function (onlyFiltered) {
+    var d = AC_STATE.data, rows = acExportRowArrays(onlyFiltered);
+    if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    var hdr = acExportHeaders();
     var tbl = '<table border="1"><thead><tr>' +
-      '<th>รหัสเครื่อง</th><th>ชื่อเรียก</th><th>ชนิดแอร์</th><th>อาคาร</th><th>ชั้น</th><th>ห้อง</th><th>ตำแหน่งติดตั้ง</th><th>หน่วยงาน</th>' +
-      '<th>ยี่ห้อ</th><th>รุ่น</th><th>Serial Number</th><th>ขนาด BTU</th><th>ปีติดตั้ง</th><th>ประเภท Inverter</th>' +
-      '<th>แรงดันไฟฟ้า(V)</th><th>กระแสพิกัด(A)</th><th>กำลังไฟฟ้า(W)</th><th>ชนิดประสิทธิภาพ</th><th>SEER/EER</th>' +
-      '<th>สารทำความเย็น</th><th>ปริมาณสาร(kg)</th><th>GWP</th><th>ชั่วโมง/วัน</th><th>วัน/เดือน</th>' +
-      '<th>kWh/ปี</th><th>ค่าไฟ/ปี(บาท)</th><th>kgCO2e/ปี</th><th>สถานะ</th><th>แทนเครื่องเดิม</th><th>เปลี่ยนเป็นเครื่อง</th>' +
+      hdr.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') +
       '</tr></thead><tbody>' +
-      rows.map(function (a) {
-        var m = acCalcMetrics(a, ec);
-        return '<tr>' +
-          [a.acCode, a.name, a.acType, acBName(a.buildingId), a.floor, a.room, a.position, a.dept,
-            a.brand, a.model, a.serialNo, a.btu, a.installYear, a.inverterType,
-            a.voltageV, a.ratedCurrentA, a.powerW || m.ratedW, a.efficiencyType, a.seerEer,
-            a.refrigerant, a.refChargeKg, m.gwp, a.hoursPerDay, a.daysPerMonth,
-            m.kwhYear.toFixed(1), m.costYear.toFixed(0), m.kgCo2Year.toFixed(1), a.status, a.replacesCode, a.replacedByCode
-          ].map(function (v) { return '<td>' + esc(v || '') + '</td>'; }).join('') +
-        '</tr>';
+      rows.map(function (r) {
+        return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
-    var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>body{font-family:Sarabun,sans-serif}th{background:#0369a1;color:#fff;font-weight:bold}td,th{border:1px solid #334155;padding:4px 6px}</style></head><body>' + tbl + '</body></html>';
-    downloadBlob('AC_Asset_Registry_' + d.today + '.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
-    toast('📥 ส่งออก Excel ทะเบียนเครื่องปรับอากาศ (' + rows.length + ' เครื่อง) แล้ว ✓');
+    var doc = '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>body{font-family:Sarabun,sans-serif}th{background:#0369a1;color:#fff;font-weight:bold}td,th{border:1px solid #334155;padding:4px 6px}</style></head><body>' + tbl + '</body></html>';
+    downloadBlob('AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
+    toast('📥 ส่งออก Excel (.xls) ทะเบียนเครื่องปรับอากาศ (' + rows.length + ' เครื่อง) แล้ว ✓');
+  };
+
+  window.exportAcCsv = function (onlyFiltered) {
+    var d = AC_STATE.data, rows = acExportRowArrays(onlyFiltered);
+    if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    var all = [acExportHeaders()].concat(rows);
+    var csv = '\uFEFF' + all.map(function (r) {
+      return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    downloadBlob('AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.csv', 'text/csv;charset=utf-8;', csv);
+    toast('📄 ส่งออกไฟล์ CSV (' + rows.length + ' เครื่อง) แล้ว ✓');
+  };
+
+  window.exportAcWord = function (onlyFiltered) {
+    var d = AC_STATE.data, rows = acExportRowArrays(onlyFiltered);
+    if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    var repHtml = buildAcEnergyGreenReportHtml(AC_STATE.filters.repBuilding);
+    var shortCols = [0, 1, 3, 4, 5, 8, 9, 11, 13, 19, 24, 25, 27];
+    var hdr = acExportHeaders();
+    var listTbl = '<h3 style="margin-top:16px;font-size:14pt;color:#065f46">4. รายละเอียดทะเบียนเครื่องปรับอากาศ (' + rows.length + ' เครื่อง)</h3>' +
+      '<table><thead><tr>' + shortCols.map(function (ci) { return '<th>' + esc(hdr[ci]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + shortCols.map(function (ci) { return '<td>' + esc(r[ci]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table>';
+    var doc = '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:13pt;color:#0f172a}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11pt}th,td{border:1px solid #334155;padding:4px 6px}th{background:#e0f2fe;color:#0369a1;font-weight:bold}</style></head><body>' + repHtml + listTbl + '</body></html>';
+    downloadBlob('AC_GreenOffice_Report_' + (d.today || ymd(new Date())) + '.doc', 'application/msword;charset=utf-8;', doc);
+    toast('📝 ส่งออกไฟล์ Word (.doc) รายงานเครื่องปรับอากาศ (' + rows.length + ' เครื่อง) แล้ว ✓');
+  };
+
+  window.exportAcJson = function (onlyFiltered) {
+    var d = AC_STATE.data || {};
+    var list = onlyFiltered ? getFilteredAcAssets() : (d.assets || []);
+    if (!list.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      today: d.today || ymd(new Date()),
+      energyConfig: acEnergyCfg(),
+      totalAssets: list.length,
+      assets: list,
+      activities: d.activities || []
+    };
+    downloadBlob('AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.json', 'application/json;charset=utf-8;', JSON.stringify(payload, null, 2));
+    toast('📦 ส่งออกไฟล์ JSON (' + list.length + ' เครื่อง) แล้ว ✓');
   };
 
   window.downloadAcTemplateCsv = function () {
@@ -1663,5 +1776,230 @@
       '</div>' +
     '</div>';
     acModal(h);
+  };
+
+  /* ---------- Faculty Maintenance Email Sync & 3-Level Smart AC Matching ---------- */
+  function acRepairCountByCode() {
+    var map = {};
+    ((AC_STATE.data && AC_STATE.data.activities) || []).forEach(function (act) {
+      if (act.actType === 'REPAIR') {
+        map[act.acCode] = (map[act.acCode] || 0) + 1;
+      }
+    });
+    return map;
+  }
+
+  function renderAcTicketsHub() {
+    var d = AC_STATE.data || {};
+    var tickets = d.facultyTickets || [];
+    var assets = d.assets || [];
+    var botOn = !!d.acGmailBotEnabled;
+    var fSt = AC_STATE.filters.ticketStatus || 'รอตรวจสอบ';
+    var fQ = String(AC_STATE.filters.ticketQ || '').trim().toLowerCase();
+    var repairCount = acRepairCountByCode();
+
+    var cntPending = tickets.filter(function (t) { return t.syncStatus === 'รอตรวจสอบ'; }).length;
+    var cntDone = tickets.filter(function (t) { return t.syncStatus === 'บันทึกประวัติซ่อมแล้ว'; }).length;
+    var cntIgnored = tickets.filter(function (t) { return t.syncStatus === 'ปิด/ไม่เกี่ยวข้อง'; }).length;
+
+    var shown = tickets.filter(function (t) {
+      if (fSt !== 'ALL' && t.syncStatus !== fSt) return false;
+      if (fQ) {
+        var hay = [t.reqNo, t.location, t.issueType, t.detail, (t.extractedCodes || []).join(' '), (t.matchedCodes || []).join(' ')].join(' ').toLowerCase();
+        if (hay.indexOf(fQ) < 0) return false;
+      }
+      return true;
+    });
+
+    var headerCard = '<div class="card" style="background:linear-gradient(135deg,#f0f9ff 0%,#ecfeff 100%);border:1.5px solid #bae6fd">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">' +
+        '<div>' +
+          '<h3 style="margin:0 0 4px;color:#0369a1">📩 ซิงค์ใบแจ้งซ่อมแอร์จากระบบแจ้งซ่อมคณะ (Gmail อัตโนมัติ)</h3>' +
+          '<div class="muted" style="font-size:12.5px">ดึงอีเมลแจ้งซ่อม <code>[REQ-2026-xxxx]</code> เฉพาะงานแอร์ • เทียบกับทะเบียนแอร์อัจฉริยะ 3 ระดับ • กันซ้ำ 3 ชั้น (ReqNo + Gmail Label + สถานะบันทึก)</div>' +
+        '</div>' +
+        '<div class="row wrap" style="gap:8px">' +
+          '<button type="button" class="btn sm blue" onclick="syncAcFacultyTicketsNow()">🔄 ดึงเมลแจ้งซ่อมจาก Gmail ทันที</button>' +
+          '<button type="button" class="btn sm ' + (botOn ? '' : 'light') + '" style="' + (botOn ? 'background:#059669' : '') + '" onclick="toggleAcGmailBotNow(' + (!botOn) + ')">' +
+            (botOn ? '🤖 บอทอัตโนมัติ (15 นาที): เปิดอยู่' : '🤖 เปิดบอทดึงอัตโนมัติ (ทุก 15 นาที)') +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #bae6fd">' +
+        '<div class="row wrap" style="gap:6px">' +
+          '<button type="button" class="btn sm ' + (fSt === 'รอตรวจสอบ' ? 'blue' : 'light') + '" onclick="setAcTicketFilter(\'รอตรวจสอบ\')">🟡 รอตรวจสอบ (' + cntPending + ')</button>' +
+          '<button type="button" class="btn sm ' + (fSt === 'บันทึกประวัติซ่อมแล้ว' ? 'blue' : 'light') + '" onclick="setAcTicketFilter(\'บันทึกประวัติซ่อมแล้ว\')">✅ บันทึกแล้ว (' + cntDone + ')</button>' +
+          '<button type="button" class="btn sm ' + (fSt === 'ปิด/ไม่เกี่ยวข้อง' ? 'blue' : 'light') + '" onclick="setAcTicketFilter(\'ปิด/ไม่เกี่ยวข้อง\')">⚪ ปิด/ข้าม (' + cntIgnored + ')</button>' +
+          '<button type="button" class="btn sm ' + (fSt === 'ALL' ? 'blue' : 'light') + '" onclick="setAcTicketFilter(\'ALL\')">📋 ทั้งหมด (' + tickets.length + ')</button>' +
+        '</div>' +
+        '<input type="search" value="' + esc(AC_STATE.filters.ticketQ || '') + '" oninput="setAcTicketSearch(this.value)" placeholder="ค้นหาเลขที่ REQ / ห้อง / อาการ..." style="max-width:260px;padding:7px 11px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:13px">' +
+      '</div>' +
+    '</div>';
+
+    if (!shown.length) {
+      return headerCard + '<div class="card center muted" style="padding:44px 18px">' +
+        '<div style="font-size:36px;margin-bottom:8px">📭</div>' +
+        '<b>' + (tickets.length ? 'ไม่พบใบแจ้งซ่อมตามตัวกรองที่เลือก' : 'ยังไม่มีใบแจ้งซ่อมแอร์ที่ดึงจาก Gmail') + '</b><br>' +
+        '<span style="font-size:13px">กดปุ่ม <b>“🔄 ดึงเมลแจ้งซ่อมจาก Gmail ทันที”</b> เพื่อดึงอีเมลแจ้งซ่อมแอร์จากคณะเข้ามาเทียบกับทะเบียนกลาง</span>' +
+      '</div>';
+    }
+
+    var allAssetOpts = '<option value="">— + เพิ่ม/เลือกเครื่องแอร์อื่นจากทะเบียนกลาง —</option>' + assets.map(function (a) {
+      return '<option value="' + esc(a.acCode) + '">' + esc(a.acCode + ' • ' + acBName(a.buildingId) + ' ' + (a.room || '') + ' (' + (a.brand || '') + ' ' + (a.btu || '') + ' BTU)') + '</option>';
+    }).join('');
+
+    var cards = shown.map(function (tk) {
+      var isPending = tk.syncStatus === 'รอตรวจสอบ';
+      var isDone = tk.syncStatus === 'บันทึกประวัติซ่อมแล้ว';
+      var lvlBadge = tk.matchLevel === 'EXACT_CODE'
+        ? '<span class="badge" style="background:#dcfce7;color:#15803d">🟢 จับคู่ระดับ 1: ตรงรหัสเครื่อง/ครุภัณฑ์</span>'
+        : (tk.matchLevel === 'ROOM_MATCH'
+          ? '<span class="badge" style="background:#fef3c7;color:#b45309">🟡 จับคู่ระดับ 2: ตรงอาคาร+ห้อง (ผู้แจ้งไม่ได้ระบุเลขเครื่อง)</span>'
+          : '<span class="badge" style="background:#f1f5f9;color:#475569">⚪ จับคู่ระดับ 3: ยังไม่ตรงทะเบียน (เลือกเครื่องเอง)</span>');
+      var stBadge = isDone
+        ? '<span class="badge b-verified">✅ บันทึกประวัติซ่อมแล้ว</span>'
+        : (isPending
+          ? '<span class="badge" style="background:#ffedd5;color:#c2410c">⏳ รอตรวจสอบ</span>'
+          : '<span class="badge b-pending">ปิด/ไม่เกี่ยวข้อง</span>');
+
+      var extraCodes = (AC_STATE.ticketExtraCodes && AC_STATE.ticketExtraCodes[tk.reqNo]) || [];
+      var candidateCodes = [];
+      (tk.matchedCodes || []).concat(extraCodes).forEach(function (c) {
+        if (c && candidateCodes.indexOf(c) < 0) candidateCodes.push(c);
+      });
+
+      var safeId = tk.reqNo.replace(/[^A-Z0-9]/gi, '_');
+      var compareHtml = '';
+      if (isPending) {
+        var autoCheck = (tk.matchLevel === 'EXACT_CODE') || (candidateCodes.length === 1);
+        var unitCards = candidateCodes.map(function (code) {
+          var a = acByCode(code);
+          if (!a) return '';
+          var age = acAgeYears(a.installYear);
+          var rCnt = repairCount[a.acCode] || 0;
+          var checkedAttr = (autoCheck || extraCodes.indexOf(code) >= 0) ? ' checked' : '';
+          return '<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer">' +
+            '<input type="checkbox" class="ac-tk-chk-' + safeId + '" value="' + esc(a.acCode) + '"' + checkedAttr + ' style="margin-top:3px;width:17px;height:17px;accent-color:#0284c7">' +
+            '<div style="flex:1;min-width:0">' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+                '<b style="color:#0369a1">' + esc(a.acCode) + '</b>' +
+                acStatusBadge(a.status) + acInvBadge(a.inverterType) + acRefBadge(a.refrigerant) +
+                '<span class="badge" style="background:' + (rCnt >= 3 ? '#fee2e2;color:#b91c1c' : '#f1f5f9;color:#334155') + '">🔧 เคยซ่อม ' + rCnt + ' ครั้ง</span>' +
+              '</div>' +
+              '<div style="font-size:12.5px;color:#334155;margin-top:3px">' +
+                esc((a.brand || '-') + ' ' + (a.model || '') + (a.btu ? (' • ' + fmtN(a.btu) + ' BTU') : '')) +
+                ' • ' + esc(acBName(a.buildingId) + ' ' + (a.floor || '') + ' ' + (a.room || '')) +
+                (age !== null ? (' • อายุ ~' + age + ' ปี') : '') +
+              '</div>' +
+              (a.serialNo ? '<div class="muted" style="font-size:11.5px">S/N / ครุภัณฑ์: ' + esc(a.serialNo) + '</div>' : '') +
+            '</div>' +
+            '<button type="button" class="btn sm light" onclick="event.preventDefault();openAcDetail(\'' + esc(a.acCode) + '\',\'repair\')">ดูประวัติ</button>' +
+          '</label>';
+        }).filter(Boolean).join('');
+
+        compareHtml = '<div style="margin-top:10px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px">' +
+          '<div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:8px">🔍 ข้อมูลแอร์ในทะเบียนกลางที่เทียบได้ (' + candidateCodes.length + ' เครื่อง):</div>' +
+          (tk.matchLevel === 'ROOM_MATCH' && candidateCodes.length > 1
+            ? '<div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:7px 10px;border-radius:8px;margin-bottom:8px">💡 ผู้แจ้งไม่ได้ระบุเลขเครื่อง ระบบดึงแอร์ทั้งหมดในห้องนี้มาเทียบให้ — กรุณาติ๊กเลือกเฉพาะเครื่องที่เสียก่อนกดบันทึกครับ</div>'
+            : '') +
+          (unitCards
+            ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px">' + unitCards + '</div>'
+            : '<div class="muted" style="font-size:12.5px;margin-bottom:6px">ยังไม่พบเครื่องแอร์ที่ตรงอัตโนมัติ กรุณาเลือกเครื่องจากรายการด้านล่างครับ</div>') +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+            '<select id="acTkAddSel_' + safeId + '" style="flex:1;min-width:220px;padding:7px 10px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:12.5px" onchange="addAcTicketCandidate(\'' + esc(tk.reqNo) + '\', this.value); this.value=\'\';">' +
+              allAssetOpts +
+            '</select>' +
+            '<button type="button" class="btn sm" style="background:#059669" onclick="linkAcTicketNow(\'' + esc(tk.reqNo) + '\')">✅ บันทึกเข้าประวัติซ่อม</button>' +
+            '<button type="button" class="btn sm light" onclick="ignoreAcTicketNow(\'' + esc(tk.reqNo) + '\')">✕ ปิด/ไม่เกี่ยวข้อง</button>' +
+          '</div>' +
+        '</div>';
+      } else if (isDone) {
+        compareHtml = '<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<b style="color:#15803d;font-size:12.5px">🔗 เชื่อมบันทึกประวัติซ่อมแล้วกับเครื่อง:</b>' +
+          (tk.matchedCodes || []).map(function (c) {
+            return '<button type="button" class="btn sm light" style="border-color:#86efac;color:#15803d" onclick="openAcDetail(\'' + esc(c) + '\',\'repair\')">❄️ ' + esc(c) + '</button>';
+          }).join('') +
+        '</div>';
+      }
+
+      return '<div class="card" style="border-left:4px solid ' + (isDone ? '#10b981' : (isPending ? '#0284c7' : '#94a3b8')) + '">' +
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<span style="font-weight:900;font-size:15.5px;color:#0f172a">' + esc(tk.reqNo) + '</span>' +
+              stBadge + lvlBadge +
+            '</div>' +
+            '<div class="muted" style="font-size:12.5px;margin-top:4px">📅 ' + esc(tk.reportedAt || tk.reportedYmd || '-') + ' • 📍 <b>' + esc(tk.location || '-') + '</b> • ⚠️ ' + esc(tk.issueType || 'แอร์มีปัญหา') + '</div>' +
+          '</div>' +
+          '<div class="muted" style="font-size:11.5px">ซิงค์เมื่อ: ' + esc(tk.syncedAt || '-') + '</div>' +
+        '</div>' +
+        '<div style="margin-top:8px;padding:9px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13px;white-space:pre-line;color:#1e293b">' +
+          esc(tk.detail || '(ไม่มีรายละเอียดเพิ่มเติม)') +
+        '</div>' +
+        ((tk.extractedCodes && tk.extractedCodes.length)
+          ? '<div style="margin-top:6px;font-size:12px;color:#0369a1">🏷️ รหัสที่แกะได้จากเมล: ' + tk.extractedCodes.map(function (x) { return '<code style="background:#e0f2fe;padding:1px 6px;border-radius:6px;margin-right:4px">' + esc(x) + '</code>'; }).join('') + '</div>'
+          : '') +
+        compareHtml +
+      '</div>';
+    }).join('');
+
+    return headerCard + cards;
+  }
+
+  window.setAcTicketFilter = function (st) {
+    AC_STATE.filters.ticketStatus = st;
+    renderAcShell();
+  };
+  window.setAcTicketSearch = function (val) {
+    AC_STATE.filters.ticketQ = val;
+    renderAcShell();
+  };
+  window.addAcTicketCandidate = function (reqNo, acCode) {
+    if (!reqNo || !acCode) return;
+    if (!AC_STATE.ticketExtraCodes) AC_STATE.ticketExtraCodes = {};
+    var arr = AC_STATE.ticketExtraCodes[reqNo] || [];
+    if (arr.indexOf(acCode) < 0) arr.push(acCode);
+    AC_STATE.ticketExtraCodes[reqNo] = arr;
+    renderAcShell();
+  };
+  window.syncAcFacultyTicketsNow = function () {
+    loading(true, 'กำลังดึงอีเมลแจ้งซ่อมแอร์จาก Gmail และเทียบทะเบียน...');
+    callApi('syncAcFacultyTickets', { pin: PIN }).then(function (r) {
+      loading(false);
+      if (AC_STATE.data && Array.isArray(r.tickets)) AC_STATE.data.facultyTickets = r.tickets;
+      toast('📩 ซิงค์เสร็จสิ้น: ดึงใบแจ้งซ่อมใหม่ ' + (r.added || 0) + ' ใบ (ข้ามซ้ำ ' + (r.skipped || 0) + ' ใบ)', 4500);
+      loadAcData(true);
+    }).catch(fail);
+  };
+  window.toggleAcGmailBotNow = function (enable) {
+    loading(true, enable ? 'กำลังเปิดบอทดึงเมลอัตโนมัติ (ทุก 15 นาที)...' : 'กำลังปิดบอทดึงเมลอัตโนมัติ...');
+    callApi('toggleAcGmailBot', { pin: PIN, enable: !!enable }).then(function (r) {
+      loading(false);
+      if (AC_STATE.data) AC_STATE.data.acGmailBotEnabled = !!r.botEnabled;
+      toast(r.botEnabled ? '🤖 เปิดบอทดึงเมลแจ้งซ่อมแอร์อัตโนมัติ (ทุก 15 นาที) แล้ว!' : '⏸️ ปิดบอทดึงเมลอัตโนมัติแล้ว', 4000);
+      renderAcShell();
+    }).catch(fail);
+  };
+  window.linkAcTicketNow = function (reqNo) {
+    var safeId = reqNo.replace(/[^A-Z0-9]/gi, '_');
+    var chks = document.querySelectorAll('.ac-tk-chk-' + safeId + ':checked');
+    var codes = [];
+    chks.forEach(function (el) { if (el.value) codes.push(el.value); });
+    if (!codes.length) return toast('กรุณาติ๊กเลือกเครื่องปรับอากาศอย่างน้อย 1 เครื่องก่อนกดบันทึกครับ', 4000);
+    if (!confirm('ยืนยันบันทึกใบแจ้งซ่อม ' + reqNo + ' เข้าประวัติซ่อมของเครื่อง ' + codes.join(', ') + ' และเปลี่ยนสถานะเครื่องเป็น "รอซ่อม/พบปัญหา"?')) return;
+    loading(true, 'กำลังบันทึกประวัติซ่อมและเชื่อมโยงทะเบียนแอร์...');
+    callApi('linkAcFacultyTicket', { pin: PIN, payload: { reqNo: reqNo, acCodes: codes } }).then(function () {
+      loading(false);
+      toast('✅ บันทึกใบแจ้งซ่อม ' + reqNo + ' เข้าประวัติแอร์เรียบร้อยแล้ว!', 4000);
+      loadAcData(false);
+    }).catch(fail);
+  };
+  window.ignoreAcTicketNow = function (reqNo) {
+    if (!confirm('ต้องการปิด/ข้ามใบแจ้งซ่อม ' + reqNo + ' (ไม่บันทึกเข้าประวัติแอร์)?')) return;
+    loading(true, 'กำลังอัปเดตสถานะใบแจ้งซ่อม...');
+    callApi('ignoreAcFacultyTicket', { pin: PIN, reqNo: reqNo }).then(function () {
+      loading(false);
+      toast('ปิดใบแจ้งซ่อม ' + reqNo + ' แล้ว');
+      loadAcData(true);
+    }).catch(fail);
   };
 })();
