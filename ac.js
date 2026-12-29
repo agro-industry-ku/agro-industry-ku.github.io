@@ -1494,51 +1494,123 @@
     if (row.some(function (x) { return x.trim() !== ''; })) rows.push(row);
     return rows;
   }
-  function mapExcelObjToAc(rowObj) {
+  function mapExcelObjToAc(rowObj, rowIdx, seqMap) {
     var d = AC_STATE.data;
     var norm = {};
+    var normKeys = [];
     Object.keys(rowObj || {}).forEach(function (k) {
-      norm[String(k).trim().toLowerCase().replace(/\s+/g, '')] = String(rowObj[k] == null ? '' : rowObj[k]).trim();
+      var nk = String(k).trim().toLowerCase().replace(/[\s()\[\].:_-]+/g, '');
+      var val = rowObj[k] == null ? '' : rowObj[k];
+      if (nk && norm[nk] === undefined) {
+        norm[nk] = (typeof val === 'number') ? val : String(val).trim();
+        normKeys.push(nk);
+      }
     });
-    var pick = function (keys) {
+    var pick = function (keys, fuzzy) {
       for (var i = 0; i < keys.length; i++) {
-        if (norm[keys[i]] !== undefined && norm[keys[i]] !== '') return norm[keys[i]];
+        var kk = keys[i].toLowerCase().replace(/[\s()\[\].:_-]+/g, '');
+        if (norm[kk] !== undefined && norm[kk] !== '') return norm[kk];
+      }
+      if (fuzzy) {
+        for (var j = 0; j < keys.length; j++) {
+          var fk = keys[j].toLowerCase().replace(/[\s()\[\].:_-]+/g, '');
+          for (var m = 0; m < normKeys.length; m++) {
+            if (normKeys[m].indexOf(fk) >= 0 && norm[normKeys[m]] !== '') return norm[normKeys[m]];
+          }
+        }
       }
       return '';
     };
-    var rawB = pick(['อาคาร', 'building', 'buildingid', 'ตึก']);
+    var pickStr = function (keys, fuzzy) {
+      var v = pick(keys, fuzzy);
+      return v == null ? '' : String(v).trim();
+    };
+    var rawB = pickStr(['อาคาร', 'ตึก', 'building', 'buildingid'], true);
     var bid = rawB;
+    var bDigits = rawB.match(/\d+/);
     (d.buildings || []).forEach(function (b) {
       if (b.id.toLowerCase() === rawB.toLowerCase() || b.name.toLowerCase() === rawB.toLowerCase()) bid = b.id;
+      else if (bDigits && (b.id === ('B' + bDigits[0]) || b.name.indexOf(bDigits[0]) >= 0)) bid = b.id;
     });
+    var rawAssetNo = pickStr(['หมายเลขครุภัณฑ์', 'เลขครุภัณฑ์', 'เลขที่ครุภัณฑ์', 'รหัสครุภัณฑ์', 'ครุภัณฑ์', 'assetno', 'assetid'], true);
+    var rawRoom = pickStr(['ห้อง', 'สถานที่', 'room', 'location'], true);
+    var rawBrand = pickStr(['ยี่ห้อ', 'แบรนด์', 'brand'], true);
+    var rawModel = pickStr(['รุ่น', 'model'], true);
+    var rawName = pickStr(['ชื่อเครื่อง', 'ชื่อเรียก', 'รายการ', 'ชื่อ', 'name'], true);
+    var rawBtu = pickStr(['ขนาดbtu', 'btu', 'บีทียู', 'ขนาดความเย็น', 'ขนาด'], true).replace(/,/g, '');
+    var btuM = rawBtu.match(/\d{4,6}/);
+    if (btuM) rawBtu = btuM[0];
+
+    var rawCode = acNormCode(pickStr(['รหัสประจำเครื่อง', 'รหัสเครื่อง', 'รหัสแอร์', 'ac_code', 'accode', 'code'], false));
+    // ถ้าไฟล์ Excel ยังไม่มีคอลัมน์รหัสประจำเครื่อง ให้สร้างรหัส AC-B... ให้อัตโนมัติ (เฉพาะแถวที่มีข้อมูลจริง)
+    if (!rawCode && (rawAssetNo || rawBrand || rawRoom || rawName || rawBtu)) {
+      var bTag = String(bid || 'B1').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'B1';
+      var rTag = String(rawRoom || '').replace(/[^0-9A-Za-z]/g, '').substring(0, 4).toUpperCase();
+      var pfx = 'AC-' + bTag + '-' + (rTag ? (rTag + '-') : '');
+      seqMap[pfx] = (seqMap[pfx] || 0) + 1;
+      rawCode = pfx + ('0' + seqMap[pfx]).slice(-2);
+    }
+
+    var rawInv = pickStr(['ประเภทinverter', 'inverter', 'ระบบ', 'คอมเพรสเซอร์'], true);
+    var invType = /non|ธรรมดา|fixed|ไม่/i.test(rawInv) ? 'Non-Inverter' : 'Inverter';
+
     return {
-      acCode: acNormCode(pick(['รหัสประจำเครื่อง', 'รหัสเครื่อง', 'ac_code', 'accode', 'code', 'id'])),
-      assetNo: pick(['หมายเลขครุภัณฑ์', 'เลขครุภัณฑ์', 'รหัสครุภัณฑ์', 'ครุภัณฑ์', 'assetno', 'asset_no', 'assetid']),
-      name: pick(['ชื่อเครื่อง', 'ชื่อเรียก', 'name', 'ชื่อ']),
-      acType: pick(['ชนิดแอร์', 'ประเภทแอร์', 'actype']) || 'Split Type (ติดผนัง)',
+      acCode: rawCode,
+      assetNo: rawAssetNo,
+      name: rawName || ((rawBrand ? (rawBrand + ' ') : '') + (rawBtu ? (rawBtu + ' BTU') : 'เครื่องปรับอากาศ')),
+      acType: pickStr(['ชนิดแอร์', 'ประเภทแอร์', 'ชนิด', 'ลักษณะ', 'actype'], true) || 'Split Type (ติดผนัง)',
       buildingId: bid,
-      floor: pick(['ชั้น', 'floor']),
-      room: pick(['ห้อง', 'room']),
-      position: pick(['ตำแหน่งติดตั้ง', 'ตำแหน่ง', 'position', 'location']),
-      dept: pick(['หน่วยงาน', 'ภาควิชา', 'dept']),
-      brand: pick(['ยี่ห้อ', 'brand']),
-      model: pick(['รุ่น', 'model']),
-      serialNo: pick(['serialnumber', 'serial', 's/n', 'serialno']),
-      btu: pick(['ขนาดbtu', 'btu', 'ขนาดความเย็น']),
-      installYear: acFormatExcelInstallDate(pick(['วันที่ติดตั้ง', 'วันติดตั้ง', 'วัน/เดือน/ปีที่ติดตั้ง', 'วันเดือนปีที่ติดตั้ง', 'installdate', 'install_date', 'ปีติดตั้ง', 'ปีที่ติดตั้ง', 'installyear'])),
-      inverterType: pick(['ประเภทinverter', 'inverter/non-inverter', 'inverter', 'invertertype']) || 'Inverter',
-      voltageV: pick(['แรงดันไฟฟ้า', 'แรงดันไฟฟ้า(v)', 'voltage', 'voltagev']) || '220',
-      ratedCurrentA: pick(['กระแสไฟฟ้าพิกัด', 'กระแสพิกัด(a)', 'amp', 'ratedcurrenta']),
-      powerW: pick(['กำลังไฟฟ้า', 'กำลังไฟฟ้า(w)', 'watt', 'powerw']),
-      efficiencyType: pick(['ชนิดประสิทธิภาพ', 'efficiencytype']) || 'SEER',
-      seerEer: pick(['seer/eer', 'seer', 'eer', 'seereer']),
-      refrigerant: pick(['สารทำความเย็น', 'ชนิดสารทำความเย็น', 'refrigerant']) || 'R-32',
-      refChargeKg: pick(['ปริมาณสารทำความเย็น(kg)', 'ปริมาณสาร(kg)', 'refchargekg']),
-      gwpValue: pick(['gwp', 'gwpvalue']),
-      hoursPerDay: pick(['ชั่วโมง/วัน', 'ชั่วโมงใช้งาน', 'hoursperday']) || '8',
-      daysPerMonth: pick(['วัน/เดือน', 'จำนวนวันใช้งาน', 'dayspermonth']) || '22',
-      status: pick(['สถานะ', 'status']) || 'ใช้งานปกติ'
+      floor: pickStr(['ชั้น', 'floor'], true),
+      room: rawRoom,
+      position: pickStr(['ตำแหน่งติดตั้ง', 'ตำแหน่ง', 'จุดติดตั้ง', 'position'], true),
+      dept: pickStr(['หน่วยงาน', 'ภาควิชา', 'สังกัด', 'ฝ่าย', 'dept'], true),
+      brand: rawBrand,
+      model: rawModel,
+      serialNo: pickStr(['serialnumber', 'serial', 's/n', 'sn', 'หมายเลขเครื่อง'], true),
+      btu: rawBtu,
+      installYear: acFormatExcelInstallDate(pick(['วันที่ติดตั้ง', 'วันติดตั้ง', 'วันเดือนปีที่ติดตั้ง', 'วันที่รับ', 'installdate', 'ปีติดตั้ง', 'ปีที่ติดตั้ง', 'ปีงบประมาณ', 'installyear'], true)),
+      inverterType: invType,
+      voltageV: pickStr(['แรงดันไฟฟ้า', 'แรงดัน', 'voltage', 'volt'], true) || '220',
+      ratedCurrentA: pickStr(['กระแสไฟฟ้าพิกัด', 'กระแสพิกัด', 'กระแส', 'amp', 'ratedcurrent'], true),
+      powerW: pickStr(['กำลังไฟฟ้า', 'กำลังไฟ', 'วัตต์', 'watt', 'powerw'], true),
+      efficiencyType: pickStr(['ชนิดประสิทธิภาพ', 'efficiencytype'], true) || 'SEER',
+      seerEer: pickStr(['seer', 'eer', 'ประสิทธิภาพ'], true),
+      refrigerant: pickStr(['สารทำความเย็น', 'น้ำยาแอร์', 'น้ำยา', 'refrigerant'], true) || 'R-32',
+      refChargeKg: pickStr(['ปริมาณสาร', 'น้ำหนักสาร', 'refchargekg'], true),
+      gwpValue: pickStr(['gwp', 'gwpvalue'], true),
+      hoursPerDay: pickStr(['ชั่วโมง/วัน', 'ชั่วโมงใช้งาน', 'hoursperday'], true) || '8',
+      daysPerMonth: pickStr(['วัน/เดือน', 'จำนวนวันใช้งาน', 'dayspermonth'], true) || '22',
+      status: pickStr(['สถานะ', 'สภาพ', 'status'], true) || 'ใช้งานปกติ',
+      note: pickStr(['หมายเหตุ', 'note', 'remark'], true)
     };
+  }
+  function detectHeaderAndBuildObjs(grid) {
+    if (!grid || !grid.length) return { headers: [], objs: [] };
+    var kw = ['รหัส', 'ครุภัณฑ์', 'อาคาร', 'ห้อง', 'สถานที่', 'ยี่ห้อ', 'รุ่น', 'btu', 'บีทียู', 'ติดตั้ง', 'serial', 'ชื่อ', 'สถานะ', 'น้ำยา', 'สารทำความเย็น'];
+    var bestRow = 0, bestScore = -1;
+    var scanMax = Math.min(grid.length, 15);
+    for (var r = 0; r < scanMax; r++) {
+      var row = grid[r] || [];
+      var score = 0;
+      for (var c = 0; c < row.length; c++) {
+        var cell = String(row[c] == null ? '' : row[c]).trim().toLowerCase();
+        if (!cell) continue;
+        for (var k = 0; k < kw.length; k++) {
+          if (cell.indexOf(kw[k]) >= 0) { score++; break; }
+        }
+      }
+      if (score > bestScore) { bestScore = score; bestRow = r; }
+    }
+    var hdr = (grid[bestRow] || []).map(function (h, i) { return String(h == null ? '' : h).trim() || ('COL_' + i); });
+    var objs = [];
+    for (var i = bestRow + 1; i < grid.length; i++) {
+      var rr = grid[i] || [];
+      if (!rr.some(function (x) { return String(x == null ? '' : x).trim() !== ''; })) continue;
+      var o = {};
+      hdr.forEach(function (h, idx) { o[h] = rr[idx] == null ? '' : rr[idx]; });
+      objs.push(o);
+    }
+    return { headers: hdr, objs: objs };
   }
   window.openAcImportModal = function () {
     window._acImportItems = [];
@@ -1555,8 +1627,9 @@
   window.acParseImportFile = function (input) {
     var f = input.files && input.files[0]; if (!f) return;
     var isCsv = /\.csv$/i.test(f.name);
-    var handleGrid = function (objs) {
-      var mapped = objs.map(mapExcelObjToAc).filter(function (x) { return x.acCode; });
+    var handleGrid = function (objs, detectedHeaders) {
+      var seqMap = {};
+      var mapped = objs.map(function (o, idx) { return mapExcelObjToAc(o, idx, seqMap); }).filter(function (x) { return x.acCode; });
       var seenInFile = {}, dupInFile = 0, dupInDb = 0;
       var existMap = {};
       ((AC_STATE.data && AC_STATE.data.assets) || []).forEach(function (a) { existMap[a.acCode] = 1; });
@@ -1573,12 +1646,17 @@
       var box = document.getElementById('aciPreview');
       if (box) {
         box.className = '';
+        if (!clean.length) {
+          box.innerHTML = '<div style="color:#b91c1c;font-weight:700;margin-bottom:6px">⚠️ ไม่พบแถวข้อมูลแอร์ที่นำเข้าได้ (0 เครื่อง)</div>' +
+            '<div class="muted" style="font-size:12px">หัวคอลัมน์ที่ตรวจพบในไฟล์: <code>' + esc((detectedHeaders || []).filter(function (h) { return h.indexOf('COL_') !== 0; }).join(', ') || '(ไม่พบหัวตาราง)') + '</code></div>';
+          return;
+        }
         box.innerHTML = '<div style="margin-bottom:8px;font-weight:700;color:#065f46">พบข้อมูลพร้อมนำเข้า <b>' + clean.length + '</b> เครื่อง' +
           (dupInDb ? ' • พบซ้ำในฐานข้อมูล <b>' + dupInDb + '</b> เครื่อง' : '') +
           (dupInFile ? ' • ตัดซ้ำในไฟล์ <b>' + dupInFile + '</b> แถว' : '') + '</div>' +
-          '<div class="scroll" style="max-height:220px"><table class="tb" style="font-size:12px"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>อาคาร/ห้อง</th><th>ยี่ห้อ/รุ่น</th><th>BTU</th><th>สารฯ</th></tr></thead><tbody>' +
-          clean.slice(0, 25).map(function (it) {
-            return '<tr><td><b>' + esc(it.acCode) + '</b>' + (existMap[it.acCode] ? ' <span class="badge b-unlocked">ซ้ำ</span>' : '') + '</td><td>' + esc(it.name) + '</td><td>' + esc(acBName(it.buildingId) + ' ' + it.room) + '</td><td>' + esc(it.brand + ' ' + it.model) + '</td><td>' + esc(it.btu) + '</td><td>' + esc(it.refrigerant) + '</td></tr>';
+          '<div class="scroll" style="max-height:220px"><table class="tb" style="font-size:12px"><thead><tr><th>รหัส</th><th>เลขครุภัณฑ์</th><th>อาคาร/ห้อง</th><th>ยี่ห้อ/รุ่น</th><th>BTU</th><th>ติดตั้ง</th></tr></thead><tbody>' +
+          clean.slice(0, 30).map(function (it) {
+            return '<tr><td><b>' + esc(it.acCode) + '</b>' + (existMap[it.acCode] ? ' <span class="badge b-unlocked">ซ้ำ</span>' : '') + '</td><td>' + esc(it.assetNo || '-') + '</td><td>' + esc(acBName(it.buildingId) + ' ' + it.room) + '</td><td>' + esc(it.brand + ' ' + it.model) + '</td><td>' + esc(it.btu || '-') + '</td><td>' + esc(it.installYear || '-') + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }
     };
@@ -1587,11 +1665,8 @@
       r.onload = function (ev) {
         var grid = parseCsvGrid(ev.target.result);
         if (grid.length < 2) return toast('ไม่พบแถวข้อมูลในไฟล์ CSV');
-        var hdr = grid[0];
-        var objs = grid.slice(1).map(function (row) {
-          var o = {}; hdr.forEach(function (h, i) { o[h] = row[i] || ''; }); return o;
-        });
-        handleGrid(objs);
+        var det = detectHeaderAndBuildObjs(grid);
+        handleGrid(det.objs, det.headers);
       };
       r.readAsText(f, 'UTF-8');
     } else {
@@ -1599,9 +1674,21 @@
         var r = new FileReader();
         r.onload = function (ev) {
           var wb = window.XLSX.read(ev.target.result, { type: 'array' });
-          var ws = wb.Sheets[wb.SheetNames[0]];
-          var objs = window.XLSX.utils.sheet_to_json(ws, { defval: '' });
-          handleGrid(objs);
+          var allObjs = [], lastHeaders = [];
+          wb.SheetNames.forEach(function (sn) {
+            var ws = wb.Sheets[sn];
+            var grid = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            if (grid.length < 2) return;
+            var det = detectHeaderAndBuildObjs(grid);
+            if (det.objs.length) {
+              lastHeaders = det.headers;
+              det.objs.forEach(function (o) {
+                if (!o['อาคาร'] && !o['ตึก'] && !o['Building'] && /อาคาร|อก\.?\s*\d|ตึก/i.test(sn)) o['อาคาร'] = sn;
+                allObjs.push(o);
+              });
+            }
+          });
+          handleGrid(allObjs, lastHeaders);
         };
         r.readAsArrayBuffer(f);
       });
