@@ -399,8 +399,9 @@
   .ftag-back.with-nfc .ftag-sos-card{flex:1;min-width:0;align-self:stretch}
 
   /* ===== Mobile Admin App Responsive ===== */
-  .mobilebar{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1.5px solid #bbf7d0;box-shadow:0 -8px 24px rgba(6,78,59,.1)}
-  .mobilebar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;padding:6px 2px;border-radius:12px}
+  .mobilebar{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1.5px solid #bbf7d0;box-shadow:0 -8px 24px rgba(6,78,59,.1);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:2px}
+  .mobilebar::-webkit-scrollbar{display:none}
+  .mobilebar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;padding:6px 6px;border-radius:12px;flex:0 0 auto;min-width:56px;white-space:nowrap}
   .mobilebar button .mi{font-size:18px;line-height:1}
   @media (max-width:768px){
     .content{padding:12px 12px 92px}
@@ -1860,6 +1861,7 @@
   <button data-v="ac" onclick="go('ac')"><span class="mi">❄️</span><span>แอร์</span></button>
   <button data-v="sos" onclick="go('sos')" style="position:relative"><span class="mi">🚨</span><span>SOS</span><span id="sosMobBadge" class="hidden" style="position:absolute;top:4px;right:8px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:999px">0</span></button>
   <button data-v="weather" onclick="go('weather')"><span class="mi">🍃</span><span>อากาศ</span></button>
+  <button onclick="window.open('green-office-3d.html','_blank')" title="เปิดระบบจำลองอาคาร 3 มิติ"><span class="mi">🏢</span><span>อาคาร 3D</span></button>
   <button data-v="set" onclick="go('set')"><span class="mi">⚙️</span><span>ตั้งค่า</span></button>
 </div>
 

@@ -586,11 +586,28 @@
   @media(max-width:720px){.demo-qbar{max-width:calc(100vw - 20px);border-radius:16px}}
 
   @media(max-width:720px){
+    .hud-top-left{top:8px;left:8px;max-width:calc(100vw - 138px)}
+    .brand-card{padding:4px 7px;gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;border-radius:12px}
+    .brand-card::-webkit-scrollbar{display:none}
+    .brand-t{display:none}
+    .brand-ic{width:24px;height:24px;font-size:13px;border-radius:7px}
+    .clock-badge{font-size:10.5px;padding:2px 7px;flex:none}
+    .clk-mini{flex:none;padding:2px 6px;font-size:10px}
+    .top-right-btns{top:8px;right:8px;gap:4px;z-index:35;flex-wrap:nowrap;justify-content:flex-end}
+    .top-right-btns #btnHudHide{display:none}
+    .fab-btn{padding:5px 8px;font-size:11.5px;white-space:nowrap;border-radius:10px}
     .minimap-card{display:none}
+    .live-chart-card{left:8px;bottom:8px;width:244px;padding:7px 9px;border-radius:15px}
+    .live-chart-card.mini{width:auto;max-width:calc(100vw - 66px);padding:5px 9px}
+    .live-chart-card .lc-sub{display:none}
+    .live-chart-card .lc-logo-box{width:28px;height:28px;border-radius:8px}
+    .live-chart-card .lc-title{font-size:12px}
+    .cam-pad{right:8px;bottom:8px;padding:4px;gap:4px;border-radius:12px}
+    .cam-pad button{width:32px;height:30px;font-size:13px;border-radius:8px}
     .exec-kpi-grid{grid-template-columns:repeat(2,1fr)}
     .exec-list{grid-template-columns:1fr}
     .b-studio{width:248px;right:8px;top:54px}
-    .story-bar{top:auto;bottom:118px;font-size:12px;padding:6px 14px}
+    .story-bar{font-size:10.5px;padding:3px 9px;max-width:calc(100vw - 16px)}
     .kpi-pill{min-width:96px;padding:6px 9px}
     .kpi-v{font-size:14px}
     .cbtn{padding:7px 9px;font-size:12px}
@@ -1393,12 +1410,13 @@
 <script>
 (function(){
   /* ==================== 1. Scene, Camera, Renderer ==================== */
+  var IS_MOBILE_DEVICE = (window.innerWidth <= 768) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   var canvas = document.getElementById('c3d');
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE_DEVICE, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 1.25 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = IS_MOBILE_DEVICE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   var scene = new THREE.Scene();
@@ -1455,8 +1473,9 @@
   var dirLight = new THREE.DirectionalLight(0xfff9eb, 0.78);
   dirLight.position.set(18, 40, 20);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 2048;
-  dirLight.shadow.mapSize.height = 2048;
+  var shadowRes = IS_MOBILE_DEVICE ? 1024 : 2048;
+  dirLight.shadow.mapSize.width = shadowRes;
+  dirLight.shadow.mapSize.height = shadowRes;
   dirLight.shadow.camera.left = -24;
   dirLight.shadow.camera.right = 24;
   dirLight.shadow.camera.top = 22;
@@ -13039,6 +13058,23 @@
 
   applyBuildingStateForTime(SIM_MIN);
   setStory('🕒 โหมดจำลองตามเวลาจริง (06:15 น.) — กำลังเข้าสู่รอบรดน้ำสวนเช้า 06:30 น. • คลิกนาฬิกาเพื่อปรับเวลาได้ทุกกิจกรรม');
+
+  // ปรับโหมดมือถืออัตโนมัติ: ย่อกราฟ + ซ่อนแผนที่ 2D + ย่อแถบปุ่มบนให้กระชับไม่ซ้อนกันในแนวตั้ง
+  if (IS_MOBILE_DEVICE) {
+    var lcCard = document.getElementById('liveChartCard');
+    var lcIc = document.getElementById('lcToggleIc');
+    if (lcCard) lcCard.classList.add('mini');
+    if (lcIc) lcIc.textContent = '+';
+    if (typeof toggleMiniMap === 'function') toggleMiniMap(false);
+    var lGrp = document.getElementById('leftExtraTools');
+    var lBtn = document.getElementById('btnLeftCollapse');
+    if (lGrp) lGrp.classList.add('collapsed');
+    if (lBtn) lBtn.textContent = '›';
+    var rGrp = document.getElementById('rightExtraBtns');
+    if (rGrp) rGrp.classList.add('collapsed');
+    var dBtn = document.getElementById('btnDrawerToggle');
+    if (dBtn && window.innerWidth <= 480) dBtn.textContent = '☰ เมนู';
+  }
   animate();
 })();
 </script>
