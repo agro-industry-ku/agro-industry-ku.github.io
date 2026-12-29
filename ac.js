@@ -374,7 +374,7 @@
       if (f.ref && a.refrigerant !== f.ref) return false;
       if (f.st && a.status !== f.st) return false;
       if (q) {
-        var hay = [a.acCode, a.name, a.room, a.position, a.brand, a.model, a.serialNo, a.refrigerant, a.dept, acBName(a.buildingId)].join(' ').toLowerCase();
+        var hay = [a.acCode, a.assetNo, a.name, a.room, a.position, a.brand, a.model, a.serialNo, a.refrigerant, a.dept, acBName(a.buildingId)].join(' ').toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -398,7 +398,9 @@
       return '<tr style="cursor:pointer" onclick="openAcDetail(\'' + esc(a.acCode) + '\')">' +
         '<td><div style="display:flex;align-items:center;gap:8px">' +
           (a.photoUrl ? '<img src="' + esc(a.photoUrl) + '" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;flex:none">' : '<span style="width:38px;height:38px;border-radius:8px;background:#e0f2fe;display:inline-flex;align-items:center;justify-content:center;flex:none">❄️</span>') +
-          '<div><b style="color:#0369a1">' + esc(a.acCode) + '</b><div class="muted" style="font-size:12px">' + esc(a.name || a.acType) + '</div></div>' +
+          '<div><b style="color:#0369a1">' + esc(a.acCode) + '</b>' +
+            (a.assetNo ? '<div style="font-size:11.5px;color:#0f766e;font-weight:700">🏷️ ' + esc(a.assetNo) + '</div>' : '') +
+            '<div class="muted" style="font-size:12px">' + esc(a.name || a.acType) + '</div></div>' +
         '</div></td>' +
         '<td><b>' + esc(acBName(a.buildingId)) + '</b> ' + esc(a.floor) +
           '<div>' + esc(a.room || '-') + '</div>' +
@@ -469,7 +471,7 @@
         '</div>' +
       '</div>' +
       '<div class="row wrap" style="gap:8px;margin-bottom:12px">' +
-        '<input class="input" placeholder="ค้นหารหัสเครื่อง / ห้อง / ยี่ห้อ / รุ่น / S/N / สารฯ..." style="flex:1;min-width:190px;padding:8px 12px;font-size:14px" value="' + esc(f.q) + '" oninput="AC_STATE.filters.q=this.value;refreshAcRegTableOnly()">' +
+        '<input class="input" placeholder="ค้นหารหัสเครื่อง / หมายเลขครุภัณฑ์ / ห้อง / ยี่ห้อ / รุ่น / S/N..." style="flex:1;min-width:190px;padding:8px 12px;font-size:14px" value="' + esc(f.q) + '" oninput="AC_STATE.filters.q=this.value;refreshAcRegTableOnly()">' +
         '<select class="input" style="width:auto;padding:8px 10px;font-size:13.5px" onchange="AC_STATE.filters.b=this.value;AC_STATE.filters.fl=\'\';setAcTab(\'registry\')">' +
           '<option value="">ทุกอาคาร</option>' + (d.buildings || []).map(function (b) { return '<option value="' + esc(b.id) + '"' + (f.b === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') +
         '</select>' +
@@ -518,7 +520,7 @@
               acStatusBadge(a.status) + acInvBadge(a.inverterType) + acRefBadge(a.refrigerant) +
             '</div>' +
             '<h2 style="margin:6px 0 2px;font-size:20px;color:#0f172a">' + esc(a.name || a.acType) + ' • ' + esc(a.brand || '-') + ' ' + esc(a.model) + '</h2>' +
-            '<div class="muted" style="font-size:13.5px">📍 ' + esc(acBName(a.buildingId)) + ' ' + esc(a.floor) + ' • ' + esc(a.room || '-') + (a.position ? ' (' + esc(a.position) + ')' : '') + ' • <b>' + fmtN(a.btu) + ' BTU</b>' + (age !== null ? ' • อายุ ' + age + ' ปี' : '') + '</div>' +
+            '<div class="muted" style="font-size:13.5px">📍 ' + esc(acBName(a.buildingId)) + ' ' + esc(a.floor) + ' • ' + esc(a.room || '-') + (a.position ? ' (' + esc(a.position) + ')' : '') + ' • <b>' + fmtN(a.btu) + ' BTU</b>' + (age !== null ? ' • อายุ ' + age + ' ปี' : '') + (a.assetNo ? ' • 🏷️ ครุภัณฑ์: <b>' + esc(a.assetNo) + '</b>' : '') + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="row wrap" style="gap:6px">' +
@@ -554,6 +556,7 @@
       content = '<div class="card"><div class="sec-title"><h3>📄 ข้อมูลทั่วไป &amp; สถานที่ติดตั้ง</h3><button type="button" class="btn sm light" onclick="openAcFormModal(\'' + esc(a.acCode) + '\')">✏️ แก้ไขข้อมูล</button></div>' +
         '<div class="evid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">' +
           '<div><b>รหัสประจำเครื่อง (Unique ID)</b>' + esc(a.acCode) + '</div>' +
+          '<div><b>หมายเลขครุภัณฑ์</b>' + esc(a.assetNo || '-') + '</div>' +
           '<div><b>ชื่อเรียก / ชนิดแอร์</b>' + esc(a.name || '-') + '<br><span class="muted">' + esc(a.acType) + '</span></div>' +
           '<div><b>อาคาร / ชั้น</b>' + esc(acBName(a.buildingId)) + ' • ' + esc(a.floor || '-') + '</div>' +
           '<div><b>ห้อง / ตำแหน่งติดตั้ง</b>' + esc(a.room || '-') + '<br><span class="muted">' + esc(a.position || '-') + '</span></div>' +
@@ -761,6 +764,7 @@
       '<div style="font-weight:800;color:#0369a1;margin:8px 0 6px">1. ข้อมูลทั่วไปและตำแหน่งติดตั้ง</div>' +
       '<div class="grid2" style="gap:9px">' +
         '<label class="field"><span>รหัสประจำเครื่อง (ไม่ซ้ำ) *</span><div style="display:flex;gap:6px"><input id="acfCode" class="input" value="' + esc(defCode) + '" oninput="this.dataset.manual=\'1\'" placeholder="เช่น AC-B1-304-01"><button type="button" class="btn sm light" title="แนะนำรหัส" onclick="acSuggestCodeInForm()">✨</button></div></label>' +
+        '<label class="field"><span>หมายเลขครุภัณฑ์</span><input id="acfAssetNo" class="input" value="' + esc(a ? a.assetNo : '') + '" placeholder="เช่น B1000-41200010003/ร.53-5"></label>' +
         '<label class="field"><span>ชื่อเรียกเครื่องปรับอากาศ *</span><input id="acfName" class="input" value="' + esc(a ? a.name : '') + '" placeholder="เช่น แอร์ติดผนัง ฝั่งหน้าห้อง"></label>' +
         '<label class="field"><span>ชนิดแอร์</span><select id="acfType" class="input">' + AC_TYPES.map(function (t) { return '<option' + (a && a.acType === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
         '<label class="field"><span>สถานะเครื่อง</span><select id="acfStatus" class="input">' + AC_STATUSES.map(function (s) { return '<option' + (a && a.status === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
@@ -836,6 +840,7 @@
     var obj = {
       origCode: document.getElementById('acfOrigCode').value,
       acCode: acNormCode(document.getElementById('acfCode').value),
+      assetNo: document.getElementById('acfAssetNo').value.trim(),
       name: document.getElementById('acfName').value.trim(),
       acType: document.getElementById('acfType').value,
       status: document.getElementById('acfStatus').value,
@@ -1298,7 +1303,7 @@
   /* ---------- 6. Multi-Format Export (XLSX / XLS / CSV / Word / PDF / JSON) & Excel Import (#9) ---------- */
   function acExportHeaders() {
     return [
-      'รหัสเครื่อง', 'ชื่อเรียก', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
+      'รหัสเครื่อง', 'หมายเลขครุภัณฑ์', 'ชื่อเรียก', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
       'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'ปีติดตั้ง', 'ประเภท Inverter',
       'แรงดันไฟฟ้า(V)', 'กระแสพิกัด(A)', 'กำลังไฟฟ้า(W)', 'ชนิดประสิทธิภาพ', 'SEER/EER',
       'สารทำความเย็น', 'ปริมาณสาร(kg)', 'GWP', 'ชั่วโมง/วัน', 'วัน/เดือน',
@@ -1311,7 +1316,7 @@
     return list.map(function (a) {
       var m = acCalcMetrics(a, ec);
       return [
-        a.acCode || '', a.name || '', a.acType || '', acBName(a.buildingId), a.floor || '', a.room || '', a.position || '', a.dept || '',
+        a.acCode || '', a.assetNo || '', a.name || '', a.acType || '', acBName(a.buildingId), a.floor || '', a.room || '', a.position || '', a.dept || '',
         a.brand || '', a.model || '', a.serialNo || '', a.btu || '', a.installYear || '', a.inverterType || '',
         a.voltageV || '', a.ratedCurrentA || '', a.powerW || m.ratedW || '', a.efficiencyType || '', a.seerEer || '',
         a.refrigerant || '', a.refChargeKg || '', m.gwp || '', a.hoursPerDay || '', a.daysPerMonth || '',
@@ -1421,10 +1426,10 @@
   };
 
   window.downloadAcTemplateCsv = function () {
-    var hdr = ['รหัสประจำเครื่อง', 'ชื่อเครื่อง', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
+    var hdr = ['รหัสประจำเครื่อง', 'หมายเลขครุภัณฑ์', 'ชื่อเครื่อง', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
       'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'ปีติดตั้ง', 'ประเภท Inverter', 'แรงดันไฟฟ้า', 'กระแสไฟฟ้าพิกัด', 'กำลังไฟฟ้า', 'ชนิดประสิทธิภาพ', 'SEER/EER',
       'สารทำความเย็น', 'ปริมาณสารทำความเย็น(kg)', 'GWP', 'ชั่วโมง/วัน', 'วัน/เดือน', 'สถานะ'];
-    var ex = ['AC-B1-101-01', 'แอร์ติดผนัง ห้องสำนักงาน 101', 'Split Type (ติดผนัง)', 'อาคาร 1', 'ชั้น 1', 'ห้อง 101', 'ผนังด้านซ้าย', 'สำนักเลขานุการ',
+    var ex = ['AC-B1-101-01', 'B1000-41200010003/ร.53-5', 'แอร์ติดผนัง ห้องสำนักงาน 101', 'Split Type (ติดผนัง)', 'อาคาร 1', 'ชั้น 1', 'ห้อง 101', 'ผนังด้านซ้าย', 'สำนักเลขานุการ',
       'Daikin', 'FTKZ18VV2S', 'SN12345678', '18000', '2566', 'Inverter', '220', '7.4', '1450', 'SEER', '22.5',
       'R-32', '1.1', '675', '8', '22', 'ใช้งานปกติ'];
     var csv = hdr.join(',') + '\r\n' + ex.map(function (v) { return '"' + v + '"'; }).join(',');
@@ -1482,6 +1487,7 @@
     });
     return {
       acCode: acNormCode(pick(['รหัสประจำเครื่อง', 'รหัสเครื่อง', 'ac_code', 'accode', 'code', 'id'])),
+      assetNo: pick(['หมายเลขครุภัณฑ์', 'เลขครุภัณฑ์', 'รหัสครุภัณฑ์', 'ครุภัณฑ์', 'assetno', 'asset_no', 'assetid']),
       name: pick(['ชื่อเครื่อง', 'ชื่อเรียก', 'name', 'ชื่อ']),
       acType: pick(['ชนิดแอร์', 'ประเภทแอร์', 'actype']) || 'Split Type (ติดผนัง)',
       buildingId: bid,
@@ -1890,7 +1896,7 @@
                 ' • ' + esc(acBName(a.buildingId) + ' ' + (a.floor || '') + ' ' + (a.room || '')) +
                 (age !== null ? (' • อายุ ~' + age + ' ปี') : '') +
               '</div>' +
-              (a.serialNo ? '<div class="muted" style="font-size:11.5px">S/N / ครุภัณฑ์: ' + esc(a.serialNo) + '</div>' : '') +
+              ((a.assetNo || a.serialNo) ? '<div class="muted" style="font-size:11.5px">' + (a.assetNo ? '🏷️ ครุภัณฑ์: <b>' + esc(a.assetNo) + '</b>' : '') + (a.assetNo && a.serialNo ? ' • ' : '') + (a.serialNo ? 'S/N: ' + esc(a.serialNo) : '') + '</div>' : '') +
             '</div>' +
             '<button type="button" class="btn sm light" onclick="event.preventDefault();openAcDetail(\'' + esc(a.acCode) + '\',\'repair\')">ดูประวัติ</button>' +
           '</label>';
