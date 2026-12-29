@@ -126,12 +126,27 @@
     var yCe = Number(String((AC_STATE.data && AC_STATE.data.today) || ymd(new Date())).substring(0, 4));
     return yCe + 543;
   }
-  function acAgeYears(installYear) {
-    var s = String(installYear || '').trim();
+  function acYearFromAssetNo(assetNo) {
+    var s = String(assetNo || '').trim();
     if (!s) return null;
-    var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
-    var y = m ? parseInt(m[1], 10) : parseInt(s, 10);
-    if (!y || y < 1900) return null;
+    // แกะปีงบประมาณ พ.ศ. จากเลขครุภัณฑ์ มก. เช่น ".../ผ.53-18", ".../ร.65-5", ".../ง.60-1" -> 2553, 2565, 2560
+    var m = s.match(/\/[ก-ฮa-zA-Z]+\.?\s*(\d{2})(?:[-/]|$)/);
+    if (m) {
+      var yy = parseInt(m[1], 10);
+      if (yy >= 35 && yy <= 79) return 2500 + yy;
+    }
+    return null;
+  }
+  function acAgeYears(installYear, assetNo) {
+    var s = String(installYear || '').trim();
+    var y = null;
+    if (s) {
+      var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
+      y = m ? parseInt(m[1], 10) : parseInt(s, 10);
+      if (!y || y < 1900) y = null;
+    }
+    if (!y && assetNo) y = acYearFromAssetNo(assetNo);
+    if (!y) return null;
     if (y < 2400) y += 543;
     return Math.max(0, acYearBeNow() - y);
   }
@@ -2180,12 +2195,16 @@
   };
 
   /* ---------- Yearly AC Analytics, Predictive Risk & AI PM / Replacement Planner ---------- */
-  function acExtractYearBe(installYear) {
+  function acExtractYearBe(installYear, assetNo) {
     var s = String(installYear || '').trim();
-    if (!s) return 'ไม่ระบุปี';
-    var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
-    var y = m ? parseInt(m[1], 10) : parseInt(s, 10);
-    if (!y || y < 1900) return 'ไม่ระบุปี';
+    var y = null;
+    if (s) {
+      var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
+      y = m ? parseInt(m[1], 10) : parseInt(s, 10);
+      if (!y || y < 1900) y = null;
+    }
+    if (!y && assetNo) y = acYearFromAssetNo(assetNo);
+    if (!y) return 'ไม่ระบุปี';
     if (y < 2400) y += 543;
     return String(y);
   }
@@ -2212,8 +2231,8 @@
     });
 
     var enriched = allAssets.map(function (a) {
-      var yrBe = acExtractYearBe(a.installYear);
-      var age = acAgeYears(a.installYear);
+      var yrBe = acExtractYearBe(a.installYear, a.assetNo);
+      var age = acAgeYears(a.installYear, a.assetNo);
       var isRetired = a.status === 'ปลดระวาง/เปลี่ยนเครื่องแล้ว' || a.status === 'งดใช้งาน';
       var isNew = !isRetired && ((age !== null && age <= 3) || !!a.replacesCode);
       var isOld = !isRetired && age !== null && age >= 10;
@@ -2396,7 +2415,7 @@
           return '<tr style="cursor:pointer" onclick="openAcDetail(\'' + esc(x.a.acCode) + '\')">' +
             '<td><b style="color:#0369a1">' + esc(x.a.acCode) + '</b>' + (x.a.assetNo ? '<div class="muted" style="font-size:11px">🏷️ ' + esc(x.a.assetNo) + '</div>' : '') + '</td>' +
             '<td>' + esc(acBName(x.a.buildingId) + ' ' + (x.a.room || '')) + '</td>' +
-            '<td>' + esc(x.a.installYear || '-') + (x.age !== null ? ' <b>(' + x.age + ' ปี)</b>' : '') + (x.a.replacesCode ? '<div style="font-size:11px;color:#059669">🔄 แทน ' + esc(x.a.replacesCode) + '</div>' : '') + '</td>' +
+            '<td>' + esc(x.a.installYear || (x.yrBe !== 'ไม่ระบุปี' ? ('พ.ศ. ' + x.yrBe + '*') : '-')) + (x.age !== null ? ' <b>(' + x.age + ' ปี)</b>' : '') + (x.a.replacesCode ? '<div style="font-size:11px;color:#059669">🔄 แทน ' + esc(x.a.replacesCode) + '</div>' : '') + '</td>' +
             '<td>' + esc((x.a.brand || '-') + ' ' + fmtN(x.a.btu) + ' BTU') + ' ' + acInvBadge(x.a.inverterType) + ' ' + acRefBadge(x.a.refrigerant) + '</td>' +
             '<td>ซ่อม ' + x.rCnt + ' ครั้ง<div class="muted" style="font-size:11px">PM: ' + esc(x.lastPm || 'ยังไม่เคยบันทึก') + '</div></td>' +
             '<td><span class="badge" style="' + rcCol + '">' + x.riskScore + '/100</span>' + (x.reasons.length ? '<div class="muted" style="font-size:11px">' + esc(x.reasons.slice(0, 2).join(', ')) + '</div>' : '') + '</td>' +
