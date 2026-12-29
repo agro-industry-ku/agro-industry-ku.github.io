@@ -85,17 +85,35 @@
   body.hud-hidden .live-chart-card,
   body.hud-hidden #btnDrawerToggle{display:none!important}
 
-  /* Modern Futuristic Midnight-Blue Glass Live Energy & Water Monitor (ตรงตามภาพตัวอย่าง 100%!) */
+  /* กราฟเรียลไทม์แบบโปร่งแสง + แถบแคปซูล Sparkline มองทะลุเห็นอาคาร 3D ด้านหลังได้! */
   .live-chart-card{
-    position:fixed;left:12px;bottom:14px;z-index:24;width:344px;max-width:calc(100vw - 24px);
-    background:linear-gradient(160deg,rgba(6,20,54,.96),rgba(10,30,78,.95) 55%,rgba(5,16,44,.97));
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    border:1.5px solid rgba(56,189,248,.58);border-radius:20px;color:#f8fafc;
-    box-shadow:0 16px 42px rgba(2,6,23,.55),0 0 22px rgba(14,165,233,.24),inset 0 1px 0 rgba(125,211,252,.22);
-    padding:10px 12px 11px;display:flex;flex-direction:column;gap:8px;
+    position:fixed;left:12px;bottom:14px;z-index:24;width:296px;max-width:calc(100vw - 24px);
+    background:rgba(6,20,54,.54);
+    border:1px solid rgba(56,189,248,.42);border-radius:16px;color:#f8fafc;
+    box-shadow:0 8px 26px rgba(2,6,23,.28);
+    padding:8px 10px 9px;display:flex;flex-direction:column;gap:6px;
   }
-  .live-chart-card.mini{width:270px;padding:8px 11px}
+  .live-chart-card .lc-logo-box,
+  .live-chart-card .lc-sub,
+  .live-chart-card .lc-live-pill,
+  .live-chart-card .lc-pill{display:none!important}
+  .live-chart-card .lc-chart-box{background:rgba(4,14,38,.32);border-color:rgba(56,189,248,.22);padding:5px}
+  .live-chart-card .lc-m{background:rgba(8,20,52,.42);padding:5px 6px 10px}
+  .live-chart-card .lc-m-ic,.live-chart-card .lc-wave{display:none}
+  .live-chart-card .lc-legend{background:rgba(15,28,64,.38);padding:2px 8px;font-size:9px}
+  .lc-mini-spark{
+    display:none;align-items:center;gap:8px;cursor:pointer;user-select:none;
+    font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 4px rgba(0,0,0,.85);white-space:nowrap;
+  }
+  .lc-mini-spark canvas{width:84px;height:22px;display:block;flex:none}
+  .live-chart-card.mini{
+    width:auto;padding:5px 11px;border-radius:999px;
+    background:rgba(8,22,52,.42);border-color:rgba(56,189,248,.48);
+  }
+  .live-chart-card.mini .lc-head,
   .live-chart-card.mini .lc-body{display:none!important}
+  .live-chart-card.mini .lc-mini-spark{display:flex}
   .live-chart-card.hidden{display:none!important}
   .lc-head{
     display:flex;align-items:center;justify-content:space-between;gap:6px;
@@ -679,6 +697,15 @@
     content:'';display:block;width:44px;height:5px;border-radius:99px;background:#cbd5e1;
     margin:0 auto 4px;flex:none;
   }
+  .mob-sd-close-bar{display:none}
+  body.mobile-game-ui .mob-sd-close-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-bottom:8px;margin-bottom:4px;border-bottom:1.5px solid #e2e8f0;flex:none;
+  }
+  .mob-sd-close-btn{
+    border:none;background:#ef4444;color:#fff;border-radius:999px;padding:5px 13px;
+    font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;
+  }
 
   /* กราฟพลังงานบนมือถือ: ซ่อนไว้ตอนเริ่ม กดปุ่ม 📊 ค่อยเด้งขึ้นมาสวยๆ กลางล่าง */
   body.mobile-game-ui .live-chart-card{
@@ -856,6 +883,10 @@
 
 <!-- แผงเมนูพับเก็บได้ด้านขวา (ไม่บังพื้นที่ 3D!) -->
 <aside class="side-drawer collapsed" id="sideDrawer">
+  <div class="mob-sd-close-bar">
+    <b style="font-size:14px;color:#065f46">☰ เมนูควบคุม Green Office 3D</b>
+    <button type="button" class="mob-sd-close-btn" onclick="toggleMobileMenuSheet(false)">✕ ปิดเมนู</button>
+  </div>
   <div>
     <div class="sd-sec">📊 ผลการประหยัดวันนี้</div>
     <div class="kpi-mini-grid">
@@ -1337,8 +1368,14 @@
     <button class="bs-save-btn" onclick="saveGardenLayoutNow()">💾 บันทึก</button>
   </div>
 </aside>
-<!-- กราฟเรียลไทม์สไตล์ Midnight-Blue Neon Glass (ตรงตามภาพตัวอย่าง + ลากย้ายอิสระ + ย่อ/ซ่อน + เปลี่ยนสีได้!) -->
-<div class="live-chart-card" id="liveChartCard">
+<!-- กราฟเรียลไทม์แบบโปร่งแสง + แถบแคปซูล Sparkline (ไม่บังอาคาร แตะเพื่อขยาย/ย่อได้!) -->
+<div class="live-chart-card mini" id="liveChartCard">
+  <div class="lc-mini-spark" id="lcMiniSparkBar" onclick="toggleLiveChart()" title="แตะเพื่อขยายกราฟพลังงานเต็มจอ">
+    <span style="color:#fde047">⚡ <b id="lcMiniKw">0.00</b> <small style="font-size:9.5px;opacity:.85">kW</small></span>
+    <canvas id="lcSparkCanvas" width="84" height="22"></canvas>
+    <span style="color:#38bdf8">💧 <b id="lcMiniW">0.0</b></span>
+    <span style="color:#4ade80">฿<b id="lcMiniCost">0.0</b></span>
+  </div>
   <div class="lc-head" id="liveChartDragHandle" title="ลากเพื่อย้ายตำแหน่งกราฟไปวางตรงไหนก็ได้">
     <div class="lc-brand-wrap">
       <div class="lc-logo-box">
@@ -4935,7 +4972,7 @@
   }
   function setRoomLight(rm, on, acOn) {
     rm.isOn = !!on;
-    rm.light.intensity = on ? 0.72 : 0.03;
+    if (rm.light) rm.light.intensity = on ? 0.72 : 0.03;
     rm.lampMat.emissiveIntensity = on ? 0.95 : 0.0;
     rm.lampMat.color.setHex(on ? 0xfef08a : 0x64748b);
     rm.dimMat.opacity = on ? 0.0 : 0.46;
@@ -4951,7 +4988,7 @@
     if (rm.hasAc) {
       var isAc = (acOn !== undefined) ? !!acOn : !!on;
       rm.acOn = isAc;
-      if (rm.acParticles) rm.acParticles.visible = isAc;
+      if (rm.acParticles) rm.acParticles.visible = isAc && !IS_MOBILE_DEVICE;
       if (rm.acLedMat) rm.acLedMat.color.setHex(isAc ? 0x22c55e : 0x475569);
       if (rm.acLabelEl) {
         rm.acLabelEl.textContent = isAc ? '❄️ 25°C' : (rm.inUse ? '⏸️ ปิดแอร์ (พักเที่ยง)' : '💤 ปิดไฟ/แอร์ (ห้องว่าง)');
@@ -5569,9 +5606,11 @@
     var cp = document.getElementById('camPad');
     if (cp) cp.style.display = (mode === 'GAME') ? 'none' : 'flex';
     controls.enabled = (mode !== 'GAME');
-    if (mode === 'GAME') {
+    if (mode === 'GAME' || IS_MOBILE_DEVICE) {
       var sdG = document.getElementById('sideDrawer');
       if (sdG) sdG.classList.add('collapsed');
+      var mbm = document.getElementById('mobBtnMenu');
+      if (mbm) mbm.classList.remove('on');
     }
     staffPlayer.g.visible = (mode === 'GAME');
 
@@ -10056,6 +10095,31 @@
       plotSeries('kw',    maxKw,    cElec,  hexToRgba(cElec,  0.34), hexToRgba(cElec,  0.02));
     }
 
+    // อัปเดตตัวเลขและเส้นกราฟจิ๋ว (Mini Sparkline Bar โปร่งแสง)
+    var mKw = document.getElementById('lcMiniKw');
+    var mWt = document.getElementById('lcMiniW');
+    var mCs = document.getElementById('lcMiniCost');
+    if (mKw) mKw.textContent = cur.kw.toFixed(2);
+    if (mWt) mWt.textContent = cur.water.toFixed(1);
+    if (mCs) mCs.textContent = (cur.kw * USER_CFG.rate).toFixed(1);
+    var spCv = document.getElementById('lcSparkCanvas');
+    if (spCv && LIVE_HIST.length > 1) {
+      var sctx = spCv.getContext('2d');
+      var sw = spCv.width, sh = spCv.height;
+      sctx.clearRect(0, 0, sw, sh);
+      function drawMiniLine(key, maxV, col) {
+        sctx.beginPath();
+        for (var i = 0; i < LIVE_HIST.length; i++) {
+          var sx = (i / (LIVE_HIST.length - 1)) * (sw - 4) + 2;
+          var sy = sh - 2 - (Math.min(maxV, LIVE_HIST[i][key]) / maxV) * (sh - 5);
+          if (i === 0) sctx.moveTo(sx, sy); else sctx.lineTo(sx, sy);
+        }
+        sctx.strokeStyle = col; sctx.lineWidth = 2; sctx.stroke();
+      }
+      drawMiniLine('water', maxWater, cWater);
+      drawMiniLine('kw',    maxKw,    cElec);
+    }
+
     // อัปเดตตัวเลขและป้ายสถานะ
     var kwEl = document.getElementById('lcKw');
     var wtEl = document.getElementById('lcWater');
@@ -13381,15 +13445,23 @@
     }
   };
 
-  window.toggleMobileMenuSheet = function() {
-    if (typeof toggleSideDrawer === 'function') toggleSideDrawer();
+  window.toggleMobileMenuSheet = function(forceOpen) {
     var sd = document.getElementById('sideDrawer');
     var b = document.getElementById('mobBtnMenu');
-    if (b && sd) b.classList.toggle('on', !sd.classList.contains('collapsed'));
+    if (!sd) return;
+    var willOpen = (typeof forceOpen === 'boolean') ? forceOpen : sd.classList.contains('collapsed');
+    sd.classList.toggle('collapsed', !willOpen);
+    if (b) b.classList.toggle('on', willOpen);
+    if (typeof sfxClick === 'function') sfxClick();
   };
 
   if (IS_MOBILE_DEVICE) {
     document.body.classList.add('mobile-game-ui');
+    // แตะพื้นที่ฉาก 3D ด้านนอกเพื่อปิดเมนูบนมือถือได้ทันที
+    canvas.addEventListener('pointerdown', function() {
+      var sd = document.getElementById('sideDrawer');
+      if (sd && !sd.classList.contains('collapsed')) toggleMobileMenuSheet(false);
+    });
     // ปลดภาระ GPU บนมือถือ: ถอด PointLight รายห้อง (15+ ดวง) ออก คงหลอดไฟเรืองแสง (emissive) ไว้ → ลื่นขึ้น 3-5 เท่า!
     ROOMS.forEach(function(rm) {
       if (rm.light) { scene.remove(rm.light); rm.light = null; }
@@ -13419,10 +13491,10 @@
       var sSrc = document.getElementById('btnClockSpd');
       var sDst = document.getElementById('mobSpdBtn');
       if (sSrc && sDst) sDst.textContent = sSrc.textContent.replace('⚡ ', '');
-      var kwSrc = document.getElementById('lcKwNow');
+      var kwSrc = document.getElementById('lcKw');
       var kwDst = document.getElementById('mobKwVal');
       if (kwSrc && kwDst) kwDst.textContent = kwSrc.textContent;
-      var wSrc = document.getElementById('lcWaterNow');
+      var wSrc = document.getElementById('lcWater');
       var wDst = document.getElementById('mobWVal');
       if (wSrc && wDst) wDst.textContent = wSrc.textContent;
       var snSrc = document.getElementById('btnSoundToggle');
