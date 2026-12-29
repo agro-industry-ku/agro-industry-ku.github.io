@@ -125,10 +125,36 @@
     return yCe + 543;
   }
   function acAgeYears(installYear) {
-    var y = parseInt(installYear, 10);
-    if (!y) return null;
+    var s = String(installYear || '').trim();
+    if (!s) return null;
+    var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
+    var y = m ? parseInt(m[1], 10) : parseInt(s, 10);
+    if (!y || y < 1900) return null;
     if (y < 2400) y += 543;
     return Math.max(0, acYearBeNow() - y);
+  }
+  function acFormatExcelInstallDate(raw) {
+    if (raw == null || raw === '') return '';
+    if (typeof raw === 'number' && raw > 20000 && raw < 90000) {
+      var dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
+      if (!isNaN(dt.getTime())) {
+        var dd = ('0' + dt.getUTCDate()).slice(-2);
+        var mm = ('0' + (dt.getUTCMonth() + 1)).slice(-2);
+        return dd + '/' + mm + '/' + (dt.getUTCFullYear() + 543);
+      }
+    }
+    var s = String(raw).trim();
+    if (/^\d{5}$/.test(s)) {
+      var num = parseInt(s, 10);
+      if (num > 20000 && num < 90000) return acFormatExcelInstallDate(num);
+    }
+    var iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (iso) {
+      var yr = parseInt(iso[1], 10);
+      if (yr < 2400) yr += 543;
+      return ('0' + iso[3]).slice(-2) + '/' + ('0' + iso[2]).slice(-2) + '/' + yr;
+    }
+    return s;
   }
   function acRefDefaultGwp(refName) {
     var hit = AC_REFRIGERANTS.filter(function (x) { return x.name.toUpperCase() === String(refName || '').toUpperCase(); })[0];
@@ -408,7 +434,7 @@
         '</td>' +
         '<td style="font-size:12.5px"><b>' + esc(a.brand || '-') + '</b> ' + esc(a.model) +
           (a.serialNo ? '<div class="muted">S/N: ' + esc(a.serialNo) + '</div>' : '') +
-          (a.installYear ? '<div class="muted">ปี ' + esc(a.installYear) + (age !== null ? ' (' + age + ' ปี)' : '') + '</div>' : '') +
+          (a.installYear ? '<div class="muted">ติดตั้ง: ' + esc(a.installYear) + (age !== null ? ' (' + age + ' ปี)' : '') + '</div>' : '') +
         '</td>' +
         '<td style="font-size:12.5px"><b>' + fmtN(a.btu) + ' BTU</b> ' + acInvBadge(a.inverterType) +
           '<div class="muted">' + (a.powerW ? fmtN(a.powerW) + ' W • ' : '') + (a.seerEer ? esc(a.efficiencyType) + ' ' + esc(a.seerEer) : '') + '</div>' +
@@ -561,7 +587,7 @@
           '<div><b>อาคาร / ชั้น</b>' + esc(acBName(a.buildingId)) + ' • ' + esc(a.floor || '-') + '</div>' +
           '<div><b>ห้อง / ตำแหน่งติดตั้ง</b>' + esc(a.room || '-') + '<br><span class="muted">' + esc(a.position || '-') + '</span></div>' +
           '<div><b>ภาควิชา / หน่วยงาน</b>' + esc(a.dept || '-') + '</div>' +
-          '<div><b>ปีติดตั้ง (พ.ศ.) / อายุใช้งาน</b>' + esc(a.installYear || '-') + (age !== null ? ' (' + age + ' ปี)' : '') + '</div>' +
+          '<div><b>วันที่ / ปีที่ติดตั้ง (พ.ศ.) / อายุใช้งาน</b>' + esc(a.installYear || '-') + (age !== null ? ' (' + age + ' ปี)' : '') + '</div>' +
           '<div><b>ชั่วโมง &amp; วันใช้งาน</b>' + esc(a.hoursPerDay) + ' ชม./วัน • ' + esc(a.daysPerMonth) + ' วัน/เดือน (' + fmtN(Number(a.hoursPerDay) * Number(a.daysPerMonth) * 12) + ' ชม./ปี)</div>' +
           '<div><b>สถานะปัจจุบัน</b>' + acStatusBadge(a.status) + repHtml + '</div>' +
         '</div>' +
@@ -775,7 +801,7 @@
         '<label class="field"><span>ห้อง *</span><input id="acfRoom" class="input" value="' + esc(a ? a.room : '') + '" placeholder="เช่น ห้อง 304 / ห้องประชุม"></label>' +
         '<label class="field"><span>ตำแหน่งติดตั้ง</span><input id="acfPos" class="input" value="' + esc(a ? a.position : '') + '" placeholder="เช่น ผนังทิศเหนือ เหนือประตู"></label>' +
         '<label class="field"><span>ภาควิชา / หน่วยงาน</span><select id="acfDept" class="input">' + acDeptOpts(a ? a.dept : '') + '</select></label>' +
-        '<label class="field"><span>ปีที่ติดตั้ง (พ.ศ.)</span><input id="acfYear" type="number" class="input" value="' + esc(a ? a.installYear : '') + '" placeholder="เช่น 2565"></label>' +
+        '<label class="field"><span>วันที่ / ปีที่ติดตั้ง (พ.ศ.)</span><input id="acfYear" type="text" class="input" value="' + esc(a ? a.installYear : '') + '" placeholder="เช่น 15/06/2565 หรือ 2565"></label>' +
       '</div>' +
       '<div style="font-weight:800;color:#0369a1;margin:10px 0 6px">2. ข้อมูลทางเทคนิค (สเปกเครื่อง &amp; ไฟฟ้า)</div>' +
       '<div class="grid2" style="gap:9px">' +
@@ -1304,7 +1330,7 @@
   function acExportHeaders() {
     return [
       'รหัสเครื่อง', 'หมายเลขครุภัณฑ์', 'ชื่อเรียก', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
-      'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'ปีติดตั้ง', 'ประเภท Inverter',
+      'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'วันที่ติดตั้ง', 'ประเภท Inverter',
       'แรงดันไฟฟ้า(V)', 'กระแสพิกัด(A)', 'กำลังไฟฟ้า(W)', 'ชนิดประสิทธิภาพ', 'SEER/EER',
       'สารทำความเย็น', 'ปริมาณสาร(kg)', 'GWP', 'ชั่วโมง/วัน', 'วัน/เดือน',
       'kWh/ปี', 'ค่าไฟ/ปี(บาท)', 'kgCO2e/ปี', 'สถานะ', 'แทนเครื่องเดิม', 'เปลี่ยนเป็นเครื่อง'
@@ -1427,7 +1453,7 @@
 
   window.downloadAcTemplateCsv = function () {
     var hdr = ['รหัสประจำเครื่อง', 'หมายเลขครุภัณฑ์', 'ชื่อเครื่อง', 'ชนิดแอร์', 'อาคาร', 'ชั้น', 'ห้อง', 'ตำแหน่งติดตั้ง', 'หน่วยงาน',
-      'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'ปีติดตั้ง', 'ประเภท Inverter', 'แรงดันไฟฟ้า', 'กระแสไฟฟ้าพิกัด', 'กำลังไฟฟ้า', 'ชนิดประสิทธิภาพ', 'SEER/EER',
+      'ยี่ห้อ', 'รุ่น', 'Serial Number', 'ขนาด BTU', 'วันที่ติดตั้ง', 'ประเภท Inverter', 'แรงดันไฟฟ้า', 'กระแสไฟฟ้าพิกัด', 'กำลังไฟฟ้า', 'ชนิดประสิทธิภาพ', 'SEER/EER',
       'สารทำความเย็น', 'ปริมาณสารทำความเย็น(kg)', 'GWP', 'ชั่วโมง/วัน', 'วัน/เดือน', 'สถานะ'];
     var ex = ['AC-B1-101-01', 'B1000-41200010003/ร.53-5', 'แอร์ติดผนัง ห้องสำนักงาน 101', 'Split Type (ติดผนัง)', 'อาคาร 1', 'ชั้น 1', 'ห้อง 101', 'ผนังด้านซ้าย', 'สำนักเลขานุการ',
       'Daikin', 'FTKZ18VV2S', 'SN12345678', '18000', '2566', 'Inverter', '220', '7.4', '1450', 'SEER', '22.5',
@@ -1499,7 +1525,7 @@
       model: pick(['รุ่น', 'model']),
       serialNo: pick(['serialnumber', 'serial', 's/n', 'serialno']),
       btu: pick(['ขนาดbtu', 'btu', 'ขนาดความเย็น']),
-      installYear: pick(['ปีติดตั้ง', 'ปีที่ติดตั้ง', 'installyear']),
+      installYear: acFormatExcelInstallDate(pick(['วันที่ติดตั้ง', 'วันติดตั้ง', 'วัน/เดือน/ปีที่ติดตั้ง', 'วันเดือนปีที่ติดตั้ง', 'installdate', 'install_date', 'ปีติดตั้ง', 'ปีที่ติดตั้ง', 'installyear'])),
       inverterType: pick(['ประเภทinverter', 'inverter/non-inverter', 'inverter', 'invertertype']) || 'Inverter',
       voltageV: pick(['แรงดันไฟฟ้า', 'แรงดันไฟฟ้า(v)', 'voltage', 'voltagev']) || '220',
       ratedCurrentA: pick(['กระแสไฟฟ้าพิกัด', 'กระแสพิกัด(a)', 'amp', 'ratedcurrenta']),
