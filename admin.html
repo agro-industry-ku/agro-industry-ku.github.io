@@ -576,7 +576,7 @@
         คุณภาพอากาศ
       </button>
 
-      <button onclick="window.open('green-office-3d.html','_blank')" title="เปิดระบบจำลองอาคาร 3 มิติ Green Office Digital Twin">
+      <button onclick="if((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.innerWidth<=900){location.href='green-office-3d.html'}else{window.open('green-office-3d.html','_blank')}" title="เปิดระบบจำลองอาคาร 3 มิติ Green Office Digital Twin">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         อาคาร 3 มิติ (3D)
       </button>
@@ -1861,7 +1861,7 @@
   <button data-v="ac" onclick="go('ac')"><span class="mi">❄️</span><span>แอร์</span></button>
   <button data-v="sos" onclick="go('sos')" style="position:relative"><span class="mi">🚨</span><span>SOS</span><span id="sosMobBadge" class="hidden" style="position:absolute;top:4px;right:8px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:999px">0</span></button>
   <button data-v="weather" onclick="go('weather')"><span class="mi">🍃</span><span>อากาศ</span></button>
-  <button onclick="window.open('green-office-3d.html','_blank')" title="เปิดระบบจำลองอาคาร 3 มิติ"><span class="mi">🏢</span><span>อาคาร 3D</span></button>
+  <button onclick="location.href='green-office-3d.html'" title="เปิดระบบจำลองอาคาร 3 มิติ"><span class="mi">🏢</span><span>อาคาร 3D</span></button>
   <button data-v="set" onclick="go('set')"><span class="mi">⚙️</span><span>ตั้งค่า</span></button>
 </div>
 
