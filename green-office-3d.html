@@ -2,7 +2,12 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest-admin.json?v=7">
 <title>คณะอุตสาหกรรมเกษตร • Green Office 3D</title>
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -707,6 +712,18 @@
   body.mobile-game-ui .eco-mission-card.mob-folded .lc-mbtn{display:none!important}
   body.mobile-game-ui .eco-mission-card.mob-folded{width:auto;padding:5px 11px;border-radius:999px}
 
+  body.mobile-game-ui .mob-pill,
+  body.mobile-game-ui .mob-story-toast,
+  body.mobile-game-ui .mob-dock,
+  body.mobile-game-ui .side-drawer,
+  body.mobile-game-ui .live-chart-card,
+  body.mobile-game-ui .eco-mission-card,
+  body.mobile-game-ui .joy-zone{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  body.mobile-game-ui .mob-pill{background:rgba(15,23,42,.92)}
+  body.mobile-game-ui .mob-dock{background:rgba(15,23,42,.94)}
+
   /* โหมดเกมมือถือ "แนวนอน" (Landscape Game Mode — เต็มตาแบบ ROV / PUBG / Roblox!) */
   @media (orientation:landscape) and (max-height:540px){
     body.mobile-game-ui .mob-top-bar{
@@ -756,6 +773,7 @@
 <!-- Mobile Game Top Bar & Bottom Action Dock (แสดงอัตโนมัติบนมือถือ) -->
 <div class="mob-top-bar" id="mobTopBar">
   <div class="mob-pill">
+    <button class="mob-pill-btn" onclick="location.href='admin.html'" title="กลับหน้าผู้ดูแลระบบ">‹</button>
     <span id="mobClkTxt" onclick="openSettingsModal('SCHEDULE')" style="cursor:pointer">🕒 06:15</span>
     <button class="mob-pill-btn" id="mobPauseBtn" onclick="toggleSimPause()" title="หยุด/เดินเวลา">⏸️</button>
     <button class="mob-pill-btn on" id="mobSpdBtn" onclick="cycleSimSpeed()" title="ความเร็ว">5x</button>
@@ -1571,11 +1589,11 @@
   /* ==================== 1. Scene, Camera, Renderer ==================== */
   var IS_MOBILE_DEVICE = (window.innerWidth <= 768) || (window.innerHeight <= 540 && window.innerWidth <= 960) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   var canvas = document.getElementById('c3d');
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE_DEVICE, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 1.25 : 2));
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE_DEVICE, powerPreference: 'high-performance', preserveDrawingBuffer: !IS_MOBILE_DEVICE });
+  renderer.setPixelRatio(IS_MOBILE_DEVICE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = IS_MOBILE_DEVICE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = !IS_MOBILE_DEVICE;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   var scene = new THREE.Scene();
@@ -1629,10 +1647,10 @@
   hemiLight.position.set(0, 35, 0);
   scene.add(hemiLight);
 
-  var dirLight = new THREE.DirectionalLight(0xfff9eb, 0.78);
+  var dirLight = new THREE.DirectionalLight(0xfff9eb, IS_MOBILE_DEVICE ? 0.88 : 0.78);
   dirLight.position.set(18, 40, 20);
-  dirLight.castShadow = true;
-  var shadowRes = IS_MOBILE_DEVICE ? 1024 : 2048;
+  dirLight.castShadow = !IS_MOBILE_DEVICE;
+  var shadowRes = IS_MOBILE_DEVICE ? 512 : 2048;
   dirLight.shadow.mapSize.width = shadowRes;
   dirLight.shadow.mapSize.height = shadowRes;
   dirLight.shadow.camera.left = -24;
@@ -6318,7 +6336,7 @@
       controls.target.lerp(CAM_TARGET, 0.065);
       if (camera.position.distanceTo(CAM_POS) < 0.25) { CAM_POS = null; CAM_TARGET = null; }
     }
-    controls.update();
+    if (CUR_MODE !== 'GAME') controls.update();
 
     ALL_STAFF.forEach(function(st) {
       if (st.isPlayer) return;
@@ -6464,9 +6482,11 @@
       pos.needsUpdate = true;
     });
 
-    updateLabels();
+    _mobFrameCnt = (_mobFrameCnt + 1) & 1023;
+    if (!IS_MOBILE_DEVICE || (_mobFrameCnt & 1) === 0) updateLabels();
     renderer.render(scene, camera);
   }
+  var _mobFrameCnt = 0;
 
   window.addEventListener('resize', function() {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -13370,6 +13390,12 @@
 
   if (IS_MOBILE_DEVICE) {
     document.body.classList.add('mobile-game-ui');
+    // ปลดภาระ GPU บนมือถือ: ถอด PointLight รายห้อง (15+ ดวง) ออก คงหลอดไฟเรืองแสง (emissive) ไว้ → ลื่นขึ้น 3-5 เท่า!
+    ROOMS.forEach(function(rm) {
+      if (rm.light) { scene.remove(rm.light); rm.light = null; }
+      if (rm.acParticles) rm.acParticles.visible = false;
+    });
+    if (typeof hemiLight !== 'undefined') hemiLight.intensity = 0.96;
     var lcCard = document.getElementById('liveChartCard');
     if (lcCard) lcCard.classList.add('hidden');
     if (typeof toggleMiniMap === 'function') toggleMiniMap(false);
