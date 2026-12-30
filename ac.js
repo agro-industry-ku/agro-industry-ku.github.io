@@ -45,9 +45,15 @@
     },
     ticketExtraCodes: {},
     aiPlanResult: null,
+    sort: { key: '', dir: 1 },
+    chartOpen: true,
+    chartType: 'bar',      // bar | hbar | doughnut | line
+    chartDim: 'YEAR',      // BUILDING | YEAR | AGE | BTU
+    chartMetric: 'COUNT',  // COUNT | COST
     simBefore: '',
     simAfter: ''
   };
+  var AC_OVERVIEW_CHART = null;
 
   /* ---------- Helpers ---------- */
   function acCacheKey() { return 'go_cache_ac_v1'; }
@@ -129,25 +135,47 @@
   function acYearFromAssetNo(assetNo) {
     var s = String(assetNo || '').trim();
     if (!s) return null;
-    // แกะปีงบประมาณ พ.ศ. จากเลขครุภัณฑ์ มก. เช่น ".../ผ.53-18", ".../ร.65-5", ".../ง.60-1" -> 2553, 2565, 2560
-    var m = s.match(/\/[ก-ฮa-zA-Z]+\.?\s*(\d{2})(?:[-/]|$)/);
-    if (m) {
-      var yy = parseInt(m[1], 10);
+    // 1) ปี พ.ศ. 4 หลักในเลขครุภัณฑ์ เช่น /2565-01 หรือ -2566
+    var m4 = s.match(/(?:^|[\s/.\-(])(25\d{2}|26\d{2})(?:$|[\s/.\-)])/);
+    if (m4) return parseInt(m4[1], 10);
+    // 2) ปีงบประมาณ พ.ศ. 2 หลักหลังเครื่องหมาย / เช่น /ผ.53-18, /ร.65-5, /บ.ง.62-1, /65-01, /ร.65(1)
+    var m2 = s.match(/\/[^\d\r\n]{0,8}(\d{2})(?:[-/(\s]|$)/);
+    if (m2) {
+      var yy = parseInt(m2[1], 10);
       if (yy >= 35 && yy <= 79) return 2500 + yy;
+    }
+    // 3) ปีงบประมาณแบบมีอักษรย่อไทยนำหน้า เช่น ผ.53-18, ร.65-5, ง.60-1 (แม้ไม่มี /)
+    var m3 = s.match(/[ก-ฮ]+\.\s*(\d{2})(?:[-/(\s]|$)/);
+    if (m3) {
+      var yy3 = parseInt(m3[1], 10);
+      if (yy3 >= 35 && yy3 <= 79) return 2500 + yy3;
     }
     return null;
   }
-  function acAgeYears(installYear, assetNo) {
+  function acParseYearBeNum(installYear, assetNo) {
     var s = String(installYear || '').trim();
     var y = null;
     if (s) {
-      var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
-      y = m ? parseInt(m[1], 10) : parseInt(s, 10);
-      if (!y || y < 1900) y = null;
+      var m4 = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
+      if (m4) {
+        y = parseInt(m4[1], 10);
+      } else {
+        // รองรับวันที่แบบ พ.ศ. 2 หลัก เช่น 15/06/65 หรือเลข 2 หลักเดี่ยวๆ เช่น 65
+        var m2 = s.match(/(?:^|[/-])(\d{2})$/);
+        if (m2) {
+          var yy = parseInt(m2[1], 10);
+          if (yy >= 35 && yy <= 79) y = 2500 + yy;
+        }
+      }
     }
     if (!y && assetNo) y = acYearFromAssetNo(assetNo);
     if (!y) return null;
     if (y < 2400) y += 543;
+    return y;
+  }
+  function acAgeYears(installYear, assetNo) {
+    var y = acParseYearBeNum(installYear, assetNo);
+    if (!y) return null;
     return Math.max(0, acYearBeNow() - y);
   }
   function acFormatExcelInstallDate(raw) {
@@ -409,6 +437,9 @@
     else body = renderAcRegistryHub();
 
     root.innerHTML = topBar + body;
+    if (AC_STATE.tab === 'registry' && AC_STATE.chartOpen) {
+      setTimeout(drawAcOverviewChart, 0);
+    }
   }
 
   /* ---------- 1. Central Asset Registry View ---------- */
@@ -429,6 +460,36 @@
     });
   }
 
+  window.toggleAcSort = function (key) {
+    if (!AC_STATE.sort) AC_STATE.sort = { key: '', dir: 1 };
+    if (AC_STATE.sort.key === key) AC_STATE.sort.dir *= -1;
+    else { AC_STATE.sort.key = key; AC_STATE.sort.dir = 1; }
+    refreshAcRegTableOnly();
+  };
+  function sortAcRows(rows, ec) {
+    var s = AC_STATE.sort || {};
+    if (!s.key) return rows;
+    var dir = s.dir || 1;
+    return rows.slice().sort(function (a, b) {
+      var va, vb;
+      if (s.key === 'acCode') { va = a.acCode || ''; vb = b.acCode || ''; }
+      else if (s.key === 'assetNo') { va = a.assetNo || ''; vb = b.assetNo || ''; }
+      else if (s.key === 'location') { va = acBName(a.buildingId) + ' ' + (a.floor || '') + ' ' + (a.room || ''); vb = acBName(b.buildingId) + ' ' + (b.floor || '') + ' ' + (b.room || ''); }
+      else if (s.key === 'brand') { va = (a.brand || '') + ' ' + (a.model || ''); vb = (b.brand || '') + ' ' + (b.model || ''); }
+      else if (s.key === 'year') { va = acParseYearBeNum(a.installYear, a.assetNo) || 9999; vb = acParseYearBeNum(b.installYear, b.assetNo) || 9999; return (va - vb) * dir; }
+      else if (s.key === 'btu') { va = parseFloat(a.btu) || 0; vb = parseFloat(b.btu) || 0; return (va - vb) * dir; }
+      else if (s.key === 'costMonth') { va = acCalcMetrics(a, ec).costMonth; vb = acCalcMetrics(b, ec).costMonth; return (va - vb) * dir; }
+      else if (s.key === 'status') { va = a.status || ''; vb = b.status || ''; }
+      else return 0;
+      return String(va).localeCompare(String(vb), 'th') * dir;
+    });
+  }
+  function acSortTh(key, label) {
+    var s = AC_STATE.sort || {};
+    var ic = s.key === key ? (s.dir > 0 ? ' ▲' : ' ▼') : ' ⇅';
+    return '<th style="cursor:pointer;user-select:none;white-space:nowrap" onclick="toggleAcSort(\'' + key + '\')" title="คลิกเพื่อเรียงลำดับ">' + label + '<span style="opacity:' + (s.key === key ? '1' : '.38') + ';font-size:10.5px">' + ic + '</span></th>';
+  }
+
   function renderAcRegistryTableHtml(rows) {
     if (!rows.length) {
       return '<div class="muted center" style="padding:38px 14px">' +
@@ -437,45 +498,195 @@
         '<span style="font-size:13px">กดปุ่ม <b>“+ เพิ่มทะเบียนแอร์”</b> หรือ <b>“📤 นำเข้า Excel”</b> เพื่อเริ่มต้นฐานข้อมูลกลาง</span></div>';
     }
     var ec = acEnergyCfg();
+    var sorted = sortAcRows(rows, ec);
     return '<div class="scroll" style="max-height:540px"><table class="tb"><thead><tr>' +
-      '<th>รหัสเครื่อง</th><th>อาคาร / ชั้น / ห้อง</th><th>ยี่ห้อ / รุ่น / S/N</th><th>BTU &amp; เทคนิค</th><th>สารทำความเย็น</th><th>ใช้งาน &amp; พลังงาน</th><th>สถานะ</th><th>จัดการ</th>' +
+      acSortTh('acCode', 'รหัสเครื่อง') +
+      acSortTh('assetNo', 'หมายเลขครุภัณฑ์') +
+      acSortTh('location', 'อาคาร / ชั้น / ห้อง') +
+      acSortTh('brand', 'ยี่ห้อ / รุ่น') +
+      acSortTh('year', 'ปีซื้อ / อายุ') +
+      acSortTh('btu', 'BTU &amp; สารฯ') +
+      acSortTh('costMonth', 'ค่าไฟ/ด.') +
+      acSortTh('status', 'สถานะ') +
+      '<th>จัดการ</th>' +
     '</tr></thead><tbody>' +
-    rows.map(function (a) {
+    sorted.map(function (a) {
       var m = acCalcMetrics(a, ec);
-      var age = acAgeYears(a.installYear);
+      var yrBe = acParseYearBeNum(a.installYear, a.assetNo);
+      var age = acAgeYears(a.installYear, a.assetNo);
+      var ageBadge = age !== null
+        ? (' <span class="badge" style="font-size:10.5px;' + (age >= 10 ? 'background:#ffedd5;color:#c2410c' : (age <= 3 ? 'background:#dcfce7;color:#15803d' : 'background:#e0f2fe;color:#0369a1')) + '">' + age + ' ปี</span>')
+        : '';
+      var yrTxt = a.installYear ? esc(a.installYear) : (yrBe ? ('พ.ศ. ' + yrBe) : '-');
       return '<tr style="cursor:pointer" onclick="openAcDetail(\'' + esc(a.acCode) + '\')">' +
-        '<td><div style="display:flex;align-items:center;gap:8px">' +
-          (a.photoUrl ? '<img src="' + esc(a.photoUrl) + '" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;flex:none">' : '<span style="width:38px;height:38px;border-radius:8px;background:#e0f2fe;display:inline-flex;align-items:center;justify-content:center;flex:none">❄️</span>') +
-          '<div><b style="color:#0369a1">' + esc(a.acCode) + '</b>' +
-            (a.assetNo ? '<div style="font-size:11.5px;color:#0f766e;font-weight:700">🏷️ ' + esc(a.assetNo) + '</div>' : '') +
-            '<div class="muted" style="font-size:12px">' + esc(a.name || a.acType) + '</div></div>' +
+        '<td title="' + esc(a.name || a.acType) + '"><div style="display:flex;align-items:center;gap:7px;white-space:nowrap">' +
+          (a.photoUrl ? '<img src="' + esc(a.photoUrl) + '" style="width:32px;height:32px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;flex:none">' : '<span style="width:32px;height:32px;border-radius:8px;background:#e0f2fe;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:15px">❄️</span>') +
+          '<b style="color:#0369a1">' + esc(a.acCode) + '</b>' +
         '</div></td>' +
-        '<td><b>' + esc(acBName(a.buildingId)) + '</b> ' + esc(a.floor) +
+        '<td style="font-size:12px">' + (a.assetNo ? '<span style="color:#0f766e;font-weight:700;word-break:break-all">' + esc(a.assetNo) + '</span>' : '<span class="muted">-</span>') + '</td>' +
+        '<td style="font-size:12.5px"><b>' + esc(acBName(a.buildingId)) + '</b> ' + esc(a.floor) +
           '<div>' + esc(a.room || '-') + '</div>' +
-          (a.position ? '<div class="muted" style="font-size:11.5px">' + esc(a.position) + '</div>' : '') +
         '</td>' +
-        '<td style="font-size:12.5px"><b>' + esc(a.brand || '-') + '</b> ' + esc(a.model) +
-          (a.serialNo ? '<div class="muted">S/N: ' + esc(a.serialNo) + '</div>' : '') +
-          (a.installYear ? '<div class="muted">ติดตั้ง: ' + esc(a.installYear) + (age !== null ? ' (' + age + ' ปี)' : '') + '</div>' : '') +
+        '<td style="font-size:12.5px"><b>' + esc(a.brand || '-') + '</b>' + (a.model ? ' ' + esc(a.model) : '') +
+          (a.serialNo ? '<div class="muted" style="font-size:11px">S/N: ' + esc(a.serialNo) + '</div>' : '') +
         '</td>' +
-        '<td style="font-size:12.5px"><b>' + fmtN(a.btu) + ' BTU</b> ' + acInvBadge(a.inverterType) +
-          '<div class="muted">' + (a.powerW ? fmtN(a.powerW) + ' W • ' : '') + (a.seerEer ? esc(a.efficiencyType) + ' ' + esc(a.seerEer) : '') + '</div>' +
+        '<td style="font-size:12px;white-space:nowrap">' + yrTxt + '<div>' + ageBadge + '</div></td>' +
+        '<td style="font-size:12px;white-space:nowrap"><b>' + fmtN(a.btu) + ' BTU</b>' +
+          '<div style="margin-top:2px">' + acInvBadge(a.inverterType) + ' ' + acRefBadge(a.refrigerant) + '</div>' +
         '</td>' +
-        '<td>' + acRefBadge(a.refrigerant) +
-          (a.refChargeKg ? '<div class="muted" style="font-size:11.5px">' + esc(a.refChargeKg) + ' kg</div>' : '') +
-        '</td>' +
-        '<td style="font-size:12.5px"><div>' + esc(a.hoursPerDay) + ' ชม./วัน • ' + esc(a.daysPerMonth) + ' วัน/ด.</div>' +
-          '<div style="color:#047857;font-weight:700">' + fmtN(m.kwhMonth, 0) + ' kWh/ด. (' + fmtN(m.costMonth, 0) + ' ฿)</div>' +
+        '<td style="font-size:12px;white-space:nowrap"><div style="color:#047857;font-weight:800">' + fmtN(m.costMonth, 0) + ' ฿</div>' +
+          '<div class="muted" style="font-size:11px">' + fmtN(m.kwhMonth, 0) + ' kWh</div>' +
         '</td>' +
         '<td>' + acStatusBadge(a.status) + '</td>' +
         '<td onclick="event.stopPropagation()" style="white-space:nowrap">' +
-          '<button type="button" class="btn sm blue" onclick="openAcDetail(\'' + esc(a.acCode) + '\')">🔍 ดู 7 แท็บ</button> ' +
+          '<button type="button" class="btn sm blue" onclick="openAcDetail(\'' + esc(a.acCode) + '\')">🔍 7 แท็บ</button> ' +
           '<button type="button" class="btn sm" style="background:#0f766e" onclick="openAcNfcQrModal(\'' + esc(a.acCode) + '\')" title="QR &amp; เขียนสติกเกอร์ NFC">📶</button> ' +
           '<button type="button" class="btn sm light" onclick="openAcFormModal(\'' + esc(a.acCode) + '\')">✏️</button> ' +
           '<button type="button" class="btn sm" style="background:#fee2e2;color:#b91c1c" onclick="delAcAsset(\'' + esc(a.acCode) + '\')">🗑️</button>' +
         '</td>' +
       '</tr>';
     }).join('') + '</tbody></table></div>';
+  }
+
+  function renderAcOverviewChartCardHtml() {
+    var open = !!AC_STATE.chartOpen;
+    var ct = AC_STATE.chartType || 'bar';
+    var dim = AC_STATE.chartDim || 'YEAR';
+    var met = AC_STATE.chartMetric || 'COUNT';
+    return '<div class="card" style="margin-bottom:14px;padding:12px 16px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+        '<div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="toggleAcChartCard()">' +
+          '<h3 style="margin:0;font-size:15.5px;color:#065f46">📊 กราฟภาพรวมเครื่องปรับอากาศ</h3>' +
+          '<span class="badge b-verified">' + (open ? '▾ ซ่อนกราฟ' : '▸ กางดูกราฟ') + '</span>' +
+        '</div>' +
+        (open ? '<div class="row wrap" style="gap:6px;align-items:center">' +
+          '<select class="input" style="width:auto;padding:5px 9px;font-size:12.5px" onchange="setAcChartOpt(\'chartDim\',this.value)">' +
+            '<option value="YEAR"' + (dim === 'YEAR' ? ' selected' : '') + '>📅 แยกตามปีซื้อ (พ.ศ.)</option>' +
+            '<option value="BUILDING"' + (dim === 'BUILDING' ? ' selected' : '') + '>🏢 แยกตามอาคาร</option>' +
+            '<option value="AGE"' + (dim === 'AGE' ? ' selected' : '') + '>⏳ แยกตามกลุ่มอายุ</option>' +
+            '<option value="BTU"' + (dim === 'BTU' ? ' selected' : '') + '>❄️ แยกตามขนาด BTU</option>' +
+          '</select>' +
+          '<select class="input" style="width:auto;padding:5px 9px;font-size:12.5px" onchange="setAcChartOpt(\'chartMetric\',this.value)">' +
+            '<option value="COUNT"' + (met === 'COUNT' ? ' selected' : '') + '>จำนวนเครื่อง</option>' +
+            '<option value="COST"' + (met === 'COST' ? ' selected' : '') + '>ค่าไฟ/ปี (บาท)</option>' +
+          '</select>' +
+          '<div class="row" style="gap:3px">' +
+            '<button type="button" class="btn sm ' + (ct === 'bar' ? 'blue' : 'light') + '" style="padding:5px 8px;font-size:12px" onclick="setAcChartOpt(\'chartType\',\'bar\')" title="กราฟแท่งแนวตั้ง">📊 แท่ง</button>' +
+            '<button type="button" class="btn sm ' + (ct === 'hbar' ? 'blue' : 'light') + '" style="padding:5px 8px;font-size:12px" onclick="setAcChartOpt(\'chartType\',\'hbar\')" title="กราฟแท่งแนวนอน">📶 แนวนอน</button>' +
+            '<button type="button" class="btn sm ' + (ct === 'doughnut' ? 'blue' : 'light') + '" style="padding:5px 8px;font-size:12px" onclick="setAcChartOpt(\'chartType\',\'doughnut\')" title="กราฟโดนัท">🍩 โดนัท</button>' +
+            '<button type="button" class="btn sm ' + (ct === 'line' ? 'blue' : 'light') + '" style="padding:5px 8px;font-size:12px" onclick="setAcChartOpt(\'chartType\',\'line\')" title="กราฟเส้น">📈 เส้น</button>' +
+          '</div>' +
+          '<button type="button" class="btn sm light" style="padding:5px 9px;font-size:12px" onclick="downloadAcChartPng()" title="บันทึกภาพกราฟเป็น PNG">📸 PNG</button>' +
+        '</div>' : '') +
+      '</div>' +
+      (open ? '<div style="position:relative;height:250px;margin-top:10px"><canvas id="acOverviewCanvas"></canvas></div>' : '') +
+    '</div>';
+  }
+  window.toggleAcChartCard = function () {
+    AC_STATE.chartOpen = !AC_STATE.chartOpen;
+    renderAcShell();
+  };
+  window.setAcChartOpt = function (k, v) {
+    AC_STATE[k] = v;
+    renderAcShell();
+  };
+  window.downloadAcChartPng = function () {
+    var cv = document.getElementById('acOverviewCanvas');
+    if (!cv) return toast('กรุณากางกราฟก่อนบันทึกภาพครับ');
+    var out = document.createElement('canvas');
+    out.width = cv.width; out.height = cv.height;
+    var ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(cv, 0, 0);
+    var a = document.createElement('a');
+    a.href = out.toDataURL('image/png');
+    a.download = 'AC_Chart_' + (AC_STATE.chartDim || 'YEAR') + '_' + ((AC_STATE.data && AC_STATE.data.today) || 'chart') + '.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('📸 บันทึกภาพกราฟ (PNG) แล้ว ✓');
+  };
+  function drawAcOverviewChart() {
+    var cv = document.getElementById('acOverviewCanvas');
+    if (!cv || typeof window.Chart === 'undefined') return;
+    if (AC_OVERVIEW_CHART) { try { AC_OVERVIEW_CHART.destroy(); } catch (e) {} AC_OVERVIEW_CHART = null; }
+    var list = getFilteredAcAssets();
+    var ec = acEnergyCfg();
+    var dim = AC_STATE.chartDim || 'YEAR';
+    var met = AC_STATE.chartMetric || 'COUNT';
+    var ct = AC_STATE.chartType || 'bar';
+
+    var buckets = {};
+    list.forEach(function (a) {
+      var k = '';
+      if (dim === 'BUILDING') k = a.buildingId ? acBName(a.buildingId) : 'ไม่ระบุอาคาร';
+      else if (dim === 'YEAR') k = acExtractYearBe(a.installYear, a.assetNo);
+      else if (dim === 'AGE') {
+        var age = acAgeYears(a.installYear, a.assetNo);
+        if (a.status === 'ปลดระวาง/เปลี่ยนเครื่องแล้ว' || a.status === 'งดใช้งาน') k = 'ปลดระวาง';
+        else if (age === null) k = 'ไม่ระบุอายุ';
+        else if (age <= 3) k = 'ใหม่ (0–3 ปี)';
+        else if (age <= 9) k = '4–9 ปี';
+        else k = 'เก่า (≥10 ปี)';
+      } else {
+        var btu = parseFloat(a.btu) || 0;
+        if (!btu) k = 'ไม่ระบุ BTU';
+        else if (btu <= 13000) k = '≤13,000 BTU';
+        else if (btu <= 18000) k = '14k–18k BTU';
+        else if (btu <= 25000) k = '19k–25k BTU';
+        else if (btu <= 36000) k = '26k–36k BTU';
+        else k = '>36,000 BTU';
+      }
+      var addVal = (met === 'COST') ? Math.round(acCalcMetrics(a, ec).costYear) : 1;
+      buckets[k] = (buckets[k] || 0) + addVal;
+    });
+
+    var labels = Object.keys(buckets);
+    if (dim === 'YEAR') {
+      labels.sort(function (a, b) {
+        if (a === 'ไม่ระบุปี') return 1;
+        if (b === 'ไม่ระบุปี') return -1;
+        return Number(a) - Number(b);
+      });
+    } else if (dim === 'AGE') {
+      var ord = ['ใหม่ (0–3 ปี)', '4–9 ปี', 'เก่า (≥10 ปี)', 'ไม่ระบุอายุ', 'ปลดระวาง'];
+      labels.sort(function (a, b) { return (ord.indexOf(a) < 0 ? 99 : ord.indexOf(a)) - (ord.indexOf(b) < 0 ? 99 : ord.indexOf(b)); });
+    } else {
+      labels.sort(function (a, b) { return buckets[b] - buckets[a]; });
+    }
+    var values = labels.map(function (k) { return buckets[k]; });
+    var palette = ['#0284c7', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16', '#64748b'];
+    var colors = labels.map(function (_, i) { return palette[i % palette.length]; });
+    var realType = (ct === 'hbar') ? 'bar' : ct;
+    var unitLbl = (met === 'COST') ? 'ค่าไฟประมาณ (บาท/ปี)' : 'จำนวนเครื่องปรับอากาศ (เครื่อง)';
+
+    AC_OVERVIEW_CHART = new window.Chart(cv.getContext('2d'), {
+      type: realType,
+      data: {
+        labels: labels,
+        datasets: [{
+          label: unitLbl,
+          data: values,
+          backgroundColor: realType === 'line' ? 'rgba(2,132,199,0.18)' : colors,
+          borderColor: realType === 'line' ? '#0284c7' : colors,
+          borderWidth: realType === 'line' ? 2.5 : 1,
+          borderRadius: realType === 'bar' ? 7 : 0,
+          fill: realType === 'line',
+          tension: 0.32
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: (ct === 'hbar') ? 'y' : 'x',
+        plugins: {
+          legend: { display: realType === 'doughnut', position: 'right' }
+        },
+        scales: realType === 'doughnut' ? {} : {
+          y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
   }
 
   function renderAcRegistryHub() {
@@ -508,7 +719,7 @@
     var flList = f.b && fm[f.b] ? fm[f.b] : [];
     var filtered = getFilteredAcAssets();
 
-    return kpis + '<div class="card">' +
+    return kpis + renderAcOverviewChartCardHtml() + '<div class="card">' +
       '<div class="sec-title">' +
         '<div><h3>📋 ทะเบียนเครื่องปรับอากาศ (Air Conditioner Asset Registry)</h3>' +
         '<div class="muted" style="font-size:12.5px">คลิกแถวใดก็ได้เพื่อเปิดหน้ารายละเอียด 7 แท็บ • แสดง ' + filtered.length + ' จาก ' + all.length + ' เครื่อง</div></div>' +
@@ -540,6 +751,7 @@
   window.refreshAcRegTableOnly = function () {
     var wrap = document.getElementById('acRegTableWrap');
     if (wrap) wrap.innerHTML = renderAcRegistryTableHtml(getFilteredAcAssets());
+    if (AC_STATE.chartOpen) drawAcOverviewChart();
   };
 
   /* ---------- 2. Machine Detail View (Exact 7 Tabs) ---------- */
@@ -1358,10 +1570,29 @@
       'kWh/ปี', 'ค่าไฟ/ปี(บาท)', 'kgCO2e/ปี', 'สถานะ', 'แทนเครื่องเดิม', 'เปลี่ยนเป็นเครื่อง'
     ];
   }
-  function acExportRowArrays(onlyFiltered) {
-    var d = AC_STATE.data || {}, ec = acEnergyCfg();
-    var list = onlyFiltered ? getFilteredAcAssets() : (d.assets || []);
-    return list.map(function (a) {
+  function acGetExportList(scopeSpec) {
+    var d = AC_STATE.data || {};
+    var all = d.assets || [];
+    if (scopeSpec === true || scopeSpec === 'FILTERED') return getFilteredAcAssets();
+    if (typeof scopeSpec === 'string') {
+      if (scopeSpec.indexOf('BLDG:') === 0) {
+        var bid = scopeSpec.slice(5);
+        return all.filter(function (a) { return a.buildingId === bid; });
+      }
+      if (scopeSpec.indexOf('YEAR:') === 0) {
+        var yr = scopeSpec.slice(5);
+        return all.filter(function (a) { return acExtractYearBe(a.installYear, a.assetNo) === yr; });
+      }
+      if (scopeSpec.indexOf('STATUS:') === 0) {
+        var st = scopeSpec.slice(7);
+        return all.filter(function (a) { return a.status === st; });
+      }
+    }
+    return all;
+  }
+  function acAssetsToExportRows(list) {
+    var ec = acEnergyCfg();
+    return (list || []).map(function (a) {
       var m = acCalcMetrics(a, ec);
       return [
         a.acCode || '', a.assetNo || '', a.name || '', a.acType || '', acBName(a.buildingId), a.floor || '', a.room || '', a.position || '', a.dept || '',
@@ -1372,52 +1603,135 @@
       ];
     });
   }
+  function acExportRowArrays(scopeSpec) {
+    return acAssetsToExportRows(acGetExportList(scopeSpec));
+  }
+  function acExportFileTag(scopeSpec) {
+    if (scopeSpec === true || scopeSpec === 'FILTERED') return '_Filtered';
+    if (typeof scopeSpec === 'string' && scopeSpec.indexOf(':') > 0) {
+      return '_' + scopeSpec.split(':')[1].replace(/[^A-Za-z0-9ก-ฮ_-]/g, '');
+    }
+    return '';
+  }
 
   window.openAcExportModal = function () {
-    var allCnt = ((AC_STATE.data && AC_STATE.data.assets) || []).length;
+    var d = AC_STATE.data || {};
+    var all = d.assets || [];
+    var allCnt = all.length;
     var filCnt = getFilteredAcAssets().length;
+
+    // นับจำนวนแยกตามอาคาร & ปี พ.ศ.
+    var bCnt = {}, yCnt = {}, sCnt = {};
+    all.forEach(function (a) {
+      var bk = a.buildingId || '';
+      if (bk) bCnt[bk] = (bCnt[bk] || 0) + 1;
+      var yk = acExtractYearBe(a.installYear, a.assetNo);
+      yCnt[yk] = (yCnt[yk] || 0) + 1;
+      var sk = a.status || 'ใช้งานปกติ';
+      sCnt[sk] = (sCnt[sk] || 0) + 1;
+    });
+    var bOpts = (d.buildings || []).filter(function (b) { return bCnt[b.id]; }).map(function (b) {
+      return '<option value="BLDG:' + esc(b.id) + '">🏢 เฉพาะ ' + esc(b.name) + ' (' + bCnt[b.id] + ' เครื่อง)</option>';
+    }).join('');
+    var yOpts = Object.keys(yCnt).sort(function (a, b) {
+      if (a === 'ไม่ระบุปี') return 1;
+      if (b === 'ไม่ระบุปี') return -1;
+      return Number(b) - Number(a);
+    }).map(function (y) {
+      return '<option value="YEAR:' + esc(y) + '">📅 เฉพาะปี ' + esc(y) + ' (' + yCnt[y] + ' เครื่อง)</option>';
+    }).join('');
+    var sOpts = Object.keys(sCnt).map(function (s) {
+      return '<option value="STATUS:' + esc(s) + '">⚙️ เฉพาะสถานะ: ' + esc(s) + ' (' + sCnt[s] + ' เครื่อง)</option>';
+    }).join('');
+
     var h = '<div style="padding-right:24px">' +
         '<h2 style="margin:0 0 6px;color:#065f46;font-size:20px">📥 ส่งออกข้อมูลทะเบียนเครื่องปรับอากาศ</h2>' +
-        '<div class="muted" style="font-size:13.5px;margin-bottom:12px">เลือกขอบเขตข้อมูลและฟอร์แมตไฟล์ที่ต้องการส่งออก (รองรับไฟล์มาตรฐานครบทุกประเภท)</div>' +
+        '<div class="muted" style="font-size:13.5px;margin-bottom:12px">เลือกส่งออก <b>ทั้งหมด</b> หรือ <b>แยกเฉพาะอาคาร / ปีติดตั้ง / สถานะ</b> หรือ <b>แยกชีตอัตโนมัติใน Excel (.xlsx)</b> ได้เลย</div>' +
       '</div>' +
-      '<label class="field" style="margin-bottom:12px"><span>ขอบเขตข้อมูลที่ส่งออก</span>' +
-        '<select id="acExpScope" class="input" style="font-size:14px;padding:9px 12px">' +
-          '<option value="ALL">📋 ทะเบียนแอร์ทั้งหมด (' + allCnt + ' เครื่อง)</option>' +
-          (filCnt !== allCnt ? '<option value="FILTERED">🔍 เฉพาะรายการที่กรองอยู่ขณะนี้ (' + filCnt + ' เครื่อง)</option>' : '') +
-        '</select>' +
-      '</label>' +
+      '<div class="grid2" style="gap:10px;margin-bottom:12px">' +
+        '<label class="field" style="margin:0"><span>1. ขอบเขตข้อมูล (ทั้งหมด หรือ เลือกแยก)</span>' +
+          '<select id="acExpScope" class="input" style="font-size:13.5px;padding:9px 10px">' +
+            '<option value="ALL">📋 ทะเบียนแอร์ทั้งหมด (' + allCnt + ' เครื่อง)</option>' +
+            (filCnt !== allCnt ? '<option value="FILTERED">🔍 เฉพาะรายการที่กรองอยู่ขณะนี้ (' + filCnt + ' เครื่อง)</option>' : '') +
+            (bOpts ? '<optgroup label="แยกตามอาคาร">' + bOpts + '</optgroup>' : '') +
+            (yOpts ? '<optgroup label="แยกตามปีติดตั้ง (พ.ศ.)">' + yOpts + '</optgroup>' : '') +
+            (sOpts ? '<optgroup label="แยกตามสถานะ">' + sOpts + '</optgroup>' : '') +
+          '</select>' +
+        '</label>' +
+        '<label class="field" style="margin:0"><span>2. การจัดชีตสำหรับ Excel (.xlsx)</span>' +
+          '<select id="acExpSplit" class="input" style="font-size:13.5px;padding:9px 10px">' +
+            '<option value="NONE">📄 รวมทุกเครื่องในชีตเดียว (+ ชีตประวัติ PM)</option>' +
+            '<option value="BUILDING">🏢 แยกชีตอัตโนมัติตามอาคาร (1 อาคาร = 1 ชีต)</option>' +
+            '<option value="YEAR">📅 แยกชีตอัตโนมัติตามปีติดตั้ง พ.ศ. (1 ปี = 1 ชีต)</option>' +
+            '<option value="STATUS">⚙️ แยกชีตอัตโนมัติตามสถานะ</option>' +
+          '</select>' +
+        '</label>' +
+      '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-bottom:12px">' +
-        '<button type="button" class="btn" style="padding:12px 10px;background:linear-gradient(135deg,#15803d,#047857)" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcXlsx(s)">📗 Excel แท้ (.xlsx)<div style="font-size:11px;font-weight:500;opacity:.92;margin-top:2px">แยก 2 ชีต (ทะเบียน + ประวัติ PM)</div></button>' +
-        '<button type="button" class="btn blue" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcExcel(s)">📊 Excel (.xls)<div style="font-size:11px;font-weight:500;opacity:.92;margin-top:2px">ดาวน์โหลดไว ไม่ต้องพึ่งเน็ต</div></button>' +
-        '<button type="button" class="btn light" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcCsv(s)">📄 CSV (.csv)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">UTF-8 เปิดใน Excel / Sheets</div></button>' +
-        '<button type="button" class="btn light" style="padding:12px 10px;border-color:#93c5fd;color:#1d4ed8" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcWord(s)">📝 Word (.doc)<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">รายงานสรุปพร้อมตาราง A4</div></button>' +
+        '<button type="button" class="btn" style="padding:12px 10px;background:linear-gradient(135deg,#15803d,#047857)" onclick="var s=document.getElementById(\'acExpScope\').value,sp=document.getElementById(\'acExpSplit\').value;closeM();exportAcXlsx(s,sp)">📗 Excel แท้ (.xlsx)<div style="font-size:11px;font-weight:500;opacity:.92;margin-top:2px">รองรับแยกชีตตามอาคาร/ปี</div></button>' +
+        '<button type="button" class="btn blue" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value;closeM();exportAcExcel(s)">📊 Excel (.xls)<div style="font-size:11px;font-weight:500;opacity:.92;margin-top:2px">ดาวน์โหลดไว ไม่ต้องพึ่งเน็ต</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value;closeM();exportAcCsv(s)">📄 CSV (.csv)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">UTF-8 เปิดใน Excel / Sheets</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px;border-color:#93c5fd;color:#1d4ed8" onclick="var s=document.getElementById(\'acExpScope\').value;closeM();exportAcWord(s)">📝 Word (.doc)<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">รายงานสรุปพร้อมตาราง A4</div></button>' +
         '<button type="button" class="btn light" style="padding:12px 10px;border-color:#fca5a5;color:#b91c1c" onclick="closeM();printAcGreenReport()">🖨️ พิมพ์ / PDF<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">รายงาน Green Office (A4)</div></button>' +
-        '<button type="button" class="btn light" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value===\'FILTERED\';closeM();exportAcJson(s)">📦 JSON (.json)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">สำรองข้อมูลดิบ / เชื่อม API</div></button>' +
+        '<button type="button" class="btn light" style="padding:12px 10px" onclick="var s=document.getElementById(\'acExpScope\').value;closeM();exportAcJson(s)">📦 JSON (.json)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">สำรองข้อมูลดิบ / เชื่อม API</div></button>' +
       '</div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn light sm" onclick="closeM()">ปิด</button></div>';
     acModal(h);
   };
 
-  window.exportAcXlsx = function (onlyFiltered) {
+  window.exportAcXlsx = function (scopeSpec, splitBy) {
     var d = AC_STATE.data;
-    var rows = acExportRowArrays(onlyFiltered);
-    if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    var list = acGetExportList(scopeSpec);
+    if (!list.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
+    var hdr = acExportHeaders();
     ensureXlsxLib(function () {
       var wb = window.XLSX.utils.book_new();
-      var ws1 = window.XLSX.utils.aoa_to_sheet([acExportHeaders()].concat(rows));
-      window.XLSX.utils.book_append_sheet(wb, ws1, 'ทะเบียนแอร์');
+      var usedNames = {};
+      var safeSheetName = function (raw) {
+        var nm = String(raw || 'อื่นๆ').replace(/[\\/?*[\]:]/g, ' ').trim().substring(0, 28) || 'อื่นๆ';
+        var base = nm, idx = 2;
+        while (usedNames[nm]) { nm = base.substring(0, 25) + '_' + (idx++); }
+        usedNames[nm] = 1;
+        return nm;
+      };
+      var sheetCount = 0;
+      if (splitBy && splitBy !== 'NONE') {
+        var wsAll = window.XLSX.utils.aoa_to_sheet([hdr].concat(acAssetsToExportRows(list)));
+        window.XLSX.utils.book_append_sheet(wb, wsAll, safeSheetName('รวมทั้งหมด'));
+        sheetCount++;
+        var groups = {};
+        list.forEach(function (a) {
+          var gk = splitBy === 'BUILDING'
+            ? (a.buildingId ? acBName(a.buildingId) : 'ไม่ระบุอาคาร')
+            : (splitBy === 'YEAR'
+              ? ('ปี ' + acExtractYearBe(a.installYear, a.assetNo))
+              : (a.status || 'ใช้งานปกติ'));
+          if (!groups[gk]) groups[gk] = [];
+          groups[gk].push(a);
+        });
+        Object.keys(groups).sort().forEach(function (gk) {
+          var wsG = window.XLSX.utils.aoa_to_sheet([hdr].concat(acAssetsToExportRows(groups[gk])));
+          window.XLSX.utils.book_append_sheet(wb, wsG, safeSheetName(gk));
+          sheetCount++;
+        });
+      } else {
+        var ws1 = window.XLSX.utils.aoa_to_sheet([hdr].concat(acAssetsToExportRows(list)));
+        window.XLSX.utils.book_append_sheet(wb, ws1, safeSheetName('ทะเบียนแอร์'));
+        sheetCount++;
+      }
       var acts = (d.activities || []).map(function (x) {
-        return [x.date || '', x.acCode || '', x.actType || '', x.detail || '', x.techName || '', x.cost || '', x.nextDue || '', x.note || ''];
+        return [x.actDate || '', x.acCode || '', x.actType || '', x.title || '', x.detail || '', x.vendorTech || '', x.costBaht || '', x.status || ''];
       });
-      var ws2 = window.XLSX.utils.aoa_to_sheet([['วันที่', 'รหัสเครื่อง', 'ประเภทงาน', 'รายละเอียด', 'ช่าง/ผู้ดำเนินการ', 'ค่าใช้จ่าย(บาท)', 'รอบถัดไป', 'หมายเหตุ']].concat(acts));
-      window.XLSX.utils.book_append_sheet(wb, ws2, 'ประวัติPM-ซ่อม');
-      window.XLSX.writeFile(wb, 'AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.xlsx');
-      toast('📗 ส่งออก Excel (.xlsx) ' + rows.length + ' เครื่อง (2 ชีต) แล้ว ✓');
+      var ws2 = window.XLSX.utils.aoa_to_sheet([['วันที่', 'รหัสเครื่อง', 'ประเภทงาน', 'หัวข้อ', 'รายละเอียด', 'ช่าง/ผู้ดำเนินการ', 'ค่าใช้จ่าย(บาท)', 'สถานะ']].concat(acts));
+      window.XLSX.utils.book_append_sheet(wb, ws2, safeSheetName('ประวัติPM-ซ่อม'));
+      sheetCount++;
+      window.XLSX.writeFile(wb, 'AC_Asset_Registry' + acExportFileTag(scopeSpec) + '_' + (d.today || ymd(new Date())) + '.xlsx');
+      toast('📗 ส่งออก Excel (.xlsx) ' + list.length + ' เครื่อง (' + sheetCount + ' ชีต) แล้ว ✓');
     });
   };
 
-  window.exportAcExcel = function (onlyFiltered) {
-    var d = AC_STATE.data, rows = acExportRowArrays(onlyFiltered);
+  window.exportAcExcel = function (scopeSpec) {
+    var d = AC_STATE.data, rows = acExportRowArrays(scopeSpec);
     if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
     var hdr = acExportHeaders();
     var tbl = '<table border="1"><thead><tr>' +
@@ -1427,39 +1741,39 @@
         return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
     var doc = '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>body{font-family:Sarabun,sans-serif}th{background:#0369a1;color:#fff;font-weight:bold}td,th{border:1px solid #334155;padding:4px 6px}</style></head><body>' + tbl + '</body></html>';
-    downloadBlob('AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
+    downloadBlob('AC_Asset_Registry' + acExportFileTag(scopeSpec) + '_' + (d.today || ymd(new Date())) + '.xls', 'application/vnd.ms-excel;charset=utf-8;', doc);
     toast('📥 ส่งออก Excel (.xls) ทะเบียนเครื่องปรับอากาศ (' + rows.length + ' เครื่อง) แล้ว ✓');
   };
 
-  window.exportAcCsv = function (onlyFiltered) {
-    var d = AC_STATE.data, rows = acExportRowArrays(onlyFiltered);
+  window.exportAcCsv = function (scopeSpec) {
+    var d = AC_STATE.data, rows = acExportRowArrays(scopeSpec);
     if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
     var all = [acExportHeaders()].concat(rows);
     var csv = '\uFEFF' + all.map(function (r) {
       return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n');
-    downloadBlob('AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.csv', 'text/csv;charset=utf-8;', csv);
+    downloadBlob('AC_Asset_Registry' + acExportFileTag(scopeSpec) + '_' + (d.today || ymd(new Date())) + '.csv', 'text/csv;charset=utf-8;', csv);
     toast('📄 ส่งออกไฟล์ CSV (' + rows.length + ' เครื่อง) แล้ว ✓');
   };
 
-  window.exportAcWord = function (onlyFiltered) {
-    var d = AC_STATE.data, rows = acExportRowArrays(onlyFiltered);
+  window.exportAcWord = function (scopeSpec) {
+    var d = AC_STATE.data, rows = acExportRowArrays(scopeSpec);
     if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
     var repHtml = buildAcEnergyGreenReportHtml(AC_STATE.filters.repBuilding);
-    var shortCols = [0, 1, 3, 4, 5, 8, 9, 11, 13, 19, 24, 25, 27];
+    var shortCols = [0, 1, 4, 5, 6, 9, 10, 12, 13, 20, 25, 26, 28];
     var hdr = acExportHeaders();
     var listTbl = '<h3 style="margin-top:16px;font-size:14pt;color:#065f46">4. รายละเอียดทะเบียนเครื่องปรับอากาศ (' + rows.length + ' เครื่อง)</h3>' +
       '<table><thead><tr>' + shortCols.map(function (ci) { return '<th>' + esc(hdr[ci]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) { return '<tr>' + shortCols.map(function (ci) { return '<td>' + esc(r[ci]) + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table>';
     var doc = '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:13pt;color:#0f172a}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11pt}th,td{border:1px solid #334155;padding:4px 6px}th{background:#e0f2fe;color:#0369a1;font-weight:bold}</style></head><body>' + repHtml + listTbl + '</body></html>';
-    downloadBlob('AC_GreenOffice_Report_' + (d.today || ymd(new Date())) + '.doc', 'application/msword;charset=utf-8;', doc);
+    downloadBlob('AC_GreenOffice_Report' + acExportFileTag(scopeSpec) + '_' + (d.today || ymd(new Date())) + '.doc', 'application/msword;charset=utf-8;', doc);
     toast('📝 ส่งออกไฟล์ Word (.doc) รายงานเครื่องปรับอากาศ (' + rows.length + ' เครื่อง) แล้ว ✓');
   };
 
-  window.exportAcJson = function (onlyFiltered) {
+  window.exportAcJson = function (scopeSpec) {
     var d = AC_STATE.data || {};
-    var list = onlyFiltered ? getFilteredAcAssets() : (d.assets || []);
+    var list = acGetExportList(scopeSpec);
     if (!list.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
     var payload = {
       exportedAt: new Date().toISOString(),
@@ -1469,7 +1783,7 @@
       assets: list,
       activities: d.activities || []
     };
-    downloadBlob('AC_Asset_Registry_' + (d.today || ymd(new Date())) + '.json', 'application/json;charset=utf-8;', JSON.stringify(payload, null, 2));
+    downloadBlob('AC_Asset_Registry' + acExportFileTag(scopeSpec) + '_' + (d.today || ymd(new Date())) + '.json', 'application/json;charset=utf-8;', JSON.stringify(payload, null, 2));
     toast('📦 ส่งออกไฟล์ JSON (' + list.length + ' เครื่อง) แล้ว ✓');
   };
 
@@ -1605,7 +1919,7 @@
       model: rawModel,
       serialNo: pickStr(['serialnumber', 'serial', 's/n', 'sn', 'หมายเลขเครื่อง'], true),
       btu: rawBtu,
-      installYear: acFormatExcelInstallDate(pick(['วันที่ติดตั้ง', 'วันติดตั้ง', 'วันเดือนปีที่ติดตั้ง', 'วันที่รับ', 'installdate', 'ปีติดตั้ง', 'ปีที่ติดตั้ง', 'ปีงบประมาณ', 'installyear'], true)),
+      installYear: acFormatExcelInstallDate(pick(['วันที่ซื้อสินทรัพย์', 'วันที่ซื้อ', 'วันซื้อ', 'วันที่ได้มา', 'วันที่ตรวจรับ', 'วันที่ติดตั้ง', 'วันติดตั้ง', 'วันเดือนปีที่ติดตั้ง', 'วันที่รับ', 'installdate', 'purchasedate', 'ปีติดตั้ง', 'ปีที่ติดตั้ง', 'ปีงบประมาณ', 'installyear'], true)),
       inverterType: invType,
       voltageV: pickStr(['แรงดันไฟฟ้า', 'แรงดัน', 'voltage', 'volt'], true) || '220',
       ratedCurrentA: pickStr(['กระแสไฟฟ้าพิกัด', 'กระแสพิกัด', 'กระแส', 'amp', 'ratedcurrent'], true),
@@ -1623,7 +1937,7 @@
   }
   function detectHeaderAndBuildObjs(grid) {
     if (!grid || !grid.length) return { headers: [], objs: [] };
-    var kw = ['รหัส', 'ครุภัณฑ์', 'อาคาร', 'ห้อง', 'สถานที่', 'ยี่ห้อ', 'รุ่น', 'btu', 'บีทียู', 'ติดตั้ง', 'serial', 'ชื่อ', 'สถานะ', 'น้ำยา', 'สารทำความเย็น'];
+    var kw = ['รหัส', 'ครุภัณฑ์', 'อาคาร', 'ห้อง', 'สถานที่', 'ยี่ห้อ', 'รุ่น', 'btu', 'บีทียู', 'ติดตั้ง', 'ซื้อสินทรัพย์', 'วันที่ซื้อ', 'serial', 'ชื่อ', 'สถานะ', 'น้ำยา', 'สารทำความเย็น'];
     var bestRow = 0, bestScore = -1;
     var scanMax = Math.min(grid.length, 15);
     for (var r = 0; r < scanMax; r++) {
@@ -2196,17 +2510,8 @@
 
   /* ---------- Yearly AC Analytics, Predictive Risk & AI PM / Replacement Planner ---------- */
   function acExtractYearBe(installYear, assetNo) {
-    var s = String(installYear || '').trim();
-    var y = null;
-    if (s) {
-      var m = s.match(/(2[4-6]\d{2}|19\d{2}|20\d{2})/);
-      y = m ? parseInt(m[1], 10) : parseInt(s, 10);
-      if (!y || y < 1900) y = null;
-    }
-    if (!y && assetNo) y = acYearFromAssetNo(assetNo);
-    if (!y) return 'ไม่ระบุปี';
-    if (y < 2400) y += 543;
-    return String(y);
+    var y = acParseYearBeNum(installYear, assetNo);
+    return y ? String(y) : 'ไม่ระบุปี';
   }
 
   function acBuildPredictiveDataset(filterBid) {
@@ -2296,14 +2601,44 @@
     var pmOverdue = activeList.filter(function (x) { return x.daysSincePm > 180; })
       .sort(function (a, b) { return b.riskScore - a.riskScore; });
 
-    // แผน PM รายไตรมาสอัตโนมัติ (Fallback & Base)
+    // แผน PM รายไตรมาสอัตโนมัติ (Fallback & Base) + รายการงาน PM แยกประเภท (ล้างแอร์ / ตรวจเครื่องเสี่ยง / ตรวจน้ำยา-กระแสไฟ / ล้างฟิลเตอร์)
     var qSize = Math.max(1, Math.ceil(activeList.length / 2));
     var autoPmPlan = [
-      { quarter: 'Q1 (ม.ค.–มี.ค.)', focus: 'กลุ่มเสี่ยงสูง / ซ่อมบ่อย / ห้องเรียนหลัก (ก่อนเข้าหน้าร้อน)', targetCount: Math.min(activeList.length, Math.max(pmOverdue.length, Math.ceil(activeList.length * 0.4))) + ' เครื่อง', action: 'ล้างคอยล์เย็น-คอยล์ร้อน ตรวจแรงดันน้ำยาและกระแสไฟก่อนฤดูร้อน' },
-      { quarter: 'Q2 (เม.ย.–มิ.ย.)', focus: 'เครื่องใช้งานหนักช่วงหน้าร้อน & กลุ่มที่เหลือรอบแรก', targetCount: Math.min(activeList.length, qSize) + ' เครื่อง', action: 'ล้างแผ่นกรอง ตรวจท่อน้ำทิ้ง ป้องกันแอร์น้ำหยดและคอมเพรสเซอร์ตัด' },
-      { quarter: 'Q3 (ก.ค.–ก.ย.)', focus: 'รอบบำรุงรักษาครั้งที่ 2 (ครบ 6 เดือนจาก Q1)', targetCount: Math.min(activeList.length, qSize) + ' เครื่อง', action: 'ล้างใหญ่ชุดรอบ Q1 + ตรวจสภาพฉนวนท่อและโครงยึดคอยล์ร้อนช่วงหน้าฝน' },
-      { quarter: 'Q4 (ต.ค.–ธ.ค.)', focus: 'รอบบำรุงรักษาครั้งที่ 2 + สรุปงบเปลี่ยนแอร์ปีถัดไป', targetCount: Math.min(activeList.length, Math.ceil(activeList.length * 0.5)) + ' เครื่อง', action: 'ล้างใหญ่ชุดรอบ Q2 + สรุปเครื่องที่ซ่อมซ้ำ/อายุ ≥10 ปี เสนอของบเปลี่ยนประจำปี' }
+      { quarter: 'Q1 (ม.ค.–มี.ค.)', taskType: '🧼 ล้างแอร์ + 🔍 ตรวจเครื่องเสี่ยง', focus: 'กลุ่มเสี่ยงสูง / ซ่อมบ่อย / ห้องเรียนหลัก (ก่อนเข้าหน้าร้อน)', targetCount: Math.min(activeList.length, Math.max(pmOverdue.length, Math.ceil(activeList.length * 0.4))) + ' เครื่อง', action: 'ล้างคอยล์เย็น-คอยล์ร้อน ตรวจแรงดันน้ำยา เช็กคาปาซิเตอร์และกระแสไฟก่อนฤดูร้อน' },
+      { quarter: 'Q2 (เม.ย.–มิ.ย.)', taskType: '🌬️ ล้างฟิลเตอร์ + 💧 เช็กท่อน้ำทิ้ง', focus: 'เครื่องใช้งานหนักช่วงหน้าร้อน & กลุ่มที่เหลือรอบแรก', targetCount: Math.min(activeList.length, qSize) + ' เครื่อง', action: 'ล้างแผ่นกรอง เป่าท่อน้ำทิ้ง วัดอุณหภูมิลมออก (ΔT ≥ 8–10°C) ป้องกันแอร์ไม่เย็น/น้ำหยด' },
+      { quarter: 'Q3 (ก.ค.–ก.ย.)', taskType: '🧼 ล้างใหญ่รอบที่ 2 + 🔌 เช็กไฟ/ฉนวน', focus: 'รอบบำรุงรักษาครั้งที่ 2 (ครบ 6 เดือนจาก Q1)', targetCount: Math.min(activeList.length, qSize) + ' เครื่อง', action: 'ล้างใหญ่ชุดรอบ Q1 + ตรวจฉนวนหุ้มท่อน้ำยา จุดยึดคอยล์ร้อน และเบรกเกอร์ช่วงหน้าฝน' },
+      { quarter: 'Q4 (ต.ค.–ธ.ค.)', taskType: '🧪 ตรวจประสิทธิภาพ + 📊 สรุปงบเปลี่ยนแอร์', focus: 'รอบบำรุงรักษาครั้งที่ 2 + เครื่องเก่า ≥10 ปี', targetCount: Math.min(activeList.length, Math.ceil(activeList.length * 0.5)) + ' เครื่อง', action: 'ล้างใหญ่ชุดรอบ Q2 + วัดแอมป์เทียบป้ายสเปก และสรุปรายชื่อเครื่องควรเปลี่ยนเสนอของบปีถัดไป' }
     ];
+    var autoPmChecklist = [
+      { category: '🧼 ล้างแอร์ใหญ่ (Deep Clean)', frequency: 'ทุก 6 เดือน (ก่อนหน้าร้อน & ปลายฝน)', items: 'ล้างแผงคอยล์เย็น-คอยล์ร้อน, ล้างพัดลมกรงกระรอก, เป่าล้างท่อน้ำทิ้ง, ตรวจถาดน้ำทิ้ง' },
+      { category: '🔍 ตรวจเช็กเครื่องเสี่ยงสูง (Risk Inspection)', frequency: 'ทุก 3 เดือน (เครื่องอายุ ≥10 ปี / ซ่อมซ้ำ)', items: 'วัดกระแสไฟ (Clamp Meter), เช็กค่าคาปาซิเตอร์, ฟังเสียงคอมเพรสเซอร์/ลูกปืนพัดลม, เช็กขั้วสายไฟไหม้' },
+      { category: '🧪 ตรวจรอยรั่วสารทำความเย็น (Green Office)', frequency: 'ทุก 6 เดือน (เน้นกลุ่ม R-22 / R-410A)', items: 'ตรวจคราบน้ำมันตามข้อต่อแฟร์, วัดแรงดันน้ำยา, ตรวจสภาพฉนวนหุ้มท่อทองแดงไม่ให้ฉีกขาด' },
+      { category: '🌬️ ล้างแผ่นกรองอากาศ (Filter Clean)', frequency: 'ทุก 1–2 เดือน (ห้องเรียน/ห้องประชุม/ห้องคอม)', items: 'ถอดล้างฟิลเตอร์ฝุ่น ลดภาระคอมเพรสเซอร์และประหยัดไฟได้ 5–10%' }
+    ];
+
+    // สร้างคิวงาน PM รายเครื่องแบบพร้อมลงมือทำ (Actionable PM Worklist)
+    var pmWorklist = activeList.map(function (x) {
+      var task = '🧼 ล้างแอร์ตามรอบ 6 เดือน', actKind = 'CLEAN', urgency = 'ปกติ', pri = 3;
+      if (x.a.status === 'รอซ่อม/พบปัญหา' || x.rCnt >= 2 || x.riskScore >= 55) {
+        task = '🔍 ตรวจเช็กเครื่องเสี่ยงสูง (วัดแอมป์/น้ำยา/คอมเพรสเซอร์) + ล้างใหญ่';
+        actKind = 'PM'; urgency = 'เร่งด่วนมาก'; pri = 1;
+      } else if (String(x.a.refrigerant || '').toUpperCase() === 'R-22' || (x.age !== null && x.age >= 10)) {
+        task = '🧪 ตรวจเช็กรั่วซึมน้ำยา & ประสิทธิภาพเครื่องเก่า + ล้างคอยล์';
+        actKind = 'PM'; urgency = 'ควรทำใน Q1'; pri = 2;
+      } else if (x.daysSincePm > 180) {
+        task = '🧼 ล้างแอร์ใหญ่ (เกินรอบ 6 เดือน / ยังไม่เคยบันทึก PM)';
+        actKind = 'CLEAN'; urgency = 'ครบกำหนดล้าง'; pri = 2;
+      } else if (parseFloat(x.a.hoursPerDay) >= 8) {
+        task = '🌬️ ล้างแผ่นกรองฟิลเตอร์ & เป่าท่อน้ำทิ้ง (ใช้งานหนัก)';
+        actKind = 'CLEAN'; urgency = 'ตามรอบ'; pri = 3;
+      }
+      return {
+        acCode: x.a.acCode, assetNo: x.a.assetNo || '', location: acBName(x.a.buildingId) + ' ' + (x.a.room || ''),
+        age: x.age, riskScore: x.riskScore, lastPm: x.lastPm || 'ยังไม่เคยบันทึก',
+        task: task, actKind: actKind, urgency: urgency, pri: pri,
+        recommendedQ: pri === 1 ? 'Q1 (ด่วน)' : (pri === 2 ? 'Q1–Q2' : 'Q2–Q3')
+      };
+    }).sort(function (a, b) { return a.pri - b.pri || b.riskScore - a.riskScore; });
 
     var autoRisks = [];
     var r22Units = activeList.filter(function (x) { return String(x.a.refrigerant || '').toUpperCase() === 'R-22'; });
@@ -2325,7 +2660,7 @@
     return {
       enriched: enriched, yearRows: yearRows, activeList: activeList,
       replaceCandidates: replaceCandidates, pmOverdue: pmOverdue,
-      autoPmPlan: autoPmPlan, autoRisks: autoRisks,
+      autoPmPlan: autoPmPlan, autoPmChecklist: autoPmChecklist, pmWorklist: pmWorklist, autoRisks: autoRisks,
       counts: {
         newCnt: enriched.filter(function (x) { return x.ageGroup === 'NEW'; }).length,
         midCnt: enriched.filter(function (x) { return x.ageGroup === 'MID'; }).length,
@@ -2428,6 +2763,7 @@
 
     // 2. แผน PM + แผนเปลี่ยนแอร์ + คาดการณ์ความเสี่ยงล่วงหน้า (Gemini AI + ระบบคำนวณจริง)
     var pmList = (ai && Array.isArray(ai.pmPlan) && ai.pmPlan.length) ? ai.pmPlan : ds.autoPmPlan;
+    var pmCheck = (ai && Array.isArray(ai.pmChecklist) && ai.pmChecklist.length) ? ai.pmChecklist : ds.autoPmChecklist;
     var riskList = (ai && Array.isArray(ai.riskPredictions) && ai.riskPredictions.length) ? ai.riskPredictions : ds.autoRisks;
     var repList = (ai && Array.isArray(ai.replacePlan) && ai.replacePlan.length)
       ? ai.replacePlan
@@ -2470,11 +2806,39 @@
         pmList.map(function (pm) {
           return '<div style="padding:11px 12px;border-radius:12px;border:1.5px solid #bae6fd;background:#f0f9ff">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="color:#0369a1">' + esc(pm.quarter) + '</b><span class="badge b-locked">' + esc(pm.targetCount) + '</span></div>' +
+            (pm.taskType ? '<div style="font-size:11.5px;color:#0f766e;font-weight:800;margin-top:3px">' + esc(pm.taskType) + '</div>' : '') +
             '<div style="font-size:12px;font-weight:700;color:#0f172a;margin-top:4px">🎯 ' + esc(pm.focus) + '</div>' +
             '<div style="font-size:12px;color:#334155;margin-top:4px">' + esc(pm.action) + '</div>' +
           '</div>';
         }).join('') +
       '</div>' +
+      '<div style="font-weight:800;font-size:14px;color:#0f766e;margin-bottom:8px">🧰 รายการงาน PM มาตรฐานที่แนะนำ (ล้างแอร์ • ตรวจเครื่องเสี่ยง • ตรวจน้ำยา • ล้างฟิลเตอร์)</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:14px">' +
+        pmCheck.map(function (ck) {
+          return '<div style="padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc">' +
+            '<div style="font-weight:800;font-size:12.5px;color:#0f172a">' + esc(ck.category) + '</div>' +
+            '<div style="font-size:11.5px;color:#0284c7;font-weight:700;margin-top:2px">⏱️ ความถี่: ' + esc(ck.frequency) + '</div>' +
+            '<div style="font-size:12px;color:#334155;margin-top:4px">' + esc(ck.items) + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<div style="font-weight:800;font-size:14px;color:#1d4ed8;margin-bottom:8px">🛠️ คิวงาน PM รายเครื่องตามลำดับความเสี่ยง (แสดง 25 ลำดับแรก — กดบันทึกงานได้ทันที)</div>' +
+      '<div class="scroll" style="max-height:290px;margin-bottom:14px"><table class="tb" style="font-size:12.5px"><thead><tr>' +
+        '<th>ความเร่งด่วน</th><th>รหัสเครื่อง</th><th>อาคาร / ห้อง</th><th>งาน PM ที่ AI แนะนำ</th><th>รอบแนะนำ</th><th>PM ล่าสุด</th><th>ดำเนินการ</th>' +
+      '</tr></thead><tbody>' +
+      (ds.pmWorklist.slice(0, 25).map(function (w) {
+        var uCol = w.pri === 1 ? 'background:#fee2e2;color:#b91c1c' : (w.pri === 2 ? 'background:#fef3c7;color:#b45309' : 'background:#e0f2fe;color:#0369a1');
+        return '<tr>' +
+          '<td><span class="badge" style="' + uCol + '">' + esc(w.urgency) + '</span></td>' +
+          '<td><b style="color:#0369a1;cursor:pointer" onclick="openAcDetail(\'' + esc(w.acCode) + '\')">' + esc(w.acCode) + '</b>' + (w.age !== null ? '<div class="muted" style="font-size:11px">อายุ ' + w.age + ' ปี • เสี่ยง ' + w.riskScore + '</div>' : '') + '</td>' +
+          '<td>' + esc(w.location) + '</td>' +
+          '<td>' + esc(w.task) + '</td>' +
+          '<td><b>' + esc(w.recommendedQ) + '</b></td>' +
+          '<td class="muted">' + esc(w.lastPm) + '</td>' +
+          '<td><button type="button" class="btn sm" style="background:#0284c7;padding:4px 9px;font-size:11.5px" onclick="openAcActivityModal(null,\'' + esc(w.acCode) + '\',\'' + esc(w.actKind) + '\')">+ บันทึก PM</button></td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="7" class="center muted">ไม่มีคิวงาน PM</td></tr>') +
+      '</tbody></table></div>' +
       '<div style="font-weight:800;font-size:14px;color:#047857;margin-bottom:8px">🔄 แผนจัดลำดับเปลี่ยนเครื่องปรับอากาศ (Replacement Priority &amp; ROI)</div>' +
       '<div class="scroll" style="max-height:300px"><table class="tb" style="font-size:12.5px"><thead><tr>' +
         '<th>ลำดับ</th><th>รหัสเครื่อง</th><th>อาคาร / ห้อง</th><th>เหตุผลที่ควรเปลี่ยนก่อน</th><th>คาดการณ์ประหยัดค่าไฟ</th><th>ลด CO₂</th>' +
@@ -2584,13 +2948,17 @@
       window.XLSX.utils.book_append_sheet(wb, wsRisk, 'ประเมินความเสี่ยงรายเครื่อง');
 
       var wsPm = window.XLSX.utils.aoa_to_sheet(
-        [['ไตรมาส', 'กลุ่มเป้าหมาย', 'จำนวน', 'แผนงาน PM']].concat(
-          pmList.map(function (pm) { return [pm.quarter, pm.focus, pm.targetCount, pm.action]; })
+        [['ไตรมาส', 'ประเภทงาน', 'กลุ่มเป้าหมาย', 'จำนวน', 'แผนงาน PM']].concat(
+          pmList.map(function (pm) { return [pm.quarter, pm.taskType || '', pm.focus, pm.targetCount, pm.action]; })
         ).concat([[], ['ระดับความเสี่ยง', 'หัวข้อคาดการณ์ล่วงหน้า', 'รายละเอียด', 'แนวทางป้องกัน']]).concat(
           riskList.map(function (rk) { return [rk.severity, rk.title, rk.detail, rk.preventAction]; })
         )
       );
       window.XLSX.utils.book_append_sheet(wb, wsPm, 'แผนPMและคาดการณ์AI');
+      var wsQueue = window.XLSX.utils.aoa_to_sheet([['ความเร่งด่วน', 'รหัสเครื่อง', 'หมายเลขครุภัณฑ์', 'อาคาร/ห้อง', 'อายุ(ปี)', 'คะแนนความเสี่ยง', 'งาน PM ที่แนะนำ', 'รอบแนะนำ', 'PM ล่าสุด']].concat(
+        ds.pmWorklist.map(function (w) { return [w.urgency, w.acCode, w.assetNo, w.location, w.age == null ? '' : w.age, w.riskScore, w.task, w.recommendedQ, w.lastPm]; })
+      ));
+      window.XLSX.utils.book_append_sheet(wb, wsQueue, 'คิวงานPMรายเครื่อง');
       window.XLSX.writeFile(wb, 'AC_Yearly_AI_PM_Plan_' + ((AC_STATE.data && AC_STATE.data.today) || 'report') + '.xlsx');
       toast('📗 ส่งออกแผน AI & สรุปรายปี (.xlsx 3 ชีต) เรียบร้อย ✓');
     });
