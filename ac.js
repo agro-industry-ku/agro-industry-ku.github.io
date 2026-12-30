@@ -160,8 +160,8 @@
       if (m4) {
         y = parseInt(m4[1], 10);
       } else {
-        // รองรับวันที่แบบ พ.ศ. 2 หลัก เช่น 15/06/65 หรือเลข 2 หลักเดี่ยวๆ เช่น 65
-        var m2 = s.match(/(?:^|[/-])(\d{2})$/);
+        // รองรับวันที่แบบ พ.ศ. 2 หลัก เช่น 15/06/65, 15 มิ.ย. 65 หรือเลข 2 หลักเดี่ยวๆ เช่น 65
+        var m2 = s.match(/(?:^|[\/\-\s.])(\d{2})(?:\s|$)/);
         if (m2) {
           var yy = parseInt(m2[1], 10);
           if (yy >= 35 && yy <= 79) y = 2500 + yy;
@@ -180,24 +180,37 @@
   }
   function acFormatExcelInstallDate(raw) {
     if (raw == null || raw === '') return '';
-    if (typeof raw === 'number' && raw > 20000 && raw < 90000) {
+    if (typeof raw === 'number' && ((raw > 20000 && raw < 90000) || (raw > 200000 && raw < 275000))) {
       var dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
       if (!isNaN(dt.getTime())) {
         var dd = ('0' + dt.getUTCDate()).slice(-2);
         var mm = ('0' + (dt.getUTCMonth() + 1)).slice(-2);
-        return dd + '/' + mm + '/' + (dt.getUTCFullYear() + 543);
+        var yr = dt.getUTCFullYear();
+        if (yr < 2400) yr += 543;
+        return dd + '/' + mm + '/' + yr;
       }
     }
     var s = String(raw).trim();
-    if (/^\d{5}$/.test(s)) {
+    if (/^\d{5,6}$/.test(s)) {
       var num = parseInt(s, 10);
-      if (num > 20000 && num < 90000) return acFormatExcelInstallDate(num);
+      if ((num > 20000 && num < 90000) || (num > 200000 && num < 275000)) return acFormatExcelInstallDate(num);
     }
     var iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
     if (iso) {
       var yr = parseInt(iso[1], 10);
       if (yr < 2400) yr += 543;
       return ('0' + iso[3]).slice(-2) + '/' + ('0' + iso[2]).slice(-2) + '/' + yr;
+    }
+    var slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (slash) {
+      var p1 = parseInt(slash[1], 10), p2 = parseInt(slash[2], 10), syr = parseInt(slash[3], 10);
+      var dd2 = p1, mm2 = p2;
+      // ถ้าเป็นรูปแบบ US (MM/DD/YYYY เช่น 11/18/1999, 1/31/2024) และเป็นปี ค.ศ. ให้สลับเป็น DD/MM/พ.ศ.
+      if (syr < 2400 && (p2 > 12 || (p1 <= 12 && p2 <= 31))) {
+        mm2 = p1; dd2 = p2;
+      }
+      if (syr < 2400) syr += 543;
+      return ('0' + dd2).slice(-2) + '/' + ('0' + mm2).slice(-2) + '/' + syr;
     }
     return s;
   }
@@ -683,7 +696,7 @@
         },
         scales: realType === 'doughnut' ? {} : {
           y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-          x: { grid: { display: false } }
+          x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 45, minRotation: 0 } }
         }
       }
     });
