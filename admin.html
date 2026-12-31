@@ -1023,8 +1023,10 @@
               <h3 style="margin-bottom:4px">คุณภาพอากาศย้อนหลัง (KU TOWER)</h3>
               <div id="wpRangeLabel" class="muted" style="font-size:13.5px">กำลังโหลดข้อมูล...</div>
             </div>
-            <div style="position:relative" id="wExportWrap">
-              <button type="button" class="btn sm" onclick="toggleWExportMenu(event)">📥 Export / โปสเตอร์ ▾</button>
+            <div class="row wrap" style="gap:6px">
+              <button type="button" id="wDustFxBtn" class="btn sm light" onclick="toggleWeatherDustFx()" title="เปิด/ปิดเอฟเฟกต์ฝุ่นลอยบนพื้นหลังตามค่า AQI">🌫️ ฝุ่นพื้นหลัง: เปิด</button>
+              <div style="position:relative" id="wExportWrap">
+                <button type="button" class="btn sm" onclick="toggleWExportMenu(event)">📥 Export / โปสเตอร์ ▾</button>
               <div id="wExportMenu" class="hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:215px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:6px;z-index:80;display:flex;flex-direction:column;gap:3px">
                 <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();previewWeatherPng()">📸 บันทึกภาพกราฟ + รูป AQI (PNG)</button>
                 <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();printWeather()">🖨️ พิมพ์ / บันทึก PDF</button>
@@ -1033,6 +1035,7 @@
                 <div style="height:1px;background:#e2e8f0;margin:3px 6px"></div>
                 <a class="btn sm light" href="aqi-poster.html" target="_blank" style="justify-content:flex-start;border-radius:10px;background:transparent;text-decoration:none" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu()">🖼️ โปสเตอร์เกณฑ์ TH AQI</a>
                 <a class="btn sm light" href="aqi-widget.html" target="_blank" style="justify-content:flex-start;border-radius:10px;background:transparent;text-decoration:none" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu()">🪪 การ์ด AQI + พยากรณ์ 3 วัน</a>
+              </div>
               </div>
             </div>
           </div>
@@ -1874,6 +1877,7 @@
 
 <div id="loading" class="hidden"><div class="spin"></div><div id="loadTxt">กำลังโหลด...</div></div>
 <div id="toast" class="hidden"></div>
+<canvas id="weatherDustCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
 
 <script src="config.js"></script>
 <script src="app-core.js?v=2"></script>
@@ -2041,6 +2045,7 @@ function go(v){
   if(v==='ac' && typeof initAcModule==='function'){ initAcModule(); }
   if(v==='sos'){ loadSos(false); }
   if(v==='weather'){ if(WD) renderWeatherReport(); if(CHART) CHART.resize(); loadWeather(true); }
+  if(typeof syncWeatherDustVisibility==='function') syncWeatherDustVisibility();
   if(v==='dash'){ loadDash(true); if(DCHART) DCHART.resize(); }
   window.scrollTo(0,0);
 }
@@ -2744,6 +2749,7 @@ function applyK4AqiTheme(aqiObj){
   }
   if(sw) sw.style.display = th.lv ? '' : 'none';
   if(ptr && th.lv) ptr.style.left = pct.toFixed(1) + '%';
+  if(typeof updateWeatherDustFx==='function' && !isNaN(val)) updateWeatherDustFx({ aqi: val });
   return th;
 }
 
@@ -3039,7 +3045,100 @@ function renderThaiAqiBar(aqi, periodTitle, meta){
     '<div style="display:flex;gap:7px;flex-wrap:wrap">'+pills+'</div>'+
   '</div>';
   aqiBar.classList.remove('hidden');
+  if(typeof updateWeatherDustFx==='function') updateWeatherDustFx(aqi);
 }
+
+/* ---------- เอฟเฟกต์ฝุ่น PM2.5 ลอยพื้นหลังตามค่า TH AQI (เฉพาะหน้าคุณภาพอากาศ) ---------- */
+var W_DUST_ON = localStorage.getItem('go_weather_dust_fx') !== '0';
+var W_DUST_AQI = 0, W_DUST_RAF = 0, W_DUST_PARTS = [];
+function syncWeatherDustBtn(){
+  var b = document.getElementById('wDustFxBtn');
+  if(b) b.textContent = W_DUST_ON ? '🌫️ ฝุ่นพื้นหลัง: เปิด' : '🌫️ ฝุ่นพื้นหลัง: ปิด';
+}
+function toggleWeatherDustFx(){
+  W_DUST_ON = !W_DUST_ON;
+  try{ localStorage.setItem('go_weather_dust_fx', W_DUST_ON ? '1' : '0'); }catch(e){}
+  syncWeatherDustBtn();
+  syncWeatherDustVisibility();
+}
+function updateWeatherDustFx(aqiObj){
+  W_DUST_AQI = (aqiObj && Number(aqiObj.aqi)) || 0;
+  syncWeatherDustBtn();
+  syncWeatherDustVisibility();
+}
+function syncWeatherDustVisibility(){
+  var cv = document.getElementById('weatherDustCanvas');
+  if(!cv) return;
+  var shouldRun = (CUR_VIEW === 'weather' || CUR_VIEW === 'dash') && W_DUST_ON && (W_DUST_AQI >= 51) && !document.hidden;
+  if(!shouldRun){
+    if(W_DUST_RAF){ cancelAnimationFrame(W_DUST_RAF); W_DUST_RAF = 0; }
+    cv.style.display = 'none';
+    return;
+  }
+  cv.style.display = 'block';
+  var w = cv.width = window.innerWidth;
+  var h = cv.height = window.innerHeight;
+  var lvl = W_DUST_AQI > 200 ? 5 : (W_DUST_AQI > 100 ? 4 : 3);
+  var targetCnt = lvl === 5 ? 115 : (lvl === 4 ? 72 : 34);
+  if(W_DUST_PARTS.length !== targetCnt){
+    W_DUST_PARTS = [];
+    for(var i = 0; i < targetCnt; i++){
+      W_DUST_PARTS.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: (lvl === 5 ? 2.2 : (lvl === 4 ? 1.8 : 1.4)) + Math.random() * (lvl === 5 ? 4.8 : 3.2),
+        vx: 0.35 + Math.random() * (lvl === 5 ? 1.15 : 0.75),
+        vy: -0.18 + Math.random() * 0.48,
+        a: 0.22 + Math.random() * (lvl === 5 ? 0.42 : 0.32),
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  if(W_DUST_RAF) return;
+  var ctx = cv.getContext('2d');
+  function step(){
+    if((CUR_VIEW !== 'weather' && CUR_VIEW !== 'dash') || !W_DUST_ON || W_DUST_AQI < 51 || document.hidden){
+      W_DUST_RAF = 0; cv.style.display = 'none'; return;
+    }
+    var cw = cv.width, ch = cv.height;
+    ctx.clearRect(0, 0, cw, ch);
+    var curLvl = W_DUST_AQI > 200 ? 5 : (W_DUST_AQI > 100 ? 4 : 3);
+    // หมอกฝุ่นจางๆ ทั่วพื้นหลังเมื่อฝุ่นระดับสีส้ม/แดง
+    if(curLvl >= 4){
+      var grad = ctx.createLinearGradient(0, 0, 0, ch);
+      if(curLvl === 5){
+        grad.addColorStop(0, 'rgba(185,28,28,0.16)');
+        grad.addColorStop(1, 'rgba(120,53,15,0.14)');
+      } else {
+        grad.addColorStop(0, 'rgba(234,88,12,0.11)');
+        grad.addColorStop(1, 'rgba(180,83,9,0.08)');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+    var colRgb = curLvl === 5 ? '185,28,28' : (curLvl === 4 ? '217,119,6' : '202,138,4');
+    for(var i = 0; i < W_DUST_PARTS.length; i++){
+      var p = W_DUST_PARTS[i];
+      p.ph += 0.015;
+      p.x += p.vx + Math.sin(p.ph) * 0.25;
+      p.y += p.vy + Math.cos(p.ph * 0.8) * 0.15;
+      if(p.x > cw + 12) p.x = -12;
+      if(p.y > ch + 12) p.y = -12;
+      if(p.y < -12) p.y = ch + 12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + colRgb + ',' + p.a.toFixed(2) + ')';
+      ctx.fill();
+    }
+    W_DUST_RAF = requestAnimationFrame(step);
+  }
+  W_DUST_RAF = requestAnimationFrame(step);
+}
+window.addEventListener('resize', function(){
+  var cv = document.getElementById('weatherDustCanvas');
+  if(cv && cv.style.display !== 'none'){ cv.width = window.innerWidth; cv.height = window.innerHeight; }
+});
+document.addEventListener('visibilitychange', syncWeatherDustVisibility);
 
 function findAqiCols_(d){
   var hdr=(d&&d.headers||[]).map(function(h){ return String(h||'').toLowerCase(); });
