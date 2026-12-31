@@ -988,13 +988,13 @@
           </div>
         </div>
         <div class="card" style="margin-bottom:16px">
-          <div class="sec-title"><h3>ส่งออกแบบฟอร์ม 5.4 (3) รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค</h3></div>
+          <div class="sec-title"><h3>Export แบบฟอร์ม 5.4 (3) รายงานการตรวจสอบร่องรอยสัตว์พาหะนำโรค</h3></div>
           <div class="row wrap">
             <select id="docB" class="input" style="width:auto;min-width:200px;font-size:15px;padding:10px 14px" onchange="onDocFilterChange()"></select>
             <input type="month" id="docM" class="input" style="width:auto;font-size:15px;padding:10px 14px" onchange="onDocFilterChange()">
             <button class="btn" onclick="loadDoc()">แสดงเอกสาร</button>
             <div style="position:relative;display:inline-block" class="adm-drop-wrap">
-              <button type="button" class="btn blue" onclick="toggleAdminDrop('docExportDrop',event)">📥 พิมพ์ / ส่งออก ▾</button>
+              <button type="button" class="btn blue" onclick="toggleAdminDrop('docExportDrop',event)">📥 พิมพ์ / Export ▾</button>
               <div id="docExportDrop" class="adm-drop-menu hidden" style="position:absolute;left:0;top:calc(100% + 6px);min-width:255px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
                 <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();printDoc()">🖨️ พิมพ์ / บันทึก PDF</button>
                 <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeAdminDrops();exportSheet()">📊 สร้างไฟล์ Google Sheets / Excel / PDF</button>
@@ -1024,7 +1024,7 @@
               <div id="wpRangeLabel" class="muted" style="font-size:13.5px">กำลังโหลดข้อมูล...</div>
             </div>
             <div style="position:relative" id="wExportWrap">
-              <button type="button" class="btn sm" onclick="toggleWExportMenu(event)">📥 ส่งออก / โปสเตอร์ ▾</button>
+              <button type="button" class="btn sm" onclick="toggleWExportMenu(event)">📥 Export / โปสเตอร์ ▾</button>
               <div id="wExportMenu" class="hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:215px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:6px;z-index:80;display:flex;flex-direction:column;gap:3px">
                 <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();previewWeatherPng()">📸 บันทึกภาพกราฟ + รูป AQI (PNG)</button>
                 <button type="button" class="btn sm light" style="justify-content:flex-start;border-radius:10px;background:transparent" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" onclick="closeWExportMenu();printWeather()">🖨️ พิมพ์ / บันทึก PDF</button>
@@ -1131,7 +1131,7 @@
           </div>
           <div class="subnav-pills">
             <button type="button" class="btn sm blue" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
-            <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
+            <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / Export</button>
             <div style="position:relative;display:inline-block" class="adm-drop-wrap">
               <button type="button" class="btn sm light" onclick="toggleAdminDrop('fireToolsDrop1',event)">🏷️ ป้าย &amp; NFC ▾</button>
               <div id="fireToolsDrop1" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
@@ -1209,7 +1209,7 @@
           <div class="sec-title">
             <h3 id="fRegTitle">🧯 ทะเบียนถังดับเพลิง</h3>
             <div class="row wrap" style="gap:6px">
-              <button class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / ส่งออกไฟล์</button>
+              <button class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / Export</button>
               <button id="fAddBtn" class="btn sm" onclick="openFireForm()">+ เพิ่มถังดับเพลิง</button>
             </div>
           </div>
@@ -1302,7 +1302,7 @@
               <div class="f-quick-grid">
                 <button class="f-qbtn" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46" onclick="openFireCheckLink()"><span style="font-size:22px">📋</span>ตรวจเช็ครายเดือน</button>
                 <button class="f-qbtn" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412" onclick="filterFireRepair()"><span style="font-size:22px">🔧</span>แจ้งซ่อม</button>
-                <button class="f-qbtn" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af" onclick="go('fire-report')"><span style="font-size:22px">📊</span>รายงาน / ส่งออก</button>
+                <button class="f-qbtn" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af" onclick="go('fire-report')"><span style="font-size:22px">📊</span>รายงาน / Export</button>
                 <button class="f-qbtn" style="background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6" onclick="document.getElementById('fireHist').scrollIntoView({behavior:'smooth'})"><span style="font-size:22px">🕘</span>ประวัติการตรวจ</button>
               </div>
             </div>
@@ -1320,7 +1320,7 @@
           </div>
           <div class="subnav-pills">
             <button type="button" class="btn sm light" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
-            <button type="button" class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
+            <button type="button" class="btn sm blue" onclick="go('fire-report')">📊 รายงาน / Export</button>
             <div style="position:relative;display:inline-block" class="adm-drop-wrap">
               <button type="button" class="btn sm light" onclick="toggleAdminDrop('fireToolsDrop2',event)">🏷️ ป้าย &amp; NFC ▾</button>
               <div id="fireToolsDrop2" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
@@ -1364,7 +1364,7 @@
           </div>
           <div class="subnav-pills">
             <button type="button" class="btn sm light" onclick="go('fire')">📋 ทะเบียน &amp; แผนผัง</button>
-            <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / ส่งออก</button>
+            <button type="button" class="btn sm light" onclick="go('fire-report')">📊 รายงาน / Export</button>
             <div style="position:relative;display:inline-block" class="adm-drop-wrap">
               <button type="button" class="btn sm blue" onclick="toggleAdminDrop('fireToolsDrop3',event)">🏷️ ป้าย &amp; NFC ▾</button>
               <div id="fireToolsDrop3" class="adm-drop-menu hidden" style="position:absolute;right:0;top:calc(100% + 6px);min-width:225px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 32px rgba(15,23,42,.16);padding:6px;z-index:90;display:flex;flex-direction:column;gap:3px">
@@ -6654,8 +6654,8 @@ function toggleAdminDrop(id, ev){
   el.classList.toggle('hidden', !willShow);
 }
 </script>
-<script src="pm.js?v=1"></script>
-<script src="ac.js?v=22"></script>
+<script src="pm.js?v=2"></script>
+<script src="ac.js?v=27"></script>
 <script src="safety-history.js?v=1"></script>
 <script src="nfc.js?v=1"></script>
 </body>

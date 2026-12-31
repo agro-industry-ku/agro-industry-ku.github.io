@@ -1450,7 +1450,7 @@
     var previewHtml = isAnnual ? buildPmAnnualReportHtml(yrCE, f.repAsset) : buildPmMonthlyReportHtml(mk, f.repAsset);
 
     return '<div class="card" style="margin-bottom:14px">' +
-      '<div class="sec-title"><h3>📄 รายงานสรุปประจำเดือน / ประจำปี &amp; ส่งออก Green Office</h3>' +
+      '<div class="sec-title"><h3>📄 รายงานสรุปประจำเดือน / ประจำปี &amp; Export Green Office</h3>' +
         '<div class="row wrap" style="gap:6px">' +
           '<button type="button" class="btn sm ' + (!isAnnual ? '' : 'light') + '" onclick="PM_STATE.reportMode=\'month\';setPmTab(\'reports\')">📅 รายงานประจำเดือน</button>' +
           '<button type="button" class="btn sm ' + (isAnnual ? '' : 'light') + '" onclick="PM_STATE.reportMode=\'year\';setPmTab(\'reports\')">📆 รายงานประจำปี</button>' +
@@ -1465,9 +1465,9 @@
         '</select></label>' +
       '</div>' +
       '<div class="row wrap" style="gap:8px">' +
-        '<button type="button" class="btn sm blue" onclick="exportPmPdf()">🖨️ ส่งออก PDF / พิมพ์ (A4)</button>' +
-        '<button type="button" class="btn sm" onclick="exportPmExcel()">📊 ส่งออก Excel (.xls)</button>' +
-        '<button type="button" class="btn sm light" onclick="exportPmCsv()">📄 ส่งออก CSV (.csv)</button>' +
+        '<button type="button" class="btn sm blue" onclick="exportPmPdf()">🖨️ Export PDF / พิมพ์ (A4)</button>' +
+        '<button type="button" class="btn sm" onclick="exportPmExcel()">📊 Export Excel (.xls)</button>' +
+        '<button type="button" class="btn sm light" onclick="exportPmCsv()">📄 Export CSV (.csv)</button>' +
       '</div>' +
     '</div>' +
     '<div class="card" style="overflow-x:auto">' + previewHtml + '</div>';
