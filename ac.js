@@ -461,16 +461,35 @@
     if (!m) return '';
     return m[1] + '/' + m[2].replace(/[.\s]+/g, '');
   }
+  function acRepairStatusMaps() {
+    var openMap = {}, anyMap = {};
+    ((AC_STATE.data && AC_STATE.data.activities) || []).forEach(function (act) {
+      if (act.actType === 'REPAIR') {
+        anyMap[act.acCode] = (anyMap[act.acCode] || 0) + 1;
+        if (act.status !== 'ดำเนินการแล้ว') openMap[act.acCode] = true;
+      }
+    });
+    return { openMap: openMap, anyMap: anyMap };
+  }
   function getFilteredAcAssets() {
     var d = AC_STATE.data, f = AC_STATE.filters;
     var q = String(f.q || '').trim().toLowerCase();
     var qCore = acAssetCoreKey(q);
+    var rMaps = acRepairStatusMaps();
     return (d.assets || []).filter(function (a) {
       if (f.b && a.buildingId !== f.b) return false;
       if (f.fl && a.floor !== f.fl) return false;
       if (f.inv && a.inverterType !== f.inv) return false;
       if (f.ref && a.refrigerant !== f.ref) return false;
-      if (f.st && a.status !== f.st) return false;
+      if (f.st) {
+        if (f.st === 'HAS_REPAIR') {
+          if (!rMaps.anyMap[a.acCode]) return false;
+        } else if (f.st === 'รอซ่อม/พบปัญหา') {
+          if (a.status !== 'รอซ่อม/พบปัญหา' && !rMaps.openMap[a.acCode]) return false;
+        } else if (a.status !== f.st) {
+          return false;
+        }
+      }
       if (q) {
         var aCore = acAssetCoreKey(a.assetNo);
         if (qCore && aCore && (aCore === qCore || aCore.indexOf(qCore) === 0)) return true;
@@ -764,6 +783,7 @@
         '</select>' +
         '<select class="input" style="width:auto;padding:8px 10px;font-size:13.5px" onchange="AC_STATE.filters.st=this.value;setAcTab(\'registry\')">' +
           '<option value="">ทุกสถานะ</option>' + AC_STATUSES.map(function (s) { return '<option value="' + esc(s) + '"' + (f.st === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
+          '<option value="HAS_REPAIR"' + (f.st === 'HAS_REPAIR' ? ' selected' : '') + '>🔧 เคยแจ้งซ่อม / มีประวัติซ่อม</option>' +
         '</select>' +
       '</div>' +
       '<div id="acRegTableWrap">' + renderAcRegistryTableHtml(filtered) + '</div>' +
@@ -2229,6 +2249,10 @@
     var all = d.assets || [];
     if (scopeSpec === true || scopeSpec === 'FILTERED') return getFilteredAcAssets();
     if (typeof scopeSpec === 'string') {
+      if (scopeSpec === 'HAS_REPAIR') {
+        var rm = acRepairStatusMaps();
+        return all.filter(function (a) { return !!rm.anyMap[a.acCode]; });
+      }
       if (scopeSpec.indexOf('BLDG:') === 0) {
         var bid = scopeSpec.slice(5);
         return all.filter(function (a) { return a.buildingId === bid; });
@@ -2239,6 +2263,10 @@
       }
       if (scopeSpec.indexOf('STATUS:') === 0) {
         var st = scopeSpec.slice(7);
+        if (st === 'รอซ่อม/พบปัญหา') {
+          var rm2 = acRepairStatusMaps();
+          return all.filter(function (a) { return a.status === st || !!rm2.openMap[a.acCode]; });
+        }
         return all.filter(function (a) { return a.status === st; });
       }
     }
@@ -2373,6 +2401,7 @@
           '<select id="acExpScope" class="input" style="font-size:13px;padding:8px 10px">' +
             '<option value="ALL">📋 ทะเบียนแอร์ทั้งหมด (' + allCnt + ' เครื่อง)</option>' +
             (filCnt !== allCnt ? '<option value="FILTERED">🔍 เฉพาะรายการที่กรองอยู่ขณะนี้ (' + filCnt + ' เครื่อง)</option>' : '') +
+            (Object.keys(acRepairStatusMaps().anyMap).length ? '<option value="HAS_REPAIR">🔧 เฉพาะเครื่องที่มีประวัติซ่อม (' + Object.keys(acRepairStatusMaps().anyMap).length + ' เครื่อง)</option>' : '') +
             (bOpts ? '<optgroup label="แยกตามอาคาร">' + bOpts + '</optgroup>' : '') +
             (yOpts ? '<optgroup label="แยกตามปีติดตั้ง (พ.ศ.)">' + yOpts + '</optgroup>' : '') +
             (sOpts ? '<optgroup label="แยกตามสถานะ">' + sOpts + '</optgroup>' : '') +
