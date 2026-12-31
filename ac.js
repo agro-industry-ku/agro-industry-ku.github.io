@@ -456,9 +456,15 @@
   }
 
   /* ---------- 1. Central Asset Registry View ---------- */
+  function acAssetCoreKey(s) {
+    var m = String(s || '').toLowerCase().match(/(\d{7,})\s*\/\s*([^\s(),;]+)/);
+    if (!m) return '';
+    return m[1] + '/' + m[2].replace(/[.\s]+/g, '');
+  }
   function getFilteredAcAssets() {
     var d = AC_STATE.data, f = AC_STATE.filters;
     var q = String(f.q || '').trim().toLowerCase();
+    var qCore = acAssetCoreKey(q);
     return (d.assets || []).filter(function (a) {
       if (f.b && a.buildingId !== f.b) return false;
       if (f.fl && a.floor !== f.fl) return false;
@@ -466,6 +472,8 @@
       if (f.ref && a.refrigerant !== f.ref) return false;
       if (f.st && a.status !== f.st) return false;
       if (q) {
+        var aCore = acAssetCoreKey(a.assetNo);
+        if (qCore && aCore && (aCore === qCore || aCore.indexOf(qCore) === 0)) return true;
         var hay = [a.acCode, a.assetNo, a.name, a.room, a.position, a.brand, a.model, a.serialNo, a.refrigerant, a.dept, acBName(a.buildingId)].join(' ').toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
@@ -1138,7 +1146,12 @@
     var hit = list.filter(function (x) { return x.acCode === norm; })[0];
     if (hit) return hit.acCode;
     var vl = v.toLowerCase();
-    var byAsset = list.filter(function (x) { return x.assetNo && x.assetNo.toLowerCase() === vl; })[0];
+    var vCore = acAssetCoreKey(vl);
+    var byAsset = list.filter(function (x) {
+      if (!x.assetNo) return false;
+      if (x.assetNo.toLowerCase() === vl) return true;
+      return !!(vCore && acAssetCoreKey(x.assetNo) === vCore);
+    })[0];
     return byAsset ? byAsset.acCode : norm;
   };
   window.acUpdateLinkHint = function (inputId, hintId) {
@@ -2851,6 +2864,22 @@
       (tk.matchedCodes || []).concat(extraCodes).forEach(function (c) {
         if (c && candidateCodes.indexOf(c) < 0) candidateCodes.push(c);
       });
+      // จับคู่สดเพิ่มเติมด้วยเลขแกนกลางครุภัณฑ์ (เช่น B1000-41200010003/ร.53-5 ↔ 2-B1001-FA05-41200010003/ร.53-5)
+      if (isPending) {
+        var coreSet = {};
+        var rawParts = (tk.extractedCodes || []).slice();
+        var rxDet = /(\d{7,}\/[^\s(),;]+)/gi, dm;
+        while ((dm = rxDet.exec(String(tk.detail || ''))) !== null) rawParts.push(dm[1]);
+        rawParts.forEach(function (p) { var ck = acAssetCoreKey(p); if (ck) coreSet[ck] = 1; });
+        if (Object.keys(coreSet).length) {
+          assets.forEach(function (a) {
+            var acCore = acAssetCoreKey(a.assetNo);
+            if (acCore && coreSet[acCore] && candidateCodes.indexOf(a.acCode) < 0) {
+              candidateCodes.push(a.acCode);
+            }
+          });
+        }
+      }
 
       var safeId = tk.reqNo.replace(/[^A-Z0-9]/gi, '_');
       var compareHtml = '';
