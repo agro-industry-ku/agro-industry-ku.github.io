@@ -38,7 +38,7 @@
     data: null,
     filters: {
       q: '', b: '', fl: '', inv: '', ref: '', st: '',
-      actType: '', actCode: '', actMonth: '',
+      actType: '', actCode: '', actMonth: '', actStatus: '', actB: '',
       repBuilding: '',
       ticketStatus: 'รอตรวจสอบ', ticketQ: '',
       aiBuilding: '', aiYear: '', aiAgeGroup: 'ALL'
@@ -808,6 +808,7 @@
         '<div class="row wrap" style="gap:6px">' +
           '<button type="button" class="btn sm light" onclick="setAcTab(\'registry\')">‹ กลับทะเบียน</button>' +
           '<button type="button" class="btn sm" style="background:#0f766e" onclick="openAcNfcQrModal(\'' + esc(a.acCode) + '\')">📶 ป้าย NFC / QR</button>' +
+          '<button type="button" class="btn sm orange" onclick="openAcRepairSlip({acCode:\'' + esc(a.acCode) + '\'})">📄 ใบแจ้งซ่อม</button>' +
           '<button type="button" class="btn sm blue" onclick="openAcActivityModal(null,\'' + esc(a.acCode) + '\')">+ บันทึก PM / ซ่อม / ล้าง / เปลี่ยน</button>' +
           '<button type="button" class="btn sm" onclick="openAcFormModal(\'' + esc(a.acCode) + '\')">✏️ แก้ไขทะเบียน</button>' +
         '</div>' +
@@ -1286,10 +1287,258 @@
   };
 
   /* ---------- 3. Activities Hub & Modal (PM / ล้างแอร์ / ซ่อม / เปลี่ยนเครื่อง #10) ---------- */
+  function acActStatusBadge(st) {
+    if (st === 'ดำเนินการแล้ว') return '<span class="badge b-verified">✅ ดำเนินการแล้ว</span>';
+    if (st === 'รออะไหล่/กำลังซ่อม') return '<span class="badge" style="background:#fee2e2;color:#b91c1c">🔧 รออะไหล่/กำลังซ่อม</span>';
+    if (st === 'นัดหมายแล้ว') return '<span class="badge" style="background:#fef3c7;color:#b45309">📅 นัดหมายแล้ว</span>';
+    return '<span class="badge b-pending">' + esc(st || '-') + '</span>';
+  }
+  function getFilteredAcActivities() {
+    var d = AC_STATE.data || {}, f = AC_STATE.filters;
+    return (d.activities || []).filter(function (r) {
+      if (f.actType && r.actType !== f.actType) return false;
+      if (f.actCode && r.acCode !== f.actCode) return false;
+      if (f.actMonth && r.monthKey !== f.actMonth) return false;
+      if (f.actStatus && r.status !== f.actStatus) return false;
+      if (f.actB) {
+        var a = acByCode(r.acCode);
+        if (!a || a.buildingId !== f.actB) return false;
+      }
+      return true;
+    });
+  }
+  function acBuildActivityExportRows(rows) {
+    var typeMap = { PM: 'ตรวจบำรุงรักษา (PM)', CLEAN: 'ล้างแอร์', REPAIR: 'ซ่อมแซม', REPLACE: 'เปลี่ยนเครื่อง' };
+    return (rows || []).map(function (r, idx) {
+      var a = acByCode(r.acCode);
+      var age = a ? acAgeYears(a.installYear, a.assetNo) : null;
+      var yrBe = a ? acParseYearBeNum(a.installYear, a.assetNo) : null;
+      var instTxt = a ? (a.installYear || (yrBe ? ('พ.ศ. ' + yrBe) : '')) : '';
+      var locTxt = a ? ([acBName(a.buildingId), a.floor, a.room].filter(Boolean).join(' ') + (a.position ? (' (' + a.position + ')') : '')) : '-';
+      var bm = r.beforeMetrics || {}, am = r.afterMetrics || {};
+      var metParts = [];
+      if (bm.currentA || am.currentA) metParts.push('Amp: ' + (bm.currentA || '-') + '→' + (am.currentA || '-') + 'A');
+      if (bm.tempC || am.tempC) metParts.push('Temp: ' + (bm.tempC || '-') + '→' + (am.tempC || '-') + '°C');
+      return {
+        no: idx + 1,
+        actDate: r.actDate || '',
+        actTypeLabel: typeMap[r.actType] || r.actType || '',
+        actStatus: r.status || '',
+        acCode: r.acCode || '',
+        assetNo: (a && a.assetNo) || '',
+        location: locTxt,
+        building: a ? acBName(a.buildingId) : '',
+        floor: (a && a.floor) || '',
+        room: (a && a.room) || '',
+        brandModel: a ? (((a.brand || '') + ' ' + (a.model || '')).trim() || '-') : '-',
+        btu: (a && a.btu) || '',
+        installYear: instTxt,
+        age: age == null ? '' : age,
+        refrigerant: (a && a.refrigerant) || '',
+        machineStatus: (a && a.status) || '',
+        title: r.title || '',
+        detail: r.detail || '',
+        vendorTech: r.vendorTech || '',
+        costBaht: parseFloat(r.costBaht) || 0,
+        refReplacementCode: r.refReplacementCode || '',
+        metrics: metParts.join(' | '),
+        docUrl: r.docUrl || ''
+      };
+    });
+  }
+  window.exportAcActivitiesXlsx = function (onlyRepair) {
+    var src = onlyRepair
+      ? ((AC_STATE.data && AC_STATE.data.activities) || []).filter(function (r) { return r.actType === 'REPAIR'; })
+      : getFilteredAcActivities();
+    if (!src.length) return toast('ยังไม่มีข้อมูลประวัติซ่อม/PM ตามตัวกรองให้ Export');
+    var rows = acBuildActivityExportRows(src);
+    var hdr = ['ลำดับ', 'วันที่ดำเนินการ', 'ประเภทงาน', 'สถานะงาน', 'รหัสเครื่อง', 'หมายเลขครุภัณฑ์', 'สถานที่ติดตั้ง', 'อาคาร', 'ชั้น', 'ห้อง',
+      'ยี่ห้อ / รุ่น', 'ขนาด BTU', 'วันที่ซื้อ/ติดตั้ง', 'อายุ(ปี)', 'สารทำความเย็น', 'สถานะเครื่องปัจจุบัน',
+      'หัวข้องาน', 'อาการ / รายละเอียด', 'ช่าง / บริษัท', 'ค่าใช้จ่าย(บาท)', 'รหัสเครื่องใหม่ที่เปลี่ยน', 'ค่าตรวจวัดก่อน-หลัง', 'ลิงก์ไฟล์แนบ'];
+    var totCost = 0;
+    var aoa = [hdr].concat(rows.map(function (x) {
+      totCost += x.costBaht;
+      return [x.no, x.actDate, x.actTypeLabel, x.actStatus, x.acCode, x.assetNo, x.location, x.building, x.floor, x.room,
+        x.brandModel, x.btu, x.installYear, x.age, x.refrigerant, x.machineStatus,
+        x.title, x.detail, x.vendorTech, x.costBaht || '', x.refReplacementCode, x.metrics, x.docUrl];
+    }));
+    aoa.push(['รวม', rows.length + ' รายการ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', totCost, '', '', '']);
+    ensureXlsxLib(function () {
+      var wb = window.XLSX.utils.book_new();
+      var ws = window.XLSX.utils.aoa_to_sheet(aoa);
+      window.XLSX.utils.book_append_sheet(wb, ws, onlyRepair ? 'ประวัติซ่อมแอร์ตามทะเบียน' : 'ประวัติPM-ซ่อมตามทะเบียน');
+      window.XLSX.writeFile(wb, 'AC_Repair_PM_Registry_' + ((AC_STATE.data && AC_STATE.data.today) || ymd(new Date())) + '.xlsx');
+      toast('📗 Export Excel ประวัติซ่อม/PM ตามทะเบียน (' + rows.length + ' รายการ) แล้ว ✓');
+    });
+  };
+  function acBuildActivitiesReportHtml(rows) {
+    var d = AC_STATE.data || {}, set = (A && A.settings) || {};
+    var totCost = 0, cntOpen = 0, cntDone = 0;
+    rows.forEach(function (x) {
+      totCost += x.costBaht;
+      if (x.actStatus === 'ดำเนินการแล้ว') cntDone++; else cntOpen++;
+    });
+    return '<div style="text-align:center;margin-bottom:10px">' +
+      '<div style="font-size:16px;font-weight:800;color:#065f46">รายงานประวัติการซ่อมบำรุง / PM เครื่องปรับอากาศ (อ้างอิงข้อมูลตามทะเบียนกลาง)</div>' +
+      '<div style="font-size:12px;color:#334155">' + esc(set.ORG_NAME || 'คณะอุตสาหกรรมเกษตร') + ' • ทั้งหมด ' + rows.length + ' รายการ (ดำเนินการแล้ว ' + cntDone + ' • รอดำเนินการ/กำลังซ่อม ' + cntOpen + ') • ค่าใช้จ่ายรวม ' + fmtN(totCost, 0) + ' บาท • วันที่พิมพ์ ' + esc(thaiDate(d.today)) + '</div>' +
+    '</div>' +
+    '<table><thead><tr>' +
+      '<th>#</th><th>วันที่</th><th>ประเภท</th><th>สถานะงาน</th><th>รหัสเครื่อง / ครุภัณฑ์</th><th>สถานที่ติดตั้ง</th><th>ยี่ห้อ / BTU / อายุ</th><th>สถานะเครื่อง</th><th>หัวข้อ / อาการซ่อม</th><th>ช่าง / บริษัท</th><th>ค่าใช้จ่าย (฿)</th>' +
+    '</tr></thead><tbody>' +
+    rows.map(function (x) {
+      return '<tr>' +
+        '<td style="text-align:center">' + x.no + '</td>' +
+        '<td style="white-space:nowrap">' + esc(x.actDate) + '</td>' +
+        '<td style="text-align:center">' + esc(x.actTypeLabel) + '</td>' +
+        '<td style="text-align:center;font-weight:700;color:' + (x.actStatus === 'ดำเนินการแล้ว' ? '#047857' : '#b91c1c') + '">' + esc(x.actStatus) + '</td>' +
+        '<td><b>' + esc(x.acCode) + '</b>' + (x.assetNo ? '<br><span style="font-size:9px;color:#475569">' + esc(x.assetNo) + '</span>' : '') + '</td>' +
+        '<td>' + esc(x.location) + '</td>' +
+        '<td>' + esc(x.brandModel) + (x.btu ? '<br>' + fmtN(x.btu) + ' BTU' : '') + (x.age !== '' ? ' (' + x.age + ' ปี)' : '') + '</td>' +
+        '<td style="text-align:center">' + esc(x.machineStatus || '-') + '</td>' +
+        '<td><b>' + esc(x.title) + '</b>' + (x.detail ? '<br>' + esc(x.detail) : '') + '</td>' +
+        '<td>' + esc(x.vendorTech || '-') + '</td>' +
+        '<td style="text-align:right">' + (x.costBaht ? fmtN(x.costBaht, 0) : '-') + '</td>' +
+      '</tr>';
+    }).join('') +
+    '<tr style="background:#f1f5f9;font-weight:800"><td colspan="10" style="text-align:right">รวมทั้งหมด (' + rows.length + ' รายการ)</td><td style="text-align:right">' + fmtN(totCost, 0) + ' ฿</td></tr>' +
+    '</tbody></table>';
+  }
+  window.exportAcActivitiesWord = function () {
+    var src = getFilteredAcActivities();
+    if (!src.length) return toast('ยังไม่มีข้อมูลประวัติซ่อม/PM ตามตัวกรองให้ Export');
+    var rows = acBuildActivityExportRows(src);
+    var doc = '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:A4 landscape;margin:10mm}body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:11pt;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid #334155;padding:3px 5px;vertical-align:top}th{background:#e0f2fe;color:#0369a1;font-weight:bold;text-align:center}</style></head><body>' + acBuildActivitiesReportHtml(rows) + '</body></html>';
+    downloadBlob('AC_Repair_PM_Registry_' + ((AC_STATE.data && AC_STATE.data.today) || ymd(new Date())) + '.doc', 'application/msword;charset=utf-8;', doc);
+    toast('📝 Export Word ประวัติซ่อม/PM ตามทะเบียน (' + rows.length + ' รายการ) แล้ว ✓');
+  };
+  window.printAcActivitiesPdf = function () {
+    var src = getFilteredAcActivities();
+    if (!src.length) return toast('ยังไม่มีข้อมูลประวัติซ่อม/PM ตามตัวกรองให้พิมพ์');
+    var rows = acBuildActivityExportRows(src);
+    var w = window.open('', '_blank', 'width=1180,height=840');
+    if (!w) return toast('กรุณาอนุญาต Pop-up เพื่อพิมพ์ / บันทึก PDF');
+    w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานประวัติซ่อม/PM แอร์ตามทะเบียน</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">' +
+      '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;margin:8mm;color:#0f172a;font-size:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:3px 5px;vertical-align:top}th{background:#e0f2fe;color:#0369a1;font-weight:700;text-align:center}@media print{@page{size:A4 landscape;margin:7mm}body{margin:0}}</style></head><body>' +
+      acBuildActivitiesReportHtml(rows) + '</body></html>');
+    w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 450);
+  };
+  /* ---------- Electronic Repair Request Form (ใบแจ้งซ่อมอิเล็กทรอนิกส์ A4) ---------- */
+  window.openAcRepairSlip = function (opts) {
+    opts = opts || {};
+    var d = AC_STATE.data || {}, set = (A && A.settings) || {};
+    var act = opts.actId ? (d.activities || []).filter(function (x) { return x.id === opts.actId; })[0] : null;
+    var tk = opts.reqNo ? (d.facultyTickets || []).filter(function (x) { return x.reqNo === opts.reqNo; })[0] : null;
+    var code = (act && act.acCode) || opts.acCode || (tk && tk.matchedCodes && tk.matchedCodes[0]) || '';
+    if (!code && tk) {
+      var safeId = tk.reqNo.replace(/[^A-Z0-9]/gi, '_');
+      var chk = document.querySelector('.ac-tk-chk-' + safeId + ':checked');
+      if (chk) code = chk.value;
+    }
+    var a = code ? acByCode(code) : null;
+    if (!act && !tk && a) {
+      act = (d.activities || []).filter(function (x) { return x.acCode === a.acCode && x.actType === 'REPAIR'; })[0] || null;
+    }
+    var docNo = (tk && tk.reqNo) || (act && act.id) || ('REP-' + String(d.today || ymd(new Date())).replace(/-/g, '') + '-' + (a ? a.acCode : 'AC'));
+    var repDate = (act && act.actDate) || (tk && (tk.reportedYmd || tk.reportedAt)) || d.today || ymd(new Date());
+    var statusTxt = (act && act.status) || (tk && tk.syncStatus) || (a && a.status) || 'รอตรวจสอบ/ดำเนินการซ่อม';
+    var titleTxt = (act && act.title) || (tk && tk.issueType) || 'แจ้งซ่อมเครื่องปรับอากาศ';
+    var detailTxt = (act && act.detail) || (tk && tk.detail) || '';
+    var vendorTxt = (act && act.vendorTech) || '';
+    var costTxt = (act && act.costBaht) ? (fmtN(act.costBaht, 0) + ' บาท') : '-';
+    var reporterTxt = (act && act.createdBy) || set.REPORT_INSPECTOR_NAME || '............................................';
+    var verifierTxt = set.VERIFIER_NAME || '............................................';
+    var rCnt = a ? (d.activities || []).filter(function (x) { return x.acCode === a.acCode && x.actType === 'REPAIR'; }).length : 0;
+    var age = a ? acAgeYears(a.installYear, a.assetNo) : null;
+    var yrBe = a ? acParseYearBeNum(a.installYear, a.assetNo) : null;
+    var instTxt = a ? (a.installYear || (yrBe ? ('พ.ศ. ' + yrBe) : '-')) : '-';
+    var locTxt = a
+      ? ([acBName(a.buildingId), a.floor, a.room].filter(Boolean).join(' ') + (a.position ? (' (' + a.position + ')') : ''))
+      : ((tk && tk.location) || '-');
+    var base = (typeof inspectorBaseUrl === 'function') ? inspectorBaseUrl() : '';
+    var qrTarget = a ? (base + '?form=AC&ac=' + encodeURIComponent(a.acCode)) : (base || window.location.href);
+    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=110x110&margin=4&data=' + encodeURIComponent(qrTarget);
+    var bm = (act && act.beforeMetrics) || {}, am = (act && act.afterMetrics) || {};
+    var metLine = (bm.currentA || am.currentA || bm.tempC || am.tempC)
+      ? ('กระแสไฟ: ' + (bm.currentA || '-') + ' → ' + (am.currentA || '-') + ' A | อุณหภูมิลม: ' + (bm.tempC || '-') + ' → ' + (am.tempC || '-') + ' °C')
+      : '-';
+
+    var slipBody = '<div class="paper">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #0369a1;padding-bottom:10px;margin-bottom:12px">' +
+        '<div>' +
+          '<div style="font-size:11.5px;font-weight:700;color:#0369a1">AGRO SHIFT • GREEN OFFICE DIGITAL PLATFORM</div>' +
+          '<div style="font-size:20px;font-weight:800;color:#0f172a;margin:2px 0">ใบแจ้งซ่อมเครื่องปรับอากาศอิเล็กทรอนิกส์</div>' +
+          '<div style="font-size:13px;color:#334155">' + esc(set.ORG_NAME || 'คณะอุตสาหกรรมเกษตร มหาวิทยาลัยเกษตรศาสตร์') + '</div>' +
+          '<div style="margin-top:6px;font-size:12.5px"><b>เลขที่เอกสาร:</b> <span style="color:#0369a1;font-weight:800">' + esc(docNo) + '</span> &nbsp;|&nbsp; <b>วันที่แจ้ง:</b> ' + esc(thaiDate(repDate)) + ' &nbsp;|&nbsp; <b>สถานะ:</b> ' + esc(statusTxt) + '</div>' +
+        '</div>' +
+        '<div style="text-align:center;flex:none">' +
+          '<img src="' + qrUrl + '" style="width:76px;height:76px;border:1px solid #cbd5e1;border-radius:8px;padding:2px;background:#fff">' +
+          '<div style="font-size:9.5px;color:#475569;margin-top:2px">สแกนดูทะเบียนเครื่อง</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="sec-h">ส่วนที่ 1 : ข้อมูลครุภัณฑ์เครื่องปรับอากาศ (อ้างอิงจากฐานข้อมูลทะเบียนกลาง)</div>' +
+      '<table><tbody>' +
+        '<tr><th style="width:20%">รหัสประจำเครื่อง</th><td style="width:30%"><b>' + esc(a ? a.acCode : '-') + '</b></td><th style="width:20%">หมายเลขครุภัณฑ์</th><td style="width:30%;font-family:monospace"><b>' + esc((a && a.assetNo) || '-') + '</b></td></tr>' +
+        '<tr><th>ชื่อรายการ / ชนิด</th><td>' + esc(a ? ((a.name || '-') + ' (' + (a.acType || '-') + ')') : '-') + '</td><th>สถานที่ติดตั้ง</th><td><b>' + esc(locTxt) + '</b></td></tr>' +
+        '<tr><th>ภาควิชา / หน่วยงาน</th><td>' + esc((a && a.dept) || '-') + '</td><th>ยี่ห้อ / รุ่น / S/N</th><td>' + esc(a ? (((a.brand || '-') + ' ' + (a.model || '')).trim() + (a.serialNo ? (' (S/N: ' + a.serialNo + ')') : '')) : '-') + '</td></tr>' +
+        '<tr><th>ขนาด BTU / ระบบ</th><td>' + esc(a ? (fmtN(a.btu) + ' BTU • ' + (a.inverterType || '-') + ' • ' + (a.refrigerant || '-')) : '-') + '</td><th>ปีซื้อ / อายุ / ซ่อมสะสม</th><td>' + esc(instTxt) + (age != null ? (' (อายุ ' + age + ' ปี)') : '') + ' • เคยซ่อม <b>' + rCnt + '</b> ครั้ง</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="sec-h" style="margin-top:12px">ส่วนที่ 2 : รายละเอียดอาการเสียและการแจ้งซ่อม</div>' +
+      '<table><tbody>' +
+        '<tr><th style="width:22%">หัวข้อ / อาการที่พบ</th><td colspan="3"><b>' + esc(titleTxt) + '</b></td></tr>' +
+        '<tr><th>รายละเอียดปัญหา</th><td colspan="3" style="min-height:54px;white-space:pre-line">' + esc(detailTxt || '................................................................................................................................................') + '</td></tr>' +
+        '<tr><th>ช่าง / บริษัทผู้ดำเนินการ</th><td style="width:28%">' + esc(vendorTxt || '-') + '</td><th style="width:22%">ค่าใช้จ่าย (ประมาณ/จริง)</th><td style="width:28%">' + esc(costTxt) + '</td></tr>' +
+        '<tr><th>ค่าตรวจวัดก่อน–หลัง</th><td colspan="3">' + esc(metLine) + '</td></tr>' +
+      '</tbody></table>' +
+
+      '<div class="sec-h" style="margin-top:12px">ส่วนที่ 3 : บันทึกผลการตรวจสอบและซ่อมแซมของช่างผู้ปฏิบัติงาน</div>' +
+      '<div style="border:1px solid #334155;padding:10px 12px;font-size:12.5px;line-height:1.9">' +
+        '<div><b>ผลการดำเนินการ:</b> &nbsp; ☐ ดำเนินการซ่อมเสร็จสมบูรณ์ (ใช้งานได้ปกติ) &nbsp;&nbsp; ☐ รออะไหล่ / รอเสนอราคา &nbsp;&nbsp; ☐ ไม่คุ้มซ่อม (เสนอเปลี่ยนเครื่องใหม่)</div>' +
+        '<div><b>สาเหตุที่ตรวจพบ / รายการอะไหล่ที่เปลี่ยน:</b> ........................................................................................................................</div>' +
+        '<div>...........................................................................................................................................................................................</div>' +
+        '<div><b>การจัดการสารทำความเย็น (Green Office):</b> &nbsp; ☐ ไม่มีการปล่อยสารทำความเย็นสู่บรรยากาศ &nbsp;&nbsp; ☐ ตรวจเช็กรอยรั่วเรียบร้อย</div>' +
+      '</div>' +
+
+      '<table style="margin-top:22px;border:0"><tr>' +
+        '<td style="width:33.3%;border:0;text-align:center;line-height:1.75">ลงชื่อ............................................<br>( ' + esc(reporterTxt) + ' )<br><b>ผู้แจ้งซ่อม / ผู้บันทึก</b><br>วันที่ ' + esc(thaiDate(repDate)) + '</td>' +
+        '<td style="width:33.3%;border:0;text-align:center;line-height:1.75">ลงชื่อ............................................<br>( ' + esc(vendorTxt || '............................................') + ' )<br><b>ช่างผู้ตรวจสอบ / ผู้ซ่อม</b><br>วันที่ ........../........../..........</td>' +
+        '<td style="width:33.3%;border:0;text-align:center;line-height:1.75">ลงชื่อ............................................<br>( ' + esc(verifierTxt) + ' )<br><b>หัวหน้างาน / ผู้อนุมัติ</b><br>วันที่ ........../........../..........</td>' +
+      '</tr></table>' +
+      '<div style="margin-top:14px;font-size:10.5px;color:#64748b;text-align:right;border-top:1px dashed #cbd5e1;padding-top:5px">ออกเอกสารอิเล็กทรอนิกส์จากระบบ AGRO SHIFT Green Office • พิมพ์เมื่อ ' + esc(thaiDate(d.today)) + '</div>' +
+    '</div>';
+
+    window._acLastRepairSlipHtml = slipBody;
+    window._acLastRepairSlipNo = docNo;
+    var w = window.open('', '_blank', 'width=880,height=920');
+    if (!w) return toast('กรุณาอนุญาต Pop-up เพื่อเปิดใบแจ้งซ่อมอิเล็กทรอนิกส์');
+    w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>ใบแจ้งซ่อม ' + esc(docNo) + '</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">' +
+      '<style>*{box-sizing:border-box}body{font-family:"Sarabun",sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#0f172a;font-size:13px}' +
+      '.bar{max-width:790px;margin:0 auto 12px;display:flex;gap:8px;justify-content:flex-end}' +
+      '.bar button{border:0;border-radius:10px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}' +
+      '.paper{max-width:790px;margin:0 auto;background:#fff;padding:18mm 16mm;border-radius:10px;box-shadow:0 8px 28px rgba(15,23,42,.12)}' +
+      '.sec-h{background:#e0f2fe;color:#0369a1;font-weight:800;padding:5px 10px;font-size:13px;border:1px solid #334155;border-bottom:0}' +
+      'table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:5px 8px;vertical-align:top;text-align:left}th{background:#f8fafc;font-weight:700}' +
+      '@media print{@page{size:A4 portrait;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}.paper{box-shadow:none;padding:0;border-radius:0;max-width:100%}}</style></head><body>' +
+      '<div class="bar no-print">' +
+        '<button style="background:#0284c7;color:#fff" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>' +
+        '<button style="background:#059669;color:#fff" onclick="window.opener&&window.opener.exportLastAcRepairSlipWord&&window.opener.exportLastAcRepairSlipWord()">📝 ดาวน์โหลด Word (.doc)</button>' +
+      '</div>' + slipBody + '</body></html>');
+    w.document.close();
+  };
+  window.exportLastAcRepairSlipWord = function () {
+    if (!window._acLastRepairSlipHtml) return;
+    var doc = '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:12mm}body{font-family:"TH Sarabun New","Sarabun",sans-serif;font-size:13pt;color:#0f172a}.sec-h{background:#e0f2fe;color:#0369a1;font-weight:bold;padding:4px 8px;border:1px solid #334155}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:4px 6px;vertical-align:top;text-align:left}th{background:#f8fafc;font-weight:bold}</style></head><body>' + window._acLastRepairSlipHtml + '</body></html>';
+    downloadBlob('AC_Repair_Request_' + String(window._acLastRepairSlipNo || 'slip').replace(/[^A-Za-z0-9_-]/g, '') + '.doc', 'application/msword;charset=utf-8;', doc);
+    toast('📝 ดาวน์โหลดใบแจ้งซ่อม Word (.doc) แล้ว ✓');
+  };
   function renderAcActivityTable(rows, compact) {
     if (!rows.length) return '<div class="muted center" style="padding:26px">ยังไม่มีประวัติกิจกรรมตามเงื่อนไข</div>';
     return '<div class="scroll" style="max-height:460px"><table class="tb" style="font-size:13px"><thead><tr>' +
-      '<th>วันที่</th>' + (compact ? '' : '<th>รหัสเครื่อง / ตำแหน่ง</th>') + '<th>ประเภท</th><th>หัวข้อ / รายละเอียด</th><th>ช่าง / ค่าใช้จ่าย</th><th>ผลเปรียบเทียบ / เอกสาร</th><th>จัดการ</th>' +
+      '<th>วันที่</th>' + (compact ? '' : '<th>รหัสเครื่อง / ครุภัณฑ์ / ตำแหน่ง</th>') + '<th>ประเภท</th><th>หัวข้อ / รายละเอียด</th><th>ช่าง / ค่าใช้จ่าย</th><th>สถานะงาน</th><th>จัดการ</th>' +
     '</tr></thead><tbody>' +
     rows.map(function (r) {
       var a = acByCode(r.acCode);
@@ -1297,32 +1546,41 @@
       var metTxt = (bm.currentA || am.currentA) ? ('Amp: ' + (bm.currentA || '-') + '→' + (am.currentA || '-') + 'A') : '';
       return '<tr>' +
         '<td style="white-space:nowrap"><b>' + esc(thaiDate(r.actDate)) + '</b></td>' +
-        (compact ? '' : '<td><a href="javascript:void(0)" onclick="openAcDetail(\'' + esc(r.acCode) + '\')"><b>' + esc(r.acCode) + '</b></a><div class="muted" style="font-size:11.5px">' + esc(a ? acBName(a.buildingId) + ' ' + a.room : '') + '</div></td>') +
+        (compact ? '' : '<td><a href="javascript:void(0)" onclick="openAcDetail(\'' + esc(r.acCode) + '\')"><b>' + esc(r.acCode) + '</b></a>' + (a && a.assetNo ? '<div style="font-size:11px;color:#0f766e;font-family:monospace">' + esc(a.assetNo) + '</div>' : '') + '<div class="muted" style="font-size:11.5px">' + esc(a ? acBName(a.buildingId) + ' ' + (a.floor || '') + ' ' + (a.room || '') : '') + '</div></td>') +
         '<td>' + acActTypeBadge(r.actType) + (r.refReplacementCode ? '<div class="muted" style="font-size:11px">→ ' + esc(r.refReplacementCode) + '</div>' : '') + '</td>' +
-        '<td><b>' + esc(r.title) + '</b>' + (r.detail ? '<div class="muted" style="font-size:12px">' + esc(r.detail) + '</div>' : '') + '</td>' +
+        '<td><b>' + esc(r.title) + '</b>' + (r.detail ? '<div class="muted" style="font-size:12px">' + esc(r.detail) + '</div>' : '') + (metTxt ? '<div class="muted" style="font-size:11px">📊 ' + esc(metTxt) + '</div>' : '') + '</td>' +
         '<td style="font-size:12px">' + esc(r.vendorTech || '-') + (r.costBaht ? '<div><b>' + fmtN(r.costBaht) + ' ฿</b></div>' : '') + '</td>' +
-        '<td style="font-size:12px">' + (metTxt ? '<div>' + esc(metTxt) + '</div>' : '') + (r.docUrl ? '<a href="' + esc(r.docUrl) + '" target="_blank">📎 ไฟล์แนบ</a>' : '<span class="badge b-verified">' + esc(r.status) + '</span>') + '</td>' +
-        '<td style="white-space:nowrap"><button type="button" class="btn sm light" onclick="openAcActivityModal(\'' + esc(r.id) + '\')">✏️</button> <button type="button" class="btn sm" style="background:#fee2e2;color:#b91c1c" onclick="delAcActivity(\'' + esc(r.id) + '\')">🗑️</button></td>' +
+        '<td style="font-size:12px;white-space:nowrap">' + acActStatusBadge(r.status) + (r.docUrl ? '<div style="margin-top:3px"><a href="' + esc(r.docUrl) + '" target="_blank">📎 ไฟล์แนบ</a></div>' : '') + '</td>' +
+        '<td style="white-space:nowrap"><button type="button" class="btn sm orange" title="ออกใบแจ้งซ่อมอิเล็กทรอนิกส์ (PDF/Word)" onclick="openAcRepairSlip({actId:\'' + esc(r.id) + '\'})">📄 ใบแจ้งซ่อม</button> <button type="button" class="btn sm light" onclick="openAcActivityModal(\'' + esc(r.id) + '\')">✏️</button> <button type="button" class="btn sm" style="background:#fee2e2;color:#b91c1c" onclick="delAcActivity(\'' + esc(r.id) + '\')">🗑️</button></td>' +
       '</tr>';
     }).join('') + '</tbody></table></div>';
   }
   function renderAcActivitiesHub() {
     var d = AC_STATE.data, f = AC_STATE.filters;
-    var rows = (d.activities || []).filter(function (r) {
-      if (f.actType && r.actType !== f.actType) return false;
-      if (f.actCode && r.acCode !== f.actCode) return false;
-      if (f.actMonth && r.monthKey !== f.actMonth) return false;
-      return true;
-    });
+    var rows = getFilteredAcActivities();
     return '<div class="card">' +
-      '<div class="sec-title"><div><h3>🔧 ประวัติ PM / ล้างแอร์ / ซ่อม / เปลี่ยนเครื่อง</h3>' +
-        '<div class="muted" style="font-size:12.5px">อ้างอิงเครื่องปรับอากาศจากฐานข้อมูลทะเบียนกลาง (AC_Registry) ด้วยรหัสเครื่องเท่านั้น ไม่มีการสร้างข้อมูลซ้ำ</div></div>' +
-        '<button type="button" class="btn sm" onclick="openAcActivityModal()">+ บันทึกประวัติใหม่</button>' +
+      '<div class="sec-title"><div><h3>🔧 ประวัติ PM / ล้างแอร์ / ซ่อม / เปลี่ยนเครื่อง (' + rows.length + ' รายการ)</h3>' +
+        '<div class="muted" style="font-size:12.5px">อ้างอิงเครื่องปรับอากาศจากฐานข้อมูลทะเบียนกลาง (AC_Registry) • Export ข้อมูลซ่อมพร้อมเลขครุภัณฑ์และรายละเอียดตามทะเบียนได้ทันที</div></div>' +
+        '<div class="row wrap" style="gap:6px">' +
+          '<button type="button" class="btn sm" style="background:#059669" onclick="exportAcActivitiesXlsx(false)">📗 Export Excel</button>' +
+          '<button type="button" class="btn sm light" onclick="exportAcActivitiesWord()">📝 Word</button>' +
+          '<button type="button" class="btn sm light" style="border-color:#6ee7b7;color:#065f46" onclick="printAcActivitiesPdf()">🖨️ PDF</button>' +
+          '<button type="button" class="btn sm blue" onclick="openAcActivityModal()">+ บันทึกประวัติใหม่</button>' +
+        '</div>' +
       '</div>' +
       '<div class="row wrap" style="gap:8px;margin-bottom:12px">' +
         '<select class="input" style="width:auto;padding:7px 10px;font-size:13.5px" onchange="AC_STATE.filters.actType=this.value;setAcTab(\'activities\')">' +
           '<option value="">ทุกประเภทกิจกรรม</option><option value="PM"' + (f.actType === 'PM' ? ' selected' : '') + '>🛠️ PM ประจำรอบ</option>' +
           '<option value="CLEAN"' + (f.actType === 'CLEAN' ? ' selected' : '') + '>🧼 ล้างแอร์</option><option value="REPAIR"' + (f.actType === 'REPAIR' ? ' selected' : '') + '>🔧 ซ่อมแซม</option><option value="REPLACE"' + (f.actType === 'REPLACE' ? ' selected' : '') + '>🔄 เปลี่ยนเครื่อง</option>' +
+        '</select>' +
+        '<select class="input" style="width:auto;padding:7px 10px;font-size:13.5px" onchange="AC_STATE.filters.actStatus=this.value;setAcTab(\'activities\')">' +
+          '<option value="">ทุกสถานะงาน</option>' +
+          '<option value="รออะไหล่/กำลังซ่อม"' + (f.actStatus === 'รออะไหล่/กำลังซ่อม' ? ' selected' : '') + '>🔧 รออะไหล่/กำลังซ่อม</option>' +
+          '<option value="นัดหมายแล้ว"' + (f.actStatus === 'นัดหมายแล้ว' ? ' selected' : '') + '>📅 นัดหมายแล้ว</option>' +
+          '<option value="ดำเนินการแล้ว"' + (f.actStatus === 'ดำเนินการแล้ว' ? ' selected' : '') + '>✅ ดำเนินการแล้ว</option>' +
+        '</select>' +
+        '<select class="input" style="width:auto;padding:7px 10px;font-size:13.5px" onchange="AC_STATE.filters.actB=this.value;setAcTab(\'activities\')">' +
+          '<option value="">ทุกอาคาร</option>' + (d.buildings || []).map(function (b) { return '<option value="' + esc(b.id) + '"' + (f.actB === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') +
         '</select>' +
         '<select class="input" style="width:auto;max-width:250px;padding:7px 10px;font-size:13.5px" onchange="AC_STATE.filters.actCode=this.value;setAcTab(\'activities\')">' +
           '<option value="">ทุกเครื่องในทะเบียน</option>' + (d.assets || []).map(function (a) { return '<option value="' + esc(a.acCode) + '"' + (f.actCode === a.acCode ? ' selected' : '') + '>' + esc(a.acCode + ' • ' + a.room) + '</option>'; }).join('') +
@@ -2150,6 +2408,7 @@
         '<button type="button" class="btn light" style="padding:11px 9px;border-color:#93c5fd;color:#1d4ed8" onclick="acRunExportAction(\'word\')">📝 Word (.doc)<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">รายงาน + ตารางหัวข้อที่เลือก</div></button>' +
         '<button type="button" class="btn light" style="padding:11px 9px;border-color:#6ee7b7;color:#065f46" onclick="acRunExportAction(\'pdf_list\')">📋 PDF รายการ<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">A4 แนวนอนตามหัวข้อที่เลือก</div></button>' +
         '<button type="button" class="btn light" style="padding:11px 9px;border-color:#fca5a5;color:#b91c1c" onclick="acRunExportAction(\'pdf_green\')">🖨️ PDF สรุป Green Office<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">หน้าสรุปผู้บริหาร (A4)</div></button>' +
+        '<button type="button" class="btn light" style="padding:11px 9px;border-color:#fdba74;color:#c2410c" onclick="closeM();exportAcActivitiesXlsx(true)">🔧 Excel ประวัติซ่อม<div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px">ข้อมูลซ่อม + ทะเบียนเครื่อง</div></button>' +
         '<button type="button" class="btn light" style="padding:11px 9px" onclick="acRunExportAction(\'json\')">📦 JSON (.json)<div style="font-size:11px;font-weight:500;color:#64748b;margin-top:2px">สำรองข้อมูลดิบทั้งหมด</div></button>' +
       '</div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" class="btn light sm" onclick="closeM()">ปิด</button></div>';
@@ -2923,6 +3182,7 @@
               allAssetOpts +
             '</select>' +
             '<button type="button" class="btn sm" style="background:#059669" onclick="linkAcTicketNow(\'' + esc(tk.reqNo) + '\')">✅ บันทึกเข้าประวัติซ่อม</button>' +
+            '<button type="button" class="btn sm orange" onclick="openAcRepairSlip({reqNo:\'' + esc(tk.reqNo) + '\'})">📄 ใบแจ้งซ่อม</button>' +
             '<button type="button" class="btn sm light" onclick="ignoreAcTicketNow(\'' + esc(tk.reqNo) + '\')">✕ ปิด/ไม่เกี่ยวข้อง</button>' +
           '</div>' +
         '</div>';
@@ -2932,6 +3192,7 @@
           (tk.matchedCodes || []).map(function (c) {
             return '<button type="button" class="btn sm light" style="border-color:#86efac;color:#15803d" onclick="openAcDetail(\'' + esc(c) + '\',\'repair\')">❄️ ' + esc(c) + '</button>';
           }).join('') +
+          '<button type="button" class="btn sm orange" style="margin-left:auto" onclick="openAcRepairSlip({reqNo:\'' + esc(tk.reqNo) + '\'})">📄 พิมพ์ใบแจ้งซ่อม</button>' +
         '</div>';
       }
 
