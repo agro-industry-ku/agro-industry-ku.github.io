@@ -12,17 +12,30 @@ function thaiDate(ymd){
   return Number(p[2])+' '+THAI_M[Number(p[1])-1]+' '+(Number(p[0])+543);
 }
 
+function isTrustedGasUrl(url){
+  return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(?:[?#].*)?$/i.test(String(url||'').trim());
+}
+
 function getApiUrl(){
   var q = new URLSearchParams(location.search).get('api');
-  if(q){ localStorage.setItem('go_api_url', q.trim()); return q.trim(); }
+  if(q && isTrustedGasUrl(q)){ localStorage.setItem('go_api_url', q.trim()); return q.trim(); }
   if(window.GREEN_OFFICE_API_URL && window.GREEN_OFFICE_API_URL.trim()){
     return window.GREEN_OFFICE_API_URL.trim();
   }
-  return localStorage.getItem('go_api_url') || '';
+  var saved = localStorage.getItem('go_api_url') || '';
+  return isTrustedGasUrl(saved) ? saved : '';
 }
 
 function setApiUrl(url){
-  localStorage.setItem('go_api_url', String(url||'').trim());
+  var u = String(url||'').trim();
+  if(!u){ localStorage.removeItem('go_api_url'); return; }
+  if(!isTrustedGasUrl(u)) return;
+  localStorage.setItem('go_api_url', u);
+}
+
+function safeSpreadsheetCell(v){
+  var s = String(v == null ? '' : v);
+  return /^[=+\-@\t\r]/.test(s) ? ("'" + s) : s;
 }
 
 function callApi(action, payload){

@@ -1508,7 +1508,8 @@
           var l = lm[a.id + '|' + m];
           r.push(l ? (l.overallResult + (l.docFileUrl ? '+เอกสาร' : '(รอไฟล์)')) : 'ค้างรับ');
         }
-        lines.push(r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
+        var safeC = (typeof safeSpreadsheetCell === 'function') ? safeSpreadsheetCell : function (x) { return String(x == null ? '' : x); };
+        lines.push(r.map(function (v) { return '"' + safeC(v).replace(/"/g, '""') + '"'; }).join(','));
       });
     } else {
       lines.push(['รหัส', 'ชื่อ', 'อาคาร', 'วันที่ทำ PM', 'บริษัทผู้ตรวจ', 'ผลสรุป', 'เอกสารบริษัท', 'หมายเหตุ'].join(','));
@@ -1517,7 +1518,8 @@
       assets.forEach(function (a) {
         var l = lmap[a.id];
         var r = [a.code, a.name, pmBName(a.buildingId), l ? l.pmDate : '', l ? (l.vendorTech || a.vendor) : a.vendor, l ? l.overallResult : 'ยังไม่ตรวจ', l && l.docFileUrl ? (l.docFileName || 'มีเอกสาร') : 'ค้างรับ', l ? l.summaryNote : ''];
-        lines.push(r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
+        var safeC = (typeof safeSpreadsheetCell === 'function') ? safeSpreadsheetCell : function (x) { return String(x == null ? '' : x); };
+        lines.push(r.map(function (v) { return '"' + safeC(v).replace(/"/g, '""') + '"'; }).join(','));
       });
     }
     downloadBlob(cfg.docPrefix + '_' + (isAnnual ? 'Annual_' + (yrCE + 543) : mk) + '.csv', 'text/csv;charset=utf-8;', lines.join('\r\n'));

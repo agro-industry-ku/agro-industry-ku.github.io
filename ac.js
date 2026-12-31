@@ -2515,8 +2515,9 @@
     if (!rows.length) return toast('ยังไม่มีข้อมูลทะเบียนแอร์ให้ส่งออก');
     var hdr = acExportHeaders(colKeys);
     var all = [hdr].concat(rows);
+    var safeCell = (typeof safeSpreadsheetCell === 'function') ? safeSpreadsheetCell : function (x) { return String(x == null ? '' : x); };
     var csv = '\uFEFF' + all.map(function (r) {
-      return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+      return r.map(function (v) { return '"' + safeCell(v).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n');
     downloadBlob('AC_Asset_Registry' + acExportFileTag(scopeSpec) + '_' + (d.today || ymd(new Date())) + '.csv', 'text/csv;charset=utf-8;', csv);
     toast('📄 ส่งออกไฟล์ CSV ' + rows.length + ' เครื่อง • ' + hdr.length + ' หัวข้อแล้ว ✓');
@@ -2895,7 +2896,7 @@
       window._acFormScanPhoto = res;
       var out = document.getElementById('acStandScanOut');
       if (out) out.innerHTML = '⏳ กำลังส่งภาพให้ Gemini AI อ่านข้อมูลป้ายสเปก...';
-      callApi('analyzeAcPhoto', { payload: { mode: 'NAMEPLATE', photoData: res.fileData } }).then(function (ai) {
+      callApi('analyzeAcPhoto', { pin: PIN, payload: { mode: 'NAMEPLATE', photoData: res.fileData } }).then(function (ai) {
         if (!ai.hasAi) {
           if (out) out.innerHTML = '<div style="color:#92400e;font-weight:700">' + esc(ai.message) + '</div>' +
             '<div style="margin-top:10px"><button type="button" class="btn sm" onclick="openAcFormWithAi(null)">กรอกข้อมูลต่อ &amp; แนบภาพนี้</button></div>';
@@ -2987,7 +2988,7 @@
         st.classList.remove('hidden');
         st.innerHTML = '⏳ กำลังให้ Gemini AI อ่านข้อมูลจากป้ายสเปก...';
       }
-      callApi('analyzeAcPhoto', { payload: { mode: 'NAMEPLATE', photoData: res.fileData } }).then(function (ai) {
+      callApi('analyzeAcPhoto', { pin: PIN, payload: { mode: 'NAMEPLATE', photoData: res.fileData } }).then(function (ai) {
         if (!ai.hasAi) {
           if (st) st.innerHTML = '<div style="color:#92400e">' + esc(ai.message) + '</div>' +
             '<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:700"><input type="checkbox" id="acfSaveNameplateChk" checked> บันทึกภาพนี้เป็นภาพป้ายสเปก</label>';
@@ -3016,7 +3017,7 @@
       var msg = document.getElementById('acaAiMsg');
       if (msg) msg.innerHTML = '⏳ กำลังเตรียมภาพและวิเคราะห์สภาพแอร์...';
       var code = (document.getElementById('acaCode') && document.getElementById('acaCode').value) || '';
-      callApi('analyzeAcPhoto', { payload: { mode: 'CONDITION', acCode: code, photoData: res.fileData } }).then(function (ai) {
+      callApi('analyzeAcPhoto', { pin: PIN, payload: { mode: 'CONDITION', acCode: code, photoData: res.fileData } }).then(function (ai) {
         if (!ai.hasAi) {
           if (msg) msg.innerHTML = '📎 แนบไฟล์ภาพแล้ว (' + esc(res.fileName) + ') — ' + esc(ai.message);
           return;
