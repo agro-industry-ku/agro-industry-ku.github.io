@@ -1338,7 +1338,18 @@
             <h3 id="frTitle">📊 รายงานการตรวจสอบถังดับเพลิง</h3>
             <button id="frBackBtn" class="btn sm light" onclick="go('fire')">‹ กลับหน้าทะเบียน</button>
           </div>
-          <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:12px">
+          <div class="row wrap" style="gap:10px;background:#f8fafc;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:10px;align-items:center">
+            <label style="font-size:13.5px;font-weight:800;color:#0f172a">รูปแบบรายงาน:
+              <select id="frMode" class="input" style="width:auto;min-width:255px;padding:6px 10px;font-size:14px;font-weight:700;border-color:#0284c7;background:#f0f9ff;color:#0c4a6e" onchange="setFireReportMode(this.value)">
+                <option value="std">📋 แบบตารางมาตรฐาน (รายจุดตรวจ)</option>
+                <option value="photo">📸 แบบรายงานพร้อมรูปถ่ายการตรวจสอบ</option>
+                <option value="summary">📊 แบบรายงานสรุปภาพรวมผู้บริหาร</option>
+                <option value="ops">📑 แบบรายงานสรุปผลการดำเนินการ</option>
+              </select>
+            </label>
+            <label id="frOnlyPhotoWrap" class="hidden" style="display:none;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:5px 10px;border-radius:10px;cursor:pointer">
+              <input type="checkbox" id="frOnlyPhoto" onchange="renderFireReportPreview()"> เฉพาะรายการที่มีรูปถ่าย
+            </label>
             <label style="font-size:13.5px;font-weight:700">เดือน: <input type="month" id="frMonth" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"></label>
             <label style="font-size:13.5px;font-weight:700">อาคาร: <select id="frBuild" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="onFrBuildChange()"><option value="">ทุกอาคาร</option></select></label>
             <label style="font-size:13.5px;font-weight:700">ชั้น: <select id="frFloor" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()"><option value="">ทุกชั้น</option></select></label>
@@ -1346,6 +1357,21 @@
             <label style="font-size:13.5px;font-weight:700">สถานะ: <select id="frStatus" class="input" style="width:auto;padding:6px 10px;font-size:14px" onchange="renderFireReportPreview()">
               <option value="">ทุกสถานะ</option><option value="พร้อมใช้">พร้อมใช้</option><option value="รอตรวจ">รอตรวจ</option><option value="แจ้งซ่อม">แจ้งซ่อม</option><option value="DUE">ใกล้ครบกำหนด (≤ 14 วัน)</option>
             </select></label>
+          </div>
+          <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 12px;margin-bottom:12px">
+            <div class="row wrap" style="gap:8px;align-items:center;justify-content:space-between">
+              <div class="row wrap" style="gap:8px;align-items:center">
+                <button type="button" id="frAiGenBtn" class="btn sm" style="background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:0" onclick="generateFireAiReportText()">✨ ให้ AI เขียนสรุปรายงาน</button>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#4c1d95;cursor:pointer">
+                  <input type="checkbox" id="frIncludeAi" onchange="renderFireReportPreview()"> แนบบทสรุป AI ลงในรายงาน
+                </label>
+                <span id="frAiStatus" style="font-size:12px;color:#6d28d9;font-weight:600"></span>
+              </div>
+              <button type="button" class="btn sm light" style="font-size:12px" onclick="toggleFireAiEditor()">✏️ แก้ไขข้อความสรุป</button>
+            </div>
+            <div id="frAiEditorWrap" class="hidden" style="margin-top:8px">
+              <textarea id="frAiText" class="input" rows="5" placeholder="กดปุ่ม '✨ ให้ AI เขียนสรุปรายงาน' หรือพิมพ์บทสรุปผู้บริหาร/ข้อเสนอแนะเพิ่มเติมที่นี่..." style="width:100%;font-size:13px;line-height:1.6" oninput="renderFireReportPreview()"></textarea>
+            </div>
           </div>
           <div class="row wrap" style="gap:8px">
             <button class="btn sm blue" onclick="exportFirePdf()">🖨️ พิมพ์ / บันทึก PDF</button>
@@ -5488,6 +5514,67 @@ function onFrBuildChange(noPreview){
   document.getElementById('frFloor').innerHTML='<option value="">ทุกชั้น</option>'+fls.map(function(fl){return '<option value="'+esc(fl)+'">'+esc(fl)+'</option>';}).join('');
   if(!noPreview) renderFireReportPreview();
 }
+var FIRE_REPORT_MODE = 'std'; // 'std' | 'photo' | 'summary' | 'ops'
+function setFireReportMode(mode){
+  FIRE_REPORT_MODE = (mode==='photo' || mode==='summary' || mode==='ops') ? mode : 'std';
+  var sel = document.getElementById('frMode');
+  if(sel && sel.value !== FIRE_REPORT_MODE) sel.value = FIRE_REPORT_MODE;
+  var oWrap = document.getElementById('frOnlyPhotoWrap');
+  if(oWrap){ oWrap.classList.toggle('hidden', FIRE_REPORT_MODE!=='photo'); oWrap.style.display = (FIRE_REPORT_MODE==='photo') ? 'inline-flex' : 'none'; }
+  renderFireReportPreview();
+}
+function toggleFireAiEditor(forceOpen){
+  var w = document.getElementById('frAiEditorWrap');
+  if(!w) return;
+  if(typeof forceOpen === 'boolean') w.classList.toggle('hidden', !forceOpen);
+  else w.classList.toggle('hidden');
+}
+function buildFireAutoSummaryText(d){
+  var tot = d.rows.length, pctOk = tot ? Math.round((d.stats.ok / tot) * 100) : 0;
+  var pctInsp = tot ? Math.round((d.stats.inspected / tot) * 100) : 0;
+  var lines = [
+    '1. ภาพรวมผลการดำเนินงาน: ประจำเดือน ' + d.mTxt + ' (' + d.scope + ') มี' + d.cfg.noun + 'ทั้งหมด ' + tot + ' ' + d.cfg.shortNoun + ' ดำเนินการตรวจสอบแล้ว ' + d.stats.inspected + ' ' + d.cfg.shortNoun + ' (' + pctInsp + '%) สถานะพร้อมใช้งาน ' + d.stats.ok + ' ' + d.cfg.shortNoun + ' (' + pctOk + '%) ยืนยันการตรวจหน้าจุด (NFC/QR/ภาพถ่าย) ' + d.stats.verOnSite + ' ' + d.cfg.shortNoun + ' และแนบภาพถ่ายหลักฐาน ' + d.stats.photoCnt + ' ' + d.cfg.shortNoun,
+    '2. ประเด็นที่ต้องติดตามและเฝ้าระวัง: พบรายการแจ้งซ่อม/ชำรุด ' + d.stats.rep + ' ' + d.cfg.shortNoun + ', รอตรวจในรอบเดือนนี้ ' + d.stats.wait + ' ' + d.cfg.shortNoun + ' และใกล้ครบกำหนดอายุบริการภายใน 14 วัน จำนวน ' + d.stats.dueSoon + ' ' + d.cfg.shortNoun,
+    '3. ข้อเสนอแนะเชิงปฏิบัติตามเกณฑ์ Green Office: ' + (d.stats.rep > 0 ? 'เร่งรัดดำเนินการซ่อมแซม/ทดแทนรายการที่แจ้งซ่อมจำนวน ' + d.stats.rep + ' ' + d.cfg.shortNoun + ' ให้แล้วเสร็จโดยเร็ว ' : 'รักษามาตรฐานความพร้อมใช้งาน 100% อย่างต่อเนื่อง ') + (d.stats.wait > 0 ? 'พร้อมติดตามตรวจสอบรายการที่ค้างตรวจให้ครบ 100% ภายในสิ้นเดือน และเก็บหลักฐานภาพถ่ายครบทุกจุดเพื่อใช้รับการตรวจประเมินสำนักงานสีเขียว' : 'และจัดเก็บหลักฐานภาพถ่ายการตรวจสอบไว้เป็นระบบเพื่อรับการตรวจประเมินสำนักงานสีเขียว (G-Gold)')
+  ];
+  return lines.join('\n');
+}
+function generateFireAiReportText(){
+  var d = buildFireReportData();
+  var btn = document.getElementById('frAiGenBtn');
+  var stEl = document.getElementById('frAiStatus');
+  var ta = document.getElementById('frAiText');
+  var chk = document.getElementById('frIncludeAi');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ AI กำลังวิเคราะห์และเขียนรายงาน...'; }
+  if(stEl) stEl.textContent = 'กำลังประมวลผลข้อมูลจริง...';
+  toggleFireAiEditor(true);
+  var payload = {
+    reportType: FIRE_REPORT_MODE === 'ops' ? 'safety_ops' : 'safety_summary',
+    title: d.cfg.reportHeading + ' ประจำเดือน ' + d.mTxt + ' (' + d.scope + ')',
+    contextData: {
+      equipment: d.cfg.noun, month: d.mTxt, scope: d.scope,
+      total: d.rows.length, ready: d.stats.ok, waiting: d.stats.wait, repair: d.stats.rep,
+      inspectedThisMonth: d.stats.inspected, verifiedOnSite: d.stats.verOnSite,
+      withPhoto: d.stats.photoCnt, dueWithin14Days: d.stats.dueSoon,
+      byBuilding: d.stats.byBuildList.slice(0, 12),
+      urgentItems: d.stats.urgentList.slice(0, 12)
+    }
+  };
+  callApi('aiWriteCustomReport', { pin: PIN, payload: payload }).then(function(res){
+    var txt = (res && res.ok && res.data && res.data.hasAi && res.data.text) ? res.data.text : buildFireAutoSummaryText(d);
+    if(ta) ta.value = txt;
+    if(chk) chk.checked = true;
+    if(stEl) stEl.textContent = (res && res.data && res.data.hasAi) ? '✅ สร้างด้วย Gemini AI เรียบร้อย (แก้ไขข้อความได้)' : '✅ สร้างบทสรุปอัตโนมัติจากข้อมูลจริงเรียบร้อย';
+    renderFireReportPreview();
+  }).catch(function(){
+    if(ta) ta.value = buildFireAutoSummaryText(d);
+    if(chk) chk.checked = true;
+    if(stEl) stEl.textContent = '✅ สร้างบทสรุปอัตโนมัติจากข้อมูลจริงเรียบร้อย';
+    renderFireReportPreview();
+  }).finally(function(){
+    if(btn){ btn.disabled = false; btn.textContent = '✨ ให้ AI เขียนสรุปรายงาน'; }
+  });
+}
 function buildFireReportData(){
   var cfg=curFireCfg();
   var mk=(document.getElementById('frMonth')&&document.getElementById('frMonth').value)||FIRE.thisMonth;
@@ -5503,92 +5590,282 @@ function buildFireReportData(){
     var iid=fireInspItemId(r);
     if(r.monthKey===mk && iid && !inspMap[iid]) inspMap[iid]=r;
   });
+  var onlyPhoto = (FIRE_REPORT_MODE==='photo') && !!(document.getElementById('frOnlyPhoto') && document.getElementById('frOnlyPhoto').checked);
   var rows=fireList().filter(function(e){
     if(bid && e.buildingId!==bid) return false;
     if(fl && e.floor!==fl) return false;
     if(dpt && e.dept!==dpt) return false;
     if(st==='DUE') return fireDaysDiff(e.dueDate)<=14;
     if(st && e.status!==st) return false;
+    if(onlyPhoto){
+      var r0=inspMap[e.id];
+      if(!r0 || !parsePhotoUrls(r0.photoUrl).length) return false;
+    }
     return true;
   }).sort(function(a,b){
     var ka=(a.buildingId||'')+'|'+(a.floor||'')+'|'+(a.id||'');
     var kb=(b.buildingId||'')+'|'+(b.floor||'')+'|'+(b.id||'');
     return ka<kb?-1:(ka>kb?1:0);
   });
-  var ok=0, wait=0, rep=0, verOnSite=0;
+  var ok=0, wait=0, rep=0, verOnSite=0, photoCnt=0, inspected=0, dueSoon=0;
+  var byBuild={}, byInspector={}, byMethod={ NFC:0, QR_PHOTO:0, QR:0, MANUAL:0 };
+  var colOkCnt=[0,0,0,0], colFailCnt=[0,0,0,0];
+  var urgentList=[];
   rows.forEach(function(e){
     if(e.status==='พร้อมใช้') ok++; else if(e.status==='แจ้งซ่อม') rep++; else wait++;
+    var dd=fireDaysDiff(e.dueDate);
+    if(e.dueDate && dd<=14) dueSoon++;
+    var bn=fireBName(e.buildingId)||'ไม่ระบุอาคาร';
+    if(!byBuild[bn]) byBuild[bn]={ name:bn, total:0, inspected:0, ok:0, rep:0, wait:0, photo:0 };
+    byBuild[bn].total++;
+    if(e.status==='พร้อมใช้') byBuild[bn].ok++; else if(e.status==='แจ้งซ่อม') byBuild[bn].rep++; else byBuild[bn].wait++;
     var ri=inspMap[e.id];
     if(ri){
+      inspected++; byBuild[bn].inspected++;
       var vm=String(ri.verifyMethod||'').toUpperCase();
-      if(vm==='NFC'||vm==='QR_PHOTO'||vm==='QR'||ri.photoUrl) verOnSite++;
+      var hasPh=parsePhotoUrls(ri.photoUrl).length>0;
+      if(vm==='NFC'||vm==='QR_PHOTO'||vm==='QR'||hasPh) verOnSite++;
+      if(hasPh){ photoCnt++; byBuild[bn].photo++; }
+      if(vm==='NFC') byMethod.NFC++; else if(vm==='QR_PHOTO'||hasPh) byMethod.QR_PHOTO++; else if(vm==='QR') byMethod.QR++; else byMethod.MANUAL++;
+      var insName=ri.inspector||'ไม่ระบุผู้ตรวจ';
+      byInspector[insName]=(byInspector[insName]||0)+1;
+      cfg.cols.forEach(function(ck, ci){
+        if(ri[ck]==='ปกติ') colOkCnt[ci]++; else if(ri[ck]) colFailCnt[ci]++;
+      });
+    }
+    if(e.status==='แจ้งซ่อม' || (e.dueDate && dd<=14)){
+      urgentList.push({ id:e.id, building:bn, floor:e.floor, location:e.location, status:e.status, dueDate:e.dueDate||'-', issue:fireIssueSummary(ri)||(dd<=14?'ใกล้ครบกำหนดบริการ ('+dd+' วัน)':'') });
     }
   });
-  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' '+fl:'')+(dpt?' • '+dpt:'')+(st?' (สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st)+')':'');
+  var byBuildList=Object.keys(byBuild).map(function(k){ return byBuild[k]; });
+  var stats={ ok:ok, wait:wait, rep:rep, verOnSite:verOnSite, photoCnt:photoCnt, inspected:inspected, dueSoon:dueSoon, byBuildList:byBuildList, urgentList:urgentList };
+  var scope=(bid?fireBName(bid):'ทุกอาคาร')+(fl?' '+fl:'')+(dpt?' • '+dpt:'')+(st?' (สถานะ: '+(st==='DUE'?'ใกล้ครบกำหนด':st)+')':'')+(onlyPhoto?' • เฉพาะที่มีรูปถ่าย':'');
   var set=(A&&A.settings)||{};
   var symChk=function(v){
     if(!v) return '<span style="color:#94a3b8">-</span>';
     return v==='ปกติ' ? '<span style="color:#065f46;font-weight:800">✓</span>' : '<span style="color:#dc2626;font-weight:800">✗</span>';
   };
-  var html='<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
-    '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">แบบบันทึกสำนักงานสีเขียว (Green Office)</div>'+
-    '<div style="text-align:center;margin-bottom:10px">'+
-      '<div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.3">'+cfg.reportHeading+'</div>'+
-      '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์</div>'+
-    '</div>'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1.5px solid #0f172a;border-bottom:1px solid #64748b;padding:6px 4px;margin-bottom:10px;font-size:13px">'+
-      '<div><b>ประจำเดือน:</b> '+esc(mTxt)+' &nbsp;&nbsp;|&nbsp;&nbsp; <b>ขอบเขต:</b> '+esc(scope)+'</div>'+
-      '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> '+cfg.shortNoun+' (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b> • ยืนยันหน้าจุด <b>'+verOnSite+'</b>)</div>'+
-    '</div>'+
-    '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
-      '<tr style="background:#f1f5f9">'+
-        '<th rowspan="2" style="width:34px;text-align:center;border:1px solid #334155;padding:5px 3px">ลำดับ</th>'+
-        '<th rowspan="2" style="width:94px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">'+cfg.codeLbl+'</th>'+
-        '<th rowspan="2" style="min-width:175px;text-align:center;border:1px solid #334155;padding:5px 6px">อาคาร / ชั้น / ตำแหน่งติดตั้ง</th>'+
-        '<th rowspan="2" style="width:88px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ประเภท / '+cfg.sizeLbl+'</th>'+
-        '<th colspan="4" style="text-align:center;border:1px solid #334155;padding:4px">รายการตรวจสอบ</th>'+
-        '<th rowspan="2" style="width:74px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ผลตรวจ</th>'+
-        '<th rowspan="2" style="width:118px;text-align:center;border:1px solid #334155;padding:5px 4px">วันครบกำหนด / หมายเหตุ</th>'+
-      '</tr>'+
-      '<tr style="background:#f8fafc;font-size:11.5px">'+
-        cfg.colShort.map(function(cs){ return '<th style="width:42px;text-align:center;border:1px solid #334155;padding:4px 2px">'+esc(cs)+'</th>'; }).join('')+
-      '</tr>'+
-    '</thead><tbody>'+
-    (rows.length ? rows.map(function(e, idx){
-      var r=inspMap[e.id];
-      var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
-      var dueTxt=e.dueDate?thaiDate(e.dueDate):'-';
-      var issTxt=fireIssueSummary(r);
-      var noteTxt=issTxt?(dueTxt+'<br><span style="color:#b91c1c;font-weight:700">• '+esc(issTxt)+'</span>'):esc(dueTxt);
-      var resCol=resTxt==='แจ้งซ่อม'?'#b91c1c':(resTxt==='พร้อมใช้'?'#065f46':'#64748b');
-      var verTxt=r ? ('<div style="font-size:10px;color:#475569;font-weight:600;margin-top:2px">'+esc(safetyVerifyPlain(r.verifyMethod, !!r.photoUrl))+'</div>') : '';
-      return '<tr style="'+(idx%2===1?'background:#fafafa':'')+'">'+
-        '<td style="text-align:center;border:1px solid #334155;padding:5px 3px">'+(idx+1)+'</td>'+
-        '<td style="text-align:center;font-weight:700;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.id)+'</td>'+
-        '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+(e.dept?'<div style="font-size:11px;color:#3730a3;font-weight:600">หน่วยงาน: '+esc(e.dept)+'</div>':'')+'</td>'+
-        '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(fireItemSize(e))+'</td>'+
-        cfg.cols.map(function(ck){ return '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r[ck]:'')+'</td>'; }).join('')+
-        '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+verTxt+'</td>'+
-        '<td style="font-size:11.5px;line-height:1.35;border:1px solid #334155;padding:5px 5px">'+noteTxt+'</td>'+
+  var incAi = !!(document.getElementById('frIncludeAi') && document.getElementById('frIncludeAi').checked);
+  var aiTxtRaw = (document.getElementById('frAiText') && document.getElementById('frAiText').value || '').trim();
+  var aiBoxHtml = (incAi && aiTxtRaw)
+    ? '<div style="margin-top:12px;border:1.5px solid #7c3aed;background:#faf5ff;border-radius:10px;padding:10px 14px;page-break-inside:avoid">'+
+        '<div style="font-size:13px;font-weight:800;color:#5b21b6;margin-bottom:4px">✨ บทสรุปวิเคราะห์และข้อเสนอแนะ (AI / ผู้รับผิดชอบ)</div>'+
+        '<div style="font-size:12.5px;line-height:1.65;color:#1e293b;white-space:pre-line">'+esc(aiTxtRaw)+'</div>'+
+      '</div>'
+    : '';
+  var sigHtml='<table style="width:100%;border-collapse:collapse;margin-top:24px;border:0;font-size:13.5px;page-break-inside:avoid"><tr>'+
+    '<td style="width:50%;text-align:center;vertical-align:top;border:0;padding:4px 10px;line-height:1.75">'+
+      'ลงชื่อ.........................................................ผู้ตรวจ<br>'+
+      '('+esc(set.REPORT_INSPECTOR_NAME||'..................................................')+')<br>'+
+      (set.REPORT_INSPECTOR_POSITION?esc(set.REPORT_INSPECTOR_POSITION)+'<br>':'<span style="visibility:hidden">-</span><br>')+
+      'วันที่ '+esc(thaiDate(FIRE.today))+
+    '</td>'+
+    '<td style="width:50%;text-align:center;vertical-align:top;border:0;padding:4px 10px;line-height:1.75">'+
+      'ลงชื่อ.........................................................ผู้ทวนสอบ<br>'+
+      '('+esc(set.VERIFIER_NAME||'..................................................')+')<br>'+
+      (set.VERIFIER_POSITION?esc(set.VERIFIER_POSITION)+'<br>':'<span style="visibility:hidden">-</span><br>')+
+      'วันที่ ...........................................'+
+    '</td>'+
+  '</tr></table>';
+
+  var html = '';
+  if(FIRE_REPORT_MODE === 'summary'){
+    var pctInsp = rows.length ? Math.round((inspected/rows.length)*100) : 0;
+    var pctOk = rows.length ? Math.round((ok/rows.length)*100) : 0;
+    var kpiCard = function(lbl, val, sub, bg, col){
+      return '<td style="width:20%;border:1px solid #cbd5e1;background:'+bg+';padding:8px 6px;text-align:center">'+
+        '<div style="font-size:11px;font-weight:700;color:#475569">'+lbl+'</div>'+
+        '<div style="font-size:20px;font-weight:900;color:'+col+';margin:2px 0">'+val+'</div>'+
+        '<div style="font-size:10.5px;color:#64748b">'+sub+'</div>'+
+      '</td>';
+    };
+    var bldRows = byBuildList.map(function(b, bi){
+      var pc = b.total ? Math.round((b.inspected/b.total)*100) : 0;
+      var barCol = pc>=100 ? '#16a34a' : (pc>=70 ? '#d97706' : '#dc2626');
+      return '<tr style="'+(bi%2===1?'background:#fafafa':'')+'">'+
+        '<td style="border:1px solid #334155;padding:5px 6px;font-weight:700">'+esc(b.name)+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 4px;text-align:center;font-weight:700">'+b.total+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 4px;text-align:center;color:#065f46;font-weight:700">'+b.ok+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 4px;text-align:center;color:#64748b">'+b.wait+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 4px;text-align:center;color:'+(b.rep?'#dc2626':'#64748b')+';font-weight:700">'+b.rep+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 4px;text-align:center;color:#0f766e;font-weight:700">'+b.photo+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px 6px;width:140px"><div style="background:#e2e8f0;height:8px;border-radius:99px;overflow:hidden"><div style="width:'+pc+'%;height:100%;background:'+barCol+'"></div></div><div style="font-size:10.5px;text-align:right;font-weight:700;color:'+barCol+'">'+b.inspected+'/'+b.total+' ('+pc+'%)</div></td>'+
       '</tr>';
-    }).join('') : '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;border:1px solid #334155">ไม่พบรายการ'+cfg.noun+'ตามเงื่อนไขที่เลือก</td></tr>')+
-    '</tbody></table>'+
-    '<div style="font-size:11.5px;color:#334155;margin-top:6px"><b>หมายเหตุสัญลักษณ์:</b> &nbsp;<b>✓</b> = ปกติ &nbsp;&nbsp;|&nbsp;&nbsp; <b>✗</b> = พบปัญหา/ชำรุด &nbsp;&nbsp;|&nbsp;&nbsp; <b>-</b> = ยังไม่ได้ตรวจในเดือนนี้</div>'+
-    '<table style="width:100%;border-collapse:collapse;margin-top:24px;border:0;font-size:13.5px"><tr>'+
-      '<td style="width:50%;text-align:center;vertical-align:top;border:0;padding:4px 10px;line-height:1.75">'+
-        'ลงชื่อ.........................................................ผู้ตรวจ<br>'+
-        '('+esc(set.REPORT_INSPECTOR_NAME||'..................................................')+')<br>'+
-        (set.REPORT_INSPECTOR_POSITION?esc(set.REPORT_INSPECTOR_POSITION)+'<br>':'<span style="visibility:hidden">-</span><br>')+
-        'วันที่ '+esc(thaiDate(FIRE.today))+
-      '</td>'+
-      '<td style="width:50%;text-align:center;vertical-align:top;border:0;padding:4px 10px;line-height:1.75">'+
-        'ลงชื่อ.........................................................ผู้ทวนสอบ<br>'+
-        '('+esc(set.VERIFIER_NAME||'..................................................')+')<br>'+
-        (set.VERIFIER_POSITION?esc(set.VERIFIER_POSITION)+'<br>':'<span style="visibility:hidden">-</span><br>')+
-        'วันที่ ...........................................'+
-      '</td>'+
-    '</tr></table></div>';
-  return { mk:mk, mTxt:mTxt, scope:scope, org:org, rows:rows, inspMap:inspMap, html:html, cfg:cfg };
+    }).join('');
+    var urgHtml = urgentList.length
+      ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px"><thead><tr style="background:#fef2f2"><th style="border:1px solid #334155;padding:4px">รหัส</th><th style="border:1px solid #334155;padding:4px">อาคาร / ตำแหน่ง</th><th style="border:1px solid #334155;padding:4px">สถานะ</th><th style="border:1px solid #334155;padding:4px">รายละเอียด / ครบกำหนด</th></tr></thead><tbody>'+
+        urgentList.map(function(u){
+          return '<tr><td style="border:1px solid #334155;padding:4px;text-align:center;font-weight:700">'+esc(u.id)+'</td><td style="border:1px solid #334155;padding:4px">'+esc(u.building)+' '+esc(u.floor)+' — '+esc(u.location)+'</td><td style="border:1px solid #334155;padding:4px;text-align:center;color:#dc2626;font-weight:700">'+esc(u.status)+'</td><td style="border:1px solid #334155;padding:4px">'+esc(u.issue)+' ('+esc(u.dueDate?thaiDate(u.dueDate):'-')+')</td></tr>';
+        }).join('')+'</tbody></table>'
+      : '<div style="padding:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;color:#065f46;font-weight:700;font-size:12.5px;margin-top:6px">✅ ไม่พบรายการแจ้งซ่อมหรือใกล้ครบกำหนดเร่งด่วนในรอบเดือนนี้</div>';
+    html = '<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
+      '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">รายงานสรุปภาพรวมผู้บริหาร • Green Office</div>'+
+      '<div style="text-align:center;margin-bottom:10px">'+
+        '<div style="font-size:18px;font-weight:800;color:#0f172a">รายงานสรุปภาพรวม'+cfg.reportHeading+'</div>'+
+        '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์ • ประจำเดือน '+esc(mTxt)+'</div>'+
+        '<div style="font-size:12px;color:#475569;margin-top:2px">ขอบเขต: '+esc(scope)+'</div>'+
+      '</div>'+
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr>'+
+        kpiCard('ทั้งหมด', rows.length, cfg.shortNoun, '#f8fafc', '#0f172a')+
+        kpiCard('ตรวจแล้วเดือนนี้', inspected+' ('+pctInsp+'%)', 'ยืนยันหน้าจุด '+verOnSite, '#f0f9ff', '#0369a1')+
+        kpiCard('พร้อมใช้งาน', ok+' ('+pctOk+'%)', 'มีภาพถ่าย '+photoCnt, '#f0fdf4', '#15803d')+
+        kpiCard('รอตรวจ / ค้างตรวจ', wait, 'ต้องติดตาม', '#fffbeb', '#b45309')+
+        kpiCard('แจ้งซ่อม / ใกล้ครบกำหนด', rep+' / '+dueSoon, 'รายการเร่งด่วน', '#fef2f2', '#dc2626')+
+      '</tr></table>'+
+      '<div style="font-size:13.5px;font-weight:800;margin:8px 0 5px">1. สรุปความคืบหน้าและความพร้อมใช้งานแยกตามอาคาร</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#f1f5f9">'+
+        '<th style="border:1px solid #334155;padding:5px">อาคาร</th><th style="border:1px solid #334155;padding:5px">ทั้งหมด</th><th style="border:1px solid #334155;padding:5px">พร้อมใช้</th><th style="border:1px solid #334155;padding:5px">รอตรวจ</th><th style="border:1px solid #334155;padding:5px">แจ้งซ่อม</th><th style="border:1px solid #334155;padding:5px">มีภาพถ่าย</th><th style="border:1px solid #334155;padding:5px">ความคืบหน้าตรวจเดือนนี้</th>'+
+      '</tr></thead><tbody>'+(bldRows||'<tr><td colspan="7" style="text-align:center;padding:12px;border:1px solid #334155">ไม่มีข้อมูล</td></tr>')+'</tbody></table>'+
+      '<div style="font-size:13.5px;font-weight:800;margin:12px 0 4px">2. รายการที่ต้องติดตามแก้ไขเร่งด่วน (แจ้งซ่อม / ใกล้ครบกำหนด ≤ 14 วัน)</div>'+
+      urgHtml+
+      (aiBoxHtml || '<div style="margin-top:12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.65;white-space:pre-line"><b>สรุปวิเคราะห์เบื้องต้น:</b>\n'+esc(buildFireAutoSummaryText({ mTxt:mTxt, scope:scope, rows:rows, cfg:cfg, stats:stats }))+'</div>')+
+      sigHtml+
+    '</div>';
+  } else if(FIRE_REPORT_MODE === 'ops'){
+    var inspList = Object.keys(byInspector).sort(function(a,b){ return byInspector[b]-byInspector[a]; });
+    var chkRows = cfg.colLong.map(function(lbl, ci){
+      var totC = colOkCnt[ci] + colFailCnt[ci];
+      var passPct = totC ? Math.round((colOkCnt[ci]/totC)*100) : 0;
+      return '<tr>'+
+        '<td style="border:1px solid #334155;padding:5px 8px;font-weight:700">'+(ci+1)+'. '+esc(lbl)+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px;text-align:center;color:#065f46;font-weight:700">'+colOkCnt[ci]+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px;text-align:center;color:'+(colFailCnt[ci]?'#dc2626':'#64748b')+';font-weight:700">'+colFailCnt[ci]+'</td>'+
+        '<td style="border:1px solid #334155;padding:5px;text-align:center;font-weight:700">'+passPct+'%</td>'+
+      '</tr>';
+    }).join('');
+    html = '<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
+      '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">รายงานสรุปผลการดำเนินการ • Green Office</div>'+
+      '<div style="text-align:center;margin-bottom:10px">'+
+        '<div style="font-size:18px;font-weight:800;color:#0f172a">รายงานสรุปผลการดำเนินการตรวจสอบและบำรุงรักษา'+cfg.noun+'</div>'+
+        '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์ • ประจำเดือน '+esc(mTxt)+'</div>'+
+      '</div>'+
+      '<div style="border:1px solid #334155;background:#f8fafc;padding:8px 12px;border-radius:8px;font-size:12.5px;margin-bottom:10px;line-height:1.7">'+
+        '<b>ขอบเขตการดำเนินงาน:</b> '+esc(scope)+' &nbsp;|&nbsp; <b>เป้าหมายทั้งหมด:</b> '+rows.length+' '+cfg.shortNoun+'<br>'+
+        '<b>ผลการดำเนินการตรวจเช็กเดือนนี้:</b> ดำเนินการตรวจแล้ว <b>'+inspected+'</b> '+cfg.shortNoun+' ('+(rows.length?Math.round(inspected/rows.length*100):0)+'%) • '+
+        'ยืนยันตัวตนหน้าจุดด้วย NFC: <b>'+byMethod.NFC+'</b> | QR+ภาพถ่าย: <b>'+byMethod.QR_PHOTO+'</b> | QR: <b>'+byMethod.QR+'</b> | บันทึกทั่วไป: <b>'+byMethod.MANUAL+'</b>'+
+      '</div>'+
+      '<div style="font-size:13.5px;font-weight:800;margin:8px 0 5px">1. สรุปผลการตรวจสอบแยกตามหัวข้อมาตรฐาน</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#f1f5f9">'+
+        '<th style="border:1px solid #334155;padding:5px">หัวข้อการตรวจสอบ</th><th style="border:1px solid #334155;padding:5px;width:90px">ปกติ (ผ่าน)</th><th style="border:1px solid #334155;padding:5px;width:100px">พบปัญหา/ชำรุด</th><th style="border:1px solid #334155;padding:5px;width:90px">อัตราผ่านเกณฑ์</th>'+
+      '</tr></thead><tbody>'+chkRows+'</tbody></table>'+
+      '<div style="font-size:13.5px;font-weight:800;margin:12px 0 5px">2. สรุปการปฏิบัติงานของผู้ตรวจสอบในรอบเดือนนี้</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#f1f5f9"><th style="border:1px solid #334155;padding:5px">ชื่อผู้ดำเนินการตรวจสอบ</th><th style="border:1px solid #334155;padding:5px;width:140px">จำนวนที่ตรวจ ('+cfg.shortNoun+')</th></tr></thead><tbody>'+
+      (inspList.length ? inspList.map(function(n){ return '<tr><td style="border:1px solid #334155;padding:5px 8px">'+esc(n)+'</td><td style="border:1px solid #334155;padding:5px;text-align:center;font-weight:700">'+byInspector[n]+'</td></tr>'; }).join('') : '<tr><td colspan="2" style="border:1px solid #334155;padding:10px;text-align:center;color:#64748b">ยังไม่มีบันทึกการตรวจสอบในเดือนนี้</td></tr>')+
+      '</tbody></table>'+
+      (aiBoxHtml || '<div style="margin-top:12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.65;white-space:pre-line"><b>3. สรุปผลการดำเนินการและข้อเสนอแนะ:</b>\n'+esc(buildFireAutoSummaryText({ mTxt:mTxt, scope:scope, rows:rows, cfg:cfg, stats:stats }))+'</div>')+
+      sigHtml+
+    '</div>';
+  } else if(FIRE_REPORT_MODE === 'photo'){
+    var cardsHtml = rows.length ? rows.map(function(e, idx){
+      var r = inspMap[e.id];
+      var photos = r ? parsePhotoUrls(r.photoUrl) : [];
+      var resTxt = r ? r.result : (e.status==='รอตรวจ' ? 'ยังไม่ตรวจ' : e.status);
+      var badgeBg = resTxt==='แจ้งซ่อม' ? '#fee2e2' : (resTxt==='พร้อมใช้' ? '#dcfce7' : '#f1f5f9');
+      var badgeCol = resTxt==='แจ้งซ่อม' ? '#b91c1c' : (resTxt==='พร้อมใช้' ? '#065f46' : '#475569');
+      var chkList = cfg.cols.map(function(ck, ci){
+        var v = r ? r[ck] : '';
+        var cCol = !v ? '#64748b' : (v==='ปกติ' ? '#065f46' : '#dc2626');
+        var sym = !v ? '-' : (v==='ปกติ' ? '✓ ปกติ' : '✗ พบปัญหา');
+        return '<span style="display:inline-block;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:2px 7px;margin:2px 3px 2px 0;font-size:11.5px"><b>'+esc(cfg.colShort[ci]||ck)+':</b> <span style="color:'+cCol+';font-weight:700">'+sym+'</span></span>';
+      }).join('');
+      var issTxt = fireIssueSummary(r);
+      var verTxt = r ? safetyVerifyPlain(r.verifyMethod, photos.length>0) : '-';
+      var inspDateTxt = (r && r.inspectDate) ? thaiDate(r.inspectDate) : '-';
+      var inspectorTxt = (r && r.inspector) ? r.inspector : '-';
+      var photosHtml = photos.length
+        ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+photos.map(function(u, pi){
+            return '<a href="'+esc(u)+'" target="_blank" rel="noopener" style="display:block;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc;width:'+(photos.length===1?'220px':'158px')+';height:'+(photos.length===1?'165px':'126px')+';text-decoration:none">'+
+              '<img src="'+esc(u)+'" alt="ภาพหลักฐาน '+esc(e.id)+' #'+(pi+1)+'" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">'+
+            '</a>';
+          }).join('')+'</div>'
+        : '<div style="margin-top:8px;padding:14px;border:1.5px dashed #cbd5e1;border-radius:8px;text-align:center;color:#94a3b8;font-size:12px;background:#f8fafc">📷 ยังไม่มีภาพถ่ายหลักฐานการตรวจสอบในเดือนนี้</div>';
+      return '<div style="border:1.5px solid #334155;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff;page-break-inside:avoid;break-inside:avoid">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:6px">'+
+          '<div>'+
+            '<span style="display:inline-block;background:#0f172a;color:#fff;font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;margin-right:6px">'+(idx+1)+'. '+esc(e.id)+'</span>'+
+            '<b style="font-size:13.5px;color:#0f172a">'+esc(fireBName(e.buildingId))+' '+esc(e.floor)+' — '+esc(e.location)+'</b>'+
+            (e.dept ? '<span style="font-size:11.5px;color:#3730a3;font-weight:700;margin-left:6px">('+esc(e.dept)+')</span>' : '')+
+          '</div>'+
+          '<span style="background:'+badgeBg+';color:'+badgeCol+';font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap">'+esc(resTxt)+'</span>'+
+        '</div>'+
+        '<div style="font-size:12px;color:#334155;line-height:1.55">'+
+          '<b>ประเภท/ขนาด:</b> '+esc(e.type)+' ('+esc(fireItemSize(e))+') &nbsp;|&nbsp; '+
+          '<b>วันที่ตรวจ:</b> '+esc(inspDateTxt)+' &nbsp;|&nbsp; '+
+          '<b>ผู้ตรวจ:</b> '+esc(inspectorTxt)+' &nbsp;|&nbsp; '+
+          '<b>การยืนยัน:</b> '+esc(verTxt)+' &nbsp;|&nbsp; '+
+          '<b>ครบกำหนด:</b> '+esc(e.dueDate?thaiDate(e.dueDate):'-')+
+        '</div>'+
+        '<div style="margin-top:4px">'+chkList+'</div>'+
+        (issTxt ? '<div style="margin-top:4px;font-size:12px;color:#b91c1c;font-weight:700">⚠️ หมายเหตุ/ปัญหา: '+esc(issTxt)+'</div>' : '')+
+        (r && r.aiNote ? '<div style="margin-top:3px;font-size:11.5px;color:#0369a1">🤖 ผลวิเคราะห์ภาพ AI: '+esc(r.aiNote)+'</div>' : '')+
+        photosHtml+
+      '</div>';
+    }).join('') : '<div style="text-align:center;padding:24px;color:#64748b;border:1px solid #cbd5e1;border-radius:10px">ไม่พบรายการ'+cfg.noun+'ตามเงื่อนไขที่เลือก</div>';
+
+    html = '<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
+      '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">แบบบันทึกภาพถ่ายหลักฐานสำนักงานสีเขียว (Green Office)</div>'+
+      '<div style="text-align:center;margin-bottom:10px">'+
+        '<div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.3">รายงานภาพถ่ายหลักฐาน'+cfg.reportHeading+'</div>'+
+        '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์</div>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1.5px solid #0f172a;border-bottom:1px solid #64748b;padding:6px 4px;margin-bottom:12px;font-size:13px">'+
+        '<div><b>ประจำเดือน:</b> '+esc(mTxt)+' &nbsp;&nbsp;|&nbsp;&nbsp; <b>ขอบเขต:</b> '+esc(scope)+'</div>'+
+        '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> '+cfg.shortNoun+' (พร้อมใช้ <b>'+ok+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b> • มีภาพถ่าย <b style="color:#0f766e">'+photoCnt+'</b> '+cfg.shortNoun+')</div>'+
+      '</div>'+
+      cardsHtml+
+      aiBoxHtml+
+      sigHtml+
+    '</div>';
+  } else {
+    html='<div class="paper" style="box-shadow:none;border:0;padding:10px 14px;color:#0f172a;font-family:Sarabun,sans-serif">'+
+      '<div style="text-align:right;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:2px">แบบบันทึกสำนักงานสีเขียว (Green Office)</div>'+
+      '<div style="text-align:center;margin-bottom:10px">'+
+        '<div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.3">'+cfg.reportHeading+'</div>'+
+        '<div style="font-size:14.5px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(org)+' มหาวิทยาลัยเกษตรศาสตร์</div>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1.5px solid #0f172a;border-bottom:1px solid #64748b;padding:6px 4px;margin-bottom:10px;font-size:13px">'+
+        '<div><b>ประจำเดือน:</b> '+esc(mTxt)+' &nbsp;&nbsp;|&nbsp;&nbsp; <b>ขอบเขต:</b> '+esc(scope)+'</div>'+
+        '<div><b>สรุปผล:</b> ทั้งหมด <b>'+rows.length+'</b> '+cfg.shortNoun+' (พร้อมใช้ <b>'+ok+'</b> • รอตรวจ <b>'+wait+'</b> • แจ้งซ่อม <b style="color:'+(rep?'#dc2626':'#0f172a')+'">'+rep+'</b> • ยืนยันหน้าจุด <b>'+verOnSite+'</b>)</div>'+
+      '</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+
+        '<tr style="background:#f1f5f9">'+
+          '<th rowspan="2" style="width:34px;text-align:center;border:1px solid #334155;padding:5px 3px">ลำดับ</th>'+
+          '<th rowspan="2" style="width:94px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">'+cfg.codeLbl+'</th>'+
+          '<th rowspan="2" style="min-width:175px;text-align:center;border:1px solid #334155;padding:5px 6px">อาคาร / ชั้น / ตำแหน่งติดตั้ง</th>'+
+          '<th rowspan="2" style="width:88px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ประเภท / '+cfg.sizeLbl+'</th>'+
+          '<th colspan="4" style="text-align:center;border:1px solid #334155;padding:4px">รายการตรวจสอบ</th>'+
+          '<th rowspan="2" style="width:74px;text-align:center;border:1px solid #334155;padding:5px 4px;white-space:nowrap">ผลตรวจ</th>'+
+          '<th rowspan="2" style="width:118px;text-align:center;border:1px solid #334155;padding:5px 4px">วันครบกำหนด / หมายเหตุ</th>'+
+        '</tr>'+
+        '<tr style="background:#f8fafc;font-size:11.5px">'+
+          cfg.colShort.map(function(cs){ return '<th style="width:42px;text-align:center;border:1px solid #334155;padding:4px 2px">'+esc(cs)+'</th>'; }).join('')+
+        '</tr>'+
+      '</thead><tbody>'+
+      (rows.length ? rows.map(function(e, idx){
+        var r=inspMap[e.id];
+        var resTxt=r?r.result:(e.status==='รอตรวจ'?'ยังไม่ตรวจ':e.status);
+        var dueTxt=e.dueDate?thaiDate(e.dueDate):'-';
+        var issTxt=fireIssueSummary(r);
+        var noteTxt=issTxt?(dueTxt+'<br><span style="color:#b91c1c;font-weight:700">• '+esc(issTxt)+'</span>'):esc(dueTxt);
+        var resCol=resTxt==='แจ้งซ่อม'?'#b91c1c':(resTxt==='พร้อมใช้'?'#065f46':'#64748b');
+        var verTxt=r ? ('<div style="font-size:10px;color:#475569;font-weight:600;margin-top:2px">'+esc(safetyVerifyPlain(r.verifyMethod, !!r.photoUrl))+'</div>') : '';
+        return '<tr style="'+(idx%2===1?'background:#fafafa':'')+'">'+
+          '<td style="text-align:center;border:1px solid #334155;padding:5px 3px">'+(idx+1)+'</td>'+
+          '<td style="text-align:center;font-weight:700;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.id)+'</td>'+
+          '<td style="border:1px solid #334155;padding:5px 6px"><b>'+esc(fireBName(e.buildingId))+'</b> '+esc(e.floor)+' — '+esc(e.location)+(e.dept?'<div style="font-size:11px;color:#3730a3;font-weight:600">หน่วยงาน: '+esc(e.dept)+'</div>':'')+'</td>'+
+          '<td style="text-align:center;font-size:11.5px;white-space:nowrap;border:1px solid #334155;padding:5px 4px">'+esc(e.type)+'<br>'+esc(fireItemSize(e))+'</td>'+
+          cfg.cols.map(function(ck){ return '<td style="text-align:center;border:1px solid #334155;padding:5px 2px">'+symChk(r?r[ck]:'')+'</td>'; }).join('')+
+          '<td style="text-align:center;font-weight:700;white-space:nowrap;color:'+resCol+';border:1px solid #334155;padding:5px 4px">'+esc(resTxt)+verTxt+'</td>'+
+          '<td style="font-size:11.5px;line-height:1.35;border:1px solid #334155;padding:5px 5px">'+noteTxt+'</td>'+
+        '</tr>';
+      }).join('') : '<tr><td colspan="10" style="text-align:center;padding:18px;color:#64748b;border:1px solid #334155">ไม่พบรายการ'+cfg.noun+'ตามเงื่อนไขที่เลือก</td></tr>')+
+      '</tbody></table>'+
+      '<div style="font-size:11.5px;color:#334155;margin-top:6px"><b>หมายเหตุสัญลักษณ์:</b> &nbsp;<b>✓</b> = ปกติ &nbsp;&nbsp;|&nbsp;&nbsp; <b>✗</b> = พบปัญหา/ชำรุด &nbsp;&nbsp;|&nbsp;&nbsp; <b>-</b> = ยังไม่ได้ตรวจในเดือนนี้</div>'+
+      aiBoxHtml+
+      sigHtml+
+    '</div>';
+  }
+  return { mk:mk, mTxt:mTxt, scope:scope, org:org, rows:rows, inspMap:inspMap, stats:stats, html:html, cfg:cfg };
 }
 function renderFireReportPreview(){
   var box=document.getElementById('frPreviewBox');
@@ -6754,7 +7031,7 @@ function toggleAdminDrop(id, ev){
 }
 </script>
 <script src="pm.js?v=3"></script>
-<script src="ac.js?v=32"></script>
+<script src="ac.js?v=34"></script>
 <script src="safety-history.js?v=1"></script>
 <script src="nfc.js?v=1"></script>
 </body>
