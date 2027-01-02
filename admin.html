@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="hero-admin.png?v=3">
 <title>AGRO SHIFT • Digital Management Platform (Green Office)</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root{
@@ -1901,7 +1901,45 @@
   </div>
 </div>
 
-<div id="loading" class="hidden"><div class="spin"></div><div id="loadTxt">กำลังโหลด...</div></div>
+<div id="loading" class="hidden" role="status" aria-live="polite">
+  <div class="ld-glass-card">
+    <div class="ld-orb">
+      <div class="ld-ring-glow"></div>
+      <svg class="ld-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="ldGradAdm" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="50%" stop-color="#059669"/>
+            <stop offset="100%" stop-color="#0ea5e9"/>
+          </linearGradient>
+        </defs>
+        <circle class="ld-ring-track" cx="50" cy="50" r="42"/>
+        <circle class="ld-ring-arc" cx="50" cy="50" r="42" stroke="url(#ldGradAdm)"/>
+      </svg>
+      <div class="ld-leaf-core">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="ldLeaf1Adm" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+            <linearGradient id="ldLeaf2Adm" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#0d9488"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 50 C18 46 11 33 15 16 C28 17 37 25 36 42" fill="url(#ldLeaf1Adm)"/>
+          <path d="M32 50 C45 45 53 31 49 14 C36 16 28 26 32 45" fill="url(#ldLeaf2Adm)" opacity=".92"/>
+          <path d="M32 52 C32 41 28 31 20 22" fill="none" stroke="#ecfdf5" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M32 52 C33 40 38 30 45 20" fill="none" stroke="#ecfdf5" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="ld-brand">AGRO <span>SHIFT</span></div>
+    <div id="loadTxt" class="ld-txt">กำลังโหลด...</div>
+    <div class="ld-bar"><div class="ld-bar-shimmer"></div></div>
+  </div>
+</div>
 <div id="toast" class="hidden"></div>
 <canvas id="weatherDustCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
 
