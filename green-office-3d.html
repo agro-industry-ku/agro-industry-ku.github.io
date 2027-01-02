@@ -289,7 +289,7 @@ body.mobile-game-ui.mob-in-game .dual-zone-bar{display:none!important}
 @media(max-width:640px){.roi-grid{grid-template-columns:repeat(2,1fr)}.col-grid{grid-template-columns:repeat(2,1fr)}}
 
 #labelsLayer{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
-.lbl3d{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);transition:opacity .25s}
+.lbl3d{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);transition:opacity .25s;will-change:transform}
 .lbl-room,.lbl-info{background:rgba(255,255,255,.92);color:#0f172a;border:1px solid #cbd5e1}
 .lbl-save{background:linear-gradient(135deg,#16a34a,#047857);color:#fff;border:1.5px solid #bbf7d0;font-size:12px;padding:4px 11px;animation:floatUp 2.6s ease-out forwards}
 #labelsLayer.paused-sim .lbl-save{animation-play-state:paused!important}
@@ -297,7 +297,7 @@ body.mobile-game-ui.mob-in-game .dual-zone-bar{display:none!important}
 .lbl-off{background:rgba(241,245,249,.94);color:#64748b;border:1px solid #cbd5e1;font-size:10px}
 /* โหมดป้ายห้องและป้ายแท็ก 3 ระดับ (กะทัดรัด / ละเอียดครบ / ซ่อนทั้งหมด) */
 #labelsLayer.labels-compact .lbl-room,
-#labelsLayer.labels-compact .lbl-info{font-size:9px;padding:1.5px 6px;background:rgba(255,255,255,.78);backdrop-filter:blur(4px);border-color:rgba(148,163,184,.55);box-shadow:0 2px 6px rgba(0,0,0,.10)}
+#labelsLayer.labels-compact .lbl-info{font-size:9px;padding:1.5px 6px;background:rgba(255,255,255,.88);border-color:rgba(148,163,184,.55);box-shadow:0 2px 6px rgba(0,0,0,.10)}
 #labelsLayer.labels-compact .lbl-ac,
 #labelsLayer.labels-compact .lbl-off{display:none!important}
 #labelsLayer.labels-off .lbl-room,
@@ -2172,14 +2172,14 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
   /* ==================== 1. Scene, Camera, Renderer ==================== */
   var IS_MOBILE_DEVICE = (window.innerWidth <= 768) || (window.innerHeight <= 540 && window.innerWidth <= 960) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   var canvas = document.getElementById('c3d');
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE_DEVICE, powerPreference: 'high-performance', preserveDrawingBuffer: !IS_MOBILE_DEVICE });
-  renderer.setPixelRatio(IS_MOBILE_DEVICE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !IS_MOBILE_DEVICE, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  renderer.setPixelRatio(IS_MOBILE_DEVICE ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = !IS_MOBILE_DEVICE;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.90;
+  renderer.toneMappingExposure = 0.94;
 
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe6f4ee);
@@ -2228,14 +2228,14 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     controls.update();
   };
 
-  var hemiLight = new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 0.60);
+  var hemiLight = new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 0.78);
   hemiLight.position.set(0, 35, 0);
   scene.add(hemiLight);
 
-  var dirLight = new THREE.DirectionalLight(0xfff9eb, IS_MOBILE_DEVICE ? 0.72 : 0.66);
+  var dirLight = new THREE.DirectionalLight(0xfff9eb, IS_MOBILE_DEVICE ? 0.78 : 0.76);
   dirLight.position.set(18, 40, 20);
   dirLight.castShadow = !IS_MOBILE_DEVICE;
-  var shadowRes = IS_MOBILE_DEVICE ? 512 : 2048;
+  var shadowRes = IS_MOBILE_DEVICE ? 512 : 1024;
   dirLight.shadow.mapSize.width = shadowRes;
   dirLight.shadow.mapSize.height = shadowRes;
   dirLight.shadow.camera.left = -24;
@@ -5058,9 +5058,8 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     if (cfg.wTop === 'door') addWallWithDoor(x1, z1, x2, z1, 0.5, 1.1, 0.14); else if (cfg.wTop) addWall(x1, z1, x2, z1, 0.14);
     if (cfg.wBot === 'door') addWallWithDoor(x1, z2, x2, z2, 0.5, 1.1, 0.14); else if (cfg.wBot) addWall(x1, z2, x2, z2, 0.14);
 
-    var light = new THREE.PointLight(0xfff7ed, 0.72, Math.max(cfg.w, cfg.d) * 1.85);
-    light.position.set(cfg.x, 2.25, cfg.z);
-    scene.add(light);
+    // ลดภาระ GPU (ไม่ต้องสร้าง PointLight 21 ดวงที่ทำให้ shader หน่วงทั้งฉาก — ใช้หลอด LED เรืองแสง + แผ่น dimMesh แทน สวยและลื่นขึ้นมาก!)
+    var light = null;
 
     var lampMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 0.95 });
     var lamp = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.1, cfg.w * 0.45), 0.07, 0.28), lampMat);
@@ -5536,17 +5535,22 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     movieTickAcc += dt;
     var advance = false;
     if (tvSlideAcc >= 5.5) { tvSlideAcc = 0; advance = true; }
-    var doMovieFrame = (movieTickAcc >= 0.08);
+    var doMovieFrame = (movieTickAcc >= 0.16);
     if (doMovieFrame) movieTickAcc = 0;
-    var doSlideFrame = (tvTickAcc >= 0.45 || advance);
+    var doSlideFrame = (tvTickAcc >= 0.55 || advance);
     if (doSlideFrame) tvTickAcc = 0;
     if (!doMovieFrame && !doSlideFrame) return;
     MEETING_TVS.forEach(function(tv) {
       var isOn = tv.manualOverride !== null ? tv.manualOverride : !!tv.room.isOn;
+      if (!isOn && tv._lastRenderedOn === false) return;
       if (tv.isMovieTv) {
-        if (doMovieFrame) renderMovieTvCanvas(tv, isOn);
-      } else if (doSlideFrame) {
+        if (doMovieFrame || tv._lastRenderedOn !== isOn) {
+          tv._lastRenderedOn = isOn;
+          renderMovieTvCanvas(tv, isOn);
+        }
+      } else if (doSlideFrame || tv._lastRenderedOn !== isOn) {
         if (advance && isOn && !FIRE_DRILL_ACTIVE) tv.slide = (tv.slide + 1) % 4;
+        tv._lastRenderedOn = isOn;
         renderMeetingTvCanvas(tv, isOn);
       }
     });
@@ -7522,18 +7526,39 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     }
   });
 
+  var _lblVec = new THREE.Vector3();
+  var _lastLblCamSig = '';
   function updateLabels() {
     var w = window.innerWidth, h = window.innerHeight;
-    function proj(arr) {
-      arr.forEach(function(it) {
-        var v = it.pos.clone().project(camera);
-        if (v.z > 1) { it.el.style.opacity = '0'; return; }
-        it.el.style.opacity = '1';
-        it.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
-        it.el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
-      });
+    var hideStatic = labelsLayer.classList.contains('labels-off') || labelsLayer.classList.contains('cfg-labels-off');
+    var camSig = camera.position.x.toFixed(2) + ',' + camera.position.y.toFixed(2) + ',' + camera.position.z.toFixed(2) + ',' +
+                 camera.quaternion.x.toFixed(3) + ',' + camera.quaternion.y.toFixed(3) + ',' + camera.quaternion.z.toFixed(3) + ',' +
+                 w + 'x' + h + ':' + STATIC_LABELS.length;
+    if (!hideStatic && camSig !== _lastLblCamSig) {
+      _lastLblCamSig = camSig;
+      for (var i = 0; i < STATIC_LABELS.length; i++) {
+        var it = STATIC_LABELS[i];
+        _lblVec.copy(it.pos).project(camera);
+        if (_lblVec.z > 1) {
+          if (it._vis !== false) { it.el.style.opacity = '0'; it._vis = false; }
+          continue;
+        }
+        if (it._vis !== true) { it.el.style.opacity = '1'; it._vis = true; }
+        var sx = Math.round((_lblVec.x * 0.5 + 0.5) * w);
+        var sy = Math.round((-_lblVec.y * 0.5 + 0.5) * h);
+        it.el.style.transform = 'translate3d(' + sx + 'px,' + sy + 'px,0) translate(-50%,-100%)';
+      }
     }
-    proj(STATIC_LABELS); proj(POP_LABELS);
+    if (POP_LABELS.length) {
+      for (var j = 0; j < POP_LABELS.length; j++) {
+        var pt = POP_LABELS[j];
+        _lblVec.copy(pt.pos).project(camera);
+        if (_lblVec.z > 1) { pt.el.style.opacity = '0'; continue; }
+        pt.el.style.opacity = '1';
+        pt.el.style.left = Math.round((_lblVec.x * 0.5 + 0.5) * w) + 'px';
+        pt.el.style.top = Math.round((-_lblVec.y * 0.5 + 0.5) * h) + 'px';
+      }
+    }
   }
 
   var MET = { kwh: 18.4, water: 142, co2: 9.20 };
@@ -10969,7 +10994,7 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     if (sbEl) sbEl.style.display = USER_CFG.showStory ? 'inline-flex' : 'none';
     var stb = document.getElementById('btnStoryToggle');
     if (stb) stb.classList.toggle('on', USER_CFG.showStory);
-    renderer.shadowMap.enabled = USER_CFG.shadows;
+    renderer.shadowMap.enabled = !IS_MOBILE_DEVICE && !!USER_CFG.shadows;
     ROOMS.forEach(function(rm) {
       if (rm.acParticles) rm.acParticles.visible = rm.acOn && USER_CFG.showAcWind;
       if (rm.extraAcParticles) rm.extraAcParticles.visible = rm.acOn && USER_CFG.showAcWind;
@@ -13763,8 +13788,9 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
         c.el.style.display = 'none';
       } else {
         c.el.style.display = 'block';
-        c.el.style.left = ((_chatVec.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-        c.el.style.top  = ((-_chatVec.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+        var cx = Math.round((_chatVec.x * 0.5 + 0.5) * window.innerWidth);
+        var cy = Math.round((-_chatVec.y * 0.5 + 0.5) * window.innerHeight);
+        c.el.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0) translate(-50%,-100%)';
         c.el.style.opacity = c.remain < 0.45 ? String(Math.max(0, c.remain / 0.45)) : '1';
       }
     }
