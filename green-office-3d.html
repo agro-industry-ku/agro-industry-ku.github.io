@@ -2185,8 +2185,8 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
   renderer.shadowMap.enabled = !IS_MOBILE_DEVICE;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.94;
+  renderer.toneMapping = IS_MOBILE_DEVICE ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = IS_MOBILE_DEVICE ? 1.0 : 0.94;
 
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe6f4ee);
@@ -2235,11 +2235,18 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     controls.update();
   };
 
-  var hemiLight = new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 0.78);
+  var ambientLight = new THREE.AmbientLight(0xffffff, IS_MOBILE_DEVICE ? 0.56 : 0.36);
+  scene.add(ambientLight);
+
+  var hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbe4ec, IS_MOBILE_DEVICE ? 0.55 : 0.68);
   hemiLight.position.set(0, 35, 0);
   scene.add(hemiLight);
 
-  var dirLight = new THREE.DirectionalLight(0xfff9eb, IS_MOBILE_DEVICE ? 0.78 : 0.76);
+  var fillLight = new THREE.DirectionalLight(0xeef6ff, IS_MOBILE_DEVICE ? 0.32 : 0.24);
+  fillLight.position.set(-20, 28, -18);
+  scene.add(fillLight);
+
+  var dirLight = new THREE.DirectionalLight(0xfff9eb, IS_MOBILE_DEVICE ? 0.52 : 0.68);
   dirLight.position.set(18, 40, 20);
   dirLight.castShadow = !IS_MOBILE_DEVICE;
   var shadowRes = IS_MOBILE_DEVICE ? 512 : 1024;
@@ -9567,44 +9574,51 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     // ปรับแสงสว่างและสีท้องฟ้าครบ 24 ชั่วโมง (00:00 กลางคืน -> เช้ามืด -> กลางวันสว่าง -> เย็นสีทอง -> พลบค่ำ -> กลางคืน)
     var hr = (((m % 1440) + 1440) % 1440) / 60;
     var bgHex = 0xeaf0ec;
+    var mobD = IS_MOBILE_DEVICE ? 0.78 : 1.0;
     if (hr < 5.5 || hr >= 18.7) {
       // กลางคืน (18:42 - 05:30)
-      dirLight.intensity = 0.16;
+      dirLight.intensity = 0.16 * mobD;
       hemiLight.intensity = 0.26;
+      if (typeof ambientLight !== 'undefined') ambientLight.intensity = IS_MOBILE_DEVICE ? 0.26 : 0.18;
       dirLight.color.setHex(0x94a3b8);
       bgHex = 0x0f172a;
     } else if (hr < 6.6) {
       // เช้ามืดพระอาทิตย์ขึ้น (05:30 - 06:36)
       var f0 = (hr - 5.5) / 1.1;
-      dirLight.intensity = 0.16 + f0 * 0.42;
-      hemiLight.intensity = 0.26 + f0 * 0.40;
+      dirLight.intensity = (0.16 + f0 * 0.42) * mobD;
+      hemiLight.intensity = 0.26 + f0 * 0.36;
+      if (typeof ambientLight !== 'undefined') ambientLight.intensity = (IS_MOBILE_DEVICE ? 0.30 : 0.22) + f0 * 0.20;
       dirLight.color.setHex(0xfde68a);
       bgHex = f0 < 0.5 ? 0x475569 : 0xcbd5e1;
     } else if (hr < 7.8) {
       // เช้าอุ่น
       var f1 = (hr - 6.6) / 1.2;
-      dirLight.intensity = 0.58 + f1 * 0.22;
-      hemiLight.intensity = 0.66 + f1 * 0.16;
+      dirLight.intensity = (0.52 + f1 * 0.16) * mobD;
+      hemiLight.intensity = 0.55 + f1 * 0.10;
+      if (typeof ambientLight !== 'undefined') ambientLight.intensity = IS_MOBILE_DEVICE ? 0.52 : 0.36;
       dirLight.color.setHex(0xffedd5);
       bgHex = 0xeaf0ec;
     } else if (hr < 16.2) {
-      // กลางวันสว่างพอดี มีมิติเงาชัด ไม่ขาวโพลน
-      dirLight.intensity = 0.66;
-      hemiLight.intensity = 0.60;
+      // กลางวันสว่างพอดี มีมิติเงาชัด ไม่ขาวโพลน ไม่ดำมืด
+      dirLight.intensity = 0.62 * mobD;
+      hemiLight.intensity = IS_MOBILE_DEVICE ? 0.52 : 0.58;
+      if (typeof ambientLight !== 'undefined') ambientLight.intensity = IS_MOBILE_DEVICE ? 0.56 : 0.38;
       dirLight.color.setHex(0xfff9eb);
       bgHex = 0xeaf0ec;
     } else if (hr < 17.7) {
       // เย็นแดดอ่อนสีทอง
       var f2 = (hr - 16.2) / 1.5;
-      dirLight.intensity = 0.66 - f2 * 0.34;
-      hemiLight.intensity = 0.60 - f2 * 0.24;
+      dirLight.intensity = (0.62 - f2 * 0.30) * mobD;
+      hemiLight.intensity = 0.55 - f2 * 0.20;
+      if (typeof ambientLight !== 'undefined') ambientLight.intensity = (IS_MOBILE_DEVICE ? 0.52 : 0.36) - f2 * 0.16;
       dirLight.color.setHex(0xfdba74);
       bgHex = f2 > 0.65 ? 0x94a3b8 : 0xdbe4e0;
     } else {
       // พลบค่ำ (17:42 - 18:42)
       var f3 = (hr - 17.7) / 1.0;
-      dirLight.intensity = 0.35 - f3 * 0.19;
-      hemiLight.intensity = 0.48 - f3 * 0.22;
+      dirLight.intensity = (0.35 - f3 * 0.19) * mobD;
+      hemiLight.intensity = 0.44 - f3 * 0.18;
+      if (typeof ambientLight !== 'undefined') ambientLight.intensity = (IS_MOBILE_DEVICE ? 0.36 : 0.26) - f3 * 0.10;
       dirLight.color.setHex(0xfb923c);
       bgHex = f3 > 0.5 ? 0x1e293b : 0x475569;
     }
@@ -10915,15 +10929,18 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
 
   var DEFAULT_EMBEDDED_CFG = {"rate":4.5,"acTemp":25,"speed":1.8,"speedV2":true,"clockRate":2,"simDay":5,"meetingDays":{"1":true,"2":true,"3":true,"4":true,"5":true,"8":true,"10":true,"12":true,"15":true,"17":true,"19":true,"22":true,"24":true,"26":true,"29":true},"showLabels":true,"showStory":false,"showAcWind":true,"shadows":true,"themeIdx":2,"autoCam":false,"savedAt":"10:07:32","charConfigs":{"EMP-03":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"bob","hairColor":"#d076c0","uniformColor":"#cd1821","shoesColor":"#db9129"},"EMP-07":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"EMP-09":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"GARDENER":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"MAID":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"bun","hairColor":"#27201c","uniformColor":"#0284c7","shoesColor":"#f8fafc"},"PEST-CO":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"short","hairColor":"#1e293b","uniformColor":"#0284c7","shoesColor":"#0f172a"},"GUARD-AM":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"short","hairColor":"#111827","uniformColor":"#1d4ed8","shoesColor":"#0f172a"},"GUARD-PM":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"short","hairColor":"#111827","uniformColor":"#0f172a","shoesColor":"#0f172a"},"BOSS-01":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"bob","hairColor":"#1e293b","uniformColor":"#a650be","shoesColor":"#29270f"},"EXT-TECH":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"short","hairColor":"#1e293b","uniformColor":"#ea580c","shoesColor":"#0f172a"},"EMP-10":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"PLAYER":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"EMP-01":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"ponytail","hairColor":"#d3591d","uniformColor":"#a834a4","shoesColor":"#467fc8"},"EMP-02":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"EMP-04":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"EMP-05":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"MEET-01":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"MEET-02":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"MEET-03":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"MEET-04":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"MEET-05":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"EMP-06":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"ponytail","hairColor":"#1e1a18","uniformColor":"#836e20","shoesColor":"#d38b0d"},"EMP-08":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#065f46","shoesColor":"#ffffff"},"STU-01":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#f8fafc","shoesColor":"#ffffff"},"STU-02":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"ponytail","hairColor":"#29201b","uniformColor":"#f8fafc","shoesColor":"#ffffff"},"STU-03":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#f8fafc","shoesColor":"#ffffff"},"STU-04":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"ponytail","hairColor":"#29201b","uniformColor":"#f8fafc","shoesColor":"#ffffff"},"STU-05":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#f8fafc","shoesColor":"#ffffff"},"STU-06":{"gender":"female","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"ponytail","hairColor":"#29201b","uniformColor":"#f8fafc","shoesColor":"#ffffff"},"STU-07":{"gender":"male","modelType":"chibi","glbKey":"","glbUrl":"","hairStyle":"wavy","hairColor":"#1e1a18","uniformColor":"#f8fafc","shoesColor":"#ffffff"}},"appliances":{"acW":1400,"acInvW":950,"pcW":120,"tvW":120,"lampW":30,"elevW":4500},"roomLights":{"OFF1":{"type":"LED_T8_18","qty":44,"hrs":7},"RESTL":{"type":"LED_DL_9","qty":3,"hrs":2},"OFF2":{"type":"LED_T8_18","qty":44,"hrs":7},"OFF3":{"type":"LED_T8_18","qty":6,"hrs":1},"REST":{"type":"LED_DL_9","qty":4,"hrs":1},"MEET":{"type":"LED_T8_18","qty":8,"hrs":7},"RESTR":{"type":"LED_DL_9","qty":3,"hrs":1},"OFFR1":{"type":"LED_T8_18","qty":10,"hrs":7},"OFFR2":{"type":"LED_T8_18","qty":6,"hrs":1},"OFFR3":{"type":"LED_T8_18","qty":6,"hrs":1},"LAB_ZONE":{"type":"LED_T8_18","qty":31,"hrs":7},"MAC_ZONE":{"type":"LED_T8_18","qty":34,"hrs":7},"OFFL1":{"type":"LED_T8_18","qty":7,"hrs":7},"OFFL2":{"type":"LED_T8_18","qty":3,"hrs":1},"STRL":{"type":"LED_T8_18","qty":2,"hrs":1},"OFFL3":{"type":"LED_T8_18","qty":3,"hrs":1},"OFFL4":{"type":"LED_T8_18","qty":3,"hrs":1},"OFFL5":{"type":"LED_T8_18","qty":3,"hrs":1},"MIDT":{"type":"LED_T8_18","qty":5,"hrs":1},"MIDB":{"type":"LED_T8_18","qty":8,"hrs":7},"RGT1":{"type":"LED_T8_18","qty":3,"hrs":1}},"customLayout":{"trees":[[7,15.75,1.05,0],[7,11.75,1.15,0],[6.75,7,0.9,0],[-19.8,-12.6,1.05,0],[-8.5,-13.2,0.95,0],[12.5,-13.2,1.05,0],[19.2,-12.4,1,0],[-19.6,5.5,0.95,0],[-19.4,13.8,1.05,0],[34.75,8.25,0.95,0],[35,4.5,1,0]],"lamps":[[-2.1,6.2,true,false,0],[-2.1,13.8,false,false,0],[5.9,6.2,true,false,0],[5.9,13.8,true,false,0],[32,13.25,true,true,0],[12.75,15.25,true,true,0],[-20.6,8.2,true,false,0],[-20.6,-2.5,false,false,0],[-5,-12.8,false,false,0],[10,-12.8,true,false,0],[26,-13,true,false,0],[37,-12,true,false,0],[37,-2,true,false,0],[20,15,true,true,0],[20,8,true,true,0],[13,8,true,true,0]],"sprinklers":[[9.75,15.25],[16,7.75],[9.25,8],[-19.2,1.5],[-3,-12.6],[10.5,-12.6],[16,15],[23,7.5],[23,15],[28,8],[28,14]],"assemblyPoint":[5.5,9.75,-1.571],"worldItems":[["wall",-5.1,3.8,0,"#e2e7ec","concrete",1.1,0.14],["parking",-15.6,20.6,0,"#e2e7ec","solid",3.2,5],["parking",-12.4,20.6,0,"#e2e7ec","solid",3.2,5],["parking",-9.2,20.6,0,"#e2e7ec","solid",3.2,5],["parking",-6,20.6,0,"#e2e7ec","solid",3.2,5],["car",-15.6,20.8,0,"#ffffff","solid",4,4],["wall",16,1.8,-1.571,"#e2e7ec","concrete",1.2,0.26],["hedge_wall",27,6.5,0,"#e2e7ec","concrete",4,4],["hedge_wall",23.25,6.5,-3.142,"#e2e7ec","concrete",4,4],["hedge_wall",20,6.5,0,"#e2e7ec","concrete",4,4],["hedge_wall",16.75,6.5,0,"#e2e7ec","concrete",4,4],["hedge_wall",13,6.5,0,"#e2e7ec","concrete",4,4],["hedge_wall",9,6.5,0,"#e2e7ec","concrete",4,4],["stepping_stone",31.25,9.75,-1.571,"#e2e7ec","concrete",4,4],["stepping_stone",31.25,12.25,-1.571,"#e2e7ec","concrete",4,4],["stepping_stone",32,14,-3.142,"#e2e7ec","concrete",4,4],["stepping_stone",34,14,0,"#e2e7ec","concrete",4,4]],"propPos":{"ELEV-1":[-12.2,-3.4,0],"ELEV-2":[-5,4.75,-4.712],"ELEV-3":[-5,6.25,-4.712],"BIN-0":[-1.33,-2.35,0],"BIN-1":[-0.81,-2.35,0],"BIN-2":[-0.29,-2.35,0],"BIN-3":[0.23,-2.35,0],"FLOWERBED-0":[29.5,15.75,0],"FLOWERBED-1":[-8.25,16,0],"FLOWERBED-2":[38.25,8.25,1.571],"PLANT-0":[-15.2,-8.3,0],"PLANT-1":[-9.4,-8.3,0],"PLANT-2":[2.3,-8.3,0],"PLANT-3":[15.2,-7.4,0],"PLANT-4":[-10.5,-1.8,0],"PLANT-5":[2.1,-3.4,0],"PLANT-6":[6.4,-3.4,0],"PLANT-7":[8.4,2,0],"LOBBY-SOFA":[7.6,1.45,0],"SMOKING-01":[36.75,14.25,-6.283],"LW-LBL-LAB":[20.25,1.7,0],"LW-LBL-MAC":[29.25,1.9,0],"LW-EQ-1":[17,-8.2,0],"LW-EQ-2":[18.4,-8.2,0],"LW-EQ-3":[21,-8.3,0],"LW-EQ-4":[23,-8.3,0],"LW-EQ-5":[20.2,-4.2,0],"LW-EQ-6":[20.2,-1.2,0],"LW-EQ-7":[19,-1.2,0],"LW-EQ-8":[21.2,-4.2,0],"LW-EQ-9":[23.4,-6,0],"LW-EQ-10":[27.4,-7.2,0],"LW-EQ-11":[30.6,-7.2,0],"LW-EQ-12":[27.4,-3.6,0],"LW-EQ-13":[32.3,-1,0],"LW-EQ-14":[28.2,0.8,0],"FE-01":[-9.5,-2.82,0],"FE-02":[2.35,-3.82,0],"FE-03":[9.22,-2.1,-1.571],"FE-04":[24.36,1.8,-1.571],"FHC-01":[-5.2,-2.86,0],"FHC-02":[12.6,2.84,3.142],"KIOSK-TOUCH":[5.7,1.4,-2.021],"KIOSK-SIGNAGE":[-3.75,-2.75,0],"COMPOST-01":[38.25,0.75,0],"VEGGIE-01":[38.25,3,-1.571],"PRINTER-01":[-8.25,-2.75,0],"SCALE-01":[1.55,-2.05,0],"SECURITY-DESK":[-1.55,4.18,0]},"origEdits":{"paints":{"ORIG_754":{"color":"#aa9883","pattern":"concrete"},"ORIG_920":{"color":"#a2b3c6","pattern":"concrete"},"ORIG_925":{"color":"#a2b3c6","pattern":"concrete"},"ORIG_928":{"color":"#809199","pattern":"concrete"},"ORIG_923":{"color":"#809199","pattern":"concrete"}},"hidden":{}}},"schedule":[{"id":"OFFICE_HOURS","start":"08:30","end":"17:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"LAB_WORK_HOURS","start":"08:30","end":"17:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"MAC_WORK_HOURS","start":"08:30","end":"16:30","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GARDENER_HOURS","start":"06:15","end":"17:30","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"MAID_HOURS","start":"07:00","end":"17:50","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GUARD_AM_SHIFT","start":"06:00","end":"18:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GUARD_PM_SHIFT","start":"18:00","end":"06:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GUARD_PATROL_AM","start":"10:30","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GUARD_PATROL_PM","start":"20:30","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"MAID_CLEAN","start":"07:30","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GARDEN_LIGHTS_AM","start":"18:00","end":"06:45","enabled":false,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"WATER_AM","start":"06:30","end":"07:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"PEST_INSPECT","start":"10:00","end":"","enabled":true,"roomId":"","who":"","freq":"weekly","dayOfMonth":3,"topic":""},{"id":"MOW_LAWN","start":"10:15","end":"","enabled":true,"roomId":"","who":"","freq":"weekly","dayOfMonth":1,"topic":""},{"id":"MORNING_DAYLIGHT","start":"08:50","end":"09:30","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"FIRE_INSPECT","start":"13:00","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"TECH_PM_AC","start":"10:15","end":"","enabled":true,"roomId":"","who":"","freq":"weekly","dayOfMonth":2,"topic":""},{"id":"MEET_AM","start":"09:30","end":"11:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"STAFF_TRAINING","start":"13:00","end":"17:15","enabled":false,"roomId":"","who":"","freq":"weekly","dayOfMonth":5,"topic":"ENERGY_WASTE"},{"id":"USE_COMP_LAB","start":"09:00","end":"11:30","enabled":true,"roomId":"OFFL5","who":"นักศึกษา (3 คน)","freq":"daily","dayOfMonth":1,"topic":""},{"id":"USE_MEET_L1","start":"10:00","end":"11:30","enabled":true,"roomId":"OFFL2","who":"พนักงานสำนักงาน 2","freq":"daily","dayOfMonth":1,"topic":""},{"id":"WASTE_AM","start":"10:30","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GREEN_PROCURE","start":"10:45","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":3,"topic":""},{"id":"MAID_REPAIR","start":"11:00","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"BOSS_INSPECT","start":"13:15","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"BOSS_MEET","start":"14:30","end":"","enabled":true,"roomId":"OFFR1","who":"TECH","freq":"daily","dayOfMonth":4,"topic":""},{"id":"MAID_TIDY","start":"11:35","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"USE_KITCHEN","start":"11:45","end":"12:45","enabled":true,"roomId":"STRL","who":"พนักงานสำนักงาน 1","freq":"daily","dayOfMonth":1,"topic":""},{"id":"LUNCH","start":"12:00","end":"13:00","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"USE_LOUNGE","start":"12:00","end":"13:30","enabled":true,"roomId":"OFFL4","who":"นักศึกษา + พนักงาน","freq":"daily","dayOfMonth":1,"topic":""},{"id":"USE_CLASS_L2","start":"13:00","end":"15:00","enabled":true,"roomId":"OFFL3","who":"นักศึกษา (2 คน)","freq":"daily","dayOfMonth":1,"topic":""},{"id":"TECH_LUX_CHECK","start":"13:45","end":"","enabled":true,"roomId":"","who":"","freq":"weekly","dayOfMonth":20,"topic":""},{"id":"EXT_TECH_JOB","start":"10:15","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":4,"topic":"AC_UPGRADE"},{"id":"MEET_PM","start":"14:00","end":"15:30","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"TRIM_TREES","start":"14:15","end":"","enabled":true,"roomId":"","who":"","freq":"weekly","dayOfMonth":1,"topic":""},{"id":"GARDEN_PIPE_LEAK","start":"13:15","end":"","enabled":true,"roomId":"","who":"","freq":"weekly","dayOfMonth":3,"topic":""},{"id":"RESTROOM","start":"14:45","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"FIRE_DRILL","start":"15:00","end":"","enabled":false,"roomId":"","who":"","freq":"monthly","dayOfMonth":25,"topic":""},{"id":"RECYCLE_TRUCK","start":"15:30","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":5,"topic":""},{"id":"WASTE_PM","start":"16:00","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"MAID_WEIGH","start":"16:30","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"WATER_PM","start":"17:00","end":"","enabled":false,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"MAID_FINAL","start":"18:00","end":"","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""},{"id":"GARDEN_LIGHTS_PM","start":"17:15","end":"06:30","enabled":true,"roomId":"","who":"","freq":"daily","dayOfMonth":1,"topic":""}],"colors":{"wall":"#f4f2eb","cap":"#6e9b87","corr":"#d7c9b5","room":"#f5e8d6","rest":"#c9d8dc","elev":"#53636a"},"charPresets":[]};
 
+  var EMBEDDED_PRESET_VER = '2027-01-02-v2';
   function loadSavedCfg() {
     try {
       var raw = localStorage.getItem(CFG_KEY);
       var saved = raw ? JSON.parse(raw) : null;
-      if (!saved || !saved.customLayout || !Array.isArray(saved.customLayout.worldItems) || !saved.customLayout.worldItems.length) {
+      if (!saved || saved._presetVer !== EMBEDDED_PRESET_VER) {
         saved = DEFAULT_EMBEDDED_CFG;
-        if (saved.charConfigs && !localStorage.getItem(CHAR_CFG_KEY)) {
-          try { localStorage.setItem(CHAR_CFG_KEY, JSON.stringify(saved.charConfigs)); } catch (ce) {}
-        }
+        try {
+          var seed = Object.assign({}, DEFAULT_EMBEDDED_CFG, { _presetVer: EMBEDDED_PRESET_VER });
+          localStorage.setItem(CFG_KEY, JSON.stringify(seed));
+          if (saved.charConfigs) localStorage.setItem(CHAR_CFG_KEY, JSON.stringify(saved.charConfigs));
+        } catch (ce) {}
       }
       if (!saved) return;
       if (saved.rate) USER_CFG.rate = Number(saved.rate);
@@ -11024,6 +11041,7 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
     ROOMS.forEach(function(rm) { rl[rm.id] = { type: rm.bulbType, qty: rm.bulbQty, hrs: rm.hrsPerDay }; });
     var nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     var payload = {
+      _presetVer: EMBEDDED_PRESET_VER,
       rate: USER_CFG.rate, acTemp: USER_CFG.acTemp, speed: USER_CFG.speed, speedV2: true, clockRate: SIM_RATE,
       simDay: SIM_DAY, meetingDays: MEETING_DAYS,
       showLabels: USER_CFG.showLabels, showStory: USER_CFG.showStory, showAcWind: USER_CFG.showAcWind, shadows: USER_CFG.shadows,
@@ -17810,7 +17828,8 @@ body.mobile-game-ui .dyn-dock-wrap{display:none!important}
       if (rm.light) { scene.remove(rm.light); rm.light = null; }
       if (rm.acParticles) rm.acParticles.visible = false;
     });
-    if (typeof hemiLight !== 'undefined') hemiLight.intensity = 0.96;
+    if (typeof hemiLight !== 'undefined') hemiLight.intensity = 0.56;
+    if (typeof ambientLight !== 'undefined') ambientLight.intensity = 0.56;
     var lcCard = document.getElementById('liveChartCard');
     if (lcCard) lcCard.classList.add('hidden');
     if (typeof toggleMiniMap === 'function') toggleMiniMap(false);
